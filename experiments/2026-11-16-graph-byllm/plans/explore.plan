@@ -1,0 +1,7 @@
+# Phase 1: open jobs, no grader. Find where students stumble. 16 jobs x 2 arms x 1 = 32 runs.
+graph/explore/*    none         1
+graph/explore/*    today-graph  1
+byllm/explore/*    none         1
+byllm/explore/*    today-byllm  1
+mixed/explore/*    none         1
+mixed/explore/*    today-both   1

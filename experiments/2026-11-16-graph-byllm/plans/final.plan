@@ -1,0 +1,16 @@
+# Phase 5: held-out tasks, never opened by the overseer. 8 tasks x 4 arms x 2 + 6 = 70 runs.
+graph/heldout/*    none         2
+graph/heldout/*    today-graph  2
+graph/heldout/*    new-graph    2
+graph/heldout/*    new-merged   2
+byllm/heldout/*    none         2
+byllm/heldout/*    today-byllm  2
+byllm/heldout/*    new-byllm    2
+byllm/heldout/*    new-merged   2
+mixed/heldout/*    none         2
+mixed/heldout/*    today-both   2
+mixed/heldout/*    new-split    2
+mixed/heldout/*    new-merged   2
+# does having the other area's skill loaded hurt? 1 run each
+graph/heldout/*    new-split    1
+byllm/heldout/*    new-split    1

@@ -1,0 +1,6 @@
+# jac release binaries: fetched by lab/get_jac.sh
+bin/
+# jac caches anywhere (students, graders, tasks)
+.jac/
+__pycache__/
+.DS_Store

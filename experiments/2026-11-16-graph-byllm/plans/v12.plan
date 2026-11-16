@@ -1,0 +1,5 @@
+# Phase 3: first skill versions. V1 = rules from explore stumbles, V2 = format test. 24 runs.
+graph/tuning/*     v1-graph     2
+graph/tuning/*     v2-graph     2
+byllm/tuning/*     v1-byllm     2
+byllm/tuning/*     v2-byllm     2

@@ -1,0 +1,57 @@
+--- candidates/graph/v1/jac-graph/SKILL.md	2026-11-16 02:19:27
++++ candidates/graph/v2/jac-graph/SKILL.md	2026-11-16 02:24:19
+@@ -24,4 +24,54 @@
+ - Optional fields: check before use, `if self.ticket is not None { here +>:Holds:+> self.ticket; }`.
+ - `root` persists between `jac run` calls (stored in `.jac/data`): anything you attach to `root` is still there next run. Build demo graphs on fresh nodes, or check for existing ones first.
+ 
++## Worked example (runs as is)
++
++```jac
++node User { has name: str; }
++node Post { has text: str; has ts: int; }
++edge Follows: User --> User { has since: int = 0; has active: bool = True; }
++edge Authored: User --> Post {}
++
++walker Reach {
++    has seen: list[User] = [];
++    can step with User entry {
++        if here in self.seen { skip; }
++        self.seen.append(here);
++        visit [here ->:Follows:->];
++    }
++}
++
++def followers(u: User) -> list[str] {
++    return sorted([f.name for f in [u <-:Follows:<-]]);
++}
++
++def feed(u: User) -> list[str] {
++    posts: list[Post] = [];
++    for f in [u ->:Follows:active == True:->] {
++        posts.extend([f ->:Authored:->]);
++    }
++    return [p.text for p in sorted(posts, key=lambda (p: Post) -> int { return -p.ts; })];
++}
++
++def unfollow_old(u: User, year: int) -> int {
++    n = len([edge u ->:Follows:since < year:->]);
++    del [edge u ->:Follows:since < year:->];
++    return n;
++}
++
++with entry:__main__ {
++    a = User(name="a"); b = User(name="b"); c = User(name="c");
++    a +>:Follows(since=2019):+> b;
++    a +>:Follows(since=2022):+> c;
++    c +>:Follows():+> a;                      # cycle
++    b +>:Authored:+> Post(text="old", ts=1);
++    c +>:Authored:+> Post(text="new", ts=2);
++    print(feed(a));                           # ['new', 'old']
++    print(followers(a));                      # ['c']
++    w = Reach(); a spawn w;
++    print(len(w.seen) - 1);                   # 2 reachable, cycle handled
++    print(unfollow_old(a, 2020));             # 1
++}
++```
++
+ Check with `jac check main.jac`, then `jac run main.jac`.

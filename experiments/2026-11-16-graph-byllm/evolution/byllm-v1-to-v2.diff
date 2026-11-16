@@ -1,0 +1,32 @@
+--- candidates/byllm/v1/jac-byllm/SKILL.md	2026-11-16 02:19:27
++++ candidates/byllm/v2/jac-byllm/SKILL.md	2026-11-16 02:24:19
+@@ -7,24 +7,11 @@
+ 
+ Jac is not Python: blocks use `{ }`, statements end with `;`, every parameter, return and `has` field is typed.
+ 
+-```jac
+-import from jaclang.byllm.lib { MockLLM, MockToolCall, OutputConversionError }
+-
+-glob llm = MockLLM(outputs=[]);   # offline model; a real one is Model(model_name="gpt-4o")
+-
+-enum Priority { LOW, HIGH }
+-obj Triage { has priority: Priority; has summary: str; has owner: str | None = None; }
+-sem Triage.summary = "One sentence, under 20 words.";
+-
+-def triage(ticket: str) -> Triage by llm();          # no body: the model produces a Triage
+-sem triage = "Triage a customer support ticket.";
+-sem triage.ticket = "The ticket text.";
+-
+-def km_to_miles(km: float) -> float { return km * 0.621371; }
+-sem km_to_miles = "Convert kilometres to miles.";
+-def ask(q: str) -> str by llm(tools=[km_to_miles]);  # tools are function references
+-```
+-
++- Import: `import from jaclang.byllm.lib { MockLLM, MockToolCall, OutputConversionError }`.
++- Model: one module-level `glob llm = MockLLM(outputs=[]);` offline, or `Model(model_name="gpt-4o")` for real.
++- A model-implemented function is a declaration with no body ending in `by llm();`, for example `def triage(ticket: str) -> Triage by llm();`.
++- Describe the function, each parameter and each obj field with separate `sem` lines after the declaration: `sem triage = "...";`, `sem triage.ticket = "...";`, `sem Triage.summary = "...";`.
++- Tools: `by llm(tools=[km_to_miles])`, passing function references; give each tool its own `sem`.
+ - `sem` is what the model sees. One plain string per `sem`; `sem X = ("a" "b");` does not parse. Docstrings and comments are not sent.
+ - Return types can be `str`, `int`, `bool`, enums, `obj`s, `list[...]`, and `T | None`.
+ - Method form: `def advise(q: str) -> str by llm(tools=[self.deposit]);` inside an `obj`; the object's fields are sent as context.

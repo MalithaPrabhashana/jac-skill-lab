@@ -1,0 +1,5 @@
+# Phase 4: V3 = V1/V2 failures fixed, V4 = diet (V3 minus rules seen in < 2 runs). 24 runs.
+graph/tuning/*     v3-graph     2
+graph/tuning/*     v4-graph     2
+byllm/tuning/*     v3-byllm     2
+byllm/tuning/*     v4-byllm     2
