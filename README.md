@@ -7,7 +7,7 @@ turns those mistakes into skill rules, and hidden tests show whether each new sk
 The goal is a mostly automatic loop that keeps Jac's skills good for every part of the Jaseci stack,
 rerun on each jac release.
 
-## Latest result (experiment 2026-11-16, jac 0.39.2, Sonnet students)
+## Graph and byLLM (experiment 2026-11-16, jac 0.39.2, Sonnet students)
 
 Held-out tasks (never used while writing the skills), turns per task, fewer is better:
 
@@ -19,6 +19,20 @@ Held-out tasks (never used while writing the skills), turns per task, fewer is b
 
 Today's and the new skills both passed every hidden test; no skill failed 3 of 16 runs.
 Full write-up: [experiments/2026-11-16-graph-byllm/REPORT.md](experiments/2026-11-16-graph-byllm/REPORT.md).
+
+## Multi-file projects (experiment 2026-11-17, run by an agent following the playbook)
+
+Held-out tasks at three sizes, turns per task (4 runs per cell; no skill 2 runs):
+
+| Level | No skill | Today's skills (3,958 words) | New skill (602 words) |
+|---|---|---|---|
+| L1, 2 files | 18.5 | 18.2 | **7.2** |
+| L2, 5 files | 60.5 | 58.2 | **31.8** |
+| L3, 10 files | 54.0 | 48.2 | **28.8** |
+
+Every run passed every hidden test. The gain narrows as programs grow, partly because the sandbox
+denies `mkdir` and `rm`. Write-ups: [OPERATOR.md](experiments/2026-11-17-multifile/OPERATOR.md)
+(start here), [REPORT.md](experiments/2026-11-17-multifile/REPORT.md).
 
 ## The loop
 

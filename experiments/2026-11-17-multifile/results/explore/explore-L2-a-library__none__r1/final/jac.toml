@@ -1,0 +1,11 @@
+[project]
+name = "library-lending"
+version = "0.1.0"
+description = "A small library lending system"
+entry-point = "main"
+kind = "cli"
+jac-version = "==0.39.2"
+
+[dependencies]
+
+[dev-dependencies]
