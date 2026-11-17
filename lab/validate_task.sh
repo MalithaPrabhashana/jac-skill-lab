@@ -3,9 +3,17 @@
 # wrong/* solution must fail. Exits non-zero if any expectation is broken.
 # Usage: lab/validate_task.sh <task_dir> [<task_dir> ...]
 #   lab/validate_task.sh areas/graph/tuning/*
+#   lab/validate_task.sh --summary areas/<area>/heldout/*   only counts, no task or mistake names
+#     (for the overseer, who must not learn what the held-out tasks probe)
 set -uo pipefail
 LAB="$(cd "$(dirname "$0")/.." && pwd)"
 bad=0
+if [ "${1:-}" = "--summary" ]; then
+  shift
+  out="$("$0" "$@")"; rc=$?
+  echo "$out" | awk '$1=="ok"{o++} $1=="BAD"{b++} $1=="skip"{s++} END {printf "%d ok, %d BAD, %d skipped\n", o, b, s}'
+  exit $rc
+fi
 
 expect() {
   local task="$1" label="$2" dir="$3" want="$4" out got mark

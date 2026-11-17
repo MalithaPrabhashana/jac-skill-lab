@@ -98,7 +98,7 @@ def main(arg, full):
             line = f"{n:3}. SKILL {inp.get('skill')}"
         else:
             line = f"{n:3}. {name} {one_line(json.dumps(inp), 100)}"
-        if re.search(r"requested permissions|was blocked|Permission to use|haven't granted", res):
+        if re.search(r"requested permissions|was blocked|Permission to use|haven't granted|requires approval", res):
             line += "  -> DENIED"
         print(line)
 

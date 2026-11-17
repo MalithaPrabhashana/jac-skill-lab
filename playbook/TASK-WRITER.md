@@ -34,7 +34,11 @@ You are given: the area, its `AREA.md`, how many tasks per level, and the area f
 
 Run `lab/validate_task.sh areas/<area>/heldout/*` until every line is `ok`.
 
+Anything else you learn while writing (a jac problem, a grader trap) goes in
+`experiments/<exp>/heldout-writer-notes.md`. The overseer reads it only after the final batch.
+
 ## Report back
 
-Only: task folder names, their levels, the sub-topics each covers (one line each), and the validator
-output. No prompt text, no code.
+Only counts: how many tasks per level, and the line from
+`bash lab/validate_task.sh --summary areas/<area>/heldout/*` (it must show 0 BAD). No task names,
+mistake names, prompt text, code or traps: any of these tells the overseer what the exam probes.

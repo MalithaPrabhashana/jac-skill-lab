@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Wait for a batch started by start_plan.sh, at most <max_seconds> (default 540, under a 10 minute
-# tool-call limit). Prints progress and spend. Exit 0 = finished, 3 = still running (call again).
+# Wait for a batch started by start_plan.sh, at most <max_seconds> (default 170: agent tools may move a
+# command to the background after about 3 minutes). Prints progress and spend. Exit 0 = finished, 3 = still running (call again).
 # Usage: lab/wait_plan.sh <experiment> <plan_name> [max_seconds]
 set -uo pipefail
 LAB="$(cd "$(dirname "$0")/.." && pwd)"
-EXP="$1"; PLAN_NAME="$2"; MAX="${3:-540}"
+EXP="$1"; PLAN_NAME="$2"; MAX="${3:-170}"
 L="$LAB/experiments/$EXP/logs"; PID="$(cat "$L/$PLAN_NAME.pid" 2>/dev/null)"
 [ -n "$PID" ] || { echo "not started: no $L/$PLAN_NAME.pid"; exit 2; }
 want="$(sed -nE '1s/.*: ([0-9]+) runs.*/\1/p' "$L/$PLAN_NAME.log")"

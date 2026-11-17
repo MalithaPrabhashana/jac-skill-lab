@@ -31,13 +31,18 @@ and an experiment name `<date>-<area>`. If any is missing, pick a sensible one a
    before you use it: write the snippet to a scratch folder under `/tmp/jac-skill-lab/scratch/`,
    then `jac check` and `jac run` it. A rule that is wrong costs more than a missing rule.
 6. **Write the selection rule before the version runs.** Default: lowest mean turns on tuning tasks
-   among versions where every run passes; if two are within 10%, the shorter skill wins.
+   among versions where every run passes; if another passing version is within 10% of that lowest value
+   (`(its turns - lowest) / lowest <= 0.10`), the one with fewer words wins.
 7. **Long batches run in the background.** Start with `BUDGET_USD=<b> lab/start_plan.sh <exp> <plan>`,
    then call `lab/wait_plan.sh <exp> <plan>` until it exits 0 (exit 3 means still running; call it
-   again). Never put a whole batch in one foreground command.
+   again; its default wait is under 3 minutes, so the call is never moved to the background).
+   Never put a whole batch in one foreground command.
 8. **Stop and ask** (write `BLOCKED: <why>` at the end of the notebook and end your turn) when: a
    reference solution cannot be made to pass on the pinned jac; a quarter of a batch times out; the
    budget is gone before the final batch; or a result makes no sense after reading the runs.
+
+9. **If the Write tool refuses a file** (some agent setups block report-like files), write it with a
+   bash heredoc. The files this playbook asks for are required.
 
 ## Complexity levels
 
@@ -88,8 +93,8 @@ Give every task a level in its folder name: `<area>-L2-03-<topic>`.
    | Noise | a one-off slip that cost under 3 turns | ignore |
 
    Write each row with: the exact wrong code, the fix, the error code if any, how many runs hit it
-   per arm, and the turns it cost. A stumble seen in 2 or more runs, or one that cost 5 or more
-   turns once, is a rule candidate.
+   per arm, and the turns it cost. A stumble is a rule candidate if it was seen in 2 or more runs,
+   cost 5 or more turns once, or made any run fail.
 
 ## Phase 2: tuning tasks (the practice exam)
 
@@ -111,10 +116,12 @@ Write 3 or 4 tuning tasks covering all three levels, in `areas/<area>/tuning/`. 
 
 ## Phase 3: held-out tasks (the final exam, written by someone else)
 
-Start a separate agent with the Agent tool and give it `playbook/TASK-WRITER.md` plus: the area,
-`AREA.md`, the level split (same number of tasks per level as tuning) and the area folder path.
-Do this while Phase 2 or the baseline runs, so it costs no time. It reports back task names,
-levels and the validator output only. Do not read its tasks. Check its validator output is all `ok`.
+Start a separate agent with the Agent tool as soon as `AREA.md` exists (during explore is fine; it
+costs no time). Tell it only: read `playbook/TASK-WRITER.md`, the area, the path of `AREA.md`, the level
+split (same number of tasks per level as tuning) and the area folder. It reports back counts only.
+Do not read its tasks or its notes file. Check its tasks with
+`bash lab/validate_task.sh --summary areas/<area>/heldout/*`, which prints counts and no names; it must
+show 0 BAD.
 
 ## Phase 4: baseline
 
@@ -124,6 +131,8 @@ real wrong answer, a jac bug or a grader bug. Grader bug: fix the grader, revali
 `lab/regrade.sh "<reason>" <run dirs>`. Add new stumbles to findings.md.
 
 ## Phase 5: skill versions, round 1
+
+V1 covers every rule candidate in findings.md, from explore **and** baseline.
 
 Write two versions, each in `areas/<area>/skills/v<N>/jac-<area>/SKILL.md`, plus an arm file
 `arms/v<N>-<area>.arm` that lists `areas/<area>/skills/v<N>/jac-<area>`.
@@ -139,7 +148,8 @@ Skill rules for both:
 
 - Frontmatter `name: jac-<area>` and a `description` that says when to load it ("Load before ...").
   Students only load a skill whose description matches the task, so name the situations.
-- 300 to 600 words. Past 600, split by sub-topic into a second skill instead of growing one file.
+- 300 to 600 words, as `lab/tables.py` counts them (Skill words column: the whole file, frontmatter
+  included). Up to 650 is fine. Past that, split by sub-topic into a second skill instead of growing one file.
 - Every code line verified on the pinned jac (ground rule 5). An example program must run as is.
 - No prose history, no "note that", no explanations of why Jac is designed this way.
 
@@ -152,8 +162,9 @@ For each version, list the stumbles that still happened (`tables.py --codes`, th
 on runs above the median turns). Then:
 
 - **V3 = the better of V1/V2 plus one line per remaining stumble** (same threshold as Phase 1).
-- **V4 = one more question.** Default: a diet, V3 minus the rules no run needed (rules for
-  stumbles seen in fewer than 2 runs). It tells you whether the skill can be shorter.
+- **V4 = one more question.** Default: a diet, V3 minus the rules for stumbles seen in fewer than 2
+  runs, counted over every batch so far (explore, baseline, round 1). It tells you whether the skill
+  can be shorter.
 
 Run `v34.plan` the same way. Stop the rounds early if the best version left no stumble seen in 2 or
 more runs; do not run more than 2 rounds in one experiment unless the budget plainly allows it
@@ -169,15 +180,21 @@ changed, which stumbles it answered, and turns per run on tuning.
 the score; do not change any skill after seeing it.
 
 Then read every failed run and every silent fail. You may now open the failing held-out grader to
-judge it. A grader bug: fix, revalidate, regrade, and report both numbers. Report results per level
-as well as overall.
+judge it, and read `experiments/<exp>/heldout-writer-notes.md`. A grader bug: fix, revalidate, regrade,
+and report both numbers. `lab/tables.py` prints a per-level table when task names carry `-L<n>-`;
+report it next to the overall table.
 
 ## Phase 8: report
 
 Write `experiments/<exp>/REPORT.md` from `playbook/report-template.md`, and
 `experiments/<exp>/README.md` listing the files. Tables come from `lab/tables.py`; copy them, do not
 retype numbers. Every claim names the batch and run count behind it. Say what the experiment could
-not show.
+not show, including these sandbox effects, which hold for every experiment so far:
+
+- Students can only run `jac`, so they cannot delete files. Turns spent on stray files are partly a
+  sandbox effect.
+- Today's skills tell students to run `jac guide`, which the sandbox denies (it would make the skill
+  under test not the only guidance). Count the denied calls; they understate today's skills.
 
 ## Budget guide (Sonnet students, jac 0.39.2, 2026-11)
 
