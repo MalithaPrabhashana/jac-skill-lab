@@ -34,6 +34,9 @@ Full write-up: [experiments/2026-11-16-graph-byllm/REPORT.md](experiments/2026-1
 
 More in [docs/method.md](docs/method.md).
 
+To run the loop for a new area, an overseer agent follows [playbook/OVERSEER.md](playbook/OVERSEER.md):
+"Read playbook/OVERSEER.md and follow it for area <X>, budget $<N>, experiment <date>-<X>."
+
 ## Layout
 
 ```
@@ -41,16 +44,22 @@ lab/                     the harness (area-agnostic)
   config.sh              pinned jac version, model, timeouts, parallelism
   get_jac.sh             downloads + sha256-checks the pinned jac release into bin/
   run_plan.sh            runs one batch of an experiment from its plan file
+  start_plan.sh          starts a batch in the background (for agents)
+  wait_plan.sh           waits up to 9 minutes on a background batch; call again until done
+  spend.sh               student spend per batch; run_one.sh refuses runs past BUDGET_USD
   run_one.sh             one student run: sandbox, skills, claude -p, grade, keep evidence
   student.sh             the one definition of how a student is started (flags, sandbox)
   grade.sh               jac check -> jac run -> hidden jac test, one JSON line
+                         (areas with a check_whole_program file check every .jac file)
   validate_task.sh       a task's reference must pass, starter + wrong/* must fail
   regrade.sh             re-grade kept runs after a grader fix (keeps the old grade)
   tables.py              area x arm tables, failing runs, jac codes (--codes)
+  timeline.py            one run as numbered steps with the errors it hit, for reading runs
   stumbles.py            per-run counts of errors, crashes, guide attempts, edits
   canary.sh              isolation check: what a student can see and reach
   new_area.sh            scaffolds a new area
   templates/             task + explore templates
+playbook/                the overseer procedure, the held-out task writer brief, a report template
 arms/<arm>.arm           which skill folders a student gets, one path per line
 baselines/jac-0.39.2/    today's skills, exported from jac 0.39.2 (`jac guide --export`)
 areas/<area>/

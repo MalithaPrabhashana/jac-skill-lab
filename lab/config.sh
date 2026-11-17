@@ -25,3 +25,4 @@ MODEL="${MODEL:-sonnet}"                    # Claude Code alias; the resolved id
 AGENT_TIMEOUT="${AGENT_TIMEOUT:-900}"       # seconds per student run; a timeout is a fail
 GRADE_TIMEOUT="${GRADE_TIMEOUT:-120}"       # seconds per grading step; catches walkers that never stop
 PARALLEL="${PARALLEL:-3}"                   # student runs at once; drop to 2 on rate limits
+BUDGET_USD="${BUDGET_USD:-}"                # optional cap on student spend per experiment; run_one.sh refuses past it

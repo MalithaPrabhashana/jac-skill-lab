@@ -1,5 +1,8 @@
 # Method
 
+The step-by-step procedure for an overseer is [playbook/OVERSEER.md](../playbook/OVERSEER.md). This file
+explains the parts it uses.
+
 ## Roles
 
 | Role | Who | Does |
@@ -64,3 +67,5 @@ versions that pass everything.
 - Graders written by an agent had bugs: one depended on byLLM's retry count, one matched text inside
   `str(dict)` where apostrophes get escaped. Fix with `lab/regrade.sh`, which keeps the old grade.
 - Students without skills unpack sample projects with `jac create --awesome` and read them.
+- `jac check main.jac` reads imported modules as interfaces only and does not report errors inside them
+  (jac 0.39.2). Multi-file areas need a `check_whole_program` file so `lab/grade.sh` runs `jac check .`.

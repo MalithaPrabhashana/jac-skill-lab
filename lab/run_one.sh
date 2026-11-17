@@ -15,6 +15,16 @@ ARM_FILE="$LAB/arms/$ARM_NAME.arm"
 # areas/<area>/<kind>/<task>
 AREA="$(echo "$TASK_PATH" | cut -d/ -f2)"; KIND="$(echo "$TASK_PATH" | cut -d/ -f3)"; TASK_NAME="$(basename "$TASK_PATH")"
 
+# Budget guard: everything already spent in this experiment counts, discarded runs included.
+if [ -n "$BUDGET_USD" ]; then
+  spent="$("$LAB/lab/spend.sh" "$EXP" --total)"
+  if awk -v s="$spent" -v b="$BUDGET_USD" 'BEGIN {exit !(s >= b)}'; then
+    jq -nc --arg t "$TASK_NAME" --arg a "$ARM_NAME" --argjson r "$RUN_N" --argjson s "$spent" \
+      '{skipped:"budget", task:$t, arm:$a, run:$r, spent:$s}'
+    exit 4
+  fi
+fi
+
 RUN_NAME="${TASK_NAME}__${ARM_NAME}__r${RUN_N}"
 RUN_DIR="$RUNS_ROOT/$EXP/$BATCH/$RUN_NAME"
 WORK="$RUN_DIR/work"
