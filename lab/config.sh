@@ -26,3 +26,10 @@ AGENT_TIMEOUT="${AGENT_TIMEOUT:-900}"       # seconds per student run; a timeout
 GRADE_TIMEOUT="${GRADE_TIMEOUT:-120}"       # seconds per grading step; catches walkers that never stop
 PARALLEL="${PARALLEL:-3}"                   # student runs at once; drop to 2 on rate limits
 BUDGET_USD="${BUDGET_USD:-}"                # optional cap on student spend per experiment; run_one.sh refuses past it
+
+# Where student shell commands run. host: only `jac` is allowed (2026-11-16 and 11-17 experiments).
+# container: every Bash command runs in a no-network Linux container (lab/container/), so students
+# can use mkdir, rm, grep and background servers; Read/Edit/Write stay limited to the run folder.
+SANDBOX="${SANDBOX:-container}"
+CONTAINER_IMAGE="${CONTAINER_IMAGE:-jac-skill-lab-student:$JAC_VERSION}"
+CONTAINER_MEMORY="${CONTAINER_MEMORY:-2g}"

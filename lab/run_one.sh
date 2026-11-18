@@ -34,11 +34,12 @@ mkdir -p "$WORK"
 install_arm "$ARM_FILE" "$WORK"
 
 cd "$WORK"
-prepare_student_env
+prepare_student_env || { echo "could not start the student sandbox ($SANDBOX)" >&2; exit 5; }
 T="$RUN_DIR/transcript.jsonl"
 start=$(date +%s)
 student_claude "$(cat "$TASK/prompt.md")" "$T" "$RUN_DIR/stderr.log"
 agent_rc=$?
+finish_student_env
 duration=$(( $(date +%s) - start ))
 
 grade="$("$LAB/lab/grade.sh" "$WORK" "$TASK")"
@@ -60,7 +61,7 @@ jq -nc \
   --argjson stumbles "$stumbles" --argjson tool_calls "${tool_calls:-0}" \
   --argjson agent_rc "$agent_rc" --argjson duration "$duration" \
   --arg jac "$("$JAC_BIN" --version 2>/dev/null | tail -1)" \
-  --arg cc "$(claude --version 2>/dev/null)" \
+  --arg cc "$(claude --version 2>/dev/null)" --arg sandbox "$SANDBOX" \
   '{experiment:$exp, batch:$batch, area:$area, kind:$kind, task:$task, task_path:$task_path, arm:$arm, run:$run}
    + $grade + {
      agent_timed_out: ($agent_rc==124), agent_rc:$agent_rc, duration_s:$duration,
@@ -70,7 +71,7 @@ jq -nc \
      cache_write_tokens: $final.usage.cache_creation_input_tokens,
      skills_visible:$skills_visible, skills_loaded:$skills_loaded,
      used_jac_guide: (($stumbles.guide_attempts // 0) > 0),
-     stumbles:$stumbles, model: $init.model, jac:$jac, claude_code:$cc}' > "$RUN_DIR/result.json"
+     stumbles:$stumbles, model: $init.model, jac:$jac, claude_code:$cc, sandbox:$sandbox}' > "$RUN_DIR/result.json"
 
 # /tmp gets cleared; keep the evidence in the repo. Transcripts are gzipped to keep git small.
 KEEP="$LAB/experiments/$EXP/results/$BATCH/$RUN_NAME"
