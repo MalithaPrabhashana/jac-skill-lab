@@ -31,7 +31,9 @@ Held-out tasks at three sizes, turns per task (4 runs per cell; no skill 2 runs)
 | L3, 10 files | 54.0 | 48.2 | **28.8** |
 
 Every run passed every hidden test. The gain narrows as programs grow, partly because the sandbox
-denies `mkdir` and `rm`. Write-ups: [OPERATOR.md](experiments/2026-11-17-multifile/OPERATOR.md)
+denies `mkdir` and `rm`. Rerun in the container sandbox (file commands allowed; 2 runs per cell),
+the gap is smaller: none 49.8, today 30.7, new 24.3, so about 1.3x rather than 1.8x
+([2026-11-19-container-check](experiments/2026-11-19-container-check/README.md)). Write-ups: [OPERATOR.md](experiments/2026-11-17-multifile/OPERATOR.md)
 (start here), [REPORT.md](experiments/2026-11-17-multifile/REPORT.md).
 
 ## The loop
