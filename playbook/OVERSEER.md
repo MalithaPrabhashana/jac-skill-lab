@@ -27,9 +27,11 @@ and an experiment name `<date>-<area>`. If any is missing, pick a sensible one a
 4. **The student setup is fixed.** Do not edit `lab/student.sh`, `MODEL`, `AGENT_TIMEOUT` or
    `PARALLEL` during an experiment. If a harness bug forces a change, log it, move affected runs to
    `results/_discarded/<reason>/`, and rerun them.
-5. **Every rule you put in a skill is verified on the pinned jac** (`bin/jac-<JAC_VERSION>-<platform>`)
-   before you use it: write the snippet to a scratch folder under `/tmp/jac-skill-lab/scratch/`,
-   then `jac check` and `jac run` it. A rule that is wrong costs more than a missing rule.
+5. **Every rule you put in a skill is verified on the pinned jac** before you use it, in the same
+   sandbox the students use: write the snippet to a scratch folder under `/tmp/jac-skill-lab/scratch/`,
+   then `lab/jacbox.sh <folder> jac check .` and `lab/jacbox.sh <folder> jac run main.jac`
+   (`jacbox.sh` runs the command in the student image; with `SANDBOX=host`, use
+   `bin/jac-<JAC_VERSION>-<platform>` directly). A rule that is wrong costs more than a missing rule.
 6. **Write the selection rule before the version runs.** Default: lowest mean turns on tuning tasks
    among versions where every run passes; if another passing version is within 10% of that lowest value
    (`(its turns - lowest) / lowest <= 0.10`), the one with fewer words wins.
@@ -57,6 +59,29 @@ for the area in `areas/<area>/AREA.md`. Default meaning:
 
 Give every task a level in its folder name: `<area>-L2-03-<topic>`.
 
+## Web-app areas (client, server, full stack)
+
+Students run in the container sandbox (`SANDBOX=container`, the default), which has a web-app
+project's npm packages, embedded Postgres and a headless browser pre-installed, with no network.
+
+- **Starter.** Every web-app task and explore job has `starter/jac.toml` with `kind = "web-app"`
+  (copy `/opt/jsl/webapp-skel/jac.toml` from the image: `lab/jacbox.sh <dir> cp /opt/jsl/webapp-skel/jac.toml .`,
+  then set `name`). The harness copies the installed packages in. Prompts say the project is set up
+  and that no new npm packages can be installed.
+- **Grading** (`lab/grade.sh`): `jac check`, then `jac build` instead of `jac run` (it bundles the
+  client), then `grader/ui_checks.sh` against the served app if present, then
+  `grader/grader_tests.jac`. Server logic is best tested in `grader_tests.jac` by spawning the
+  walkers or calling the functions the contract names; UI behaviour in `ui_checks.sh` with the
+  helpers in `lab/ui_lib.sh` (read its header). UI checks rely only on what the prompt's contract
+  fixes: placeholders, button text, visible text, routes.
+- **Reference solutions** are built and checked with `lab/jacbox.sh`; `lab/validate_task.sh`
+  grades in the container on its own.
+- **Run time.** Write `areas/<area>/agent_timeout` (seconds; 1500 is a good start): web-app
+  students start servers and look at pages, and take longer than 900 s.
+- **Several skills.** If the stumbles split cleanly by part (for example server and client), write
+  one skill per part, each within the size limit, and list both folders in every version's arm file.
+  Decide this from the explore findings, not in advance, and write the reason in the notebook.
+
 ## Phase 0: set up (no runs)
 
 1. `lab/new_area.sh <area>`. If grading must look at more than `main.jac` (any multi-file area),
@@ -64,8 +89,9 @@ Give every task a level in its folder name: `<area>-L2-03-<topic>`.
 2. Write `areas/<area>/AREA.md`: what the area covers, as a list of sub-topics, and what each level
    means for it. This list is your coverage map; every later task names the sub-topics it touches.
 3. Pick today's skills. List `baselines/jac-<JAC_VERSION>/skills/*/SKILL.md` descriptions
-   (`head -5`), choose the ones an agent would load for this area (at most 4; always
-   `jac-essentials`), write `arms/today-<area>.arm`, and note why in the notebook.
+   (`head -5`), choose the ones an agent would load for this area (at most 4, or 8 for an area that
+   spans client and server; always `jac-essentials`), write `arms/today-<area>.arm`, and note why
+   in the notebook.
 4. `mkdir -p experiments/<exp>/plans` and write `experiments/<exp>/plan.md`: the questions, the
    levels, the selection rule, and a run budget table (use the costs from the last experiment's
    `lab/spend.sh` output; a no-skill run costs 2 to 4 times a skilled one).
@@ -176,7 +202,9 @@ changed, which stumbles it answered, and turns per run on tuning.
 
 ## Phase 7: final exam
 
-`final.plan`: held-out tasks with `none 2`, `today-<area> 2`, `new-<area> 2`. Run it. This result is
+`final.plan`: held-out tasks with `none 2`, `today-<area> 4`, `new-<area> 4`. Run it. Four runs
+per cell for the two arms you compare: with two, the 2026-11-17 headline was 2.5x and fell to 1.8x
+once more runs came in. This result is
 the score; do not change any skill after seeing it.
 
 Then read every failed run and every silent fail. You may now open the failing held-out grader to
@@ -189,12 +217,13 @@ report it next to the overall table.
 Write `experiments/<exp>/REPORT.md` from `playbook/report-template.md`, and
 `experiments/<exp>/README.md` listing the files. Tables come from `lab/tables.py`; copy them, do not
 retype numbers. Every claim names the batch and run count behind it. Say what the experiment could
-not show, including these sandbox effects, which hold for every experiment so far:
+not show, including the sandbox effects (`result.json` records `sandbox` per run):
 
-- Students can only run `jac`, so they cannot delete files. Turns spent on stray files are partly a
-  sandbox effect.
-- Today's skills tell students to run `jac guide`, which the sandbox denies (it would make the skill
-  under test not the only guidance). Count the denied calls; they understate today's skills.
+- Container sandbox: no network, and jac's bundled docs (`jac guide`, `jac mcp`, the docs files)
+  are removed. Today's skills tell students to run `jac guide`; count those calls, they understate
+  today's skills.
+- Host sandbox (experiments up to 2026-11-17): students could only run `jac`, so `mkdir`, `rm` and
+  other file commands were denied; turns spent on that are a sandbox effect.
 
 ## Budget guide (Sonnet students, jac 0.39.2, 2026-11)
 
@@ -206,7 +235,8 @@ not show, including these sandbox effects, which hold for every experiment so fa
 | round 2, same | 16 | $3 to $6 |
 | final, 4 tasks x 3 arms x 2 | 24 | $8 to $15 |
 
-Bigger tasks (L3) cost more per run. If money runs short, drop explore runs first, never final runs.
+Bigger tasks (L3) cost more per run, and web-app runs cost about twice a server-only run. If money
+runs short, drop explore runs first, never final runs.
 
 ## Checklist before you end
 

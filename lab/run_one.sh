@@ -25,6 +25,9 @@ if [ -n "$BUDGET_USD" ]; then
   fi
 fi
 
+# An area may need longer runs (web apps): areas/<area>/agent_timeout holds seconds.
+[ -f "$LAB/areas/$AREA/agent_timeout" ] && AGENT_TIMEOUT="$(tr -dc 0-9 < "$LAB/areas/$AREA/agent_timeout")"
+
 RUN_NAME="${TASK_NAME}__${ARM_NAME}__r${RUN_N}"
 RUN_DIR="$RUNS_ROOT/$EXP/$BATCH/$RUN_NAME"
 WORK="$RUN_DIR/work"

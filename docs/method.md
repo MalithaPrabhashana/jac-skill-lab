@@ -11,8 +11,11 @@ explains the parts it uses.
 | Student | headless `claude -p --model sonnet`, fresh every run | writes `main.jac` from a prompt, with one arm's skills |
 | Grader | `lab/grade.sh` | `jac check`, then `jac run`, then hidden `jac test` |
 
-A student runs in an empty folder under `/tmp/jac-skill-lab/runs`. Its only shell command is `jac`
-(not `jac guide`). It can read and write only inside its folder. `lab/canary.sh` proves this.
+A student runs in an empty folder under `/tmp/jac-skill-lab/runs`. It can read and write only inside
+that folder. Its shell commands run in a no-network Linux container (`SANDBOX=container`, the default
+since 2026-11-19; `lab/container/`), where normal file commands work and jac's bundled docs are removed.
+In the older host sandbox (`SANDBOX=host`) its only shell command was `jac` (not `jac guide`).
+`lab/canary.sh` proves the isolation for either mode.
 
 ## Kinds of tasks
 
