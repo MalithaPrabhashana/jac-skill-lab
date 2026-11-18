@@ -1,0 +1,112 @@
+"""Types the dashboard's server sends to its client."""
+
+obj RunRow {
+    has exp: str = "",
+        batch: str = "",
+        name: str = "",
+        task: str = "",
+        arm: str = "",
+        run: int = 0,
+        level: str = "",
+        status: str = "",
+        passed: bool = False,
+        tests_passed: int = 0,
+        tests_total: int = 0,
+        turns: int = 0,
+        cost: float = 0.0,
+        duration: int = 0,
+        skills: list[str] = [],
+        failed: list[str] = [],
+        sandbox: str = "";
+}
+
+obj ArmStat {
+    has arm: str = "",
+        level: str = "",
+        runs: int = 0,
+        passes: int = 0,
+        turns: float = 0.0,
+        cost: float = 0.0,
+        tests_passed: int = 0,
+        tests_total: int = 0;
+}
+
+obj Batch {
+    has name: str = "",
+        planned: int = 0,
+        done: int = 0,
+        live: int = 0,
+        status: str = "",
+        spend: float = 0.0,
+        arms: list[ArmStat] = [],
+        levels: list[ArmStat] = [],
+        plan_text: str = "";
+}
+
+obj Doc {
+    has name: str = "",
+        text: str = "";
+}
+
+obj ExpSummary {
+    has name: str = "",
+        batches: int = 0,
+        planned: int = 0,
+        done: int = 0,
+        live: int = 0,
+        spend: float = 0.0,
+        updated: str = "",
+        summary: str = "";
+}
+
+obj ExpDetail {
+    has name: str = "",
+        spend: float = 0.0,
+        batches: list[Batch] = [],
+        runs: list[RunRow] = [],
+        docs: list[Doc] = [];
+}
+
+obj Step {
+    has n: int = 0,
+        kind: str = "",
+        text: str = "",
+        outcome: str = "",
+        ok: bool = True,
+        denied: bool = False;
+}
+
+obj RunDetail {
+    has row: RunRow = RunRow(),
+        steps: list[Step] = [],
+        files: list[str] = [],
+        prompt: str = "";
+}
+
+obj TaskInfo {
+    has kind: str = "",
+        name: str = "",
+        prompt: str = "",
+        grader: str = "";
+}
+
+obj SkillVersion {
+    has name: str = "",
+        words: int = 0,
+        text: str = "";
+}
+
+obj AreaSummary {
+    has name: str = "",
+        explore: int = 0,
+        tuning: int = 0,
+        heldout: int = 0,
+        versions: list[str] = [];
+}
+
+obj AreaDetail {
+    has name: str = "",
+        docs: list[Doc] = [],
+        tasks: list[TaskInfo] = [],
+        skills: list[SkillVersion] = [];
+}

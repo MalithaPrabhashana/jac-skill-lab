@@ -1,0 +1,58 @@
+"""The dashboard's API: read-only views of the lab, plus one control (stop a batch).
+
+Readers take a `tick` the client bumps when it polls: the client runtime caches reader responses
+for 60 s, keyed by arguments, so a new tick forces fresh data.
+"""
+
+import from models { ExpSummary, ExpDetail, RunDetail, AreaSummary, AreaDetail }
+import from store {
+    list_experiments_data, get_experiment_data, get_run_data, get_run_file_data,
+    list_areas_data, get_area_data, exp_dir, safe_name
+}
+
+def:pub list_experiments(tick: int = 0) -> list[ExpSummary] {
+    return list_experiments_data();
+}
+
+def:pub get_experiment(exp: str, tick: int = 0) -> ExpDetail {
+    return get_experiment_data(exp);
+}
+
+def:pub get_run(exp: str, batch: str, name: str, tick: int = 0) -> RunDetail {
+    return get_run_data(exp, batch, name);
+}
+
+def:pub get_run_file(exp: str, batch: str, name: str, path: str) -> str {
+    return get_run_file_data(exp, batch, name, path);
+}
+
+def:pub list_areas(tick: int = 0) -> list[AreaSummary] {
+    return list_areas_data();
+}
+
+def:pub get_area(area: str, tick: int = 0) -> AreaDetail {
+    return get_area_data(area);
+}
+
+"""Ask a batch to stop: lab/run_one.sh starts no new run while logs/<batch>.stop exists.
+Runs already going finish normally. Delete the file (or call resume_batch) to allow runs again."""
+def:pub stop_batch(exp: str, batch: str) -> str {
+    if not (safe_name(exp) and safe_name(batch)) or not exp_dir(exp).is_dir() {
+        return "unknown experiment or batch";
+    }
+    logs = exp_dir(exp) / "logs";
+    logs.mkdir(parents=True, exist_ok=True);
+    (logs / f"{batch}.stop").write_text("stop requested from the dashboard\n");
+    return f"{exp}/{batch}: no new runs will start; running ones finish";
+}
+
+def:pub resume_batch(exp: str, batch: str) -> str {
+    if not (safe_name(exp) and safe_name(batch)) {
+        return "unknown experiment or batch";
+    }
+    f = exp_dir(exp) / "logs" / f"{batch}.stop";
+    if f.exists() {
+        f.unlink();
+    }
+    return f"{exp}/{batch}: stop file removed (restart the batch to run what is left)";
+}

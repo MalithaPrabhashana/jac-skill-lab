@@ -1,0 +1,62 @@
+"""One student run: the task prompt, every step the agent took, and the project it wrote."""
+
+import from models { RunDetail, Step }
+import from api { get_run, get_run_file }
+import from .parts { StatusPill, Doc }
+
+def:pub RunView(exp: str, batch: str, name: str, tick: int) -> JsxElement {
+    has data: RunDetail = RunDetail(),
+        openFile: str = "",
+        fileText: str = "",
+        loaded: bool = False;
+
+    async can with [exp, batch, name, tick] entry {
+        data = await get_run(exp, batch, name, tick);
+        loaded = True;
+    }
+
+    async def showFile(path: str) -> None {
+        openFile = path;
+        fileText = await get_run_file(exp, batch, name, path);
+    }
+
+    r = data.row;
+
+    <div>
+        <h2>{r.task + " · " + r.arm + " · run " + str(r.run)}</h2>
+        {(<p className="muted">Loading...</p>) if not loaded else None}
+        <div className="facts">
+            <StatusPill status={r.status}/>
+            <span>{(str(r.tests_passed) + "/" + str(r.tests_total) + " hidden tests") if r.tests_total > 0 else ""}</span>
+            <span>{str(r.turns) + " turns"}</span>
+            <span>{("$" + str(r.cost)) if r.cost > 0 else ""}</span>
+            <span>{(str(r.duration) + " s") if r.duration > 0 else ""}</span>
+            <span className="muted">{"sandbox: " + r.sandbox if r.sandbox else ""}</span>
+        </div>
+        {(<p className="small">{"Skills loaded: " + ", ".join(r.skills)}</p>) if len(r.skills) > 0 else None}
+        {(<div className="failed"><strong>Failed tests</strong>{[<p key={f} className="small">{f}</p> for f in r.failed]}</div>) if len(r.failed) > 0 else None}
+        <Doc name="Task prompt" text={data.prompt}/>
+        <div className="split">
+            <div className="steps">
+                <h3>{"Steps (" + str(len([s for s in data.steps if s.n > 0])) + " tool calls)"}</h3>
+                {[
+                    <div key={str(i)} className={"step step-" + s.kind + (" step-bad" if not s.ok else "") + (" step-denied" if s.denied else "")}>
+                        <span className="step-n">{str(s.n) if s.n > 0 else ""}</span>
+                        <span className="step-text">{s.text}</span>
+                        {(<span className="step-out">{s.outcome}</span>) if s.outcome else None}
+                        {(<span className="pill pill-fail">denied</span>) if s.denied else None}
+                    </div>
+                    for (i, s) in enumerate(data.steps)
+                ]}
+            </div>
+            <div className="files">
+                <h3>Project files</h3>
+                {[
+                    <div key={f} className={"file clickable" + (" active" if f == openFile else "")} onClick={lambda { showFile(f); }}>{f}</div>
+                    for f in data.files
+                ]}
+                {(<pre className="code">{fileText}</pre>) if openFile else None}
+            </div>
+        </div>
+    </div>
+}

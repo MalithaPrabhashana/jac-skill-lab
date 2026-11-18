@@ -1,0 +1,51 @@
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #1d2433; --muted: #5d6677; --line: #dfe3ea;
+  --accent: #0f7d72; --live: #e3a008; --bad: #b42318; --good: #1e7b34;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, sans-serif; }
+.shell header { display: flex; gap: 20px; align-items: center; padding: 10px 20px; background: #10201e; color: #e8f1ef; position: sticky; top: 0; z-index: 2; }
+.shell header nav { display: flex; gap: 14px; flex: 1; }
+.shell header .active { color: #6fd3c6; font-weight: 600; }
+.brand { font-weight: 700; letter-spacing: 0.3px; }
+main { padding: 16px 20px 60px; max-width: 1400px; margin: 0 auto; }
+h2 { margin: 6px 0 12px; } h3 { margin: 22px 0 8px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.clickable { cursor: pointer; } .card.clickable:hover { border-color: var(--accent); }
+.muted { color: var(--muted); } .small { font-size: 12.5px; }
+.progress { position: relative; height: 8px; background: #e8ebf0; border-radius: 4px; overflow: hidden; display: flex; margin: 8px 0 4px; }
+.progress-done { background: var(--accent); } .progress-live { background: var(--live); }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; background: #e8ebf0; color: var(--muted); white-space: nowrap; }
+.pill-pass, .pill-done { background: #dcf3e2; color: var(--good); }
+.pill-fail, .pill-stopped { background: #fbe1de; color: var(--bad); }
+.pill-running { background: #fdf0c8; color: #8a5a00; }
+.pill-partial, .pill-not-started, .pill-queued { background: #e8ebf0; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; background: var(--panel); margin: 6px 0; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; color: var(--muted); font-weight: 600; }
+tr.clickable:hover td { background: #f0f7f6; }
+button { font: inherit; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); cursor: pointer; }
+header button { background: #1c3531; color: #e8f1ef; border-color: #3b5b56; }
+.tab.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.actions { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+details.doc { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin: 6px 0; padding: 6px 10px; }
+details summary { cursor: pointer; font-weight: 600; }
+pre { white-space: pre-wrap; word-break: break-word; font: 12.5px/1.45 ui-monospace, Menlo, monospace; margin: 8px 0; }
+pre.code { background: #10201e; color: #dfeee9; padding: 10px; border-radius: 6px; max-height: 70vh; overflow: auto; }
+.facts { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.failed { background: #fbe1de; border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+.split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
+.step { display: grid; grid-template-columns: 34px 1fr; gap: 2px 8px; padding: 4px 6px; border-bottom: 1px solid var(--line); background: var(--panel); font-size: 12.5px; }
+.step-n { color: var(--muted); text-align: right; font-family: ui-monospace, Menlo, monospace; }
+.step-text { font-family: ui-monospace, Menlo, monospace; word-break: break-word; }
+.step-out { grid-column: 2; color: var(--muted); word-break: break-word; }
+.step-bad .step-out { color: var(--bad); }
+.step-say { background: #f3f6fb; } .step-say .step-text { font-family: inherit; color: var(--muted); font-style: italic; }
+.step-Skill .step-text { color: var(--accent); font-weight: 600; }
+.step-denied { background: #fff6e5; }
+.file { padding: 3px 6px; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; border-radius: 4px; }
+.file.active, .file:hover { background: #e3f1ef; }
+.crumb { color: var(--accent); margin: 0; }

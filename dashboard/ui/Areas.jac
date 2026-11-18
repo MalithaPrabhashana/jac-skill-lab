@@ -1,0 +1,68 @@
+"""Areas: their tasks (explore, practice, final exam) and every skill version."""
+
+import from models { AreaSummary, AreaDetail, TaskInfo, SkillVersion }
+import from api { list_areas, get_area }
+import from .parts { Doc }
+
+def:pub AreaList(tick: int, onOpen: any) -> JsxElement {
+    has items: list[AreaSummary] = [];
+
+    async can with [tick] entry {
+        items = await list_areas(tick);
+    }
+
+    <div>
+        <h2>Areas</h2>
+        <div className="cards">
+            {[
+                <div key={a.name} className="card clickable" onClick={lambda { onOpen(a.name); }}>
+                    <strong>{a.name}</strong>
+                    <p className="small">{str(a.explore) + " explore jobs · " + str(a.tuning) + " practice tasks · " + str(a.heldout) + " final-exam tasks"}</p>
+                    <p className="small muted">{"Skill versions: " + ", ".join(a.versions)}</p>
+                </div>
+                for a in items
+            ]}
+        </div>
+    </div>
+}
+
+def:pub AreaView(area: str, tick: int) -> JsxElement {
+    has data: AreaDetail = AreaDetail(),
+        kind: str = "tuning";
+
+    async can with [area, tick] entry {
+        data = await get_area(area, tick);
+    }
+
+    tasks = [t for t in data.tasks if t.kind == kind];
+
+    <div>
+        <h2>{area}</h2>
+        {[<Doc key={d.name} name={d.name} text={d.text}/> for d in data.docs]}
+        <h3>Tasks</h3>
+        <div className="filters">
+            {[
+                <button key={k} className={"tab" + (" active" if kind == k else "")} onClick={lambda { kind = k; }}>
+                    {(k if k != "tuning" else "practice") if k != "heldout" else "final exam"}
+                </button>
+                for k in ["explore", "tuning", "heldout"]
+            ]}
+        </div>
+        {[
+            <details key={t.name} className="doc">
+                <summary>{t.name}</summary>
+                <pre>{t.prompt}</pre>
+                {(<details><summary>Hidden grader</summary><pre className="code">{t.grader}</pre></details>) if t.grader else None}
+            </details>
+            for t in tasks
+        ]}
+        <h3>Skill versions</h3>
+        {[
+            <details key={s.name} className="doc">
+                <summary>{s.name + " · " + str(s.words) + " words"}</summary>
+                <pre>{s.text}</pre>
+            </details>
+            for s in data.skills
+        ]}
+    </div>
+}

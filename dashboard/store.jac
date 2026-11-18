@@ -1,0 +1,519 @@
+"""Reads the lab's files: experiments, plans, results, transcripts, areas. Never writes,
+except a batch's stop file (see stop_batch in api.jac).
+
+JSL_LAB is the lab checkout, JSL_RUNS the live runs folder (/tmp/jac-skill-lab/runs on the host).
+"""
+
+import os;
+import json;
+import gzip;
+import re;
+import time;
+import from pathlib { Path }
+import from models { RunRow, ArmStat, Batch, Doc, ExpSummary, ExpDetail, Step, RunDetail, TaskInfo, SkillVersion, AreaSummary, AreaDetail }
+
+glob LAB: str = os.environ.get("JSL_LAB", "/lab"),
+     RUNS: str = os.environ.get("JSL_RUNS", "/runs"),
+     LIVE_SECONDS: int = 600;
+
+glob ERR_LINE: str = r"(error\[E\d{4}\][^\n]*|Error:[^\n]*|Traceback[^\n]*|FAILED[^\n]*|\w+Error:[^\n]*)",
+     DENIED: str = r"requested permissions|was blocked|Permission to use|haven't granted|requires approval|not available in this environment";
+
+def read_text(p: Path, limit: int = 200000) -> str {
+    try {
+        return p.read_text(errors="replace")[:limit];
+    } except Exception {
+        return "";
+    }
+}
+
+def level_of(task: str) -> str {
+    m = re.search(r"-L(\d)-", task);
+    return f"L{m.group(1)}" if m else "";
+}
+
+def exp_dir(exp: str) -> Path {
+    return Path(LAB) / "experiments" / exp;
+}
+
+def safe_name(s: str) -> bool {
+    return bool(re.fullmatch(r"[A-Za-z0-9_.-]+", s)) and s not in (".", "..");
+}
+
+"""Expand a plan file into run names, the way lab/run_plan.sh does."""
+def plan_runs(exp: str, plan: str) -> list[str] {
+    names: list[str] = [];
+    text = read_text(exp_dir(exp) / "plans" / f"{plan}.plan");
+    for line in text.splitlines() {
+        line = line.strip();
+        if not line or line.startswith("#") {
+            continue;
+        }
+        parts = line.split();
+        if len(parts) < 3 {
+            continue;
+        }
+        pattern = parts[0];
+        arm = parts[1];
+        n = int(parts[2]);
+        for t in sorted(Path(LAB, "areas").glob(pattern)) {
+            if not (t / "prompt.md").exists() or t.name.startswith("_") {
+                continue;
+            }
+            for r in range(1, n + 1) {
+                names.append(f"{t.name}__{arm}__r{r}");
+            }
+        }
+    }
+    return names;
+}
+
+def row_from_result(exp: str, batch: str, name: str, res: dict[str, any]) -> RunRow {
+    turns = res.get("turns") or res.get("tool_calls") or 0;
+    return RunRow(
+        exp=exp, batch=batch, name=name,
+        task=res.get("task", ""), arm=res.get("arm", ""), run=int(res.get("run") or 0),
+        level=level_of(res.get("task", "")),
+        status="pass" if res.get("pass") else "fail",
+        passed=bool(res.get("pass")),
+        tests_passed=int(res.get("tests_passed") or 0), tests_total=int(res.get("tests_total") or 0),
+        turns=int(turns), cost=round(float(res.get("cost_usd") or 0.0), 2), duration=int(res.get("duration_s") or 0),
+        skills=list(res.get("skills_loaded") or []), failed=list(res.get("failed_tests") or []),
+        sandbox=res.get("sandbox", "host")
+    );
+}
+
+def row_from_name(exp: str, batch: str, name: str, status: str) -> RunRow {
+    parts = name.split("__");
+    task = parts[0] if len(parts) > 0 else name;
+    arm = parts[1] if len(parts) > 1 else "";
+    run = int(parts[2][1:]) if len(parts) > 2 and parts[2][1:].isdigit() else 0;
+    return RunRow(exp=exp, batch=batch, name=name, task=task, arm=arm, run=run, level=level_of(task), status=status);
+}
+
+"""A run with a transcript in the live runs folder but no kept result yet."""
+def live_rows(exp: str, batch: str, kept: set[str]) -> list[RunRow] {
+    rows: list[RunRow] = [];
+    d = Path(RUNS) / exp / batch;
+    if not d.is_dir() {
+        return rows;
+    }
+    now = time.time();
+    for run_dir in sorted(d.iterdir()) {
+        t = run_dir / "transcript.jsonl";
+        if run_dir.name in kept or not t.exists() {
+            continue;
+        }
+        if now - t.stat().st_mtime < LIVE_SECONDS {
+            row = row_from_name(exp, batch, run_dir.name, "running");
+            row.turns = count_tool_calls(t);
+            row.duration = int(now - run_dir.stat().st_mtime);
+            rows.append(row);
+        }
+    }
+    return rows;
+}
+
+def count_tool_calls(t: Path) -> int {
+    n = 0;
+    for line in read_text(t, 5000000).splitlines() {
+        if '"tool_use"' in line and '"type":"assistant"' in line {
+            n += line.count('"type":"tool_use"');
+        }
+    }
+    return n;
+}
+
+def batch_rows(exp: str, batch: str) -> list[RunRow] {
+    rows: list[RunRow] = [];
+    kept: set[str] = set();
+    d = exp_dir(exp) / "results" / batch;
+    if d.is_dir() {
+        for run_dir in sorted(d.iterdir()) {
+            rj = run_dir / "result.json";
+            if rj.exists() {
+                try {
+                    res = json.loads(rj.read_text());
+                } except Exception {
+                    continue;
+                }
+                rows.append(row_from_result(exp, batch, run_dir.name, res));
+                kept.add(run_dir.name);
+            }
+        }
+    }
+    return rows + live_rows(exp, batch, kept);
+}
+
+def stats(rows: list[RunRow], by_level: bool) -> list[ArmStat] {
+    groups: dict[str, list[RunRow]] = {};
+    for r in rows {
+        if r.status == "running" or r.status == "queued" {
+            continue;
+        }
+        if by_level and not r.level {
+            continue;
+        }
+        key = f"{r.level}|{r.arm}" if by_level else r.arm;
+        groups.setdefault(key, []).append(r);
+    }
+    out: list[ArmStat] = [];
+    for key in sorted(groups.keys()) {
+        g = groups[key];
+        n = len(g);
+        out.append(ArmStat(
+            arm=g[0].arm, level=g[0].level if by_level else "", runs=n,
+            passes=len([r for r in g if r.passed]),
+            turns=round(sum([r.turns for r in g]) / n, 1),
+            cost=round(sum([r.cost for r in g]) / n, 2),
+            tests_passed=sum([r.tests_passed for r in g]),
+            tests_total=sum([r.tests_total for r in g])
+        ));
+    }
+    return out;
+}
+
+def batch_names(exp: str) -> list[str] {
+    names: set[str] = set();
+    for p in (exp_dir(exp) / "plans").glob("*.plan") {
+        names.add(p.stem);
+    }
+    res = exp_dir(exp) / "results";
+    if res.is_dir() {
+        for d in res.iterdir() {
+            if d.is_dir() and not d.name.startswith("_") {
+                names.add(d.name);
+            }
+        }
+    }
+    return sorted(names);
+}
+
+def build_batch(exp: str, name: str) -> tuple[Batch, list[RunRow]] {
+    rows = batch_rows(exp, name);
+    planned = plan_runs(exp, name);
+    seen = set([r.name for r in rows]);
+    queued = [row_from_name(exp, name, n, "queued") for n in planned if n not in seen];
+    done = len([r for r in rows if r.status in ("pass", "fail")]);
+    live = len([r for r in rows if r.status == "running"]);
+    stop_file = exp_dir(exp) / "logs" / f"{name}.stop";
+    if live > 0 {
+        status = "running";
+    } elif stop_file.exists() and queued {
+        status = "stopped";
+    } elif queued and done > 0 {
+        status = "partial";
+    } elif queued {
+        status = "not started";
+    } else {
+        status = "done";
+    }
+    b = Batch(
+        name=name, planned=max(len(planned), done + live), done=done, live=live, status=status,
+        spend=round(sum([r.cost for r in rows]), 2),
+        arms=stats(rows, False), levels=stats(rows, True),
+        plan_text=read_text(exp_dir(exp) / "plans" / f"{name}.plan")
+    );
+    return (b, rows + queued);
+}
+
+def list_experiments_data -> list[ExpSummary] {
+    out: list[ExpSummary] = [];
+    root_dir = Path(LAB) / "experiments";
+    if not root_dir.is_dir() {
+        return out;
+    }
+    for d in sorted(root_dir.iterdir(), reverse=True) {
+        if not d.is_dir() or d.name.startswith("_") {
+            continue;
+        }
+        s = ExpSummary(name=d.name);
+        newest = d.stat().st_mtime;
+        for b in batch_names(d.name) {
+            (batch, rows) = build_batch(d.name, b);
+            s.batches += 1;
+            s.planned += batch.planned;
+            s.done += batch.done;
+            s.live += batch.live;
+            s.spend += batch.spend;
+        }
+        for f in [d / "notebook.md", d / "REPORT.md", d / "README.md"] {
+            if f.exists() {
+                newest = max(newest, f.stat().st_mtime);
+            }
+        }
+        s.spend = round(s.spend, 2);
+        s.updated = time.strftime("%Y-%m-%d %H:%M", time.localtime(newest));
+        readme = read_text(d / "README.md", 2000).splitlines();
+        lines = [l for l in readme if l.strip() and not l.startswith("#")];
+        s.summary = lines[0][:240] if lines else "";
+        out.append(s);
+    }
+    return out;
+}
+
+def get_experiment_data(exp: str) -> ExpDetail {
+    detail = ExpDetail(name=exp);
+    if not safe_name(exp) or not exp_dir(exp).is_dir() {
+        return detail;
+    }
+    for b in batch_names(exp) {
+        (batch, rows) = build_batch(exp, b);
+        detail.batches.append(batch);
+        detail.runs.extend(rows);
+        detail.spend += batch.spend;
+    }
+    detail.spend = round(detail.spend, 2);
+    for f in ["OPERATOR.md", "REPORT.md", "notebook.md", "plan.md", "README.md", "heldout-writer-notes.md"] {
+        p = exp_dir(exp) / f;
+        if p.exists() {
+            detail.docs.append(Doc(name=f, text=read_text(p)));
+        }
+    }
+    return detail;
+}
+
+def one_line(s: str, n: int) -> str {
+    s = " ".join(s.split());
+    return s if len(s) <= n else s[:n - 3] + "...";
+}
+
+def text_of(content: any) -> str {
+    if isinstance(content, str) {
+        return content;
+    }
+    out: list[str] = [];
+    if isinstance(content, list) {
+        for c in content {
+            if isinstance(c, dict) {
+                out.append(str(c.get("text", "")));
+            }
+        }
+    }
+    return "\n".join(out);
+}
+
+"""A JSON field as a string ("" when missing)."""
+def sv(d: dict[str, any], key: str) -> str {
+    v = d.get(key);
+    return "" if v is None else str(v);
+}
+
+"""One numbered step per tool call, like lab/timeline.py."""
+def timeline(lines: list[str]) -> list[Step] {
+    uses: list[dict[str, any]] = [];
+    kinds: list[str] = [];
+    results: dict[str, str] = {};
+    for line in lines {
+        ev: dict[str, any] = {};
+        try {
+            ev = json.loads(line);
+        } except Exception {
+            continue;
+        }
+        if not isinstance(ev, dict) {
+            continue;
+        }
+        m: any = ev.get("message");
+        msg: dict[str, any] = m if isinstance(m, dict) else {};
+        raw: any = msg.get("content");
+        content: list[dict[str, any]] = [];
+        if isinstance(raw, list) {
+            content = [c for c in raw if isinstance(c, dict)];
+        }
+        etype = sv(ev, "type");
+        for c in content {
+            ctype = sv(c, "type");
+            if etype == "assistant" and ctype == "tool_use" {
+                uses.append(c);
+                kinds.append("use");
+            } elif etype == "assistant" and ctype == "text" and sv(c, "text").strip() {
+                uses.append(c);
+                kinds.append("say");
+            } elif etype == "user" and ctype == "tool_result" {
+                results[sv(c, "tool_use_id")] = text_of(c.get("content"));
+            }
+        }
+    }
+    steps: list[Step] = [];
+    n = 0;
+    for i in range(len(uses)) {
+        c = uses[i];
+        if kinds[i] == "say" {
+            steps.append(Step(n=0, kind="say", text=one_line(sv(c, "text"), 400)));
+            continue;
+        }
+        n += 1;
+        name = sv(c, "name");
+        inp: dict[str, any] = c.get("input") or {};
+        res = results.get(sv(c, "id"), "");
+        s = Step(n=n, kind=name);
+        path = sv(inp, "file_path").split("/work/")[-1];
+        if name == "Bash" {
+            cmd = sv(inp, "command");
+            s.text = one_line(cmd, 300);
+            if re.search(r"(^|\s|;|&)jac\s", cmd) {
+                errs: list[str] = [];
+                for e in re.findall(ERR_LINE, res) {
+                    e = str(e).strip();
+                    if e not in errs {
+                        errs.append(e);
+                    }
+                }
+                if errs {
+                    s.ok = False;
+                    s.outcome = " | ".join([one_line(e, 200) for e in errs[:3]]);
+                } elif re.search(r"\d+ failed|FAILED", res) {
+                    s.ok = False;
+                    s.outcome = "tests failed";
+                } else {
+                    s.outcome = "ok";
+                }
+            } else {
+                s.outcome = one_line(res, 160);
+            }
+        } elif name == "Write" {
+            body = sv(inp, "content");
+            s.text = "write " + path + " (" + str(body.count(chr(10)) + 1) + " lines)";
+        } elif name == "Edit" or name == "MultiEdit" {
+            s.text = "edit " + path + ": " + one_line(sv(inp, "old_string"), 60) + " => " + one_line(sv(inp, "new_string"), 60);
+        } elif name == "Read" {
+            s.text = "read " + sv(inp, "file_path");
+        } elif name == "Skill" {
+            s.text = "load skill " + sv(inp, "skill");
+        } else {
+            s.text = one_line(json.dumps(inp), 200);
+        }
+        if re.search(DENIED, res) {
+            s.denied = True;
+        }
+        steps.append(s);
+    }
+    return steps;
+}
+
+def get_run_data(exp: str, batch: str, name: str) -> RunDetail {
+    detail = RunDetail(row=RunRow(exp=exp, batch=batch, name=name));
+    if not (safe_name(exp) and safe_name(batch) and safe_name(name)) {
+        return detail;
+    }
+    kept = exp_dir(exp) / "results" / batch / name;
+    live = Path(RUNS) / exp / batch / name;
+    lines: list[str] = [];
+    files_root = kept / "final";
+    if (kept / "result.json").exists() {
+        try {
+            detail.row = row_from_result(exp, batch, name, json.loads((kept / "result.json").read_text()));
+        } except Exception {
+            detail.row.status = "unreadable";
+        }
+        gz = kept / "transcript.jsonl.gz";
+        if gz.exists() {
+            with gzip.open(gz, "rt", errors="replace") as f {
+                lines = f.read().splitlines();
+            }
+        }
+    } elif (live / "transcript.jsonl").exists() {
+        detail.row = row_from_name(exp, batch, name, "running");
+        lines = read_text(live / "transcript.jsonl", 20000000).splitlines();
+        files_root = live / "work";
+    }
+    detail.steps = timeline(lines);
+    if files_root.is_dir() {
+        for p in sorted(files_root.rglob("*")) {
+            rel = str(p.relative_to(files_root));
+            if p.is_file() and not rel.startswith(".jac") and not rel.startswith(".claude") and "/.jac/" not in rel {
+                detail.files.append(rel);
+            }
+        }
+    }
+    task_path = Path(LAB) / "areas";
+    task = detail.row.task;
+    for prompt in task_path.glob(f"*/*/{task}/prompt.md") {
+        detail.prompt = read_text(prompt);
+        break;
+    }
+    return detail;
+}
+
+def get_run_file_data(exp: str, batch: str, name: str, rel: str) -> str {
+    if not (safe_name(exp) and safe_name(batch) and safe_name(name)) or ".." in rel {
+        return "";
+    }
+    kept = exp_dir(exp) / "results" / batch / name / "final" / rel;
+    if kept.exists() {
+        return read_text(kept);
+    }
+    return read_text(Path(RUNS) / exp / batch / name / "work" / rel);
+}
+
+def list_areas_data -> list[AreaSummary] {
+    out: list[AreaSummary] = [];
+    for d in sorted(Path(LAB, "areas").iterdir()) {
+        if not d.is_dir() {
+            continue;
+        }
+        a = AreaSummary(name=d.name);
+        for kind in ["explore", "tuning", "heldout"] {
+            k = d / kind;
+            count = len([t for t in k.iterdir() if t.is_dir() and not t.name.startswith("_")]) if k.is_dir() else 0;
+            if kind == "explore" {
+                a.explore = count;
+            } elif kind == "tuning" {
+                a.tuning = count;
+            } else {
+                a.heldout = count;
+            }
+        }
+        sk = d / "skills";
+        if sk.is_dir() {
+            a.versions = sorted([v.name for v in sk.iterdir() if v.is_dir()]);
+        }
+        out.append(a);
+    }
+    return out;
+}
+
+def get_area_data(area: str) -> AreaDetail {
+    detail = AreaDetail(name=area);
+    d = Path(LAB) / "areas" / area;
+    if not safe_name(area) or not d.is_dir() {
+        return detail;
+    }
+    for f in ["AREA.md", "findings.md", "skills/HISTORY.md"] {
+        if (d / f).exists() {
+            detail.docs.append(Doc(name=f, text=read_text(d / f)));
+        }
+    }
+    for kind in ["explore", "tuning", "heldout"] {
+        k = d / kind;
+        if not k.is_dir() {
+            continue;
+        }
+        for t in sorted(k.iterdir()) {
+            if not t.is_dir() or t.name.startswith("_") {
+                continue;
+            }
+            grader = "";
+            if (t / "grader").is_dir() {
+                for g in sorted((t / "grader").glob("*")) {
+                    grader += f"# {g.name}\n" + read_text(g) + "\n";
+                }
+            }
+            detail.tasks.append(TaskInfo(kind=kind, name=t.name, prompt=read_text(t / "prompt.md"), grader=grader));
+        }
+    }
+    sk = d / "skills";
+    if sk.is_dir() {
+        for v in sorted(sk.iterdir()) {
+            if not v.is_dir() {
+                continue;
+            }
+            for md in sorted(v.glob("*/SKILL.md")) {
+                text = read_text(md);
+                detail.skills.append(SkillVersion(name=f"{v.name}/{md.parent.name}", words=len(text.split()), text=text));
+            }
+        }
+    }
+    return detail;
+}

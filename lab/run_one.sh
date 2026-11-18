@@ -15,6 +15,13 @@ ARM_FILE="$LAB/arms/$ARM_NAME.arm"
 # areas/<area>/<kind>/<task>
 AREA="$(echo "$TASK_PATH" | cut -d/ -f2)"; KIND="$(echo "$TASK_PATH" | cut -d/ -f3)"; TASK_NAME="$(basename "$TASK_PATH")"
 
+# Stop requested (dashboard's Stop button, or: touch experiments/<exp>/logs/<batch>.stop):
+# start no new run; runs already going finish.
+if [ -f "$LAB/experiments/$EXP/logs/$BATCH.stop" ]; then
+  jq -nc --arg t "$TASK_NAME" --arg a "$ARM_NAME" --argjson r "$RUN_N" '{skipped:"stopped", task:$t, arm:$a, run:$r}'
+  exit 6
+fi
+
 # Budget guard: everything already spent in this experiment counts, discarded runs included.
 if [ -n "$BUDGET_USD" ]; then
   spent="$("$LAB/lab/spend.sh" "$EXP" --total)"
