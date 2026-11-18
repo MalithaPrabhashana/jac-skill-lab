@@ -419,6 +419,9 @@ def get_run_data(exp: str, batch: str, name: str) -> RunDetail {
         files_root = live / "work";
     }
     detail.steps = timeline(lines);
+    if detail.row.status == "running" {
+        detail.row.turns = len([s for s in detail.steps if s.n > 0]);
+    }
     if files_root.is_dir() {
         for p in sorted(files_root.rglob("*")) {
             rel = str(p.relative_to(files_root));
