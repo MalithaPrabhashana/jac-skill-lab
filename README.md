@@ -7,7 +7,7 @@ turns those mistakes into skill rules, and hidden tests show whether each new sk
 The goal is a mostly automatic loop that keeps Jac's skills good for every part of the Jaseci stack,
 rerun on each jac release.
 
-## Latest result (experiment 2026-11-16, jac 0.39.2, Sonnet students)
+## Graph and byLLM (experiment 2026-11-16, jac 0.39.2, Sonnet students)
 
 Held-out tasks (never used while writing the skills), turns per task, fewer is better:
 
@@ -19,6 +19,20 @@ Held-out tasks (never used while writing the skills), turns per task, fewer is b
 
 Today's and the new skills both passed every hidden test; no skill failed 3 of 16 runs.
 Full write-up: [experiments/2026-11-16-graph-byllm/REPORT.md](experiments/2026-11-16-graph-byllm/REPORT.md).
+
+## Multi-file projects (experiment 2026-11-17, run by an agent following the playbook)
+
+Held-out tasks at three sizes, turns per task (4 runs per cell; no skill 2 runs):
+
+| Level | No skill | Today's skills (3,958 words) | New skill (602 words) |
+|---|---|---|---|
+| L1, 2 files | 18.5 | 18.2 | **7.2** |
+| L2, 5 files | 60.5 | 58.2 | **31.8** |
+| L3, 10 files | 54.0 | 48.2 | **28.8** |
+
+Every run passed every hidden test. The gain narrows as programs grow, partly because the sandbox
+denies `mkdir` and `rm`. Write-ups: [OPERATOR.md](experiments/2026-11-17-multifile/OPERATOR.md)
+(start here), [REPORT.md](experiments/2026-11-17-multifile/REPORT.md).
 
 ## The loop
 
@@ -34,6 +48,9 @@ Full write-up: [experiments/2026-11-16-graph-byllm/REPORT.md](experiments/2026-1
 
 More in [docs/method.md](docs/method.md).
 
+To run the loop for a new area, an overseer agent follows [playbook/OVERSEER.md](playbook/OVERSEER.md):
+"Read playbook/OVERSEER.md and follow it for area <X>, budget $<N>, experiment <date>-<X>."
+
 ## Layout
 
 ```
@@ -41,16 +58,22 @@ lab/                     the harness (area-agnostic)
   config.sh              pinned jac version, model, timeouts, parallelism
   get_jac.sh             downloads + sha256-checks the pinned jac release into bin/
   run_plan.sh            runs one batch of an experiment from its plan file
+  start_plan.sh          starts a batch in the background (for agents)
+  wait_plan.sh           waits up to 9 minutes on a background batch; call again until done
+  spend.sh               student spend per batch; run_one.sh refuses runs past BUDGET_USD
   run_one.sh             one student run: sandbox, skills, claude -p, grade, keep evidence
   student.sh             the one definition of how a student is started (flags, sandbox)
   grade.sh               jac check -> jac run -> hidden jac test, one JSON line
+                         (areas with a check_whole_program file check every .jac file)
   validate_task.sh       a task's reference must pass, starter + wrong/* must fail
   regrade.sh             re-grade kept runs after a grader fix (keeps the old grade)
   tables.py              area x arm tables, failing runs, jac codes (--codes)
+  timeline.py            one run as numbered steps with the errors it hit, for reading runs
   stumbles.py            per-run counts of errors, crashes, guide attempts, edits
   canary.sh              isolation check: what a student can see and reach
   new_area.sh            scaffolds a new area
   templates/             task + explore templates
+playbook/                the overseer procedure, the held-out task writer brief, a report template
 arms/<arm>.arm           which skill folders a student gets, one path per line
 baselines/jac-0.39.2/    today's skills, exported from jac 0.39.2 (`jac guide --export`)
 areas/<area>/

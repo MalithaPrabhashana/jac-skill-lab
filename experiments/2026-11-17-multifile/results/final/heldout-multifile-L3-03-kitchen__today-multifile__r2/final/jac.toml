@@ -1,0 +1,11 @@
+[project]
+name = "kitchen"
+version = "0.1.0"
+description = "Restaurant kitchen order system"
+entry-point = "main"
+kind = "cli"
+jac-version = "==0.39.2"
+
+[dependencies]
+
+[dev-dependencies]

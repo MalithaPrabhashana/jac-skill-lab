@@ -1,0 +1,3 @@
+# Phase 4: baseline on the tuning tasks. 3 tasks x 2 arms x 2 = 12 runs.
+multifile/tuning/*    none              2
+multifile/tuning/*    today-multifile   2

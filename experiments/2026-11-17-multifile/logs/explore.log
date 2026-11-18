@@ -1,0 +1,25 @@
+2026-11-17-multifile/explore: 20 runs, 3 at a time
+{"task":"explore-L1-a-units","arm":"none","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":15,"agent_timed_out":false,"skills_loaded":[]}
+{"task":"explore-L1-c-counter","arm":"none","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":22,"agent_timed_out":false,"skills_loaded":[]}
+{"task":"explore-L1-b-dice","arm":"none","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":29,"agent_timed_out":false,"skills_loaded":[]}
+{"task":"explore-L2-a-library","arm":"none","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":59,"agent_timed_out":false,"skills_loaded":[]}
+{"task":"explore-L2-b-metro","arm":"none","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":39,"agent_timed_out":false,"skills_loaded":[]}
+{"task":"explore-L2-d-textkit","arm":"none","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":27,"agent_timed_out":false,"skills_loaded":[]}
+{"task":"explore-L2-c-shapes","arm":"none","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":86,"agent_timed_out":false,"skills_loaded":[]}
+{"task":"explore-L3-a-bank","arm":"none","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":71,"agent_timed_out":false,"skills_loaded":[]}
+{"task":"explore-L1-a-units","arm":"today-multifile","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":9,"agent_timed_out":false,"skills_loaded":["jac-core-cheatsheet","jac-essentials"]}
+{"task":"explore-L3-b-warehouse","arm":"none","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":43,"agent_timed_out":false,"skills_loaded":[]}
+{"task":"explore-L1-b-dice","arm":"today-multifile","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":10,"agent_timed_out":false,"skills_loaded":["jac-core-cheatsheet","jac-essentials"]}
+{"task":"explore-L1-c-counter","arm":"today-multifile","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":12,"agent_timed_out":false,"skills_loaded":["jac-core-cheatsheet","jac-essentials"]}
+{"task":"explore-L2-a-library","arm":"today-multifile","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":32,"agent_timed_out":false,"skills_loaded":["jac-core-cheatsheet","jac-essentials"]}
+{"task":"explore-L2-b-metro","arm":"today-multifile","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":19,"agent_timed_out":false,"skills_loaded":["jac-essentials"]}
+{"task":"explore-L2-d-textkit","arm":"today-multifile","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":17,"agent_timed_out":false,"skills_loaded":["jac-core-cheatsheet","jac-essentials"]}
+{"task":"explore-L2-c-shapes","arm":"today-multifile","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":28,"agent_timed_out":false,"skills_loaded":["jac-core-cheatsheet","jac-essentials","jac-impl-files"]}
+{"task":"explore-L3-c-pipeline","arm":"none","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":85,"agent_timed_out":false,"skills_loaded":[]}
+{"task":"explore-L3-a-bank","arm":"today-multifile","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":55,"agent_timed_out":false,"skills_loaded":["jac-core-cheatsheet","jac-essentials"]}
+{"task":"explore-L3-b-warehouse","arm":"today-multifile","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":44,"agent_timed_out":false,"skills_loaded":["jac-core-cheatsheet","jac-essentials"]}
+{"task":"explore-L3-c-pipeline","arm":"today-multifile","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":30,"agent_timed_out":false,"skills_loaded":["jac-core-cheatsheet","jac-essentials","jac-impl-files"]}
+| Area | Arm | Runs | Pass | Tests passed | Turns/run | Cost/run | Failed checks/run | Silent fails | Skill words |
+|---|---|---|---|---|---|---|---|---|---|
+| multifile | none | 10 | 10/10 | 0/0 | 47.6 | $0.79 | 2.0 | 0 | 0 |
+| multifile | today-multifile | 10 | 10/10 | 0/0 | 25.6 | $0.44 | 0.8 | 0 | 3,958 |

@@ -12,7 +12,7 @@ lower bound, so the average is printed as "54+" when any run timed out. Never co
 Silent fails: check and run were fine but hidden tests failed. These are the runs to read by hand;
 they are either real wrong answers, a jac bug, or a grader bug.
 """
-import glob, json, os, sys
+import glob, json, os, re, sys
 from collections import defaultdict
 
 LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -86,7 +86,25 @@ def main(args):
         print(f"| {a} | {arm} | {n} | {sum(1 for r in rs if r.get('pass'))}/{n} | {tp}/{tt} "
               f"| {turns_cell(rs)} | {cost_s} | {fc:.1f} | {sum(1 for r in rs if silent(r))} | {skill_words(arm):,} |")
 
-    fails = [r for r in rows if not r.get("pass")]
+    # Per level, when task names carry one (<area>-L2-03-<topic>): turns/run, pass in brackets.
+    levels = defaultdict(list)
+    for r in rows:
+        m = re.search(r"-L(\d)-", r["task"])
+        if m:
+            levels[(f"L{m.group(1)}", r["arm"])].append(r)
+    if levels:
+        arms = sorted({arm for _, arm in levels})
+        print("\nPer level, turns/run (pass):\n")
+        print("| Level | " + " | ".join(arms) + " |")
+        print("|---|" + "---|" * len(arms))
+        for lv in sorted({lv for lv, _ in levels}):
+            cells = []
+            for arm in arms:
+                rs = levels.get((lv, arm), [])
+                cells.append(f"{turns_cell(rs)} ({sum(1 for r in rs if r.get('pass'))}/{len(rs)})" if rs else "")
+            print(f"| {lv} | " + " | ".join(cells) + " |")
+
+    fails =[r for r in rows if not r.get("pass")]
     if fails:
         print("\nFailing runs:")
         for r in sorted(fails, key=lambda r: (r["task"], r["arm"], r["run"])):

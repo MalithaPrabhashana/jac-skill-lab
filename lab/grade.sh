@@ -12,16 +12,19 @@ mkdir -p "$TMP_ROOT/grade"
 WORK="$(mktemp -d "$TMP_ROOT/grade/g.XXXXXX")"
 # Fresh copy without any .jac cache the student left behind; the hidden grader goes in last.
 rsync -a --exclude '.jac' --exclude '.claude' "$SOL/" "$WORK/"
-[ -d "$TASK/grader" ] && cp "$TASK"/grader/* "$WORK/"   # explore jobs have no grader
 cd "$WORK"
 
-check_out="$(timeout "$GRADE_TIMEOUT" "$JAC_BIN" check main.jac 2>&1)"; check_rc=$?
-# Count from the summary line, not the exit code: some problems only warn and exit 0.
-summary="$(echo "$check_out" | grep -E 'main.jac - [0-9]+ errors?, [0-9]+ warnings?' | tail -1)"
-check_errors="$(echo "$summary" | sed -nE 's/.* ([0-9]+) errors?.*/\1/p')"
-check_warnings="$(echo "$summary" | sed -nE 's/.* ([0-9]+) warnings?.*/\1/p')"
-check_errors="${check_errors:-0}"
-check_warnings="${check_warnings:-0}"
+# Areas with a check_whole_program file (multi-file projects) check every .jac file:
+# `jac check main.jac` reads imports as interfaces only and misses errors inside them.
+# The check runs before the hidden grader is copied in, so it sees only the student's files.
+if [ -f "$TASK/../../check_whole_program" ]; then check_target=.; else check_target=main.jac; fi
+check_out="$(timeout "$GRADE_TIMEOUT" "$JAC_BIN" check "$check_target" 2>&1)"; check_rc=$?
+# Count from the summary lines, not the exit code: some problems only warn and exit 0.
+summaries="$(echo "$check_out" | grep -E '\.jac - [0-9]+ errors?, [0-9]+ warnings?')"
+check_errors="$(echo "$summaries" | sed -nE 's/.* ([0-9]+) errors?.*/\1/p' | awk '{s+=$1} END {print s+0}')"
+check_warnings="$(echo "$summaries" | sed -nE 's/.* ([0-9]+) warnings?.*/\1/p' | awk '{s+=$1} END {print s+0}')"
+
+[ -d "$TASK/grader" ] && cp "$TASK"/grader/* "$WORK/"   # explore jobs have no grader
 
 timeout "$GRADE_TIMEOUT" "$JAC_BIN" run main.jac >/dev/null 2>&1; run_rc=$?
 
