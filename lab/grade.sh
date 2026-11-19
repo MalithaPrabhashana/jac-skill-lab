@@ -4,8 +4,9 @@
 # Layers: 1) jac check  2) jac run (must not crash); web apps: jac build, then grader/ui_checks.sh
 # against the served app  3) hidden grader tests (tasks with a grader/ only).
 set -uo pipefail
-SOL="$(cd "$1" && pwd)"
-TASK="$(cd "$2" && pwd)"
+# Real paths: /tmp is a symlink on macOS and only /private/tmp/jac-skill-lab is shared with containers.
+SOL="$(cd "$1" && pwd -P)"
+TASK="$(cd "$2" && pwd -P)"
 source "$(dirname "$0")/config.sh"
 
 # Container sandbox: grade inside the same image the students used (Linux jac, pre-warmed web-app
