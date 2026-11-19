@@ -232,7 +232,8 @@ def list_experiments_data -> list[ExpSummary] {
         for b in batch_names(d.name) {
             (batch, rows) = build_batch(d.name, b);
             s.batches += 1;
-            s.planned += batch.planned;
+            # A stopped batch was cut on purpose: only the runs it finished count.
+            s.planned += (batch.done + batch.live) if batch.status == "stopped" else batch.planned;
             s.done += batch.done;
             s.live += batch.live;
             s.spend += batch.spend;
