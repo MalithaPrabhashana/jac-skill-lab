@@ -1,0 +1,16 @@
+2026-11-19-combined/v2: 3 runs, 3 at a time
+{"task":"combined-L4-01-linkednotes","arm":"new-all-v2","run":3,"pass":true,"tests_passed":34,"tests_total":34,"turns":114,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"combined-L4-01-linkednotes","arm":"new-all-v2","run":2,"pass":false,"tests_passed":31,"tests_total":34,"turns":100,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"combined-L4-01-linkednotes","arm":"new-all-v2","run":1,"pass":true,"tests_passed":34,"tests_total":34,"turns":110,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+| Area | Arm | Runs | Pass | Tests passed | Turns/run | Cost/run | Failed checks/run | Silent fails | Skill words |
+|---|---|---|---|---|---|---|---|---|---|
+| combined | new-all-v2 | 3 | 2/3 | 99/102 | 108.0 | $2.55 | 2.7 | 1 | 2,820 |
+
+Per level, turns/run (pass):
+
+| Level | new-all-v2 |
+|---|---|
+| L4 | 108.0 (2/3) |
+
+Failing runs:
+- combined-L4-01-linkednotes new-all-v2 r2 SILENT: check_ok=True run_ok=True tests 31/34 failed=['the demo models hold the demo answers', 'ui: Get insight shows the demo summary and tags: page does not show "A demo summary."', 'ui: Ask shows the demo answer: page does not show "A demo answer."']

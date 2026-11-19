@@ -53,6 +53,35 @@ request for "user's", which Python escapes as `user\'s`. The grader now unescape
 (`sent_text`), the task revalidates (reference 34/34, starter and five wrong solutions fail) and all
 six runs were regraded; the original grades are kept in `grade_original`. Only r2 changed.
 
+## Rerun with the web-app fix (plan `v2`)
+
+`jac-webapp-auth-pages` v2 (`areas/webapp/skills/v2/`, +78 words) loads the route-param page example
+with `can with [itemId] entry` and says why. Checked in the container before the runs: the example
+builds and moves from item to item; with `can with entry` it stays on the first item. Arm
+`new-all-v2`, 3 runs, $7.65; everything else as in `final`.
+
+| Arm | Pass | Checks passed | Turns/run (each run) | Cost/run |
+|---|---|---|---|---|
+| today-all | 0/3 | 96/102 | 101.0 (82, 95, 126) | $3.36 |
+| new-all | 1/3 | 98/102 | 74.7 (65, 56, 103) | $1.85 |
+| new-all-v2 | 2/3 | 99/102 | 108.0 (110, 100, 114) | $2.55 |
+
+- The fix works: all three runs wrote `can with [note_id] entry` the first time they wrote the note
+  page (tool call 18 to 43), searched nothing for it, and passed both stale-page checks.
+- r2 failed 3 other checks: it copied the byLLM skill's `glob llm = MockLLM(outputs=[]);` and never
+  filled in the demo answers the prompt asks for, so the app shows no demo summary or answer. A spec
+  miss in the byLLM part, unrelated to the change; all six `final` runs got it right.
+- Turns went up, not down. The extra calls are more checking of their own work (34 to 43 `jac
+  browse` calls against 23 to 38, 6 to 15 `jac check` rounds against 2 to 7), not errors from the new
+  rule; no `jac check` error in the v2 runs involves it. With 3 runs per arm and per-run spreads of
+  50 turns, this is not a measured cost of the change; it is not a measured saving either.
+
+## Note on `skills_loaded`
+
+`today-all` r2 lists `jac-scaffold`, which is not in its arm. It is not a leak: today's skills name
+`jac-scaffold` in their "see also" lines, the student called it, and got `Unknown skill:
+jac-scaffold`. `skills_loaded` counts Skill calls, including failed ones.
+
 ## Notes from building the task
 
 - A server module named like a route folder breaks the client build: `notes.jac` next to
