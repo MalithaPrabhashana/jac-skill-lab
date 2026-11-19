@@ -1,0 +1,25 @@
+2026-11-19-webapp/final-extra: 12 runs, 3 at a time
+{"task":"heldout-webapp-L1-01-lunchpoll","arm":"today-webapp","run":2,"pass":true,"tests_passed":11,"tests_total":11,"turns":46,"agent_timed_out":false,"skills_loaded":["jac-cl-components","jac-essentials","jac-fullstack-patterns","jac-sv-endpoints","jac-sv-persistence"]}
+{"task":"heldout-webapp-L1-01-lunchpoll","arm":"today-webapp","run":1,"pass":true,"tests_passed":11,"tests_total":11,"turns":42,"agent_timed_out":false,"skills_loaded":["jac-cl-components","jac-essentials","jac-fullstack-patterns","jac-sv-endpoints","jac-sv-persistence"]}
+{"task":"heldout-webapp-L2-02-pantry","arm":"today-webapp","run":1,"pass":true,"tests_passed":17,"tests_total":17,"turns":82,"agent_timed_out":false,"skills_loaded":["jac-cl-components","jac-cl-routing","jac-essentials","jac-fullstack-patterns","jac-sv-endpoints","jac-sv-persistence"]}
+{"task":"heldout-webapp-L2-02-pantry","arm":"today-webapp","run":2,"pass":true,"tests_passed":17,"tests_total":17,"turns":55,"agent_timed_out":false,"skills_loaded":["jac-cl-components","jac-cl-routing","jac-essentials","jac-fullstack-patterns","jac-node-edge-patterns","jac-sv-endpoints","jac-sv-persistence"]}
+{"task":"heldout-webapp-L1-01-lunchpoll","arm":"new-webapp","run":1,"pass":true,"tests_passed":11,"tests_total":11,"turns":21,"agent_timed_out":false,"skills_loaded":["jac-webapp"]}
+{"task":"heldout-webapp-L3-03-flashcards","arm":"today-webapp","run":1,"pass":true,"tests_passed":21,"tests_total":21,"turns":113,"agent_timed_out":false,"skills_loaded":["jac-cl-auth","jac-cl-components","jac-cl-routing","jac-essentials","jac-fullstack-patterns","jac-sv-auth","jac-sv-endpoints","jac-sv-persistence"]}
+{"task":"heldout-webapp-L1-01-lunchpoll","arm":"new-webapp","run":2,"pass":true,"tests_passed":11,"tests_total":11,"turns":19,"agent_timed_out":false,"skills_loaded":["jac-webapp"]}
+{"task":"heldout-webapp-L2-02-pantry","arm":"new-webapp","run":1,"pass":true,"tests_passed":17,"tests_total":17,"turns":39,"agent_timed_out":false,"skills_loaded":["jac-webapp","jac-webapp-auth-pages"]}
+{"task":"heldout-webapp-L2-02-pantry","arm":"new-webapp","run":2,"pass":true,"tests_passed":17,"tests_total":17,"turns":33,"agent_timed_out":false,"skills_loaded":["jac-webapp","jac-webapp-auth-pages"]}
+{"task":"heldout-webapp-L3-03-flashcards","arm":"new-webapp","run":1,"pass":true,"tests_passed":21,"tests_total":21,"turns":44,"agent_timed_out":false,"skills_loaded":["jac-webapp","jac-webapp-auth-pages"]}
+{"task":"heldout-webapp-L3-03-flashcards","arm":"today-webapp","run":2,"pass":true,"tests_passed":21,"tests_total":21,"turns":151,"agent_timed_out":false,"skills_loaded":["jac-cl-auth","jac-cl-components","jac-cl-routing","jac-essentials","jac-fullstack-patterns","jac-sv-auth","jac-sv-endpoints","jac-sv-persistence"]}
+{"task":"heldout-webapp-L3-03-flashcards","arm":"new-webapp","run":2,"pass":true,"tests_passed":21,"tests_total":21,"turns":42,"agent_timed_out":false,"skills_loaded":["jac-webapp","jac-webapp-auth-pages"]}
+| Area | Arm | Runs | Pass | Tests passed | Turns/run | Cost/run | Failed checks/run | Silent fails | Skill words |
+|---|---|---|---|---|---|---|---|---|---|
+| webapp | new-webapp | 6 | 6/6 | 98/98 | 33.0 | $0.55 | 0.5 | 0 | 1,084 |
+| webapp | today-webapp | 6 | 6/6 | 98/98 | 81.5 | $2.22 | 0.3 | 0 | 11,272 |
+
+Per level, turns/run (pass):
+
+| Level | new-webapp | today-webapp |
+|---|---|---|
+| L1 | 20.0 (2/2) | 44.0 (2/2) |
+| L2 | 36.0 (2/2) | 68.5 (2/2) |
+| L3 | 43.0 (2/2) | 132.0 (2/2) |

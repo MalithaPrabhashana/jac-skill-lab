@@ -36,6 +36,21 @@ the gap is smaller: none 49.8, today 30.7, new 24.3, so about 1.3x rather than 1
 ([2026-11-19-container-check](experiments/2026-11-19-container-check/README.md)). Write-ups: [OPERATOR.md](experiments/2026-11-17-multifile/OPERATOR.md)
 (start here), [REPORT.md](experiments/2026-11-17-multifile/REPORT.md).
 
+## Web apps (experiment 2026-11-19, container sandbox, browser-checked)
+
+Full-stack Jac web apps: server endpoints, graph persistence, login, components, forms, pages.
+Held-out tasks, turns per task, 4 runs per cell; every run passed every hidden test and UI check:
+
+| Level | Today's skills (8 skills, 11,272 words) | New skills (2 skills, 1,084 words) |
+|---|---|---|
+| L1, one page | 42.5 | **21.0** |
+| L2, pages | 76.0 | **44.8** |
+| L3, login + pages | 116.0 | **54.2** |
+| Cost per task | $2.00 | **$0.74** |
+
+What students got wrong split by feature, not by server and client, so the skill is a core web-app
+skill plus one for login and pages. Write-up: [REPORT.md](experiments/2026-11-19-webapp/REPORT.md).
+
 ## The loop
 
 ```
