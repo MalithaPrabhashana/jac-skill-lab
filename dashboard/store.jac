@@ -567,7 +567,7 @@ def get_area_data(area: str) -> AreaDetail {
             detail.docs.append(Doc(name=f, text=read_text(d / f)));
         }
     }
-    for kind in ["explore", "tuning", "heldout"] {
+    for kind in ["explore", "tuning", "heldout", "stress"] {
         k = d / kind;
         if not k.is_dir() {
             continue;

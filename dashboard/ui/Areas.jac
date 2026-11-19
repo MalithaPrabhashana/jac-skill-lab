@@ -54,9 +54,9 @@ def:pub AreaView(area: str, tick: int) -> JsxElement {
         <div className="filters">
             {[
                 <button key={k} className={"tab" + (" active" if kind == k else "")} onClick={lambda { kind = k; }}>
-                    {(k if k != "tuning" else "practice") if k != "heldout" else "final exam"}
+                    {"practice" if k == "tuning" else ("final exam" if k == "heldout" else k)}
                 </button>
-                for k in ["explore", "tuning", "heldout"]
+                for k in ["explore", "tuning", "heldout", "stress"]
             ]}
         </div>
         {[
