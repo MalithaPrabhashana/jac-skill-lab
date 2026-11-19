@@ -40,7 +40,10 @@ obj Batch {
         spend: float = 0.0,
         arms: list[ArmStat] = [],
         levels: list[ArmStat] = [],
-        plan_text: str = "";
+        plan_text: str = "",
+        about: str = "",
+        cut_reason: str = "",
+        can_resume: bool = False;
 }
 
 obj Doc {
@@ -56,7 +59,8 @@ obj ExpSummary {
         live: int = 0,
         spend: float = 0.0,
         updated: str = "",
-        summary: str = "";
+        summary: str = "",
+        final_arms: list[ArmStat] = [];
 }
 
 obj ExpDetail {
@@ -64,7 +68,12 @@ obj ExpDetail {
         spend: float = 0.0,
         batches: list[Batch] = [],
         runs: list[RunRow] = [],
-        docs: list[Doc] = [];
+        docs: list[Doc] = [],
+        intro: str = "",
+        main_doc: Doc = Doc(),
+        final_batches: list[str] = [],
+        final_arms: list[ArmStat] = [],
+        final_levels: list[ArmStat] = [];
 }
 
 obj Step {
@@ -93,7 +102,8 @@ obj TaskInfo {
 obj SkillVersion {
     has name: str = "",
         words: int = 0,
-        text: str = "";
+        text: str = "",
+        same_as: str = "";
 }
 
 obj AreaSummary {

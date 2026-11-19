@@ -2,7 +2,7 @@
 
 import from models { RunDetail, Step }
 import from api { get_run, get_run_file }
-import from .parts { StatusPill, Doc }
+import from .parts { StatusPill, Doc, money }
 
 def:pub RunView(exp: str, batch: str, name: str, tick: int) -> JsxElement {
     has data: RunDetail = RunDetail(),
@@ -27,9 +27,9 @@ def:pub RunView(exp: str, batch: str, name: str, tick: int) -> JsxElement {
         {(<p className="muted">Loading...</p>) if not loaded else None}
         <div className="facts">
             <StatusPill status={r.status}/>
-            <span>{(str(r.tests_passed) + "/" + str(r.tests_total) + " hidden tests") if r.tests_total > 0 else ""}</span>
+            <span>{(str(r.tests_passed) + "/" + str(r.tests_total) + " hidden checks passed") if r.tests_total > 0 else ""}</span>
             <span>{str(r.turns) + " turns"}</span>
-            <span>{("$" + str(r.cost)) if r.cost > 0 else ""}</span>
+            <span>{money(r.cost) if r.cost > 0 else ""}</span>
             <span>{(str(r.duration) + " s") if r.duration > 0 else ""}</span>
             <span className="muted">{"sandbox: " + r.sandbox if r.sandbox else ""}</span>
         </div>

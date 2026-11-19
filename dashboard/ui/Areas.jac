@@ -2,7 +2,18 @@
 
 import from models { AreaSummary, AreaDetail, TaskInfo, SkillVersion }
 import from api { list_areas, get_area }
-import from .parts { Doc }
+import from .parts { Doc, Markdown }
+
+def:pub doc_note(name: str) -> str {
+    if name == "AREA.md" {
+        return "what the area covers and its levels";
+    } elif name == "findings.md" {
+        return "what students got wrong, with run counts";
+    } elif name == "skills/HISTORY.md" {
+        return "how each skill version changed, and why";
+    }
+    return "";
+}
 
 def:pub AreaList(tick: int, onOpen: any) -> JsxElement {
     has items: list[AreaSummary] = [];
@@ -38,7 +49,7 @@ def:pub AreaView(area: str, tick: int) -> JsxElement {
 
     <div>
         <h2>{area}</h2>
-        {[<Doc key={d.name} name={d.name} text={d.text}/> for d in data.docs]}
+        {[<Doc key={d.name} name={d.name} text={d.text} note={doc_note(d.name)}/> for d in data.docs]}
         <h3>Tasks</h3>
         <div className="filters">
             {[
@@ -51,7 +62,7 @@ def:pub AreaView(area: str, tick: int) -> JsxElement {
         {[
             <details key={t.name} className="doc">
                 <summary>{t.name}</summary>
-                <pre>{t.prompt}</pre>
+                <Markdown text={t.prompt}/>
                 {(<details><summary>Hidden grader</summary><pre className="code">{t.grader}</pre></details>) if t.grader else None}
             </details>
             for t in tasks
@@ -59,8 +70,8 @@ def:pub AreaView(area: str, tick: int) -> JsxElement {
         <h3>Skill versions</h3>
         {[
             <details key={s.name} className="doc">
-                <summary>{s.name + " · " + str(s.words) + " words"}</summary>
-                <pre>{s.text}</pre>
+                <summary>{s.name + " · " + str(s.words) + " words"}{(<span className="muted small">{"  same text as " + s.same_as}</span>) if s.same_as else None}</summary>
+                <Markdown text={s.text}/>
             </details>
             for s in data.skills
         ]}

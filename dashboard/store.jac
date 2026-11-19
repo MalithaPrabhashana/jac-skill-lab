@@ -77,7 +77,7 @@ def row_from_result(exp: str, batch: str, name: str, res: dict[str, any]) -> Run
         status="pass" if res.get("pass") else "fail",
         passed=bool(res.get("pass")),
         tests_passed=int(res.get("tests_passed") or 0), tests_total=int(res.get("tests_total") or 0),
-        turns=int(turns), cost=round(float(res.get("cost_usd") or 0.0), 2), duration=int(res.get("duration_s") or 0),
+        turns=int(turns), cost=float(res.get("cost_usd") or 0.0), duration=int(res.get("duration_s") or 0),
         skills=list(res.get("skills_loaded") or []), failed=list(res.get("failed_tests") or []),
         sandbox=res.get("sandbox", "host")
     );
@@ -145,6 +145,16 @@ def batch_rows(exp: str, batch: str) -> list[RunRow] {
     return rows + live_rows(exp, batch, kept);
 }
 
+"""Arms in reading order: no skill, today's skills, new, then drafts."""
+def arm_order(arm: str) -> str {
+    for (i, prefix) in enumerate(["none", "today", "new"]) {
+        if arm.startswith(prefix) {
+            return f"{i}{arm}";
+        }
+    }
+    return f"3{arm}";
+}
+
 def stats(rows: list[RunRow], by_level: bool) -> list[ArmStat] {
     groups: dict[str, list[RunRow]] = {};
     for r in rows {
@@ -154,7 +164,7 @@ def stats(rows: list[RunRow], by_level: bool) -> list[ArmStat] {
         if by_level and not r.level {
             continue;
         }
-        key = f"{r.level}|{r.arm}" if by_level else r.arm;
+        key = f"{r.level}|{arm_order(r.arm)}" if by_level else arm_order(r.arm);
         groups.setdefault(key, []).append(r);
     }
     out: list[ArmStat] = [];
@@ -189,14 +199,37 @@ def batch_names(exp: str) -> list[str] {
     return sorted(names);
 }
 
+glob PAUSE_NOTE: str = "stop requested from the dashboard";
+
+"""What a batch is for: its plan's comment, else a default by its name."""
+def batch_about(plan_text: str, name: str) -> str {
+    notes = [l.lstrip("# ").strip() for l in plan_text.splitlines() if l.startswith("#")];
+    if notes {
+        return " ".join(notes);
+    }
+    if name.startswith("explore") {
+        return "Students with no skill and with today's skills on explore jobs, to see what they get wrong.";
+    } elif name.startswith("baseline") {
+        return "Practice tasks with no skill and with today's skills: the score a new skill must beat.";
+    } elif name.startswith("final") {
+        return "Final exam: tasks no skill writer saw, comparing the skills.";
+    } elif name.startswith("tune") or re.fullmatch(r"v\d+", name) {
+        return "Draft skill versions on the practice tasks; the best one becomes new.";
+    }
+    return "";
+}
+
 def build_batch(exp: str, name: str) -> tuple[Batch, list[RunRow]] {
     rows = batch_rows(exp, name);
     planned = plan_runs(exp, name);
     seen = set([r.name for r in rows]);
-    queued = [row_from_name(exp, name, n, "queued") for n in planned if n not in seen];
     done = len([r for r in rows if r.status in ("pass", "fail")]);
     live = len([r for r in rows if r.status == "running"]);
     stop_file = exp_dir(exp) / "logs" / f"{name}.stop";
+    stop_text = read_text(stop_file).strip() if stop_file.exists() else "";
+    # A stop file with a reason is a cut decision; the dashboard's own note is a pause.
+    cut = stop_file.exists() and stop_text != "" and not stop_text.startswith(PAUSE_NOTE);
+    queued = [row_from_name(exp, name, n, "cut" if cut else "queued") for n in planned if n not in seen];
     if live > 0 {
         status = "running";
     } elif stop_file.exists() and queued {
@@ -212,9 +245,39 @@ def build_batch(exp: str, name: str) -> tuple[Batch, list[RunRow]] {
         name=name, planned=max(len(planned), done + live), done=done, live=live, status=status,
         spend=round(sum([r.cost for r in rows]), 2),
         arms=stats(rows, False), levels=stats(rows, True),
-        plan_text=read_text(exp_dir(exp) / "plans" / f"{name}.plan")
+        plan_text=read_text(exp_dir(exp) / "plans" / f"{name}.plan"),
+        cut_reason=stop_text if cut else "",
+        can_resume=status == "stopped" and not cut
     );
+    b.about = batch_about(b.plan_text, name);
     return (b, rows + queued);
+}
+
+"""The main write-up: REPORT.md, else README.md."""
+def main_doc(exp: str) -> Doc {
+    for f in ["REPORT.md", "README.md"] {
+        p = exp_dir(exp) / f;
+        if p.exists() {
+            return Doc(name=f, text=read_text(p));
+        }
+    }
+    return Doc();
+}
+
+"""The text before the first section, plus a section named Result if there is one."""
+def intro_of(text: str) -> str {
+    parts = re.split(r"(?m)^## ", text);
+    head = "\n".join([l for l in parts[0].splitlines() if not l.startswith("# ")]).strip();
+    for sec in parts[1:] {
+        if sec.lower().startswith("result") {
+            return head + "\n\n## " + sec.strip();
+        }
+    }
+    return head;
+}
+
+def is_final(batch: str) -> bool {
+    return batch.startswith("final");
 }
 
 def list_experiments_data -> list[ExpSummary] {
@@ -229,8 +292,12 @@ def list_experiments_data -> list[ExpSummary] {
         }
         s = ExpSummary(name=d.name);
         newest = d.stat().st_mtime;
+        finals: list[RunRow] = [];
         for b in batch_names(d.name) {
             (batch, rows) = build_batch(d.name, b);
+            if is_final(b) {
+                finals.extend(rows);
+            }
             s.batches += 1;
             # A stopped batch was cut on purpose: only the runs it finished count.
             s.planned += (batch.done + batch.live) if batch.status == "stopped" else batch.planned;
@@ -245,9 +312,10 @@ def list_experiments_data -> list[ExpSummary] {
         }
         s.spend = round(s.spend, 2);
         s.updated = time.strftime("%Y-%m-%d %H:%M", time.localtime(newest));
-        readme = read_text(d / "README.md", 2000).splitlines();
-        lines = [l for l in readme if l.strip() and not l.startswith("#")];
-        s.summary = lines[0][:240] if lines else "";
+        s.final_arms = stats(finals, False);
+        first = intro_of(main_doc(d.name).text).split("\n\n")[0];
+        # Plain text on the card: drop quote markers and code ticks.
+        s.summary = one_line(re.sub(r"(?m)^>\s?", "", first).replace("`", ""), 260);
         out.append(s);
     }
     return out;
@@ -258,16 +326,25 @@ def get_experiment_data(exp: str) -> ExpDetail {
     if not safe_name(exp) or not exp_dir(exp).is_dir() {
         return detail;
     }
+    finals: list[RunRow] = [];
     for b in batch_names(exp) {
         (batch, rows) = build_batch(exp, b);
+        if is_final(b) {
+            finals.extend(rows);
+            detail.final_batches.append(b);
+        }
         detail.batches.append(batch);
         detail.runs.extend(rows);
         detail.spend += batch.spend;
     }
     detail.spend = round(detail.spend, 2);
+    detail.final_arms = stats(finals, False);
+    detail.final_levels = stats(finals, True);
+    detail.main_doc = main_doc(exp);
+    detail.intro = intro_of(detail.main_doc.text);
     for f in ["OPERATOR.md", "REPORT.md", "notebook.md", "plan.md", "README.md", "heldout-writer-notes.md"] {
         p = exp_dir(exp) / f;
-        if p.exists() {
+        if p.exists() and f != detail.main_doc.name {
             detail.docs.append(Doc(name=f, text=read_text(p)));
         }
     }
@@ -352,7 +429,8 @@ def timeline(lines: list[str]) -> list[Step] {
         path = sv(inp, "file_path").split("/work/")[-1];
         if name == "Bash" {
             cmd = sv(inp, "command");
-            s.text = one_line(cmd, 300);
+            # Every student command starts with cd into its own work folder: noise.
+            s.text = one_line(re.sub(r'^\s*cd\s+("[^"]*"|\S+)\s*&&\s*', "", cmd), 300);
             if re.search(r"(^|\s|;|&)jac\s", cmd) {
                 errs: list[str] = [];
                 for e in re.findall(ERR_LINE, res) {
@@ -364,7 +442,7 @@ def timeline(lines: list[str]) -> list[Step] {
                 if errs {
                     s.ok = False;
                     s.outcome = " | ".join([one_line(e, 200) for e in errs[:3]]);
-                } elif re.search(r"\d+ failed|FAILED", res) {
+                } elif re.search(r"\b[1-9]\d* failed|FAILED", res) {
                     s.ok = False;
                     s.outcome = "tests failed";
                 } else {
@@ -509,13 +587,16 @@ def get_area_data(area: str) -> AreaDetail {
     }
     sk = d / "skills";
     if sk.is_dir() {
+        seen: dict[str, str] = {};
         for v in sorted(sk.iterdir()) {
             if not v.is_dir() {
                 continue;
             }
             for md in sorted(v.glob("*/SKILL.md")) {
                 text = read_text(md);
-                detail.skills.append(SkillVersion(name=f"{v.name}/{md.parent.name}", words=len(text.split()), text=text));
+                name = f"{v.name}/{md.parent.name}";
+                detail.skills.append(SkillVersion(name=name, words=len(text.split()), text=text, same_as=seen.get(text, "")));
+                seen.setdefault(text, name);
             }
         }
     }
