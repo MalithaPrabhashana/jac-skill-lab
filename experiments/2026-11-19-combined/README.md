@@ -1,0 +1,63 @@
+# 2026-11-19 combined skills
+
+Question: the new skills were each written and tested alone, one area at a time. Do they still work
+when an agent has all of them and builds one app that needs every area at once, and do they still
+beat today's skills there?
+
+Task: `areas/combined/stress/combined-L4-01-linkednotes/`, a linked-notes web app. Users sign up and
+keep notes (web app: login, pages); notes link to each other with `LinksTo` edges and the app shows
+notes up to two links away, cycles included (graph); a model summarizes a note into a typed
+`Insight` and answers questions with a `find_notes` tool (byLLM, offline `MockLLM`); the server is
+split over `store.jac` and `ai.jac` (multi-file). Reference 406 lines in 8 Jac files; 21 hidden
+server tests and 13 UI checks; timeout 3,600 s.
+
+| Arm | Skills | Words | Runs |
+|---|---|---|---|
+| today-all | today's web-app, graph, byLLM and multi-file skills (13) | 19,344 | 3 |
+| new-all | our web-app (2), graph, byLLM and multi-file skills (5) | 2,742 | 3 |
+
+Same task, model (Sonnet), container sandbox, jac 0.39.2 and timeout for both arms. No `none` arm.
+
+Grader proof (`lab/validate_task.sh`): the reference passes 34/34; the empty starter and five wrong
+solutions fail (endpoints open to everyone, `related` ignoring depth, an insight that never calls
+the model, catching every error, a note page that goes stale when moving from note to note).
+
+## Result
+
+| Arm | Pass | Checks passed | Turns/run (each run) | Cost/run | Skills opened |
+|---|---|---|---|---|---|
+| today-all | 0/3 | 96/102 | 101.0 (82, 95, 126) | $3.36 | 11 to 13 of 13 |
+| new-all | 1/3 | 98/102 | 74.7 (65, 56, 103) | $1.85 | 4 or 5 of 5 |
+
+Every failed check in every run is the same one: the note page loads once (`can with entry`) and
+keeps showing the old note after a link to another note (`/notes/a` to `/notes/b`). Five of six
+students made it. Apart from it, all six runs passed every graph, byLLM, login and multi-file check.
+The one pass (new-all r3) knew the React problem and spent about 15 turns reading the jac compiler
+and a jac-scale test fixture to find `can with [noteId] entry`; that is most of why it is the
+slowest new run. No skill in either arm shows that form; today's jac-cl-components only says
+"Effects with dependencies can rerun".
+
+What this says:
+
+- The skills work together. With all five loaded, students opened the ones the task needed (all
+  five in two runs; r3 skipped jac-multifile) and passed every part each skill covers.
+- Together they still beat today's set: 26% fewer turns and 45% lower cost, with one seventh of the
+  words. The gap is smaller than in single-area experiments (2x to 3.7x).
+- The one failure is a gap shared by both sets, in the web-app area: a page reused for different
+  route params. It is the next change to `jac-webapp`.
+
+Limits: 3 runs per arm, one task, one model (Sonnet), jac 0.39.2, $15.63 spent.
+
+The first grading failed new-all r2 on one more check: the grader searched `str()` of the model
+request for "user's", which Python escapes as `user\'s`. The grader now unescapes it
+(`sent_text`), the task revalidates (reference 34/34, starter and five wrong solutions fail) and all
+six runs were regraded; the original grades are kept in `grade_original`. Only r2 changed.
+
+## Notes from building the task
+
+- A server module named like a route folder breaks the client build: `notes.jac` next to
+  `pages/(auth)/notes/` makes `import from notes { ... }` in a page resolve to the folder (E5084
+  at `jac build`, while `jac check .` passes). The task names the module `store.jac` so this trap
+  does not decide the result. Not filed.
+- A page reused for different route params (`/notes/a` to `/notes/b`) keeps its old data unless its
+  effect names the param: `can with [note_id] entry { ... }`. The UI checks test this on purpose.
