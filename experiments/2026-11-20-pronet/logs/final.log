@@ -1,0 +1,26 @@
+2026-11-20-pronet/final: 10 runs, 3 at a time
+{"task":"combined-L5-01-pronet","arm":"today-all","run":2,"pass":false,"tests_passed":37,"tests_total":40,"turns":135,"agent_timed_out":false,"skills_loaded":["jac-by-llm","jac-cl-auth","jac-cl-components","jac-cl-routing","jac-essentials","jac-fullstack-patterns","jac-node-edge-patterns","jac-sv-auth","jac-sv-endpoints","jac-sv-persistence","jac-walker-patterns"]}
+{"task":"combined-L5-01-pronet","arm":"today-all","run":3,"pass":false,"tests_passed":37,"tests_total":40,"turns":116,"agent_timed_out":false,"skills_loaded":["jac-by-llm","jac-cl-auth","jac-cl-components","jac-cl-routing","jac-core-cheatsheet","jac-essentials","jac-fullstack-patterns","jac-impl-files","jac-node-edge-patterns","jac-sv-auth","jac-sv-endpoints","jac-sv-persistence","jac-walker-patterns"]}
+{"task":"combined-L5-01-pronet","arm":"today-all","run":1,"pass":false,"tests_passed":37,"tests_total":40,"turns":146,"agent_timed_out":false,"skills_loaded":["jac-by-llm","jac-cl-auth","jac-cl-components","jac-cl-routing","jac-core-cheatsheet","jac-essentials","jac-fullstack-patterns","jac-impl-files","jac-node-edge-patterns","jac-sv-auth","jac-sv-endpoints","jac-sv-persistence","jac-walker-patterns"]}
+{"task":"combined-L5-01-pronet","arm":"new-all-v2","run":1,"pass":true,"tests_passed":40,"tests_total":40,"turns":130,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"combined-L5-01-pronet","arm":"today-all","run":5,"pass":true,"tests_passed":40,"tests_total":40,"turns":151,"agent_timed_out":false,"skills_loaded":["jac-essentials"]}
+{"task":"combined-L5-01-pronet","arm":"today-all","run":4,"pass":true,"tests_passed":40,"tests_total":40,"turns":241,"agent_timed_out":false,"skills_loaded":["jac-by-llm","jac-cl-auth","jac-cl-components","jac-cl-routing","jac-core-cheatsheet","jac-essentials","jac-fullstack-patterns","jac-node-edge-patterns","jac-sv-auth","jac-sv-endpoints","jac-sv-persistence"]}
+{"task":"combined-L5-01-pronet","arm":"new-all-v2","run":2,"pass":true,"tests_passed":40,"tests_total":40,"turns":115,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"combined-L5-01-pronet","arm":"new-all-v2","run":3,"pass":true,"tests_passed":40,"tests_total":40,"turns":93,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"combined-L5-01-pronet","arm":"new-all-v2","run":5,"pass":true,"tests_passed":40,"tests_total":40,"turns":83,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"combined-L5-01-pronet","arm":"new-all-v2","run":4,"pass":true,"tests_passed":40,"tests_total":40,"turns":146,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+| Area | Arm | Runs | Pass | Tests passed | Turns/run | Cost/run | Failed checks/run | Silent fails | Skill words |
+|---|---|---|---|---|---|---|---|---|---|
+| combined | new-all-v2 | 5 | 5/5 | 200/200 | 113.4 | $3.62 | 2.6 | 0 | 2,820 |
+| combined | today-all | 5 | 2/5 | 191/200 | 157.8 | $6.64 | 0.6 | 3 | 19,344 |
+
+Per level, turns/run (pass):
+
+| Level | new-all-v2 | today-all |
+|---|---|---|
+| L5 | 113.4 (5/5) | 157.8 (2/5) |
+
+Failing runs:
+- combined-L5-01-pronet today-all r1 SILENT: check_ok=True run_ok=True tests 37/40 failed=['ui: a connection link opens that person with their own data: page does not show "Builder"', 'ui: connecting Bob to Cy suggests Cy on Ada\'s page after a reload: page does not show "Analyst"', 'ui: the feed shows a connection\'s post: page does not show "Bob: Bob says hi"']
+- combined-L5-01-pronet today-all r2 SILENT: check_ok=True run_ok=True tests 37/40 failed=['ui: a connection link opens that person with their own data: page does not show "Builder"', 'ui: connecting Bob to Cy suggests Cy on Ada\'s page after a reload: page does not show "Analyst"', 'ui: the feed shows a connection\'s post: page does not show "Bob: Bob says hi"']
+- combined-L5-01-pronet today-all r3 SILENT: check_ok=True run_ok=True tests 37/40 failed=['ui: a connection link opens that person with their own data: page does not show "Builder"', 'ui: connecting Bob to Cy suggests Cy on Ada\'s page after a reload: page does not show "Analyst"', 'ui: the feed shows a connection\'s post: page does not show "Bob: Bob says hi"']

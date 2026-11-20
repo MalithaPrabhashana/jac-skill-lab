@@ -1,0 +1,6 @@
+# new-all-v2 with web-app v3 (one layout that rechecks the login) and byLLM v5 (MockLLM filled in the glob); from the Pronet experiment
+areas/webapp/skills/v3/jac-webapp
+areas/webapp/skills/v3/jac-webapp-auth-pages
+areas/graph/skills/v3/jac-graph
+areas/byllm/skills/v5/jac-byllm
+areas/multifile/skills/new/jac-multifile
