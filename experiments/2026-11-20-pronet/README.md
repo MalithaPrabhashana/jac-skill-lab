@@ -67,3 +67,21 @@ reports no errors. The app and probe are in `skill-check/` (copy it under /tmp/j
   `pages/(auth)/jobs/` gives E5084 at `jac build`. The task names it `openings.jac`. Not filed.
 - `lambda n: str -> str { ... }` does not parse and a bare `list[tuple]` fails with E1036; the
   reference uses `def` key functions.
+
+## Rerun with the changes (plan `v3`)
+
+Arm `new-all-v3`, 5 runs, $14.68; everything else as in `final`.
+
+| Arm | Pass | Turns, each run (sorted) | Mean | Median | Cost/run |
+|---|---|---|---|---|---|
+| today-all | 2/5 | 116, 135, 146, 151, 241 | 157.8 | 146 | $6.64 |
+| new-all-v2 | 5/5 | 83, 93, 115, 130, 146 | 113.4 | 115 | $3.62 |
+| new-all-v3 | 5/5 | 87, 96, 109, 111, 120 | 104.6 | 109 | $2.94 |
+
+- The layout change took: all five runs wrote one `pages/layout.jac` with the
+  `can with [loc.pathname] entry` recheck, none wrote `(auth)/layout.jac`, none hit the collision.
+- All five filled both `MockLLM`s in the `glob`.
+- Turns 8% lower on mean, cost 19% lower, narrower spread. 5 runs per arm, so a small edge, not a
+  measured saving; what is measured is that the detour is gone.
+
+The same arm on linked-notes is in `experiments/2026-11-19-combined/README.md` (3/3).

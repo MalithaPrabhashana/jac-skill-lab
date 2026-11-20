@@ -109,3 +109,16 @@ jac-scaffold`. `skills_loaded` counts Skill calls, including failed ones.
   does not decide the result. Not filed.
 - A page reused for different route params (`/notes/a` to `/notes/b`) keeps its old data unless its
   effect names the param: `can with [note_id] entry { ... }`. The UI checks test this on purpose.
+
+## Rerun with web-app v3 and byLLM v5 (plan `v3`)
+
+Arm `new-all-v3` (see `experiments/2026-11-20-pronet/README.md` for the changes), 3 runs, $4.76,
+to check the changes break nothing here.
+
+| Arm | Pass | Turns, each run (sorted) | Mean | Cost/run |
+|---|---|---|---|---|
+| new-all-v2 | 6/8 | 73, 75, 100, 108, 110, 110, 114, 127 | 102.1 | $2.47 |
+| new-all-v3 | 3/3 | 57, 63, 99 | 73.0 | $1.59 |
+
+All three passed every check, each with one layout and the demo answers filled in the `glob`. Only
+3 runs, so the lower turns are a hint, not a result.

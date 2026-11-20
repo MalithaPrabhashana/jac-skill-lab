@@ -13,3 +13,4 @@ Diffs between versions: `experiments/2026-11-16-graph-byllm/evolution/`.
 
 Baselines: no skill 28.3, today's jac 0.39.2 skills (1,845 words) 7.2.
 Current best: **v3** (held-out: 6.7 turns vs 10.0 for today's skills).
+Combined tasks: v5 (2026-11-20, `arms/new-all-v3.arm`).
