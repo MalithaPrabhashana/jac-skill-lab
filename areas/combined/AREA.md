@@ -13,3 +13,4 @@ the tests swap them for their own and check what was sent, and the UI checks exp
 | Task | Size | Parts |
 |---|---|---|
 | stress/combined-L4-01-linkednotes | reference about 400 lines in 8 files | notes with login and pages; LinksTo edges, a depth-limited walk with cycles; two `by llm` functions, one with a tool |
+| stress/combined-L5-01-pronet | reference about 750 lines in 12 files, four server modules | a professional network: people, two-way Knows edges, companies with an edge field, posts and a feed, jobs; ranked friend-of-friend suggestions and shortest distance; two `by llm` functions, one with a tool; four routed pages with two id pages |
