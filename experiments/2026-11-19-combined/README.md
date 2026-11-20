@@ -76,6 +76,25 @@ builds and moves from item to item; with `can with entry` it stays on the first 
   rule; no `jac check` error in the v2 runs involves it. With 3 runs per arm and per-run spreads of
   50 turns, this is not a measured cost of the change; it is not a measured saving either.
 
+## Five more runs per arm (plan `more`)
+
+Same task and settings; 5 more runs of `today-all` and `new-all-v2`, so each has 8 (3 earlier + 5
+here). $32.80 for the 10 runs.
+
+| Arm | Pass | Turns, each run (sorted) | Mean | Median | Cost/run |
+|---|---|---|---|---|---|
+| today-all | 2/8 | 70, 82, 95, 111, 125, 126, 142, 148 | 112.4 | 118 | $3.85 |
+| new-all-v2 | 6/8 | 73, 75, 100, 108, 110, 110, 114, 127 | 102.1 | 109 | $2.47 |
+
+- Pass rate separates the arms: 6/8 against 2/8. Today's six failures are all the stale note page
+  (two runs found the dependency form on their own); ours never had it.
+- Our two failures are the same byLLM miss: `MockLLM(outputs=[])` copied from the skill's example and
+  never filled with the demo answers. Two of 8 runs is a pattern, not chance; it is the next change
+  to `jac-byllm`.
+- Turns: ours are lower on mean and median and have a narrower spread, but the ranges overlap
+  (70 to 148 against 73 to 127). A small edge, not a clear win.
+- Cost: 36% lower per run.
+
 ## Note on `skills_loaded`
 
 `today-all` r2 lists `jac-scaffold`, which is not in its arm. It is not a leak: today's skills name
