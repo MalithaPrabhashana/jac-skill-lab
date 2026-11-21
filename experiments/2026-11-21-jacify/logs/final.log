@@ -1,0 +1,27 @@
+2026-11-21-jacify/final: 6 runs, 3 at a time
+{"task":"jacify-L4-02-contactweb","arm":"new-all-v3","run":3,"pass":true,"tests_passed":43,"tests_total":43,"turns":82,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"jacify-L4-02-contactweb","arm":"new-all-v3","run":2,"pass":false,"tests_passed":41,"tests_total":43,"turns":103,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"jacify-L4-02-contactweb","arm":"new-all-v3","run":1,"pass":true,"tests_passed":43,"tests_total":43,"turns":136,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"jacify-L4-02-contactweb","arm":"jacify-v1","run":1,"pass":true,"tests_passed":43,"tests_total":43,"turns":89,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-jacify","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"jacify-L4-02-contactweb","arm":"jacify-v1","run":2,"pass":true,"tests_passed":43,"tests_total":43,"turns":124,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-jacify","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"jacify-L4-02-contactweb","arm":"jacify-v1","run":3,"pass":true,"tests_passed":43,"tests_total":43,"turns":102,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-jacify","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+| Area | Arm | Runs | Pass | Tests passed | Turns/run | Cost/run | Failed checks/run | Silent fails | Skill words |
+|---|---|---|---|---|---|---|---|---|---|
+| jacify | jacify-v1 | 3 | 3/3 | 129/129 | 105.0 | $2.58 | 1.0 | 0 | 3,554 |
+| jacify | new-all-v3 | 3 | 2/3 | 127/129 | 107.0 | $2.97 | 1.7 | 1 | 2,968 |
+
+Tokens per run:
+
+| Area | Arm | Total tokens | Peak context | Output tokens |
+|---|---|---|---|---|
+| jacify | jacify-v1 | 8.6M | 133k | 47k |
+| jacify | new-all-v3 | 9.9M | 151k | 54k |
+
+Per level, turns/run (pass):
+
+| Level | jacify-v1 | new-all-v3 |
+|---|---|---|
+| L4 | 105.0 (3/3) | 107.0 (2/3) |
+
+Failing runs:
+- jacify-L4-02-contactweb new-all-v3 r2 SILENT: check_ok=True run_ok=True tests 41/43 failed=['endpoints refuse callers who are not logged in', 'each user sees and changes only their own people']
