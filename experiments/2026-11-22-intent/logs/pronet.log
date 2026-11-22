@@ -1,0 +1,21 @@
+2026-11-22-intent/pronet: 5 runs, 3 at a time
+{"task":"intent-L5-01-pronet","arm":"new-all-v3","run":2,"pass":true,"tests_passed":0,"tests_total":0,"turns":76,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"intent-L5-01-pronet","arm":"new-all-v3","run":3,"pass":true,"tests_passed":0,"tests_total":0,"turns":90,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"intent-L5-01-pronet","arm":"new-all-v3","run":4,"pass":true,"tests_passed":0,"tests_total":0,"turns":100,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"intent-L5-01-pronet","arm":"new-all-v3","run":5,"pass":true,"tests_passed":0,"tests_total":0,"turns":71,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"intent-L5-01-pronet","arm":"new-all-v3","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":244,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+| Area | Arm | Runs | Pass | Tests passed | Turns/run | Cost/run | Failed checks/run | Silent fails | Skill words |
+|---|---|---|---|---|---|---|---|---|---|
+| intent | new-all-v3 | 5 | 5/5 | 0/0 | 116.2 | $3.69 | 3.0 | 0 | 2,968 |
+
+Tokens per run:
+
+| Area | Arm | Total tokens | Peak context | Output tokens |
+|---|---|---|---|---|
+| intent | new-all-v3 | 13.1M | 146k | 63k |
+
+Per level, turns/run (pass):
+
+| Level | new-all-v3 |
+|---|---|
+| L5 | 116.2 (5/5) |

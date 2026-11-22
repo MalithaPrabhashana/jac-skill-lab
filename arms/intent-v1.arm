@@ -1,0 +1,7 @@
+# new-all-v3 plus the top-level build-an-app skill v1 (2026-11-22 intent experiment)
+areas/webapp/skills/v3/jac-webapp
+areas/webapp/skills/v3/jac-webapp-auth-pages
+areas/graph/skills/v3/jac-graph
+areas/byllm/skills/v5/jac-byllm
+areas/multifile/skills/new/jac-multifile
+areas/intent/skills/v1/jac-build-app

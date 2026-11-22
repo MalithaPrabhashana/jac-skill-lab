@@ -1,0 +1,21 @@
+2026-11-22-intent/haiku-skill: 5 runs, 2 at a time
+{"task":"intent-L4-01-linkednotes","arm":"intent-v1","run":2,"pass":true,"tests_passed":0,"tests_total":0,"turns":70,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"intent-L4-01-linkednotes","arm":"intent-v1","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":93,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-multifile","jac-webapp"]}
+{"task":"intent-L4-01-linkednotes","arm":"intent-v1","run":3,"pass":true,"tests_passed":0,"tests_total":0,"turns":82,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"intent-L4-01-linkednotes","arm":"intent-v1","run":5,"pass":true,"tests_passed":0,"tests_total":0,"turns":80,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"intent-L4-01-linkednotes","arm":"intent-v1","run":4,"pass":true,"tests_passed":0,"tests_total":0,"turns":84,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp"]}
+| Area | Arm | Runs | Pass | Tests passed | Turns/run | Cost/run | Failed checks/run | Silent fails | Skill words |
+|---|---|---|---|---|---|---|---|---|---|
+| intent | intent-v1 | 5 | 5/5 | 0/0 | 81.8 | $0.85 | 6.2 | 0 | 3,591 |
+
+Tokens per run:
+
+| Area | Arm | Total tokens | Peak context | Output tokens |
+|---|---|---|---|---|
+| intent | intent-v1 | 5.1M | 95k | 37k |
+
+Per level, turns/run (pass):
+
+| Level | intent-v1 |
+|---|---|
+| L4 | 81.8 (5/5) |

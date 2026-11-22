@@ -1,0 +1,19 @@
+2026-11-22-intent/notes-skill: 3 runs, 2 at a time
+{"task":"intent-L4-01-linkednotes","arm":"intent-v1","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":62,"agent_timed_out":false,"skills_loaded":["jac-build-app","jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"intent-L4-01-linkednotes","arm":"intent-v1","run":2,"pass":true,"tests_passed":0,"tests_total":0,"turns":126,"agent_timed_out":false,"skills_loaded":["jac-build-app","jac-byllm","jac-graph","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"intent-L4-01-linkednotes","arm":"intent-v1","run":3,"pass":true,"tests_passed":0,"tests_total":0,"turns":76,"agent_timed_out":false,"skills_loaded":["jac-build-app","jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+| Area | Arm | Runs | Pass | Tests passed | Turns/run | Cost/run | Failed checks/run | Silent fails | Skill words |
+|---|---|---|---|---|---|---|---|---|---|
+| intent | intent-v1 | 3 | 3/3 | 0/0 | 88.0 | $2.39 | 3.3 | 0 | 3,591 |
+
+Tokens per run:
+
+| Area | Arm | Total tokens | Peak context | Output tokens |
+|---|---|---|---|---|
+| intent | intent-v1 | 8.2M | 126k | 39k |
+
+Per level, turns/run (pass):
+
+| Level | intent-v1 |
+|---|---|
+| L4 | 88.0 (3/3) |

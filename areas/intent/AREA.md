@@ -27,3 +27,7 @@ join that network with a dummy key and `OPENAI_API_BASE=http://jsl-llm:8080/v1`:
 model and nothing else (internet blocked, the real key never inside). Checked: the reference app
 with `Model(...)` in place of the mocks passed its typed-insight and tool test 3 of 3 against GLM,
 and the judge scored it 13/13 with real answers. The OpenAI key in that `.env` has expired.
+
+Skills: `skills/v1/jac-build-app` (2026-11-23), from the night's Pronet misses (private data read
+as public, a named detail with no field) and Haiku never checking in the browser. See
+`skills/HISTORY.md` and experiments/2026-11-22-intent.

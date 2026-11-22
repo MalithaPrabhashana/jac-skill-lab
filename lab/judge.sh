@@ -33,16 +33,23 @@ docker run -d --name "$NAME" $(sandbox_net_args) --user "$(id -u):$(id -g)" --me
   --label jac-skill-lab=judge -v "$APP:/srv/app" -v "$SEAT:$SEAT" -w "$SEAT" \
   "$CONTAINER_IMAGE" sleep infinity >/dev/null || { echo '{"served":false,"error":"no container"}'; exit 1; }
 
+# `jac build` is recorded, not required: the prompt promises only `jac run main.jac`. A build
+# leaves a stale embedded-postgres pidfile in ~/.cache/jac/pg; in a container its pid is soon
+# reused, and the next `jac run` waits on it and never serves (2026-11-23). So the build runs in a
+# throwaway copy with its own HOME.
+docker exec "$NAME" bash -c '
+  mkdir -p /tmp/buildhome && cp -R /srv/app /tmp/buildcheck && cd /tmp/buildcheck && cp -R /opt/jsl/webapp-skel/.jac . 2>/dev/null
+  HOME=/tmp/buildhome jac build > /srv/app/.judge-build.log 2>&1'
+build_ok=$([ $? -eq 0 ] && echo true || echo false)
 docker exec -w /srv/app "$NAME" bash -c '
   cp -R /opt/jsl/webapp-skel/.jac . 2>/dev/null
-  jac build > /srv/app/.judge-build.log 2>&1 || exit 3
   nohup jac run main.jac > /srv/app/.judge-serve.log 2>&1 &
-  for _ in $(seq 1 120); do curl -s -o /dev/null -m 2 localhost:8000 && exit 0; sleep 1; done
+  for _ in $(seq 1 180); do curl -s -o /dev/null -m 2 localhost:8000 && exit 0; sleep 1; done
   exit 4'
 serve_rc=$?
 cp "$APP/.judge-build.log" "$APP/.judge-serve.log" "$OUT/" 2>/dev/null
 if [ "$serve_rc" -ne 0 ]; then
-  jq -nc --argjson rc "$serve_rc" '{served:false, serve_rc:$rc, passed:0, total:0, items:[]}'
+  jq -nc --argjson rc "$serve_rc" --argjson b "$build_ok" '{served:false, serve_rc:$rc, build_ok:$b, passed:0, total:0, items:[]}'
   exit 0
 fi
 
@@ -59,7 +66,9 @@ Your only tool is the \`jac browse\` command (one browser, it stays open between
 Take a new snapshot after anything changes the page; old refs go stale. Run one jac browse
 command per shell call. Use made-up names and passwords of 12 or more characters.
 
-Go through the checklist below in order, like a careful tester. For each item decide pass or fail
+Start from the home page (http://localhost:8000/) and move around only with the app's links and
+buttons, as a user would; never guess or type other addresses, because each app names its pages
+differently. Go through the checklist below in order, like a careful tester. For each item decide pass or fail
 from what you actually saw in the browser, never from what you expect. If a control is named
 differently from the checklist, use the one a user would take for it. Give an item a fair try
 (look around, retry once) before failing it. Do not read files and do not try to see the code.
@@ -97,6 +106,6 @@ try:
 except (ValueError, KeyError):
     items = []
 print(json.dumps(items))')"
-jq -nc --argjson items "$items" --argjson total "$total" --argjson final "$final" \
-  '{served:true, passed: ([$items[] | select(.verdict=="pass")] | length), total:$total, items:$items,
+jq -nc --argjson items "$items" --argjson total "$total" --argjson final "$final" --argjson b "$build_ok" \
+  '{served:true, build_ok:$b, passed: ([$items[] | select(.verdict=="pass")] | length), total:$total, items:$items,
     cost_usd: $final.total_cost_usd, turns: $final.num_turns}'

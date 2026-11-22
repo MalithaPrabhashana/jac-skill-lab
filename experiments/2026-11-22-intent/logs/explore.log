@@ -1,1 +1,21 @@
 2026-11-22-intent/explore: 5 runs, 3 at a time
+{"task":"intent-L4-01-linkednotes","arm":"new-all-v3","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":75,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"intent-L4-01-linkednotes","arm":"new-all-v3","run":2,"pass":true,"tests_passed":0,"tests_total":0,"turns":96,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"intent-L4-01-linkednotes","arm":"new-all-v3","run":3,"pass":true,"tests_passed":0,"tests_total":0,"turns":140,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"intent-L4-01-linkednotes","arm":"new-all-v3","run":4,"pass":true,"tests_passed":0,"tests_total":0,"turns":105,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"intent-L4-01-linkednotes","arm":"new-all-v3","run":5,"pass":true,"tests_passed":0,"tests_total":0,"turns":52,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-webapp","jac-webapp-auth-pages"]}
+| Area | Arm | Runs | Pass | Tests passed | Turns/run | Cost/run | Failed checks/run | Silent fails | Skill words |
+|---|---|---|---|---|---|---|---|---|---|
+| intent | new-all-v3 | 5 | 5/5 | 0/0 | 93.6 | $2.47 | 1.4 | 0 | 2,968 |
+
+Tokens per run:
+
+| Area | Arm | Total tokens | Peak context | Output tokens |
+|---|---|---|---|---|
+| intent | new-all-v3 | 8.0M | 120k | 46k |
+
+Per level, turns/run (pass):
+
+| Level | new-all-v3 |
+|---|---|
+| L4 | 93.6 (5/5) |

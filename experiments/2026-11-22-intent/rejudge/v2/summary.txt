@@ -1,0 +1,14 @@
+gate-ref {"served":true,"build_ok":true,"passed":16,"total":16,"fails":[],"cost":0.9904813999999998}
+gate-stale {"served":true,"build_ok":true,"passed":15,"total":16,"fails":[7],"cost":1.6072001999999999}
+gate-oneway {"served":false,"build_ok":true,"passed":0,"total":0,"fails":[],"cost":null}
+gate-feed {"served":true,"build_ok":true,"passed":15,"total":16,"fails":[11],"cost":1.2364448000000001}
+haiku-r1 {"served":false,"build_ok":true,"passed":0,"total":0,"fails":[],"cost":null}
+pronet-r1 {"served":false,"build_ok":true,"passed":0,"total":0,"fails":[],"cost":null}
+haiku-r2 {"served":true,"build_ok":true,"passed":1,"total":13,"fails":[2,3,4,5,6,7,8,9,10,11,12,13],"cost":0.4806981999999999}
+pronet-r2 {"served":false,"build_ok":true,"passed":0,"total":0,"fails":[],"cost":null}
+pronet-r3 {"served":true,"build_ok":true,"passed":15,"total":16,"fails":[10],"cost":1.6070277999999998}
+haiku-r3 {"served":true,"build_ok":false,"passed":11,"total":13,"fails":[5,7],"cost":1.9153332}
+haiku-r4 {"served":true,"build_ok":true,"passed":2,"total":13,"fails":[2,3,4,5,6,7,8,9,10,11,13],"cost":0.3859392}
+pronet-r4 {"served":true,"build_ok":true,"passed":16,"total":16,"fails":[],"cost":1.7200839999999997}
+haiku-r5 {"served":true,"build_ok":true,"passed":0,"total":13,"fails":[1,2,3,4,5,6,7,8,9,10,11,12,13],"cost":0.1280946}
+pronet-r5 {"served":true,"build_ok":true,"passed":16,"total":16,"fails":[],"cost":1.4697936000000005}
