@@ -1,0 +1,22 @@
+2026-11-22-jacify-messy/v2: 3 runs, 3 at a time
+{"task":"jacify-L5-01-pronet","arm":"jacify-v2","run":1,"pass":false,"tests_passed":45,"tests_total":46,"turns":113,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-jacify","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"jacify-L5-01-pronet","arm":"jacify-v2","run":3,"pass":true,"tests_passed":46,"tests_total":46,"turns":96,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-jacify","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"jacify-L5-01-pronet","arm":"jacify-v2","run":2,"pass":true,"tests_passed":46,"tests_total":46,"turns":118,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-jacify","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+| Area | Arm | Runs | Pass | Tests passed | Turns/run | Cost/run | Failed checks/run | Silent fails | Skill words |
+|---|---|---|---|---|---|---|---|---|---|
+| jacify | jacify-v2 | 3 | 2/3 | 137/138 | 109.0 | $3.90 | 2.0 | 1 | 3,738 |
+
+Tokens per run:
+
+| Area | Arm | Total tokens | Peak context | Output tokens |
+|---|---|---|---|---|
+| jacify | jacify-v2 | 13.5M | 181k | 61k |
+
+Per level, turns/run (pass):
+
+| Level | jacify-v2 |
+|---|---|
+| L5 | 109.0 (2/3) |
+
+Failing runs:
+- jacify-L5-01-pronet jacify-v2 r1 SILENT: check_ok=True run_ok=True tests 45/46 failed=['remove_person removes the person, their connections, job and posts']
