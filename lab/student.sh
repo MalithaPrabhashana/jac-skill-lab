@@ -19,7 +19,8 @@ prepare_student_env() {
     export JSL_CONTAINER; JSL_CONTAINER="$(container_name)"
     docker rm -f "$JSL_CONTAINER" >/dev/null 2>&1
     # Only this run's folder is shared, at the same path, so file tools and shell agree on paths.
-    docker run -d --name "$JSL_CONTAINER" --network none --user "$(id -u):$(id -g)" \
+    # shellcheck disable=SC2046
+    docker run -d --name "$JSL_CONTAINER" $(sandbox_net_args) --user "$(id -u):$(id -g)" \
       --memory "$CONTAINER_MEMORY" --label jac-skill-lab=student \
       -v "$here:$here" -w "$here" "$CONTAINER_IMAGE" sleep infinity >/dev/null || return 1
     # A web-app starter (jac.toml with kind = "web-app") gets the npm packages pre-installed.

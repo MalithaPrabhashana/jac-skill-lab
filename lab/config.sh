@@ -33,3 +33,12 @@ BUDGET_USD="${BUDGET_USD:-}"                # optional cap on student spend per 
 SANDBOX="${SANDBOX:-container}"
 CONTAINER_IMAGE="${CONTAINER_IMAGE:-jac-skill-lab-student:$JAC_VERSION}"
 CONTAINER_MEMORY="${CONTAINER_MEMORY:-2g}"
+# Network of student and judge containers. none: fully offline (every experiment up to 2026-11-22).
+# jsl-llm: an internal network whose only reachable host is the model proxy (lab/llm_proxy.sh),
+# so apps can call one real model; still no internet and no Jac docs.
+SANDBOX_NET="${SANDBOX_NET:-none}"
+sandbox_net_args() {
+  if [ "$SANDBOX_NET" = none ]; then echo "--network none"; else
+    echo "--network $SANDBOX_NET -e OPENAI_API_KEY=sandbox -e OPENAI_API_BASE=http://jsl-llm:8080/v1 -e OPENAI_BASE_URL=http://jsl-llm:8080/v1"
+  fi
+}

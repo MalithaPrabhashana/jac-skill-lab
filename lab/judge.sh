@@ -28,7 +28,8 @@ cleanup() { docker rm -f "$NAME" >/dev/null 2>&1; rm -rf "$BASE/app" "$BASE/seat
 trap cleanup EXIT
 
 # The app is served from /srv/app; the judge's shell starts in the empty seat folder.
-docker run -d --name "$NAME" --network none --user "$(id -u):$(id -g)" --memory "$CONTAINER_MEMORY" \
+# shellcheck disable=SC2046
+docker run -d --name "$NAME" $(sandbox_net_args) --user "$(id -u):$(id -g)" --memory "$CONTAINER_MEMORY" \
   --label jac-skill-lab=judge -v "$APP:/srv/app" -v "$SEAT:$SEAT" -w "$SEAT" \
   "$CONTAINER_IMAGE" sleep infinity >/dev/null || { echo '{"served":false,"error":"no container"}'; exit 1; }
 

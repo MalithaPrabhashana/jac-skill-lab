@@ -19,3 +19,11 @@ Limits: the judge cannot see defects with no visible effect (an endpoint open to
 not logged in while the pages still guard), and it says nothing about the code; pair it with
 name-free static checks. The sandbox has no real model, so the prompt cannot stay silent about
 the model yet.
+
+Real model (2026-11-22): `lab/llm_proxy.sh start` runs a proxy on the internal Docker network
+`jsl-llm`; it forwards chat calls to GLM-5.3-Flash on Together with the key read from jacBuilder's
+`.env`, and refuses every other path. With `SANDBOX_NET=jsl-llm`, student and judge containers
+join that network with a dummy key and `OPENAI_API_BASE=http://jsl-llm:8080/v1`: they reach the
+model and nothing else (internet blocked, the real key never inside). Checked: the reference app
+with `Model(...)` in place of the mocks passed its typed-insight and tool test 3 of 3 against GLM,
+and the judge scored it 13/13 with real answers. The OpenAI key in that `.env` has expired.

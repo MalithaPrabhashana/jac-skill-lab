@@ -56,6 +56,13 @@ duration=$(( $(date +%s) - start ))
 
 grade="$("$LAB/lab/grade.sh" "$WORK" "$TASK")"
 
+# Tasks with a user-style prompt have no contract to test; a judge agent uses the app instead.
+judge='null'
+if [ -f "$TASK/judge/checklist.md" ]; then
+  judge="$("$LAB/lab/judge.sh" "$WORK" "$TASK/judge/checklist.md" "$RUN_DIR/judge" 2>/dev/null | tail -1)"
+  echo "$judge" | jq -e . >/dev/null 2>&1 || judge='null'
+fi
+
 final="$(grep '"type":"result"' "$T" | tail -1)"; [ -n "$final" ] || final='{}'
 init="$(grep '"subtype":"init"' "$T" | head -1)"; [ -n "$init" ] || init='{}'
 skills_loaded="$(jq -c 'select(.type=="assistant") | .message.content[]? | select(.type=="tool_use" and .name=="Skill") | .input.skill' "$T" 2>/dev/null | jq -sc 'unique')"
@@ -68,7 +75,7 @@ stumbles="$("$LAB/lab/stumbles.py" "$T" 2>"$RUN_DIR/stumbles.err")"; [ -n "$stum
 jq -nc \
   --arg exp "$EXP" --arg batch "$BATCH" --arg task "$TASK_NAME" --arg task_path "$TASK_PATH" \
   --arg area "$AREA" --arg kind "$KIND" --arg arm "$ARM_NAME" --argjson run "$RUN_N" \
-  --argjson grade "$grade" --argjson final "$final" --argjson init "$init" \
+  --argjson grade "$grade" --argjson judge "$judge" --argjson final "$final" --argjson init "$init" \
   --argjson skills_loaded "${skills_loaded:-[]}" --argjson skills_visible "${skills_visible:-[]}" \
   --argjson stumbles "$stumbles" --argjson tool_calls "${tool_calls:-0}" \
   --argjson agent_rc "$agent_rc" --argjson duration "$duration" \
@@ -83,7 +90,7 @@ jq -nc \
      cache_write_tokens: $final.usage.cache_creation_input_tokens,
      skills_visible:$skills_visible, skills_loaded:$skills_loaded,
      used_jac_guide: (($stumbles.guide_attempts // 0) > 0),
-     stumbles:$stumbles, model: $init.model, jac:$jac, claude_code:$cc, sandbox:$sandbox}' > "$RUN_DIR/result.json"
+     stumbles:$stumbles, model: $init.model, jac:$jac, claude_code:$cc, sandbox:$sandbox, judge:$judge}' > "$RUN_DIR/result.json"
 
 # /tmp gets cleared; keep the evidence in the repo. Transcripts are gzipped to keep git small.
 KEEP="$LAB/experiments/$EXP/results/$BATCH/$RUN_NAME"
@@ -91,6 +98,7 @@ rm -rf "$KEEP"; mkdir -p "$KEEP"
 cp "$RUN_DIR/result.json" "$KEEP/"
 gzip -c "$T" > "$KEEP/transcript.jsonl.gz"
 [ -s "$RUN_DIR/stderr.log" ] && cp "$RUN_DIR/stderr.log" "$KEEP/"
+[ -f "$RUN_DIR/judge/transcript.jsonl" ] && gzip -c "$RUN_DIR/judge/transcript.jsonl" > "$KEEP/judge-transcript.jsonl.gz"
 rsync -a --exclude '.jac' --exclude '.claude' "$WORK/" "$KEEP/final/"
 
 jq -c '{task,arm,run,pass,tests_passed,tests_total,turns,agent_timed_out,skills_loaded}' "$RUN_DIR/result.json"
