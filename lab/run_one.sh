@@ -63,6 +63,8 @@ if [ -f "$TASK/judge/checklist.md" ]; then
   echo "$judge" | jq -e . >/dev/null 2>&1 || judge='null'
 fi
 
+jac_use="$("$LAB/lab/jac_static.sh" "$WORK" 2>/dev/null | tail -1)"; echo "$jac_use" | jq -e . >/dev/null 2>&1 || jac_use='null'
+
 final="$(grep '"type":"result"' "$T" | tail -1)"; [ -n "$final" ] || final='{}'
 init="$(grep '"subtype":"init"' "$T" | head -1)"; [ -n "$init" ] || init='{}'
 skills_loaded="$(jq -c 'select(.type=="assistant") | .message.content[]? | select(.type=="tool_use" and .name=="Skill") | .input.skill' "$T" 2>/dev/null | jq -sc 'unique')"
@@ -75,12 +77,12 @@ stumbles="$("$LAB/lab/stumbles.py" "$T" 2>"$RUN_DIR/stumbles.err")"; [ -n "$stum
 jq -nc \
   --arg exp "$EXP" --arg batch "$BATCH" --arg task "$TASK_NAME" --arg task_path "$TASK_PATH" \
   --arg area "$AREA" --arg kind "$KIND" --arg arm "$ARM_NAME" --argjson run "$RUN_N" \
-  --argjson grade "$grade" --argjson judge "$judge" --argjson final "$final" --argjson init "$init" \
+  --argjson grade "$grade" --argjson judge "$judge" --argjson jac_use "$jac_use" --argjson final "$final" --argjson init "$init" \
   --argjson skills_loaded "${skills_loaded:-[]}" --argjson skills_visible "${skills_visible:-[]}" \
   --argjson stumbles "$stumbles" --argjson tool_calls "${tool_calls:-0}" \
   --argjson agent_rc "$agent_rc" --argjson duration "$duration" \
   --arg jac "$("$JAC_BIN" --version 2>/dev/null | tail -1)" \
-  --arg cc "$(claude --version 2>/dev/null)" --arg sandbox "$SANDBOX" \
+  --arg cc "$(claude --version 2>/dev/null)" --arg sandbox "$SANDBOX" --arg net "$SANDBOX_NET" \
   '{experiment:$exp, batch:$batch, area:$area, kind:$kind, task:$task, task_path:$task_path, arm:$arm, run:$run}
    + $grade + {
      agent_timed_out: ($agent_rc==124), agent_rc:$agent_rc, duration_s:$duration,
@@ -90,7 +92,7 @@ jq -nc \
      cache_write_tokens: $final.usage.cache_creation_input_tokens,
      skills_visible:$skills_visible, skills_loaded:$skills_loaded,
      used_jac_guide: (($stumbles.guide_attempts // 0) > 0),
-     stumbles:$stumbles, model: $init.model, jac:$jac, claude_code:$cc, sandbox:$sandbox, judge:$judge}' > "$RUN_DIR/result.json"
+     stumbles:$stumbles, model: $init.model, jac:$jac, claude_code:$cc, sandbox:$sandbox, sandbox_net:$net, judge:$judge, jac_use:$jac_use}' > "$RUN_DIR/result.json"
 
 # /tmp gets cleared; keep the evidence in the repo. Transcripts are gzipped to keep git small.
 KEEP="$LAB/experiments/$EXP/results/$BATCH/$RUN_NAME"
