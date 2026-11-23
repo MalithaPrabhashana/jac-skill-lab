@@ -3,7 +3,7 @@
 
 import from models { ForgeView, ForgeLane, ForgeDecision, SkillsView }
 import from api { get_forge, list_decisions, get_skills }
-import from .parts { money, Tick, STEP_NAMES, STEP_TEXT }
+import from .parts { money, dur, Tick, STEP_NAMES, STEP_TEXT }
 
 """What the run is doing right now, in one sentence."""
 def:pub nowText(v: ForgeView) -> str {
@@ -63,7 +63,11 @@ def:pub HomePage(tick: int, onGo: any) -> JsxElement {
                         <span className={"pill pill-" + v.status}>{v.status}</span>
                     </div>
                     <div className="nownext">
-                        <div><span className="label">Now</span><p>{nowText(v)}</p></div>
+                        <div><span className="label">Now</span>
+                            {(<p>{nowText(v)}</p>) if len(v.now) == 0 else None}
+                            {[<p key={str(i)}>{n.who + ": " + n.what}<span className="now-mins">{dur(n.mins)}</span>
+                                {(<span className="now-quiet">{"quiet for " + dur(n.quiet)}</span>) if n.quiet >= 10 else None}</p> for (i, n) in enumerate(v.now)]}
+                        </div>
                         {(<div><span className="label">Next</span><p>{STEP_NAMES.get(nextName, nextName)}</p></div>) if nextName and v.status != "done" else None}
                     </div>
                     <div className="actions"><button className="primary" onClick={lambda { onGo("forge"); }}>Watch it live</button></div>

@@ -135,6 +135,16 @@ obj ForgeRun {
         build_ok: str = "";
 }
 
+obj ForgeNow {
+    has who: str = "",
+        what: str = "",
+        started: str = "",
+        mins: int = 0,
+        last: str = "",
+        quiet: int = -1,
+        ref: str = "";
+}
+
 obj ForgeLane {
     has area: str = "",
         name: str = "",
@@ -221,6 +231,7 @@ obj ForgeView {
         pick: str = "",
         versions: list[ForgeVersion] = [],
         fix_rows: list[ForgeLane] = [],
+        now: list[ForgeNow] = [],
         decisions: list[ForgeDecision] = [],
         events: list[ForgeEvent] = [],
         report_md: str = "",

@@ -2,8 +2,8 @@
 (test, students, judges, result) that opens into agent cards, and a side panel for the selected agent."""
 
 import from models { ForgeView, ForgeLane, ForgeRun, ForgeEvent, RunDetail, Step }
-import from api { get_forge, forge_control, get_run }
-import from .parts { Markdown, money, STEP_NAMES, STEP_TEXT, TEST_WORDS }
+import from api { get_forge, forge_control, get_run, get_now_log }
+import from .parts { Markdown, money, dur, STEP_NAMES, STEP_TEXT, TEST_WORDS }
 
 """Status of a student and of its judge, as dot classes and labels."""
 def:pub studentState(r: ForgeRun) -> str {
@@ -62,7 +62,10 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
         detail: RunDetail = RunDetail(),
         detailFor: str = "",
         openGroups: list[str] = [],
-        focus: str = "";
+        focus: str = "",
+        logRef: str = "",
+        logTitle: str = "",
+        logSteps: list[str] = [];
 
     async can with [tick, exp] entry {
         v = await get_forge(exp, tick);
@@ -70,6 +73,18 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
         if len(openLanes) == 0 and len(v.lanes) > 0 {
             running = [l.area for l in v.lanes if any([r.status == "running" for r in l.runs]) or l.test_status in ["writing", "checking"]];
             openLanes = running[:1] if len(running) > 0 else [v.lanes[0].area];
+        }
+    }
+
+    async def openLog(ref: str, title: str) {
+        logRef = ref;
+        logTitle = title;
+        logSteps = await get_now_log(v.exp, ref, int(Date.now()));
+    }
+
+    async can with [tick] entry {
+        if logRef {
+            logSteps = await get_now_log(v.exp, logRef, tick);
         }
     }
 
@@ -190,6 +205,32 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
                     <span className={"dot " + ("d-done" if s.status == "done" else ("d-run" if s.status == "running" else "d-queue"))}></span>{str(i + 1) + ". " + STEP_NAMES.get(s.name, s.name)}
                   </li> for (i, s) in enumerate(v.stages)]}
             </ol>
+
+            {(<section className="nowstrip" aria-label="Running now">
+                <div className="label">Running now</div>
+                {[<button key={str(i)} className={"nowrow" + (" quiet" if n.quiet >= 10 else "")} title="Show its recent steps" onClick={lambda { openLog(n.ref, n.who + ": " + n.what); }}>
+                    <span className={"dot " + ("d-warn" if n.quiet >= 10 else "d-run")}></span>
+                    <span className="now-who">{n.who}</span>
+                    <span className="now-what">{n.what}</span>
+                    <span className="now-time mono">{dur(n.mins)}</span>
+                    <span className="now-last">{((("quiet for " + dur(n.quiet)) if n.quiet >= 10 else ("last step " + ("just now" if n.quiet == 0 else dur(n.quiet) + " ago"))) + ((": " + n.last) if n.last else "")) if n.quiet >= 0 else "starting"}</span>
+                    <span className="now-open">steps</span>
+                  </button> for (i, n) in enumerate(v.now)]}
+              </section>) if len(v.now) > 0 else None}
+
+            {(<div className="modal-back" onClick={lambda { logRef = ""; }}>
+                <div className="modal" role="dialog" aria-label="Recent steps" onClick={lambda (e: MouseEvent) { e.stopPropagation(); }}>
+                    <div className="modal-head">
+                        <strong>{logTitle}</strong>
+                        <button onClick={lambda { logRef = ""; }}>Close</button>
+                    </div>
+                    <div className="small muted" style={{"padding": "0 16px 8px"}}>{"Latest " + str(len(logSteps)) + " steps, newest first. Updates every 8 s."}</div>
+                    <ol className="modal-list">
+                        {[<li key={str(i)} className={"steprow" + (" newest" if i == 0 else "")}><span className="n">{len(logSteps) - i}</span><span className="t2">{t}</span></li> for (i, t) in enumerate(reversed(logSteps))]}
+                    </ol>
+                    {(<p className="small muted" style={{"padding": "0 16px 12px"}}>No steps recorded yet.</p>) if len(logSteps) == 0 else None}
+                </div>
+              </div>) if logRef else None}
 
             <section className="totals" aria-label="Agent totals">
                 <div className="totals-row">

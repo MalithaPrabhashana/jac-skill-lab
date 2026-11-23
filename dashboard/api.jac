@@ -5,7 +5,7 @@ for 60 s, keyed by arguments, so a new tick forces fresh data.
 """
 
 import from models { ExpSummary, ExpDetail, RunDetail, AreaSummary, AreaDetail, ForgeView, ForgeDecision, SkillsView }
-import from forge_store { list_forge_names, get_forge_data, forge_control_data, all_decisions_data, decide_data, skills_data }
+import from forge_store { now_log_data, list_forge_names, get_forge_data, forge_control_data, all_decisions_data, decide_data, skills_data }
 import from store {
     list_experiments_data, get_experiment_data, get_run_data, get_run_file_data,
     list_areas_data, get_area_data, exp_dir, safe_name
@@ -80,4 +80,9 @@ def:pub decide(exp: str, did: str, status: str, note: str = "") -> str {
 
 def:pub get_skills(tick: int = 0) -> SkillsView {
     return skills_data();
+}
+
+"""Recent steps of one running agent, oldest first (see now_log_data for ref)."""
+def:pub get_now_log(exp: str, ref: str, tick: int = 0) -> list[str] {
+    return now_log_data(exp, ref);
 }

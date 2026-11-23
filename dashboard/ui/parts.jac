@@ -68,3 +68,11 @@ TEST_WORDS: dict[str, str] = {
 def:pub Tick -> JsxElement {
     <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10"></path></svg>
 }
+
+"""Minutes as "7 min" or "1 h 12 min"."""
+def:pub dur(m: int) -> str {
+    if m < 60 {
+        return str(m) + " min";
+    }
+    return str(m // 60) + " h " + str(m % 60) + " min";
+}

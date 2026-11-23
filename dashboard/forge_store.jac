@@ -8,7 +8,7 @@ import json;
 import from pathlib { Path }
 import re;
 import time;
-import from models { ForgeRun, ForgeLane, ForgeStage, ForgeEvent, ForgeDecision, ForgeVersion, ForgeView, SkillNode, SkillsView }
+import from models { ForgeNow, ForgeRun, ForgeLane, ForgeStage, ForgeEvent, ForgeDecision, ForgeVersion, ForgeView, SkillNode, SkillsView }
 import from store { exp_dir, safe_name, read_text, LAB, RUNS }
 
 glob STAGE_PLAIN: dict[str, str] = {"discover": "Find areas", "tests": "Write tests", "probe": "Try today's skills", "pick": "Pick the gap", "exam": "Write the exam", "tune": "Write the skill", "final": "Final exam", "report": "Report"};
@@ -300,11 +300,189 @@ def runs_of(exp: str, events: list[any], batch: str, planned: int, task: str, ar
     return out;
 }
 
-"""Score a set of runs the way lab/forge.py does: mean share of checks, apps that passed all."""
+"""The latest thing an agent did, from the end of its transcript: [plain description, minutes since]."""
+def last_step(p: Path) -> list[any] {
+    if not p.exists() {
+        return ["", -1];
+    }
+    quiet = int((time.time() - p.stat().st_mtime) / 60);
+    text = "";
+    try {
+        with open(p, "rb") as f {
+            f.seek(max(0, p.stat().st_size - 120000));
+            tail = f.read().decode("utf-8", "replace").splitlines();
+        }
+        for line in reversed(tail) {
+            if '"tool_use"' not in line {
+                continue;
+            }
+            try {
+                rec = json.loads(line);
+            } except Exception {
+                continue;
+            }
+            for c in reversed((rec.get("message") or {}).get("content") or []) {
+                if c.get("type") == "tool_use" {
+                    inp = c.get("input") or {};
+                    if inp.get("description") {
+                        text = str(inp.get("description"));
+                    } elif inp.get("file_path") {
+                        text = {"Write": "writes ", "Edit": "edits ", "Read": "reads "}.get(c.get("name", ""), "") + str(inp.get("file_path")).split("/")[-1];
+                    } elif inp.get("skill") {
+                        text = "loads the skill " + str(inp.get("skill"));
+                    } elif inp.get("command") {
+                        text = str(inp.get("command")).strip().splitlines()[0][:90];
+                    }
+                    break;
+                }
+            }
+            if text {
+                break;
+            }
+        }
+    } except Exception {
+        text = "";
+    }
+    return [text[:140], quiet];
+}
+
+"""An agent's recent steps in plain words, oldest first, from the end of its transcript."""
+def recent_steps(p: Path, limit: int = 40) -> list[str] {
+    out: list[str] = [];
+    if not p.exists() {
+        return out;
+    }
+    try {
+        with open(p, "rb") as f {
+            f.seek(max(0, p.stat().st_size - 600000));
+            tail = f.read().decode("utf-8", "replace").splitlines();
+        }
+    } except Exception {
+        return out;
+    }
+    for line in tail {
+        if '"tool_use"' not in line {
+            continue;
+        }
+        try {
+            rec = json.loads(line);
+        } except Exception {
+            continue;
+        }
+        for c in (rec.get("message") or {}).get("content") or [] {
+            if c.get("type") == "tool_use" {
+                inp = c.get("input") or {};
+                text = "";
+                if inp.get("description") {
+                    text = str(inp.get("description"));
+                } elif inp.get("file_path") {
+                    text = {"Write": "writes ", "Edit": "edits ", "Read": "reads "}.get(c.get("name", ""), "") + str(inp.get("file_path")).split("/")[-1];
+                } elif inp.get("skill") {
+                    text = "loads the skill " + str(inp.get("skill"));
+                } elif inp.get("command") {
+                    text = str(inp.get("command")).strip().splitlines()[0][:110];
+                }
+                if text {
+                    out.append(text[:160]);
+                }
+            }
+        }
+    }
+    return out[-limit:];
+}
+
+"""The transcript behind a "running now" row. ref: agent:<id> | gate:<id> | run:<batch>:<n>:<student|judge>."""
+def now_log_data(exp: str, ref: str) -> list[str] {
+    parts = ref.split(":");
+    if not safe_name(exp) or len(parts) < 2 or not all([safe_name(x) for x in parts[1:]]) {
+        return [];
+    }
+    if parts[0] == "agent" {
+        return recent_steps(forge_dir(exp) / "agents" / f"{parts[1]}.jsonl");
+    }
+    if parts[0] == "gate" {
+        return recent_steps(Path(RUNS).parent / "forge-judge" / exp / parts[1] / "transcript.jsonl");
+    }
+    if parts[0] == "run" and len(parts) == 4 {
+        hits = sorted((Path(RUNS) / exp / parts[1]).glob(f"*__r{parts[2]}"));
+        if len(hits) == 0 {
+            return [];
+        }
+        return recent_steps(hits[0] / "judge" / "transcript.jsonl") if parts[3] == "judge" else recent_steps(hits[0] / "transcript.jsonl");
+    }
+    return [];
+}
+
+"""Everything running right now: who, on what, for how long, and its latest step."""
+def now_of(exp: str, events: list[any], pick: str) -> list[ForgeNow] {
+    since = 0;
+    for (i, e) in enumerate(events) {
+        if e.get("kind") == "forge" and e.get("status") == "start" {
+            since = i;
+        }
+    }
+    open_ev: dict[str, any] = {};
+    for e in events[since:] {
+        if e.get("kind") in ["agent", "run"] {
+            key = str(e.get("kind")) + ":" + str(e.get("id", ""));
+            if e.get("status") == "running" {
+                open_ev[key] = e;
+            } else {
+                open_ev.pop(key, None);
+            }
+        }
+    }
+    out: list[ForgeNow] = [];
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%S");
+    fd = forge_dir(exp);
+    for (key, e) in open_ev.items() {
+        t = str(e.get("t", ""));
+        d = secs(stamp) - secs(t);
+        if d < 0 {
+            d += 86400;
+        }
+        n = ForgeNow(started=t[11:16], mins=d // 60);
+        rid = str(e.get("id", ""));
+        area = str(e.get("area", "")).replace("forge-", "");
+        if e.get("kind") == "agent" {
+            n.who = {"tests": "Test writer", "tuner": "Tuner", "discover": "Discover agent"}.get(e.get("role", ""), "Agent");
+            n.what = ("the hidden exam for " + area) if (e.get("role") == "tests" and area == pick and pick) else ({"tests": "the test for " + area, "tuner": "a skill for " + area}.get(e.get("role", ""), "finding areas"));
+            n.ref = "agent:" + rid;
+            ls = last_step(fd / "agents" / f"{rid}.jsonl");
+            n.last = ls[0];
+            n.quiet = ls[1];
+        } elif e.get("role") == "judge" {
+            jn = judge_name(rid);
+            n.who = "Judge";
+            n.what = jn[1].replace("Judge checks ", "checking ") + ((" (" + jn[0] + ")") if jn[0] else "");
+            n.ref = "gate:" + rid;
+            ls = last_step(Path(RUNS).parent / "forge-judge" / exp / rid / "transcript.jsonl");
+            n.last = ls[0];
+            n.quiet = ls[1];
+        } else {
+            batch = str(e.get("batch", ""));
+            num = rid.split("-r")[-1];
+            hits = sorted((Path(RUNS) / exp / batch).glob(f"*__r{num}"));
+            run_dir = hits[0] if len(hits) > 0 else Path(RUNS) / exp / batch / "none";
+            judging = (run_dir / "judge").is_dir();
+            n.who = "Judge" if judging else "Student " + num;
+            label = "final exam" if batch.startswith("final") else (("skill " + batch.split("-")[-1]) if batch.startswith("tune") else "today's skills");
+            n.what = ("using the " + area + " app in a browser" if judging else "building the " + area + " app") + " (" + label + ")";
+            n.ref = "run:" + batch + ":" + num + ":" + ("judge" if judging else "student");
+            ls = last_step(run_dir / "judge" / "transcript.jsonl") if judging else last_step(run_dir / "transcript.jsonl");
+            n.last = ls[0];
+            n.quiet = ls[1];
+        }
+        out.append(n);
+    }
+    return out;
+}
+
 def state_done(exp: str) -> list[str] {
     return load_json(forge_dir(exp) / "state.json").get("done", []);
 }
 
+"""Score a set of runs the way lab/forge.py does: mean share of checks, apps that passed all."""
 def score_runs(rows: ForgeLane) -> ForgeLane {
     done = [r for r in rows.runs if r.status == "done" or r.status == "failed"];
     if len(done) == len(rows.runs) and len(done) > 0 {
@@ -528,6 +706,7 @@ def get_forge_data(exp: str) -> ForgeView {
     return ForgeView(
         exp=exp, names=names, status=status, stage=current, spent=spent, budget=budget,
         student=student, runs_per=runs_per, stages=stages, lanes=lanes, pick=pick or "", fix_rows=fix_rows,
+        now=now_of(exp, events, pick or "") if status == "running" else [],
         versions=versions, decisions=decisions, events=feed,
         report_md=read_text(fd / "REPORT.md"), interventions=read_text(fd / "INTERVENTIONS.md"),
         restarts=max(0, len([e for e in events if e.get("kind") == "forge" and e.get("status") == "start"]) - 1),
