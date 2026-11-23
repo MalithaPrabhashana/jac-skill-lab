@@ -108,7 +108,7 @@ def:pub SkillsPage(tick: int, initSel: str = "", initVer: str = "") -> JsxElemen
                     <div className="seg" style={{"display": "inline-flex", "marginTop": "6px"}}>
                         {[<button key={d[0]} className={"on" if (d[0] == ver or (not ver and d[0] == cur.version)) else ""} onClick={lambda { pick(sel, d[0]); }}>{d[0] + " · " + d[1] + " words"}</button> for d in drafts]}
                     </div>
-                    <p className="small muted"><a href="#/decisions">Approve or reject it under Decisions</a></p></div>) if cur.status == "candidate" and len(drafts) > 0 else None}
+                    <p className="small muted">{(<a href="#/decisions">Approve or reject it under Decisions</a>) if shownVer == cur.version else (<span>{"This older draft is kept for comparison; " + cur.version + " is the one proposed."}</span>)}</p></div>) if cur.status == "candidate" and len(drafts) > 0 else None}
                 <div className="label" style={{"marginTop": "14px"}}>Path</div>
                 <div className="mono small" style={{"marginTop": "4px", "color": "var(--ink2)", "wordBreak": "break-all"}}>{shownPath}</div>
                 <div className="actions"><button onClick={lambda { showText = not showText; }}>{"Hide the skill" if showText else "Read the skill"}</button></div>

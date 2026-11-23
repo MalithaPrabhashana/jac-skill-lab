@@ -35,6 +35,8 @@ def:pub DecisionsPage(tick: int, onChanged: any) -> JsxElement {
         }
     }
     nOpen = len([d for d in items if d.status == "open"]);
+    latestExp = max([d.exp for d in items]) if len(items) > 0 else "";
+    runBase = ("#/forge/" if cur is None or cur.exp == latestExp else "#/forge/" + cur.exp + "/");
     shown = [d for d in items if d.status == "open"];
     settled = [d for d in items if d.status != "open" and (showSettled or d.exp + "/" + d.id == sel)];
     nSettled = len(items) - nOpen;
@@ -81,9 +83,9 @@ def:pub DecisionsPage(tick: int, onChanged: any) -> JsxElement {
                     <div className="whatbox">{[<p key={str(i)}>{ln}</p> for (i, ln) in enumerate(cur.data_text.split("\n"))]}</div>
                     <div className="evidence">
                         {(<a href={cur.skill_link}>Read the skill</a>) if cur.skill_link else None}
-                        {(<a href={"#/forge/" + cur.exp + "/step-final"}>Final exam results</a>) if cur.kind == "skill" else None}
-                        {(<a href={"#/forge/" + cur.exp + "/step-tests"}>See the tests</a>) if cur.kind == "tests" else None}
-                        <a href={"#/forge/" + cur.exp + "/step-report"}>Run report</a>
+                        {(<a href={runBase + "step-final"}>Final exam results</a>) if cur.kind == "skill" else None}
+                        {(<a href={runBase + "step-tests"}>See the tests</a>) if cur.kind == "tests" else None}
+                        <a href={runBase + "step-report"}>Run report</a>
                     </div>
                     {(<div className="answerbox">
                         <label className="small muted" style={{"display": "block"}}>Note (optional)

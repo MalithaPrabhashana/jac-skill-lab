@@ -91,14 +91,14 @@ def:pub DashboardApp -> JsxElement {
         <nav className="side" aria-label="Sections">
             <div className="brand">Skill Forge</div>
             <a href="#/" className={"nav" + (" active" if page == "home" else "")}>Overview</a>
-            <a href="#/forge" className={"nav" + (" active" if page == "forge" or (page == "run" and runFrom == "forge") else "")}>Latest run{(<span className={"count-live" + ("" if runState == "running" else " off")}>{runState}</span>) if runState and runState != "none" else None}</a>
+            <a href="#/forge" className={"nav" + (" active" if (page == "forge" and not forgeExp) or (page == "run" and runFrom == "forge") else "")}>Latest run{(<span className={"count-live" + ("" if runState == "running" else " off")}>{runState}</span>) if runState and runState != "none" else None}</a>
             <a href="#/decisions" className={"nav" + (" active" if page == "decisions" else "")}>
                 Decisions{(<span className="badge">{openCount}</span>) if openCount > 0 else None}
             </a>
             <a href="#/skills" className={"nav" + (" active" if page == "skills" else "")}>Skills</a>
             <div className="nav-sep"></div>
             <div className="label" style={{"padding": "0 10px 4px"}}>Lab notebook</div>
-            <a href="#/experiments" className={"nav" + (" active" if page == "experiments" or page == "exp" or (page == "run" and runFrom == "exp") else "")}>Past experiments</a>
+            <a href="#/experiments" className={"nav" + (" active" if page == "experiments" or page == "exp" or (page == "forge" and forgeExp) or (page == "run" and runFrom == "exp") else "")}>Past experiments</a>
             <a href="#/areas" className={"nav" + (" active" if page == "areas" or page == "area" else "")}>Test library</a>
             <div className="side-foot">
                 <label title="Reload the numbers on every page every 8 seconds"><input type="checkbox" checked={live} onChange={lambda (e: ChangeEvent) { live = e.target.checked; }}/>{" auto-refresh every 8 s" + ("" if live else " (off)")}</label>
@@ -108,6 +108,7 @@ def:pub DashboardApp -> JsxElement {
         <div className="content">
             {(<HomePage tick={tick} onGo={lambda (p: str) { go(p); }}/>) if page == "home" else None}
             {(<div className="page notfound"><h1>Page not found</h1><p className="muted">This address does not exist.</p><p><a href="#/">Go to the Overview</a> or <a href="#/forge">the live run</a>.</p></div>) if page not in known else None}
+            {(<nav className="crumbs page-crumbs" aria-label="Breadcrumb"><a href="#/experiments">Past experiments</a><span>/</span><span>{forgeExp}</span></nav>) if page == "forge" and forgeExp else None}
             {(<ForgePage exp={forgeExp} initStep={forgeStep} tick={tick}
                 onRun={lambda (e: str, batch: str, name: str) { go("run/" + e + "/" + batch + "/" + name + "/live"); }}
                 onPick={lambda (name: str) { go("forge/" + name); }}/>) if page == "forge" else None}

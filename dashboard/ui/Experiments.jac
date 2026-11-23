@@ -65,7 +65,7 @@ def:pub ExperimentList(tick: int, onOpen: any) -> JsxElement {
             <table className="explist">
                 <thead><tr>
                     <th>Experiment</th><th>What it tested</th><th>Status</th><th className="hide-narrow">Runs</th><th title="Forge runs include judges and agents; hand-run experiments count students only">Spend</th>
-                    <th className="hide-narrow">Final exam (turns: lower wins)</th>
+                    <th className="hide-narrow" title="Hand-run experiments: turns per run, lower wins. Forge runs: checks passed, higher wins.">Final exam result</th>
                 </tr></thead>
                 <tbody>
                     {[<tr key={e.name} className="clickable" onClick={lambda { if e.summary.startswith("Forge run") { window.location.hash = "#/forge/" + e.name; } else { onOpen(e.name); } }}>

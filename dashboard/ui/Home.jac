@@ -104,7 +104,7 @@ def:pub HomePage(tick: int, onGo: any) -> JsxElement {
                                     <tbody>{[<tr key={x}><td className="mono nowrap">{x.split("|")[0]}</td><td>{x.split("|")[1]}</td><td>{x.split("|")[2] if x.split("|")[2] else ("candidate: jac-" + x.split("|")[0] if x.split("|")[0] == v.pick and len(v.versions) > 0 else "not yet")}</td>
                                         <td className="nowrap">{(<span className="pill pill-running">tested</span>) if x.split("|")[3] else (<span className="muted" title={"No web page a judge could check" if not x.split("|")[4] and not x.split("|")[2] else ""}>{"already covered" if x.split("|")[2] else ("out of scope" if not x.split("|")[4] else "next run")}</span>)}</td></tr> for x in v.areas_all]}</tbody></table>
                                 </details></div>) if s.name == "discover" and s.status == "done" else None}
-                            {(<div className="stepfact">{str(testsReady) + " of " + str(len(v.lanes)) + " ready" + ((", " + str(v.rejected_total) + " tries rejected") if v.rejected_total > 0 else "")}</div>) if s.name == "tests" and s.status != "waiting" else None}
+                            {(<div className="stepfact">{str(testsReady) + " of " + str(len(v.lanes)) + " ready" + ((", " + str(v.rejected_total) + (" try" if v.rejected_total == 1 else " tries") + " rejected") if v.rejected_total > 0 else "")}</div>) if s.name == "tests" and s.status != "waiting" else None}
                             {(<div className="stepfact">{str(scored) + " of " + str(len(v.lanes)) + " areas tried"}</div>) if s.name == "probe" and s.status != "waiting" else None}
                             {(<div className="stepfact">{"Picked: " + v.pick + " (lowest score)"}</div>) if s.name == "pick" and v.pick else None}
                             {(<div className="stepfact">{"Hidden exam ready" if examReady or s.status == "done" else "Being written"}</div>) if s.name == "exam" and s.status != "waiting" else None}
@@ -126,7 +126,7 @@ def:pub HomePage(tick: int, onGo: any) -> JsxElement {
                     <div className="label">{"What went wrong" if isDone else "Trouble"}</div>
                     <dl className="facts2">
                         {[<div key={l.area} title={l.gate_note}><dt><a href={"#/forge/step-tests"}>{l.area + " test rejected"}</a></dt><dd>{str(l.rejected) + " of " + str(l.attempts) + " tries"}</dd></div> for l in v.lanes if l.rejected > 0]}
-                        {(<div title="Tries lost to disk, VM or checker problems; they say nothing about the tests"><dt><a href="#/forge/step-tests">Tries lost to infrastructure</a></dt><dd>{sum([l.infra + l.lost for l in v.lanes])}</dd></div>) if sum([l.infra + l.lost for l in v.lanes]) > 0 else None}
+                        {(<div title="Tries lost to disk, VM or checker problems; they say nothing about the tests"><dt><a href="#/forge/step-tests">Tries lost to infrastructure</a></dt><dd>{sum([l.infra + l.lost for l in v.lanes + [x for x in v.fix_rows if x.area == "Hidden exam"]])}</dd></div>) if sum([l.infra + l.lost for l in v.lanes + [x for x in v.fix_rows if x.area == "Hidden exam"]]) > 0 else None}
                         {(<div title="Infrastructure problems a person fixed by hand; results were kept"><dt><a href="#/forge/step-report">A person stepped in</a></dt><dd>{str(nHelp) + " times"}</dd></div>) if nHelp > 0 else None}
                     </dl>
                   </div>) if v.rejected_total > 0 or nHelp > 0 else None}

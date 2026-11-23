@@ -153,7 +153,14 @@ def judge_name(rid: str) -> list[str] {
 
 """The event log as an activity table, newest first: one row per piece of work (its start and finish
 merged, with how long it took), and divider rows for restarts and stage changes."""
-def activity(events: list[any]) -> list[ForgeEvent] {
+def activity(exp: str, events: list[any]) -> list[ForgeEvent] {
+    resolved: list[str] = [];
+    for p in (forge_dir(exp) / "decisions").glob("*.json") {
+        dd = load_json(p);
+        if dd.get("kind") == "tests" and dd.get("status") == "superseded" {
+            resolved.append(str(dd.get("t", ""))[:16]);
+        }
+    }
     rows: list[ForgeEvent] = [];
     open_at: dict[str, int] = {};
     seen_decisions: list[str] = [];
@@ -197,7 +204,9 @@ def activity(events: list[any]) -> list[ForgeEvent] {
                     area = jn[0];
                     step = jn[1];
                 } else {
-                    step = "Student " + str(e.get("id", "")).split("-r")[-1] + " builds the app, then a judge uses it";
+                    b = str(e.get("batch", ""));
+                    phase = "final exam, today's skills" if b == "final-base" else ("final exam, new skill" if b == "final-best" else (("skill " + b.split("-")[-1]) if b.startswith("tune-") else "today's skills"));
+                    step = "Student " + str(e.get("id", "")).split("-r")[-1] + " (" + phase + ") builds the app, then a judge uses it";
                 }
                 open_at[key] = len(rows);
                 rows.append(ForgeEvent(t=hm, area=area, text=step, result="running", tone="live", took=t));
@@ -212,11 +221,16 @@ def activity(events: list[any]) -> list[ForgeEvent] {
                     r.result = "app did not start";
                     r.tone = "bad";
                 } elif e.get("role") == "student" {
-                    r.result = ("app did not start" if str(e.get("score", "")) in ["0/0", ""] else ("judge: " + str(e.get("score", "")) + " checks")) + ", " + str(e.get("turns") or 0) + " turns";
+                    r.result = ("app did not start" if str(e.get("score", "")) in ["0/0", ""] else (str(e.get("score", "")) + " checks passed")) + ", " + str(e.get("turns") or 0) + " turns";
                     if str(e.get("score", "")) in ["0/0", ""] {
                         r.tone = "bad";
                     }
-                    r.cost = f"${float(e.get('cost') or 0):.2f}";
+                    jc = 0.0;
+                    rn = str(e.get("id", "")).split("-r")[-1];
+                    for rp in (exp_dir(exp) / "results" / str(e.get("batch", ""))).glob(f"*__r{rn}/result.json") {
+                        jc = float((load_json(rp).get("judge") or {}).get("cost_usd") or 0);
+                    }
+                    r.cost = f"${float(e.get('cost') or 0) + jc:.2f}";
                     r.tone = "plain";
                 } else {
                     sc = str(e.get("score", "0/0")).split("/");
@@ -236,9 +250,10 @@ def activity(events: list[any]) -> list[ForgeEvent] {
             area = m.group(1) if m else "";
             lines = e.get("detail") or [];
             why = plain_reasons([str(x) for x in lines]);
-            rows.append(ForgeEvent(t=hm, area=area, text="Test accepted" if e.get("ok") else "Test rejected",
-                                   result="the judge passed the working app and caught every broken one" if e.get("ok") else why,
-                                   tone="good" if e.get("ok") else "bad"));
+            infra = (not e.get("ok")) and ("reference: 0/0" in [str(x) for x in lines] or str(e.get("t", ""))[:16] in resolved);
+            rows.append(ForgeEvent(t=hm, area=area, text="Test accepted" if e.get("ok") else ("Test try lost to infrastructure" if infra else "Test rejected"),
+                                   result="the judge passed the working app and caught every broken one" if e.get("ok") else ((("the checker had a bug; the test itself was fine") if str(e.get("t", ""))[:16] in resolved else "the working app could not start, so nothing could be checked") if infra else why),
+                                   tone="good" if e.get("ok") else ("plain" if infra else "bad")));
         } elif k == "decision" and str(e.get("id", "")) not in seen_decisions {
             seen_decisions.append(str(e.get("id", "")));
             rows.append(ForgeEvent(t=hm, text="Asked a person" if e.get("status") == "open" else "Noted for a person", result=str(e.get("title", "")), tone="plain"));
@@ -722,7 +737,7 @@ def get_forge_data(exp: str) -> ForgeView {
         decisions.append(ForgeDecision(id=d.get("id", p.stem), title=d.get("title", ""), status=d.get("status", ""), kind=d.get("kind", "")));
     }
 
-    feed = activity(events);
+    feed = activity(exp, events);
 
     return ForgeView(
         exp=exp, names=names, status=status, stage=current, spent=spent, budget=budget, spend_parts=spend_parts,
@@ -810,6 +825,13 @@ def test_tries(exp: str, events: list[any], area: str, kind: str) -> ForgeLane {
         }
     }
     out.lost = max(0, out.attempts - gates);
+    # An accepted test followed by more tries was lost and replaced (e.g. the sealed exam was wiped).
+    acc = [i for (i, t) in enumerate(out.tries_log) if t.split("|")[1] == "accepted"];
+    for i in acc[:-1] {
+        parts = out.tries_log[i].split("|");
+        out.tries_log[i] = f"{parts[0]}|replaced|accepted, then lost when the machine restarted and cleared its storage; a new test was written";
+        out.test_note = "replaced";
+    }
     for g in (forge_dir(exp) / "gates").glob(f"{area}-{kind}-*.json") {
         out.check_cost += float(load_json(g).get("cost_usd") or 0);
     }
@@ -830,7 +852,7 @@ def pct(x: any) -> str {
 }
 
 """A decision's data as plain lines, not JSON."""
-def decision_text(d: any) -> str {
+def decision_text(d: any, exp: str = "") -> str {
     data = d.get("data") or {};
     kind = d.get("kind", "");
     if kind == "tests" {
@@ -853,6 +875,12 @@ def decision_text(d: any) -> str {
                  f"Final exam (hidden test), with the new skill: {pct(n.get('mean'))} of checks passed, {n.get('full', 0)} of {n.get('runs', 0)} apps fully working (skill used in {n.get('loaded', 0)} of {n.get('runs', 0)} runs)"];
         if data.get("practice_before") is not None {
             lines.append(f"Practice test: {pct(data.get('practice_before'))} before, {pct(data.get('practice_after'))} after");
+        }
+        if exp and data.get("area") {
+            ex = test_tries(exp, load_events(exp), str(data.get("area")), "exam");
+            if len([t for t in ex.tries_log if t.split("|")[1] == "replaced"]) > 0 {
+                lines.append("Hidden exam: the first one was lost in a machine restart and replaced by a new one before the final exam. The tuner never saw either.");
+            }
         }
         lines.append(f"Run cost: ${float(data.get('spent') or 0):.2f}");
         return "\n".join(lines);
@@ -877,11 +905,11 @@ def decisions_of(exp: str) -> list[ForgeDecision] {
         title = str(d.get("title", ""));
         if st == "superseded" {
             st = "resolved";
-            title = f"{dd.get('area', '')} practice test was rejected by mistake (fixed)" if d.get("kind") == "tests" else title;
+            title = f"{dd.get('area', '')} practice test: second try wrongly rejected by a checker bug (fixed)" if d.get("kind") == "tests" else title;
         }
         out.append(ForgeDecision(id=d.get("id", p.stem), title=title, status=st,
                                  kind=d.get("kind", ""), t=str(d.get("t", "")).replace("T", " ")[:16], exp=exp,
-                                 data_text=decision_text(d), note=d.get("note", ""),
+                                 data_text=decision_text(d, exp), note=d.get("note", ""),
                                  verdict=str(dd.get("verdict") or "").split(" Recommended:")[0], recommend=rec, skill_link=link));
     }
     return out;
