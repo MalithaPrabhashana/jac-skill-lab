@@ -120,3 +120,72 @@ obj AreaDetail {
         tasks: list[TaskInfo] = [],
         skills: list[SkillVersion] = [];
 }
+
+obj ForgeRun {
+    has id: str = "",
+        status: str = "",
+        score: str = "",
+        turns: int = 0,
+        cost: float = 0.0,
+        batch: str = "",
+        name: str = "";
+}
+
+obj ForgeLane {
+    has area: str = "",
+        name: str = "",
+        test_status: str = "",
+        test_note: str = "",
+        runs: list[ForgeRun] = [],
+        scored: bool = False,
+        mean: float = 0.0,
+        full: int = 0,
+        picked: bool = False;
+}
+
+obj ForgeStage {
+    has name: str = "",
+        status: str = "";
+}
+
+obj ForgeEvent {
+    has t: str = "",
+        text: str = "",
+        tone: str = "";
+}
+
+obj ForgeDecision {
+    has id: str = "",
+        title: str = "",
+        status: str = "",
+        kind: str = "";
+}
+
+obj ForgeVersion {
+    has version: str = "",
+        words: int = 0,
+        full: int = 0,
+        runs: int = 0,
+        mean: float = 0.0,
+        loaded: int = 0,
+        best: bool = False;
+}
+
+obj ForgeView {
+    has exp: str = "",
+        names: list[str] = [],
+        status: str = "",
+        stage: str = "",
+        spent: float = 0.0,
+        budget: float = 0.0,
+        student: str = "",
+        runs_per: int = 0,
+        stages: list[ForgeStage] = [],
+        lanes: list[ForgeLane] = [],
+        pick: str = "",
+        versions: list[ForgeVersion] = [],
+        decisions: list[ForgeDecision] = [],
+        events: list[ForgeEvent] = [],
+        report_md: str = "",
+        interventions: str = "";
+}

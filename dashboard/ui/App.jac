@@ -7,6 +7,7 @@ import from "react" { useEffect }
 import from .Experiments { ExperimentList, ExperimentView }
 import from .Run { RunView }
 import from .Areas { AreaList, AreaView }
+import from .Forge { ForgePage }
 
 def:pub DashboardApp -> JsxElement {
     has route: list[str] = [],
@@ -48,6 +49,7 @@ def:pub DashboardApp -> JsxElement {
             <span className="brand clickable" onClick={lambda { go(""); }}>jac-skill-lab</span>
             <nav>
                 <span className={"clickable" + (" active" if page == "" or page == "exp" or page == "run" else "")} onClick={lambda { go(""); }}>Experiments</span>
+                <span className={"clickable" + (" active" if page == "forge" else "")} onClick={lambda { go("forge"); }}>Forge</span>
                 <span className={"clickable" + (" active" if page == "areas" or page == "area" else "")} onClick={lambda { go("areas"); }}>Areas</span>
             </nav>
             <label className="small">
@@ -65,6 +67,9 @@ def:pub DashboardApp -> JsxElement {
                 <p className="small clickable crumb" onClick={lambda { go("exp/" + route[1]); }}>{"< " + route[1]}</p>
                 <RunView exp={route[1]} batch={route[2]} name={route[3]} tick={tick}/>
               </div>) if page == "run" and len(route) > 3 else None}
+            {(<ForgePage exp={route[1] if len(route) > 1 else ""} tick={tick}
+                onRun={lambda (e: str, batch: str, name: str) { go("run/" + e + "/" + batch + "/" + name); }}
+                onPick={lambda (name: str) { go("forge/" + name); }}/>) if page == "forge" else None}
             {(<AreaList tick={tick} onOpen={lambda (name: str) { go("area/" + name); }}/>) if page == "areas" else None}
             {(<AreaView area={route[1]} tick={tick}/>) if page == "area" and len(route) > 1 else None}
         </main>

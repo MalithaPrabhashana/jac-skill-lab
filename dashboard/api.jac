@@ -4,7 +4,8 @@ Readers take a `tick` the client bumps when it polls: the client runtime caches 
 for 60 s, keyed by arguments, so a new tick forces fresh data.
 """
 
-import from models { ExpSummary, ExpDetail, RunDetail, AreaSummary, AreaDetail }
+import from models { ExpSummary, ExpDetail, RunDetail, AreaSummary, AreaDetail, ForgeView }
+import from forge_store { get_forge_data, forge_control_data }
 import from store {
     list_experiments_data, get_experiment_data, get_run_data, get_run_file_data,
     list_areas_data, get_area_data, exp_dir, safe_name
@@ -55,4 +56,14 @@ def:pub resume_batch(exp: str, batch: str) -> str {
         f.unlink();
     }
     return f"{exp}/{batch}: stop file removed (restart the batch to run what is left)";
+}
+
+"""A forge run (lab/forge.py): stages, area lanes, tuning, decisions and the event feed. exp "" = newest."""
+def:pub get_forge(exp: str = "", tick: int = 0) -> ForgeView {
+    return get_forge_data(exp);
+}
+
+"""pause | stop | resume: writes or clears experiments/<exp>/forge/PAUSE and STOP."""
+def:pub forge_control(exp: str, action: str) -> str {
+    return forge_control_data(exp, action);
 }
