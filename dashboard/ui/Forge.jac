@@ -226,13 +226,27 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
                       </div>) if view == "table" else None}
 
                     <div className="tabs" role="tablist">
-                        <button className={"on" if tab == "events" else ""} onClick={lambda { tab = "events"; }}>Events</button>
+                        <button className={"on" if tab == "events" else ""} onClick={lambda { tab = "events"; }}>Activity</button>
                         <button className={"on" if tab == "tuning" else ""} onClick={lambda { tab = "tuning"; }}>{"Tuning" + ((": " + v.pick) if v.pick else "")}</button>
                         <button className={"on" if tab == "report" else ""} onClick={lambda { tab = "report"; }}>Report</button>
                     </div>
-                    {(<div>{[<div key={str(i)} className="feed-row"><span className="feed-t">{e.t}</span>
-                        <span className={"dot " + {"good": "d-done", "bad": "d-fail", "live": "d-run"}.get(e.tone, "d-queue")}></span><span>{e.text}</span></div>
-                        for (i, e) in enumerate(v.events)]}</div>) if tab == "events" else None}
+                    {(<div className="tablebox" style={{"marginTop": "10px"}}>
+                        <table className="activity">
+                            <thead><tr><th>Time</th><th>Area</th><th>Step</th><th>Result</th><th>Took</th><th>Cost</th></tr></thead>
+                            <tbody>
+                                {[(<tr key={str(i)} className="divider"><td className="mono">{e.t}</td><td colSpan={5}>{e.text}</td></tr>) if e.kind == "divider" else
+                                  (<tr key={str(i)}>
+                                    <td className="mono">{e.t}</td>
+                                    <td>{e.area if e.area else "-"}</td>
+                                    <td>{e.text}</td>
+                                    <td><span className={"res res-" + e.tone}>{e.result}</span></td>
+                                    <td className="mono">{e.took}</td>
+                                    <td className="mono">{e.cost}</td>
+                                  </tr>)
+                                  for (i, e) in enumerate(v.events)]}
+                            </tbody>
+                        </table>
+                      </div>) if tab == "events" else None}
                     {(<div style={{"paddingTop": "10px"}}>
                         {(<p className="muted">The forge picks an area after the probe; its skill versions appear here.</p>) if len(v.versions) == 0 else None}
                         {(<div className="tablebox"><table>

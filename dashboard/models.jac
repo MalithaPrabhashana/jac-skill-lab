@@ -155,7 +155,12 @@ obj ForgeStage {
 obj ForgeEvent {
     has t: str = "",
         text: str = "",
-        tone: str = "";
+        tone: str = "",
+        kind: str = "row",
+        area: str = "",
+        result: str = "",
+        took: str = "",
+        cost: str = "";
 }
 
 obj ForgeDecision {

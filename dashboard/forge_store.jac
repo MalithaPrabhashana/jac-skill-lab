@@ -7,6 +7,7 @@ decisions/*.json, REPORT.md. Nothing here writes, except the PAUSE and STOP file
 import json;
 import from pathlib { Path }
 import re;
+import time;
 import from models { ForgeRun, ForgeLane, ForgeStage, ForgeEvent, ForgeDecision, ForgeVersion, ForgeView, SkillNode, SkillsView }
 import from store { exp_dir, safe_name, read_text, LAB, RUNS }
 
@@ -91,6 +92,141 @@ def describe(e: any) -> list[str] {
         return [f"Forge {e.get('status', '')}" + (f": {e.get('reason')}" if e.get("reason") else ""), "plain"];
     }
     return ["", "plain"];
+}
+
+def secs(t: str) -> int {
+    try {
+        hh = t[11:19].split(":");
+        return int(hh[0]) * 3600 + int(hh[1]) * 60 + int(hh[2]);
+    } except Exception {
+        return 0;
+    }
+}
+
+def took_text(a: str, b: str) -> str {
+    d = secs(b) - secs(a);
+    if d < 0 {
+        d += 86400;
+    }
+    return f"{d // 60} min" if d >= 60 else f"{d} s";
+}
+
+"""Area and plain name of a judge run from its id: <area>-<practice|exam>-<n>-ref or -bad-<name>."""
+def judge_name(rid: str) -> list[str] {
+    m = re.match(r"(.+)-(practice|exam)-\d+-(ref|bad-(.+))$", rid);
+    if not m {
+        return ["", "Judge uses the app"];
+    }
+    which = "final exam" if m.group(2) == "exam" else "test";
+    if m.group(3) == "ref" {
+        return [m.group(1), f"Judge checks the working app of the {which}"];
+    }
+    return [m.group(1), f"Judge checks a broken app ({m.group(4)})"];
+}
+
+"""The event log as an activity table, newest first: one row per piece of work (its start and finish
+merged, with how long it took), and divider rows for restarts and stage changes."""
+def activity(events: list[any]) -> list[ForgeEvent] {
+    rows: list[ForgeEvent] = [];
+    open_at: dict[str, int] = {};
+    for e in events {
+        k = e.get("kind", "");
+        t = str(e.get("t", ""));
+        hm = t[11:16];
+        if k == "forge" {
+            st = e.get("status", "");
+            if st == "start" {
+                # Work still open from before a restart was cut off.
+                for (key, idx) in open_at.items() {
+                    rows[idx].result = "interrupted";
+                    rows[idx].tone = "bad";
+                }
+                open_at = {};
+                rows.append(ForgeEvent(t=hm, kind="divider", text="Engine started" if len(rows) == 0 else "Engine restarted"));
+            } elif st in ["stopped", "paused", "done"] {
+                why = e.get("reason", "");
+                rows.append(ForgeEvent(t=hm, kind="divider", text=f"Engine {st}" + (f": {why}" if why else "")));
+            }
+        } elif k == "stage" and e.get("status") == "running" {
+            rows.append(ForgeEvent(t=hm, kind="divider", text="Stage: " + e.get("name", "")));
+        } elif k == "agent" or k == "run" {
+            key = k + ":" + str(e.get("id", ""));
+            if e.get("status") == "running" {
+                area = str(e.get("area", "")).replace("forge-", "");
+                step = "";
+                if k == "agent" {
+                    step = {"tests": "Test writer writes the test", "tuner": "Tuner writes a skill version", "discover": "Discover agent maps Jac into areas"}.get(e.get("role", ""), "Agent works");
+                    area = "" if area == "all" else area;
+                } elif e.get("role") == "judge" {
+                    jn = judge_name(str(e.get("id", "")));
+                    area = jn[0];
+                    step = jn[1];
+                } else {
+                    step = "Student " + str(e.get("id", "")).split("-r")[-1] + " builds the app, then a judge uses it";
+                }
+                open_at[key] = len(rows);
+                rows.append(ForgeEvent(t=hm, area=area, text=step, result="running", tone="live", took=t));
+            } elif key in open_at {
+                r = rows[open_at.pop(key)];
+                r.took = took_text(r.took, t);
+                if k == "agent" {
+                    r.result = "done" if e.get("status") == "done" else "failed";
+                    r.tone = "plain" if e.get("status") == "done" else "bad";
+                    r.cost = f"${float(e.get('cost') or 0):.2f}";
+                } elif e.get("served") == False {
+                    r.result = "app did not start";
+                    r.tone = "bad";
+                } elif e.get("role") == "student" {
+                    r.result = "judge: " + str(e.get("score", "")) + ", " + str(e.get("turns") or 0) + " turns";
+                    r.cost = f"${float(e.get('cost') or 0):.2f}";
+                    r.tone = "plain";
+                } else {
+                    sc = str(e.get("score", "0/0")).split("/");
+                    got = int(sc[0]);
+                    total = int(sc[1]) if len(sc) > 1 else 0;
+                    if "broken app" in r.text {
+                        r.result = f"caught: failed {total - got} of {total} checks" if got < total else f"NOT caught: passed all {total} checks";
+                        r.tone = "plain" if got < total else "bad";
+                    } else {
+                        r.result = f"passed {got} of {total} checks";
+                        r.tone = "plain" if got == total else "bad";
+                    }
+                }
+            }
+        } elif k == "gate" {
+            m = re.match(r"(.+)-(practice|exam)-\d+$", str(e.get("id", "")));
+            area = m.group(1) if m else "";
+            lines = e.get("detail") or [];
+            why = "; ".join([str(x) for x in lines if "NOT caught" in str(x) or str(x).startswith("reference")]);
+            why = why.replace("reference: 0/0", "the working app did not start").replace("reference:", "working app passed");
+            rows.append(ForgeEvent(t=hm, area=area, text="Test accepted" if e.get("ok") else "Test rejected",
+                                   result="the judge passed the working app and caught every broken one" if e.get("ok") else why,
+                                   tone="good" if e.get("ok") else "bad"));
+        } elif k == "decision" {
+            rows.append(ForgeEvent(t=hm, text="Decision recorded", result=str(e.get("title", "")), tone="bad"));
+        } elif k == "discover" {
+            rows.append(ForgeEvent(t=hm, text="Areas found", result=f"{e.get('areas', '')} areas; probing " + ", ".join(e.get("probe", [])), tone="good"));
+        } elif k == "score" {
+            rows.append(ForgeEvent(t=hm, area=str(e.get("batch", "")).replace("probe-", ""), text="Area scored",
+                                   result=f"{e.get('full', '')}/{e.get('runs', '')} fully working, mean {e.get('mean', '')}", tone="good"));
+        } elif k == "pick" {
+            rows.append(ForgeEvent(t=hm, area=str(e.get("area") or ""), text="Picked the biggest gap", tone="good"));
+        } elif k == "skill" {
+            rows.append(ForgeEvent(t=hm, area=str(e.get("area", "")), text=f"Skill {e.get('version', '')} scored",
+                                   result=f"{e.get('words', '')} words, {e.get('full', '')}/{e.get('runs', '')} fully working", tone="good"));
+        }
+    }
+    last = time.strftime("%Y-%m-%dT%H:%M:%S");
+    for (key, idx) in open_at.items() {
+        rows[idx].took = took_text(rows[idx].took, last) + " so far";
+    }
+    for r in rows {
+        if r.result == "interrupted" {
+            r.took = "";
+        }
+    }
+    rows.reverse();
+    return rows[:80];
 }
 
 def runs_of(exp: str, events: list[any], batch: str, planned: int, task: str, arm: str) -> list[ForgeRun] {
@@ -233,19 +369,7 @@ def get_forge_data(exp: str) -> ForgeView {
         decisions.append(ForgeDecision(id=d.get("id", p.stem), title=d.get("title", ""), status=d.get("status", ""), kind=d.get("kind", "")));
     }
 
-    feed: list[ForgeEvent] = [];
-    for e in reversed(events) {
-        if e.get("kind") == "budget" {
-            continue;
-        }
-        txt = describe(e);
-        if txt[0] {
-            feed.append(ForgeEvent(t=str(e.get("t", ""))[11:16], text=txt[0], tone=txt[1]));
-        }
-        if len(feed) >= 40 {
-            break;
-        }
-    }
+    feed = activity(events);
 
     return ForgeView(
         exp=exp, names=names, status=status, stage=current, spent=spent, budget=budget,

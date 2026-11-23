@@ -221,3 +221,9 @@ p.cut { background: var(--panel2); border-radius: 6px; padding: 6px 8px; }
 .md pre code { background: none; padding: 0; }
 .md blockquote { border-left: 3px solid var(--line); margin: 6px 0; padding-left: 10px; color: var(--muted); }
 .md pre.front { background: var(--panel2); color: var(--muted); white-space: pre-wrap; padding: 8px 10px; border-radius: 6px; font-size: 12px; }
+
+/* Activity table */
+.activity td { vertical-align: middle; }
+.activity td.mono, .activity th:first-child { white-space: nowrap; color: var(--faint); }
+.activity tr.divider td { background: var(--panel); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; padding: 5px 10px; }
+.res { color: var(--ink2); } .res-good { color: var(--good); } .res-bad { color: var(--bad); } .res-live { color: var(--run-ink); }
