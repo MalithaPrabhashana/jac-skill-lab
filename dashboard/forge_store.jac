@@ -301,6 +301,10 @@ def runs_of(exp: str, events: list[any], batch: str, planned: int, task: str, ar
 }
 
 """Score a set of runs the way lab/forge.py does: mean share of checks, apps that passed all."""
+def state_done(exp: str) -> list[str] {
+    return load_json(forge_dir(exp) / "state.json").get("done", []);
+}
+
 def score_runs(rows: ForgeLane) -> ForgeLane {
     done = [r for r in rows.runs if r.status == "done" or r.status == "failed"];
     if len(done) == len(rows.runs) and len(done) > 0 {
@@ -358,6 +362,29 @@ def fix_rows_of(exp: str, events: list[any], data: any, runs_per: int, pick: str
     }
     if len(out) > 0 {
         out[0].cost = round(tuner_cost, 2);
+    }
+    exam_status = "";
+    exam_note = "";
+    if "exam" in state_done(exp) {
+        exam_status = "passed";
+        exam_note = "hidden test, ready";
+    } else {
+        for e in events[since:] {
+            if e.get("kind") == "agent" and e.get("role") == "tests" and e.get("area") == pick {
+                exam_status = "writing" if e.get("status") == "running" else "checking";
+            }
+            if e.get("kind") == "run" and e.get("role") == "judge" and str(e.get("id", "")).startswith(pick + "-exam") {
+                exam_status = "checking";
+            }
+            if e.get("kind") == "gate" and str(e.get("id", "")).startswith(pick + "-exam") and not e.get("ok") {
+                exam_status = "writing";
+            }
+        }
+        exam_note = {"writing": "test writer is writing it", "checking": "a judge is checking it"}.get(exam_status, "");
+    }
+    if exam_status {
+        out.append(ForgeLane(area="Hidden exam", name="a new test the tuner never sees", test_status=exam_status, test_note=exam_note,
+                             runs=[ForgeRun(id=f"exam-{i}", status="queued") for i in range(runs_per)]));
     }
     best = data.get("best", "");
     for (b, label, arm) in [("final-base", "Final exam: today's skills", "new-all-v3"), ("final-best", "Final exam: new skill " + best, f"forge-{exp}-{pick}-{best}")] {

@@ -300,8 +300,8 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
                                     <span className="fnode-sub">{x.name}</span>
                                   </div>,
                                   <div key={x.area + "b"} className="fnode">
-                                    <span className="fnode-top"><span className={"dot " + ("d-run" if x.test_status == "writing" else "d-done")}></span>{"Tuner" if x.area.startswith("Skill") else "Test writer"}</span>
-                                    <span className="fnode-sub">{("writing the skill" if x.test_status == "writing" else ("skill written" + ((", " + money(x.cost)) if x.cost else ""))) if x.area.startswith("Skill") else "hidden test, ready"}</span>
+                                    <span className="fnode-top"><span className={"dot " + ("d-run" if x.test_status in ["writing", "checking"] else "d-done")}></span>{"Tuner" if x.area.startswith("Skill") else "Test writer"}</span>
+                                    <span className="fnode-sub">{("writing the skill" if x.test_status == "writing" else ("skill written" + ((", " + money(x.cost)) if x.cost else ""))) if x.area.startswith("Skill") else (x.test_note if x.test_note else "hidden test, ready")}</span>
                                   </div>,
                                   <div key={x.area + "c"} className="fnode">
                                     <span className="sqs">{[<span key={r.id} className={"sq sq-" + {"done": "built", "run": "run", "fail": "fail", "queue": "queue"}.get(studentState(r), "queue")}></span> for r in x.runs]}</span>
