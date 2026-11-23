@@ -130,7 +130,14 @@ def plain_reasons(lines: list[str]) -> str {
                 out.append(f"the working app passed only {nums[0]} of {nums[1]} checks");
             }
         } elif "NOT caught" in line and not dead {
-            out.append("the judge did not notice the broken app \"" + line.split(":")[0] + "\"");
+            name = line.split(":")[0];
+            got = line.split("fails [")[1].split("]")[0] if "fails [" in line else "";
+            want = line.split("expected ")[1].split(",")[0] if "expected " in line else "";
+            if got == "" {
+                out.append("the broken app \"" + name + "\" passed every check, so it was not caught");
+            } else {
+                out.append("the broken app \"" + name + "\" failed check " + got + " instead of check " + want + ", the one it was built to break");
+            }
         } elif line.startswith("fewer than") {
             out.append("fewer than two broken apps were written");
         }
@@ -591,7 +598,7 @@ def fix_rows_of(exp: str, events: list[any], data: any, runs_per: int, pick: str
     exam_note = "";
     if "exam" in state_done(exp) {
         exam_status = "passed";
-        exam_note = "hidden test, ready";
+        exam_note = "hidden exam, ready";
     } else {
         for e in events[since:] {
             if e.get("kind") == "agent" and e.get("role") == "tests" and e.get("area") == pick {
@@ -617,7 +624,7 @@ def fix_rows_of(exp: str, events: list[any], data: any, runs_per: int, pick: str
     final_started = len([e for e in events if str(e.get("batch", "")).startswith("final-")]) > 0 or "exam" in state_done(exp);
     for (b, label, arm) in [("final-base", "Final exam: today's skills", "new-all-v3"), ("final-best", "Final exam: new skill " + best, f"forge-{exp}-{pick}-{best}")] {
         if final_started and best {
-            row = ForgeLane(area=label, name="hidden test", test_status="passed", checklist=exam_checks, ask=exam_ask,
+            row = ForgeLane(area=label, name="hidden exam", test_status="passed", checklist=exam_checks, ask=exam_ask,
                             runs=runs_of(exp, events, b, runs_per, f"forge-{pick}-exam", arm));
             out.append(score_runs(row));
         }
@@ -880,8 +887,8 @@ def decision_text(d: any, exp: str = "") -> str {
         n = f.get("best") or {};
         lines = [f"Area: {data.get('area', '')}",
                  f"Skill: jac-{data.get('area', '')} {data.get('version', '')}, {data.get('words', 0)} words",
-                 f"Final exam (hidden test), today's skills: {pct(b.get('mean'))} of checks passed, {b.get('full', 0)} of {b.get('runs', 0)} apps fully working",
-                 f"Final exam (hidden test), with the new skill: {pct(n.get('mean'))} of checks passed, {n.get('full', 0)} of {n.get('runs', 0)} apps fully working (skill used in {n.get('loaded', 0)} of {n.get('runs', 0)} runs)"];
+                 f"Final exam (hidden exam), today's skills: {pct(b.get('mean'))} of checks passed, {b.get('full', 0)} of {b.get('runs', 0)} apps fully working",
+                 f"Final exam (hidden exam), with the new skill: {pct(n.get('mean'))} of checks passed, {n.get('full', 0)} of {n.get('runs', 0)} apps fully working (skill used in {n.get('loaded', 0)} of {n.get('runs', 0)} runs)"];
         if data.get("practice_before") is not None {
             lines.append(f"Practice test: {pct(data.get('practice_before'))} before, {pct(data.get('practice_after'))} after");
         }

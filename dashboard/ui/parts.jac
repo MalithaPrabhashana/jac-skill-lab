@@ -59,9 +59,9 @@ STEP_TEXT: dict[str, str] = {
     "tests": "A user-style request, a working app and broken apps per area. A judge agent must pass the first and catch the rest.",
     "probe": "3 student agents build each app with the current skills; judge agents use each app.",
     "pick": "The area whose apps worked least.",
-    "exam": "A second, hidden test for that area.",
+    "exam": "A hidden exam for that area: a second request the tuner never sees.",
     "tune": "A tuner agent writes a skill from what went wrong; students retry.",
-    "final": "Current skills vs the new skill on the hidden test.",
+    "final": "Today's skills vs the new skill on the hidden exam.",
     "report": "A scorecard and one question: add the skill?"
 },
 TEST_WORDS: dict[str, str] = {

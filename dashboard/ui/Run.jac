@@ -35,7 +35,7 @@ def:pub RunView(exp: str, batch: str, name: str, tick: int) -> JsxElement {
             <span className="muted">{"sandbox: " + r.sandbox if r.sandbox else ""}</span>
         </div>
         {(<p className="small">{"Skills loaded: " + ", ".join(r.skills)}</p>) if len(r.skills) > 0 else None}
-        {(<div className="failed"><strong>Failed tests</strong>{[<p key={f} className="small">{f}</p> for f in r.failed]}</div>) if len(r.failed) > 0 else None}
+        {(<div className="failed"><strong>{"Failed checks (" + str(len(r.failed)) + ")"}</strong>{[<p key={f} className="small">{f}</p> for f in r.failed]}</div>) if len(r.failed) > 0 else None}
         <details className="doc"><summary>What the user asked for</summary><p className="askbox">{data.prompt.replace("\n", " ")}</p></details>
         <div className="split">
             <div className="steps">

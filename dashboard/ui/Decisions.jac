@@ -12,6 +12,15 @@ def:pub DecisionsPage(tick: int, onChanged: any, initSel: str = "") -> JsxElemen
         msg: str = "",
         showSettled: bool = False;
 
+    can with [sel] entry {
+        try {
+            saved = localStorage.getItem("sf-note-" + sel);
+            note = saved if saved else "";
+        } except Exception {
+            note = "";
+        }
+    }
+
     async can with [tick] entry {
         items = await list_decisions(tick);
         loaded = True;
@@ -26,6 +35,7 @@ def:pub DecisionsPage(tick: int, onChanged: any, initSel: str = "") -> JsxElemen
     async def answer(status: str) {
         parts = sel.split("/");
         msg = await decide(parts[0], parts[1], status, note);
+        try { localStorage.removeItem("sf-note-" + sel); } except Exception { }
         note = "";
         items = await list_decisions(int(Date.now()));
         onChanged();
@@ -93,7 +103,7 @@ def:pub DecisionsPage(tick: int, onChanged: any, initSel: str = "") -> JsxElemen
                     </div>
                     {(<div className="answerbox">
                         <label className="small muted" style={{"display": "block"}}>Note (optional)
-                            <input type="text" value={note} placeholder="Why you decided this" onChange={lambda (e: ChangeEvent) { note = e.target.value; }} style={{"display": "block", "width": "100%", "marginTop": "5px"}}/>
+                            <input type="text" value={note} placeholder="Why you decided this" onChange={lambda (e: ChangeEvent) { note = e.target.value; try { localStorage.setItem("sf-note-" + sel, e.target.value); } except Exception { } }} style={{"display": "block", "width": "100%", "marginTop": "5px"}}/>
                         </label>
                         <div className="actions">
                             {(<button className="primary" onClick={lambda { answer("rejected"); }}>Reject</button>) if cur.recommend == "reject" else None}
@@ -101,6 +111,7 @@ def:pub DecisionsPage(tick: int, onChanged: any, initSel: str = "") -> JsxElemen
                             <button onClick={lambda { answer("more-runs"); }}>Run more first</button>
                             {(<button className="danger" onClick={lambda { answer("rejected"); }}>Reject</button>) if cur.recommend != "reject" else None}
                         </div>
+                        <p className="small muted" style={{"marginTop": "8px"}}>Your answer is written to the decision file. "Run more first" asks for more evidence; it starts no runs from here.</p>
                       </div>) if cur.status == "open" else None}
                     {(<p className="small muted">{msg}</p>) if msg else None}
                 </div>

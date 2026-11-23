@@ -37,7 +37,7 @@ def:pub AreaList(tick: int, onOpen: any) -> JsxElement {
 
     <div>
         <h2>Test library</h2>
-        <p className="small muted">Each area has practice tests (the tuner sees them), final-exam tests (hidden from the tuner) and free-form tasks.</p>
+        <p className="small muted">Each area has practice tests (the tuner sees them), hidden exams (the tuner never sees them) and free-form tasks.</p>
         <div className="cards">
             {[
                 <a key={a.name} href={"#/area/" + a.name} className="card clickable cardlink">

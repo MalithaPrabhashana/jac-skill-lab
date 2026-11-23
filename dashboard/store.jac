@@ -83,7 +83,7 @@ def row_from_result(exp: str, batch: str, name: str, res: dict[str, any]) -> Run
         tests_total=jt if j else int(res.get("tests_total") or 0),
         turns=int(turns), cost=float(res.get("cost_usd") or 0.0), duration=int(res.get("duration_s") or 0),
         skills=[str(x) for x in (res.get("skills_loaded") or []) if str(x).startswith("jac")],
-        failed=list(res.get("failed_tests") or []),
+        failed=[f"Check {it.get('id', '')}: {it.get('evidence', '')}" for it in (j.get("items") or []) if it.get("verdict") != "pass"] if j else list(res.get("failed_tests") or []),
         sandbox=res.get("sandbox", "host")
     );
 }

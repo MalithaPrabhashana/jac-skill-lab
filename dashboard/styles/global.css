@@ -641,3 +641,8 @@ td.wrap { white-space: normal; }
 @media (max-width: 520px) {
   .arealist th:nth-child(2), .arealist td:nth-child(2), .areatable th:nth-child(2), .areatable td:nth-child(2) { display: none; }
 }
+.tabrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.tabrow .viewtabs { margin: 0; }
+.seg-sm button { height: 26px; padding: 0 10px; font-size: 12px; }
+.snode-name { word-break: keep-all; overflow-wrap: anywhere; }
+.inbox-toggle:focus:not(:focus-visible) { outline: none; box-shadow: none; }
