@@ -34,7 +34,7 @@ def:pub HomePage(tick: int, onGo: any) -> JsxElement {
 
     names = [s.name for s in v.stages];
     doneCount = len([s for s in v.stages if s.status == "done"]);
-    stepNo = min(doneCount + 1, len(names)) if len(names) > 0 else 0;
+    stepNo = (names.index(v.stage) + 1) if v.stage in names else (min(doneCount + 1, len(names)) if len(names) > 0 else 0);
     nextName = names[stepNo] if stepNo < len(names) else "";
     testsReady = len([l for l in v.lanes if l.test_status == "passed"]);
     scored = len([l for l in v.lanes if l.scored]);
