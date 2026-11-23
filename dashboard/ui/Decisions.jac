@@ -45,7 +45,7 @@ def:pub DecisionsPage(tick: int, onChanged: any) -> JsxElement {
                     <span className={"inbox-kind" + (" k-done" if d.status in ["approved", "info"] else (" k-muted" if d.status not in ["open"] else ""))}>{d.kind}</span>
                     <span className="small" style={{"color": "var(--faint)"}}>{d.t[11:]}</span>
                 </span>
-                <span style={{"display": "block", "marginTop": "4px", "fontWeight": "500"}}>{d.title}</span>
+                <span style={{"display": "block", "marginTop": "4px", "fontWeight": "500"}}>{d.title[:1].upper() + d.title[1:]}</span>
                 <span className="small muted" style={{"display": "block", "marginTop": "2px"}}>{d.exp + " · " + d.status}</span>
               </button> for d in items]}
         </section>
@@ -53,15 +53,15 @@ def:pub DecisionsPage(tick: int, onChanged: any) -> JsxElement {
         <section className="inbox-detail" aria-label="Decision">
             {(<div>
                 <div className="topbar">
-                    <div className="topbar-title"><h1>{cur.title}</h1><div className="topbar-sub">{cur.exp + " · " + cur.t}</div></div>
+                    <div className="topbar-title"><h1>{cur.title[:1].upper() + cur.title[1:]}</h1><div className="topbar-sub">{cur.exp + " · " + cur.t}</div></div>
                     <span className={"pill pill-" + cur.status}>{cur.status}</span>
                 </div>
                 <div className="page" style={{"maxWidth": "900px"}}>
                     {(<div className="notice"><span className="pill pill-open">Needs you</span><span>Waiting for your answer.</span></div>) if cur.status == "open" else None}
-                    {(<div className={"notice" + (" good" if cur.status == "approved" else " quiet")}><span className={"pill pill-" + cur.status}>{cur.status}</span><span>{cur.note if cur.note else "No note."}</span></div>) if cur.status != "open" and cur.note else None}
+                    {(<div className={"notice" + (" good" if cur.status == "approved" else " quiet")}><span>{cur.note if cur.note else "No note."}</span></div>) if cur.status != "open" and cur.note else None}
                     {(<p className="small muted">Settled automatically.</p>) if cur.status not in ["open", "approved", "rejected", "more-runs"] else None}
                     <div className="label" style={{"margin": "14px 0 6px"}}>What happened</div>
-                    <pre className="box">{cur.data_text}</pre>
+                    <div className="whatbox">{[<p key={str(i)}>{ln}</p> for (i, ln) in enumerate(cur.data_text.split("\n"))]}</div>
                     {(<div>
                         <label className="small muted" style={{"display": "block", "marginTop": "14px"}}>Note (optional)
                             <input type="text" value={note} onChange={lambda (e: ChangeEvent) { note = e.target.value; }} style={{"display": "block", "width": "100%", "marginTop": "5px"}}/>

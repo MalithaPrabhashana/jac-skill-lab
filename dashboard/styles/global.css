@@ -515,3 +515,10 @@ body { font-family: Inter, system-ui, -apple-system, "Apple Color Emoji", "Segoe
 }
 .rowpipe-head { row-gap: 0; margin-bottom: 8px; }
 .count-live { margin-left: 6px; }
+.whatbox { padding: 12px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+.whatbox p { margin: 0 0 6px; line-height: 1.5; color: var(--ink2); } .whatbox p:last-child { margin: 0; }
+.md-say .md p { margin: 0 0 4px; } .md-say { font-family: inherit; }
+.modal-list .t2 { font-family: inherit; }
+.card .tablebox table td:first-child, .card .tablebox table th:first-child { white-space: nowrap; }
+.explist td:last-child { color: var(--muted); }
+.tablebox td { white-space: nowrap; } .tablebox td.q, .tablebox td.small { white-space: normal; }

@@ -4,7 +4,11 @@ import from "react-markdown" { default as ReactMarkdown }
 import from "remark-gfm" { default as remarkGfm }
 
 def:pub StatusPill(status: str) -> JsxElement {
-    <span className={"pill pill-" + status.replace(" ", "-")}>{status}</span>
+    isScore = status.startswith("checks ");
+    nums = status.replace("checks ", "").split("/") if isScore else [];
+    full = isScore and len(nums) == 2 and nums[0] == nums[1] and nums[1] != "0";
+    cls = ("pill-pass" if full else ("pill-fail" if isScore and nums[0] == "0" else "pill-open")) if isScore else "pill-" + status.replace(" ", "-");
+    <span className={"pill " + cls}>{(nums[0] + " of " + nums[1] + " checks" if len(nums) == 2 else status) if isScore else status}</span>
 }
 
 def:pub Progress(done: int, live: int, planned: int) -> JsxElement {

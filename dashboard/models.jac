@@ -96,14 +96,17 @@ obj TaskInfo {
     has kind: str = "",
         name: str = "",
         prompt: str = "",
-        grader: str = "";
+        grader: str = "",
+        checklist: str = "",
+        broken: list[str] = [];
 }
 
 obj SkillVersion {
     has name: str = "",
         words: int = 0,
         text: str = "",
-        same_as: str = "";
+        same_as: str = "",
+        live: bool = False;
 }
 
 obj AreaSummary {

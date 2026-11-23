@@ -14,7 +14,15 @@ import from store {
 """Hand-run experiments only: forge runs have their own page (Live run), with judges and agents counted."""
 def:pub list_experiments(tick: int = 0) -> list[ExpSummary] {
     forge = list_forge_names();
-    return [e for e in list_experiments_data() if e.name not in forge];
+    rows = [e for e in list_experiments_data() if e.name not in forge];
+    for name in forge {
+        f = get_forge_data(name);
+        n = sum([len(l.runs) for l in f.lanes]) + sum([len(x.runs) for x in f.fix_rows]);
+        d = sum([len([r for r in l.runs if r.status == "done"]) for l in f.lanes]) + sum([len([r for r in x.runs if r.status == "done"]) for x in f.fix_rows]);
+        rows.insert(0, ExpSummary(name=name, summary="Forge run: where do today's skills fall short, and can a new skill fix the weakest area?",
+                                  planned=n, done=d, live=1 if f.status == "running" else 0, spend=f.spent, updated=name[:10]));
+    }
+    return rows;
 }
 
 def:pub get_experiment(exp: str, tick: int = 0) -> ExpDetail {

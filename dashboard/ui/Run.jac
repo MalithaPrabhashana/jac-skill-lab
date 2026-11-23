@@ -2,7 +2,7 @@
 
 import from models { RunDetail, Step }
 import from api { get_run, get_run_file }
-import from .parts { StatusPill, Doc, money }
+import from .parts { StatusPill, Doc, Markdown, money }
 
 def:pub RunView(exp: str, batch: str, name: str, tick: int) -> JsxElement {
     has data: RunDetail = RunDetail(),
@@ -35,14 +35,14 @@ def:pub RunView(exp: str, batch: str, name: str, tick: int) -> JsxElement {
         </div>
         {(<p className="small">{"Skills loaded: " + ", ".join(r.skills)}</p>) if len(r.skills) > 0 else None}
         {(<div className="failed"><strong>Failed tests</strong>{[<p key={f} className="small">{f}</p> for f in r.failed]}</div>) if len(r.failed) > 0 else None}
-        <Doc name="Task prompt" text={data.prompt}/>
+        <details className="doc"><summary>What the user asked for</summary><p className="askbox">{data.prompt.replace("\n", " ")}</p></details>
         <div className="split">
             <div className="steps">
-                <h3>{"Steps (" + str(len([s for s in data.steps if s.n > 0])) + " tool calls)"}</h3>
+                <h3>{"Steps (" + str(len([s for s in data.steps if s.n > 0])) + " tool calls; a turn can make several)"}</h3>
                 {[
                     <div key={str(i)} className={"step step-" + s.kind + (" step-bad" if not s.ok else "") + (" step-denied" if s.denied else "")}>
                         <span className="step-n">{str(s.n) if s.n > 0 else ""}</span>
-                        <span className="step-text">{s.text}</span>
+                        {(<span className="step-text md-say"><Markdown text={s.text}/></span>) if s.kind == "say" and len(s.text) > 160 else (<span className="step-text">{s.text}</span>)}
                         {(<span className="step-out">{s.outcome}</span>) if s.outcome else None}
                         {(<span className="pill pill-fail">denied</span>) if s.denied else None}
                     </div>

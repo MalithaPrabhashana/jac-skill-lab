@@ -7,12 +7,18 @@ import from .charts { ArmBars, LevelBars, Legend }
 
 """One line of an experiment's question: drop the "Question:" label, keep the first sentence."""
 def:pub firstLine(text: str) -> str {
-    t = text.replace("Question: ", "").replace("Operator note: ", "").strip();
-    cut = t.find(". ");
-    if cut > 0 and cut < 160 {
-        t = t[:cut + 1];
+    t = text.replace("Forge run: ", "").replace("Question: ", "").replace("Operator note: ", "").strip();
+    q = t.find("?");
+    if q > 0 and q < 220 {
+        t = t[:q + 1];
+    } else {
+        cut = t.find(". ");
+        if cut > 0 and cut < 160 {
+            t = t[:cut + 1];
+        }
     }
-    return t[:157] + "..." if len(t) > 160 else t;
+    t = t[:157] + "..." if len(t) > 160 else t;
+    return t[:1].upper() + t[1:];
 }
 
 """The final exam as plain numbers: fewest turns first, at most three arms."""
@@ -62,12 +68,12 @@ def:pub ExperimentList(tick: int, onOpen: any) -> JsxElement {
                     <th>Final exam turns (lower wins)</th><th>Updated</th>
                 </tr></thead>
                 <tbody>
-                    {[<tr key={e.name} className="clickable" onClick={lambda { onOpen(e.name); }}>
+                    {[<tr key={e.name} className="clickable" onClick={lambda { if e.summary.startswith("Forge run") { window.location.hash = "#/forge/" + e.name; } else { onOpen(e.name); } }}>
                         <td className="mono" style={{"whiteSpace": "nowrap"}}>{e.name}</td>
                         <td className="q"><span className="clamp2">{firstLine(e.summary) if e.summary else "See Runs"}</span></td>
                         <td>{(<span className="pill pill-running">running</span>) if e.live > 0 else
                              ((<span className="pill pill-done">done</span>) if e.planned > 0 and e.done >= e.planned else
-                              ((<span className="pill">forge run</span>) if e.planned == 0 else (<span className="pill pill-partial">partial</span>)))}</td>
+                              ((<span className="pill">no runs</span>) if e.planned == 0 else (<span className="pill pill-partial">partial</span>)))}</td>
                         <td className="mono">{str(e.done) + "/" + str(e.planned)}</td>
                         <td className="mono">{money(e.spend)}</td>
                         <td className="small">{(<div className="armlist">{[<div key={x} className="armrow"><span>{x.split("=")[0]}</span><span className="mono">{x.split("=")[1]}</span></div> for x in headline(e.final_arms).split("|")]}</div>) if len(e.final_arms) > 0 else (<span className="muted">-</span>)}</td>
@@ -110,18 +116,18 @@ def:pub ResultBox(data: ExpDetail) -> JsxElement {
         <Markdown text={data.intro}/>
         {(<div>
             <p className="small muted">{"Final exam (" + ", ".join(data.final_batches) + " together). Fewer turns and lower cost are better; hover a bar for runs and passes."}</p>
-            <Legend/>
+            <Legend arms={[a.arm for a in data.final_arms]}/>
             <div className="chart-grid">
                 <ArmBars title="Turns per run" stats={data.final_arms} metric="turns"/>
                 <ArmBars title="Cost per run" stats={data.final_arms} metric="cost"/>
             </div>
-            {(<LevelBars stats={data.final_levels}/>) if len(data.final_levels) > 0 else None}
+            {(<LevelBars stats={data.final_levels}/>) if len(set([a.level for a in data.final_levels])) > 1 else None}
             <details><summary>As a table</summary>
                 <ArmTable rows={data.final_arms} showLevel={False}/>
                 <ArmTable rows={data.final_levels} showLevel={True}/>
             </details>
           </div>) if len(data.final_arms) > 0 else None}
-        {(<Doc name={"Full report (" + data.main_doc.name + ")"} text={data.main_doc.text}/>) if data.main_doc.name else None}
+        {(<Doc name="Read the full write-up" text={data.main_doc.text}/>) if data.main_doc.name and len(data.main_doc.text) > len(data.intro) + 200 else None}
     </div>
 }
 
@@ -151,8 +157,8 @@ def:pub BatchCard(exp: str, b: Batch, onChanged: any) -> JsxElement {
             {(" · " + str(b.live) + " running") if b.live > 0 else ""}
             {" · " + money(b.spend)}
         </p>
-        {(<ArmTable rows={b.arms} showLevel={False}/>) if len(b.arms) > 0 else None}
-        {(<details><summary>Per level</summary><ArmTable rows={b.levels} showLevel={True}/></details>) if len(b.levels) > 0 else None}
+        {(<div className="tablebox"><ArmTable rows={b.arms} showLevel={False}/></div>) if len(b.arms) > 0 else None}
+        {(<details><summary>Per level</summary><div className="tablebox"><ArmTable rows={b.levels} showLevel={True}/></div></details>) if len(b.levels) > 0 else None}
         <details><summary>Plan</summary><pre>{b.plan_text}</pre></details>
         <div className="actions">
             {(<button onClick={stop}>Stop new runs</button>) if b.status == "running" or b.status == "partial" or b.status == "not started" else None}
@@ -180,9 +186,10 @@ def:pub ExperimentView(exp: str, tick: int, onRun: any, onChanged: any) -> JsxEl
     <div>
         <h2>{exp}</h2>
         {(<p className="muted">Loading...</p>) if not loaded else None}
+        {(<p><a href={"#/forge/" + exp}>This is a forge run: open it under Live run.</a></p>) if loaded and len(data.batches) == 0 and "forge" in exp else None}
         {(<ResultBox data={data}/>) if loaded else None}
         <h3>Batches</h3>
-        <p className="small muted">{"Each batch is one lab/run_plan.sh call. Student spend: " + money(data.spend)}</p>
+        <p className="small muted">{"A batch is one group of runs started together. Student spend: " + money(data.spend)}</p>
         <div className="cards">
             {[<BatchCard key={b.name} exp={exp} b={b} onChanged={onChanged}/> for b in data.batches]}
         </div>
@@ -198,7 +205,7 @@ def:pub ExperimentView(exp: str, tick: int, onRun: any, onChanged: any) -> JsxEl
                 {" show " + str(cutCount) + " cut runs (planned, never run)"}
               </label>) if cutCount > 0 else None}
         </div>
-        <table>
+        <div className="tablebox"><table>
             <thead>
                 <tr><th>Batch</th><th>Task</th><th>Arm</th><th>Run</th><th>Status</th><th>Checks</th><th>Turns</th><th>Cost</th><th>Skills loaded</th></tr>
             </thead>
@@ -219,8 +226,8 @@ def:pub ExperimentView(exp: str, tick: int, onRun: any, onChanged: any) -> JsxEl
                     for r in shown
                 ]}
             </tbody>
-        </table>
-        <h3>Notes</h3>
+        </table></div>
+        {(<h3>Notes</h3>) if len(data.docs) > 0 else None}
         {[<Doc key={d.name} name={d.name} text={d.text}/> for d in data.docs]}
     </div>
 }

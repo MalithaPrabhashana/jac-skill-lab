@@ -223,7 +223,7 @@ def build_batch(exp: str, name: str) -> tuple[Batch, list[RunRow]] {
     rows = batch_rows(exp, name);
     planned = plan_runs(exp, name);
     seen = set([r.name for r in rows]);
-    done = len([r for r in rows if r.status in ("pass", "fail")]);
+    done = len([r for r in rows if r.status in ("pass", "fail") or r.status.startswith("checks ")]);
     live = len([r for r in rows if r.status == "running"]);
     stop_file = exp_dir(exp) / "logs" / f"{name}.stop";
     stop_text = read_text(stop_file).strip() if stop_file.exists() else "";
@@ -588,22 +588,36 @@ def get_area_data(area: str) -> AreaDetail {
                     grader += f"# {g.name}\n" + read_text(g) + "\n";
                 }
             }
-            detail.tasks.append(TaskInfo(kind=kind, name=t.name, prompt=read_text(t / "prompt.md"), grader=grader));
+            kb = t / "judge" / "known-bad";
+            detail.tasks.append(TaskInfo(kind=kind, name=t.name, prompt=read_text(t / "prompt.md"), grader=grader,
+                                         checklist=read_text(t / "judge" / "checklist.md"),
+                                         broken=sorted([b.name for b in kb.iterdir() if b.is_dir()]) if kb.is_dir() else []));
         }
     }
     sk = d / "skills";
     if sk.is_dir() {
-        seen: dict[str, str] = {};
-        for v in sorted(sk.iterdir()) {
+        package = read_text(Path(LAB) / "arms" / "new-all-v3.arm");
+        found: list[SkillVersion] = [];
+        for v in sk.iterdir() {
             if not v.is_dir() {
                 continue;
             }
             for md in sorted(v.glob("*/SKILL.md")) {
                 text = read_text(md);
-                name = f"{v.name}/{md.parent.name}";
-                detail.skills.append(SkillVersion(name=name, words=len(text.split()), text=text, same_as=seen.get(text, "")));
-                seen.setdefault(text, name);
+                rel = str(md.parent.relative_to(Path(LAB)));
+                found.append(SkillVersion(name=f"{v.name}/{md.parent.name}", words=len(text.split()), text=text, live=rel in package));
             }
+        }
+        def order(x: SkillVersion) -> int {
+            ver = x.name.split("/")[0];
+            return -1 if ver == "new" else (int(ver[1:]) if ver[1:].isdigit() else 0);
+        }
+        found.sort(key=order, reverse=True);
+        seen: dict[str, str] = {};
+        for f in found {
+            f.same_as = seen.get(f.text, "");
+            seen.setdefault(f.text, f.name);
+            detail.skills.append(f);
         }
     }
     return detail;
