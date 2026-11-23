@@ -48,7 +48,7 @@ def:pub studentIcon(r: ForgeRun) -> str {
 def:pub judgeIcon(r: ForgeRun) -> str {
     st = judgeState(r);
     if st != "done" { return st; }
-    return "done" if pctOf(r.score) == 100 else ("fail" if pctOf(r.score) == 0 else "part");
+    return "done" if pctOf(r.score) == 100 else ("fail" if pctOf(r.score) < 50 else "part");
 }
 
 """A result: green when every app works, red when nothing works or it is worse than before, amber otherwise."""
@@ -308,6 +308,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
     selChecks: list[str] = selRow.checklist if selRow is not None else [];
     examLane: ForgeLane = examRows[0] if len(examRows) > 0 else ForgeLane();
     tunerCost = skillRows[0].cost if len(skillRows) > 0 else 0.0;
+    gl: ForgeLane = examLane if selParts[0] == "exam" else tl;
     sorted_areas: list[ForgeLane] = [];
     for l in v.lanes {
         i = 0;
@@ -402,7 +403,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
                                <CardIcon state={{"passed": "done", "checking": "run", "skipped": "fail"}.get(l.test_status, "queue")}/>
                                <span className="pcard-main"><span className="pcard-name">{{"passed": "Test accepted", "checking": "Checking the test", "skipped": "Test rejected, area skipped"}.get(l.test_status, "Waiting")}</span>
                                    <span className="pcard-sub">{"the judge passed the working app and caught the broken ones" if l.test_status == "passed" else (l.gate_note if l.gate_note and l.gate_note != "passed" else "")}</span></span>
-                               <span className="pcard-val">{(str(l.rejected) + " rejected") if l.rejected else ""}</span>
+                               <span className="pcard-val">{((str(l.rejected) + " rejected") if l.rejected else "") + ((" · " if l.rejected else "") + str(l.infra + l.lost) + " infra" if l.infra + l.lost > 0 else "")}</span>
                            </button>] for l in v.lanes]}
                       </div></div>) if step == "tests" else None}
 
@@ -447,7 +448,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
                             <span className="pcard-val">{(str(examLane.attempts) + (" try" if examLane.attempts == 1 else " tries")) if examLane.attempts else ""}</span>
                         </button>
                         <div className="fconn"><span className={"fh" + (" live" if "checking" in examWords else "")} style={{"left": "0", "right": "0"}}></span></div>
-                        <button className={"pcard pbtn" + (" live" if "checking" in examWords else "") + (" sel" if selKind == "exam" else "")} onClick={lambda { sel = "exam|x|exam"; }}>
+                        <button className={"pcard pbtn" + (" live" if "checking" in examWords else "") + (" sel" if sel == "exam|test|gate" else "")} onClick={lambda { sel = "exam|test|gate"; }}>
                             <CardIcon state={"run" if "checking" in examWords else ("done" if "ready" in examWords else "queue")}/>
                             <span className="pcard-main"><span className="pcard-name">{"Exam accepted" if "ready" in examWords else ("Checking the exam" if "checking" in examWords else "Waiting")}</span><span className="pcard-sub">{"hidden from the tuner" if "ready" in examWords else ""}</span></span>
                             <span className="pcard-val">{(str(examLane.rejected) + " rejected") if examLane.rejected else ((str(len(examLane.checklist)) + " checks") if len(examLane.checklist) > 0 else "")}</span>
@@ -491,8 +492,12 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
 
                     {(<div>
                         {(<div className="notice"><span className="pill pill-open">Needs you</span><span>One decision is waiting: add the new skill to the package?</span><a className="btnlink" href="#/decisions">Open the decision</a></div>) if statusOf.get("report", "") == "done" else None}
+                        <div className="label" style={{"marginTop": "14px"}}>{"Where the " + money(v.spent) + " went"}</div>
+                        <div className="tablebox" style={{"marginTop": "6px"}}><table><tbody>
+                            {[<tr key={p}><td>{p.split("|")[0]}</td><td className="mono" style={{"textAlign": "right"}}>{"$" + p.split("|")[1]}</td></tr> for p in v.spend_parts]}
+                        </tbody></table></div>
                         {(<div className="card" style={{"marginTop": "12px"}}><Markdown text={v.report_md}/></div>) if v.report_md else (<p className="muted">The report is written when the final exam finishes.</p>)}
-                        {(<details className="doc technotes"><summary>{"For maintainers: " + str(len([l for l in v.interventions.splitlines() if startsNum(l)])) + " times a person had to step in (infrastructure, not judgment); results were kept"}</summary><div className="technotes-body"><Markdown text={v.interventions.replace("# Human interventions", "")}/></div></details>) if v.interventions else None}
+                        {(<details className="doc technotes"><summary>{"For maintainers: " + str(len([l for l in v.interventions.splitlines() if startsNum(l)])) + " times a person had to step in (infrastructure, power or engine problems, never a judgment call); results were kept"}</summary><div className="technotes-body"><Markdown text={v.interventions.replace("# Human interventions", "")}/></div></details>) if v.interventions else None}
                       </div>) if step == "report" else None}
                 </div>
 
@@ -570,8 +575,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
                 </div>
                 <dl className="stats">
                     <div className="stat"><dt>Status</dt><dd>{TEST_WORDS.get(tl.test_status, tl.test_status)}</dd></div>
-                    <div className="stat"><dt>Tries</dt><dd>{str(tl.attempts)}</dd></div>
-                    <div className="stat"><dt>Rejected</dt><dd>{str(tl.rejected)}</dd></div>
+                    <div className="stat"><dt>Tries</dt><dd>{str(tl.attempts) + ((" (" + str(tl.rejected) + " rejected)") if tl.rejected else "")}</dd></div>
                     <div className="stat"><dt>Cost</dt><dd>{money(tl.cost) if tl.cost else "-"}</dd></div>
                 </dl>
                 {(<div className="notice" style={{"marginTop": "14px"}}><span>{"Last rejection: " + tl.gate_note + "."}</span></div>) if tl.rejected and tl.gate_note and tl.gate_note != "passed" else None}
@@ -583,19 +587,23 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
 
             {(<aside className="drawer" aria-label="Details">
                 <div className="drawer-head">
-                    <div><div className="sp-name">{"Test check · " + tl.area}</div><div className="sp-role">a judge tries the working app and each broken app</div></div>
+                    <div><div className="sp-name">{("Exam check · " + v.pick) if selParts[0] == "exam" else ("Test check · " + gl.area)}</div><div className="sp-role">a judge tries the working app and each broken app</div></div>
                     <button onClick={lambda { sel = ""; }}>Close</button>
                 </div>
                 <dl className="stats">
-                    <div className="stat"><dt>Result</dt><dd>{TEST_WORDS.get(tl.test_status, tl.test_status)}</dd></div>
-                    <div className="stat"><dt>Tries</dt><dd>{str(tl.attempts)}</dd></div>
-                    <div className="stat"><dt>Rejected</dt><dd>{str(tl.rejected)}</dd></div>
+                    <div className="stat"><dt>Tries</dt><dd>{str(gl.attempts)}</dd></div>
+                    <div className="stat"><dt>Rejected</dt><dd>{str(gl.rejected)}</dd></div>
+                    <div className="stat"><dt>Infrastructure</dt><dd>{str(gl.infra + gl.lost)}</dd></div>
                 </dl>
-                <p className="small muted" style={{"marginTop": "14px"}}>A test is accepted only when the judge passes the working app on every check and fails each broken app on the check it was built to break.</p>
-                {(<div className="notice good" style={{"marginTop": "10px"}}><span>The last try was accepted: the judge passed the working app and caught every broken one.</span></div>) if tl.test_status == "passed" else None}
-                {(<div className="notice" style={{"marginTop": "10px"}}><span>{"Why the last rejected try failed: " + tl.gate_note + "."}</span></div>) if tl.rejected and tl.gate_note and tl.gate_note != "passed" else None}
-                <div className="sp-actions"><button onClick={lambda { pickTest(tl.area); }}>Open the test writer</button></div>
-              </aside>) if selKind == "gate" and len(testLanes) > 0 else None}
+                <p className="small muted" style={{"marginTop": "14px"}}>A test is accepted only when the judge passes the working app on every check and fails each broken app on the check it was built to break. Infrastructure tries say nothing about the test.</p>
+                <div className="label" style={{"marginTop": "16px"}}>Every try</div>
+                <ol className="list trylog">
+                    {[<li key={str(i)}><span className={"pill " + {"accepted": "pill-pass", "rejected": "pill-fail"}.get(t.split("|")[1], "pill")}>{t.split("|")[1]}</span><span className="mono small muted">{t.split("|")[0]}</span><span className="small">{t.split("|", 2)[2]}</span></li> for (i, t) in enumerate(gl.tries_log)]}
+                    {[<li key={"lost" + str(i)}><span className="pill">infrastructure</span><span className="mono small muted"></span><span className="small">the try stopped before its check (engine restart)</span></li> for i in range(gl.lost)]}
+                </ol>
+                <p className="small muted">{"Cost: writer " + money(gl.writer_cost) + " + checks " + money(gl.check_cost) + " = " + money(gl.cost)}</p>
+                {(<div className="sp-actions"><button onClick={lambda { pickTest(gl.area); }}>Open the test writer</button></div>) if selParts[0] != "exam" else None}
+              </aside>) if selKind == "gate" and (len(testLanes) > 0 or selParts[0] == "exam") else None}
 
             {(<aside className="drawer" aria-label="Details">
                 <div className="drawer-head">
@@ -619,11 +627,10 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
                 <dl className="stats">
                     <div className="stat"><dt>Status</dt><dd>{"ready" if "ready" in examWords else (examWords if examWords else "waiting")}</dd></div>
                     <div className="stat"><dt>Tries</dt><dd>{str(examLane.attempts) if examLane.attempts else "-"}</dd></div>
-                    <div className="stat"><dt>Rejected</dt><dd>{str(examLane.rejected)}</dd></div>
                     <div className="stat"><dt>Cost</dt><dd>{money(examLane.cost) if examLane.cost else "-"}</dd></div>
                 </dl>
-                {(<div className="notice" style={{"marginTop": "14px"}}><span>{"Last rejection: " + examLane.gate_note + "."}</span></div>) if examLane.rejected and examLane.gate_note else None}
-                <p className="small muted" style={{"marginTop": "14px"}}>The tuner never sees this test. A skill that only memorised the practice test scores well there and no better here.</p>
+                <div className="sp-actions" style={{"marginTop": "10px"}}><button onClick={lambda { sel = "exam|test|gate"; }}>See every try</button></div>
+                <p className="small muted" style={{"marginTop": "14px"}}>The tuner never sees this test. A skill that only learned the practice test will not score better here.</p>
                 {(<div><div className="label" style={{"marginTop": "16px"}}>What the user asks for</div><p className="askbox">{examLane.ask.replace("\n", " ")}</p></div>) if examLane.ask else None}
                 {(<div><div className="label" style={{"marginTop": "16px"}}>{"What the judge checks (" + str(len(examLane.checklist)) + ")"}</div>
                     <ol className="list">{[<li key={str(i)} className="small">{c.split(". ", 1)[-1]}</li> for (i, c) in enumerate(examLane.checklist)]}</ol></div>) if len(examLane.checklist) > 0 else None}

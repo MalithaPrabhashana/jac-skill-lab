@@ -108,7 +108,6 @@ def:pub DashboardApp -> JsxElement {
         <div className="content">
             {(<HomePage tick={tick} onGo={lambda (p: str) { go(p); }}/>) if page == "home" else None}
             {(<div className="page notfound"><h1>Page not found</h1><p className="muted">This address does not exist.</p><p><a href="#/">Go to the Overview</a> or <a href="#/forge">the live run</a>.</p></div>) if page not in known else None}
-            {(<nav className="crumbs page-crumbs" aria-label="Breadcrumb"><a href="#/experiments">Past experiments</a><span>/</span><span>{forgeExp}</span></nav>) if page == "forge" and forgeExp else None}
             {(<ForgePage exp={forgeExp} initStep={forgeStep} tick={tick}
                 onRun={lambda (e: str, batch: str, name: str) { go("run/" + e + "/" + batch + "/" + name + "/live"); }}
                 onPick={lambda (name: str) { go("forge/" + name); }}/>) if page == "forge" else None}

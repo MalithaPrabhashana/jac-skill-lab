@@ -51,6 +51,13 @@ def:pub SkillsPage(tick: int, initSel: str = "", initVer: str = "") -> JsxElemen
     shownWords = shownDraft[0][1] if len(shownDraft) > 0 else (str(cur.words) if cur is not None else "");
     shownPath = (cur.path.replace("/" + cur.version + "/", "/" + shownVer + "/") if len(shownDraft) > 0 else cur.path) if cur is not None else "";
 
+    def pick(id: str, v2: str) {
+        sel = id;
+        ver = v2;
+        showText = v2 != "";
+        window.history.replaceState(None, "", "#/skills/" + id + (("/" + v2) if v2 else ""));
+    }
+
     <div>
         <div className="topbar">
             <div className="topbar-title"><h1>Skill package</h1><div className="topbar-sub">{"In the package: " + str(len(pkg)) + " skills, " + fmtInt(words) + " words" + ((" · waiting for approval: " + ", ".join([c.id for c in cands])) if len(cands) > 0 else "")}</div></div>
@@ -60,7 +67,7 @@ def:pub SkillsPage(tick: int, initSel: str = "", initVer: str = "") -> JsxElemen
             <div className="label hier-label">Task skills</div>
             <div className="hier-row" style={{"gridTemplateColumns": "repeat(" + str(nT) + ", minmax(0, 1fr))"}}>
                 {[<div key={t.id} className="hier-cell">
-                    <button className={"snode" + (" sel" if t.id == sel else "")} onClick={lambda { sel = t.id; showText = False; }}>
+                    <button className={"snode" + (" sel" if t.id == sel else "")} onClick={lambda { pick(t.id, ""); }}>
                         <span className="snode-name">{t.id}</span>
                         <span className="snode-meta">{t.version + "  " + str(t.words) + " words"}</span>
                     </button>
@@ -73,7 +80,7 @@ def:pub SkillsPage(tick: int, initSel: str = "", initVer: str = "") -> JsxElemen
             </svg></div>
             <div className="hier-row" style={{"gridTemplateColumns": "repeat(" + str(nA) + ", minmax(0, 1fr))"}}>
                 {[<div key={a.id} className="hier-cell">
-                    <button className={"snode" + (" sel" if a.id == sel else "") + (" linked" if a.id in linked or sel in linked and a.id == sel else "") + (" cand" if a.status == "candidate" else "")} onClick={lambda { sel = a.id; showText = False; }}>
+                    <button className={"snode" + (" sel" if a.id == sel else "") + (" linked" if a.id in linked or sel in linked and a.id == sel else "") + (" cand" if a.status == "candidate" else "")} onClick={lambda { pick(a.id, ""); }}>
                         <span className="snode-name">{a.id}{(<span className="pill pill-candidate">candidate</span>) if a.status == "candidate" else None}</span>
                         <span className="snode-meta">{a.version + "  " + str(a.words) + " words"}</span>
                     </button>
@@ -86,7 +93,7 @@ def:pub SkillsPage(tick: int, initSel: str = "", initVer: str = "") -> JsxElemen
                 <div style={{"display": "flex", "alignItems": "center", "gap": "8px"}}>
                     <h2 style={{"margin": "0", "fontSize": "16px"}}>{cur.id}</h2>
                     <span className="mono muted">{shownVer}</span>
-                    <span className={"pill " + ("pill-candidate" if cur.status == "candidate" else "pill-done")}>{"candidate, not approved yet" if cur.status == "candidate" else "in the package"}</span>
+                    <span className={"pill " + ("pill-candidate" if cur.status == "candidate" and shownVer == cur.version else ("pill" if cur.status == "candidate" else "pill-done"))}>{("candidate, not approved yet" if shownVer == cur.version else "older draft, not proposed") if cur.status == "candidate" else "in the package"}</span>
                 </div>
                 <dl className="stats">
                     <div className="stat"><dt>Words</dt><dd>{shownWords}</dd></div>
@@ -94,12 +101,12 @@ def:pub SkillsPage(tick: int, initSel: str = "", initVer: str = "") -> JsxElemen
                 </dl>
                 <div className="label" style={{"marginTop": "14px"}}>{"Points to" if cur.layer == "task" else "Used by"}</div>
                 <div style={{"display": "flex", "flexWrap": "wrap", "gap": "6px", "marginTop": "6px"}}>
-                    {[<button key={x} className="chip chipbtn" onClick={lambda { sel = x; ver = ""; showText = False; }}>{x}</button> for x in linked if x != sel]}
+                    {[<button key={x} className="chip chipbtn" onClick={lambda { pick(x, ""); }}>{x}</button> for x in linked if x != sel]}
                     {(<span className="small muted">{"No task skill points to it yet." if cur.layer == "area" else "It names no area skill."}</span>) if len(linked) <= 1 else None}
                 </div>
                 {(<div><div className="label" style={{"marginTop": "14px"}}>Drafts</div>
                     <div className="seg" style={{"display": "inline-flex", "marginTop": "6px"}}>
-                        {[<button key={d[0]} className={"on" if (d[0] == ver or (not ver and d[0] == cur.version)) else ""} onClick={lambda { ver = d[0]; showText = True; }}>{d[0] + " · " + d[1] + " words"}</button> for d in drafts]}
+                        {[<button key={d[0]} className={"on" if (d[0] == ver or (not ver and d[0] == cur.version)) else ""} onClick={lambda { pick(sel, d[0]); }}>{d[0] + " · " + d[1] + " words"}</button> for d in drafts]}
                     </div>
                     <p className="small muted"><a href="#/decisions">Approve or reject it under Decisions</a></p></div>) if cur.status == "candidate" and len(drafts) > 0 else None}
                 <div className="label" style={{"marginTop": "14px"}}>Path</div>

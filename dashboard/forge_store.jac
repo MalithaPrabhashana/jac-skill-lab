@@ -585,33 +585,11 @@ def fix_rows_of(exp: str, events: list[any], data: any, runs_per: int, pick: str
         }
         exam_note = {"writing": "test writer is writing it", "checking": "a judge is checking it"}.get(exam_status, "");
     }
-    ex_try = 0;
-    ex_rej = 0;
-    ex_cost = 0.0;
-    ex_note: list[str] = [];
-    stg = "";
-    for e in events {
-        if e.get("kind") == "stage" and e.get("status") == "running" {
-            stg = str(e.get("name", ""));
-        }
-        if e.get("kind") == "agent" and e.get("role") == "tests" and e.get("area") == pick and stg == "exam" {
-            if e.get("status") == "running" {
-                ex_try += 1;
-            } else {
-                ex_cost += float(e.get("cost") or 0);
-            }
-        }
-        if e.get("kind") == "gate" and str(e.get("id", "")).startswith(pick + "-exam") and not e.get("ok") {
-            ex_rej += 1;
-            ex_note = [str(x) for x in (e.get("detail") or [])];
-        }
-    }
-    for g in (forge_dir(exp) / "gates").glob(f"{pick}-exam-*.json") {
-        ex_cost += float(load_json(g).get("cost_usd") or 0);
-    }
+    tr = test_tries(exp, events, pick, "exam");
     if exam_status {
-        out.append(ForgeLane(area="Hidden exam", attempts=ex_try, rejected=ex_rej, cost=round(ex_cost, 2),
-                             gate_note=plain_reasons(ex_note) if len(ex_note) > 0 else "", name="a new test the tuner never sees", test_status=exam_status, test_note=exam_note, checklist=exam_checks, ask=exam_ask,
+        out.append(ForgeLane(area="Hidden exam", attempts=tr.attempts, rejected=tr.rejected, infra=tr.infra, lost=tr.lost,
+                             tries_log=tr.tries_log, cost=tr.cost, writer_cost=tr.writer_cost, check_cost=tr.check_cost,
+                             gate_note=tr.gate_note, name="a new test the tuner never sees", test_status=exam_status, test_note=exam_note, checklist=exam_checks, ask=exam_ask,
                              runs=[ForgeRun(id=f"exam-{i}", status="queued") for i in range(runs_per)]));
     }
     best = data.get("best", "");
@@ -708,35 +686,11 @@ def get_forge_data(exp: str) -> ForgeView {
         tdir = Path(LAB) / "areas" / f"forge-{area}" / "tuning" / f"forge-{area}-practice";
         ask = read_text(tdir / "prompt.md").split("Setup:")[0].strip();
         checks = checks_of(tdir);
-        n_try = 0;
-        stg = "";
-        n_rej = 0;
-        a_cost = 0.0;
-        last_gate: list[str] = [];
-        for e in events {
-            if e.get("kind") == "stage" and e.get("status") == "running" {
-                stg = str(e.get("name", ""));
-            }
-            if e.get("kind") == "agent" and e.get("role") == "tests" and e.get("area") == area and stg != "exam" {
-                if e.get("status") == "running" {
-                    n_try += 1;
-                } else {
-                    a_cost += float(e.get("cost") or 0);
-                }
-            }
-            if e.get("kind") == "gate" and str(e.get("id", "")).startswith(area + "-practice") {
-                last_gate = [str(x) for x in (e.get("detail") or [])];
-                if not e.get("ok") {
-                    n_rej += 1;
-                }
-            }
-        }
-        for g in (fd / "gates").glob(f"{area}-practice-*.json") {
-            a_cost += float(load_json(g).get("cost_usd") or 0);
-        }
+        tr = test_tries(exp, events, area, "practice");
         lanes.append(ForgeLane(
-            attempts=n_try, rejected=n_rej, cost=round(a_cost, 2), ask=ask, checklist=checks,
-            gate_note=plain_reasons(last_gate) if len(last_gate) > 0 else "",
+            attempts=tr.attempts, rejected=tr.rejected, infra=tr.infra, lost=tr.lost, tries_log=tr.tries_log,
+            cost=tr.cost, writer_cost=tr.writer_cost, check_cost=tr.check_cost, ask=ask, checklist=checks,
+            gate_note=tr.gate_note,
             area=area, name=info.get("name", area), test_status=ts[0], test_note=ts[1],
             runs=runs_of(exp, events, f"probe-{area}", runs_per, f"forge-{area}-practice", BASE_ARM),
             scored=sc is not None, mean=float(sc.get("mean", 0)) if sc else 0.0,
@@ -745,6 +699,15 @@ def get_forge_data(exp: str) -> ForgeView {
     }
 
     fix_rows = fix_rows_of(exp, events, data, runs_per, pick or "");
+    all_rows = lanes + [x for x in fix_rows if x.area != "Hidden exam"];
+    c_students = sum([r.cost for x in all_rows for r in x.runs]);
+    c_judges = sum([r.judge_cost for x in all_rows for r in x.runs]);
+    c_tests = sum([l.cost for l in lanes]) + sum([x.cost for x in fix_rows if x.area == "Hidden exam"]);
+    c_tuner = sum([float(e.get("cost") or 0) for e in events if e.get("kind") == "agent" and e.get("role") == "tuner" and e.get("status") != "running"]);
+    c_other = max(0.0, spent - c_students - c_judges - c_tests - c_tuner);
+    spend_parts = [f"Students building apps|{c_students:.2f}", f"Judges using the apps|{c_judges:.2f}",
+                   f"Writing and checking tests|{c_tests:.2f}", f"Tuner writing the skill|{c_tuner:.2f}",
+                   f"Other (finding areas, retries lost to restarts)|{c_other:.2f}"];
     versions: list[ForgeVersion] = [];
     for (key, v) in data.get("versions", {}).items() {
         s = v.get("score", {});
@@ -762,13 +725,13 @@ def get_forge_data(exp: str) -> ForgeView {
     feed = activity(events);
 
     return ForgeView(
-        exp=exp, names=names, status=status, stage=current, spent=spent, budget=budget,
+        exp=exp, names=names, status=status, stage=current, spent=spent, budget=budget, spend_parts=spend_parts,
         student=student, runs_per=runs_per, stages=stages, lanes=lanes, pick=pick or "", fix_rows=fix_rows,
         now=now_of(exp, events, pick or "") if status == "running" else [],
         versions=versions, decisions=decisions, events=feed,
         report_md=read_text(fd / "REPORT.md"), interventions=read_text(fd / "INTERVENTIONS.md"),
         restarts=max(0, len([e for e in events if e.get("kind") == "forge" and e.get("status") == "start"]) - 1),
-        rejected_total=len([e for e in events if e.get("kind") == "gate" and not e.get("ok") and "-practice" in str(e.get("id", ""))]),
+        rejected_total=sum([l.rejected for l in lanes]),
         areas_all=[f"{k}|{a.get('name', '')}|{', '.join(a.get('covered_by') or [])}|{'yes' if k in data.get('probe', []) else ''}|{'yes' if a.get('web_visible') else ''}" for (k, a) in data.get("areas", {}).items()],
         areas_total=len(data.get("areas", {})), started=str(events[0].get("t", ""))[11:16] if len(events) > 0 else ""
     );
@@ -797,6 +760,63 @@ def forge_control_data(exp: str, action: str) -> str {
         return "Resumed.";
     }
     return "unknown action";
+}
+
+"""Every try at writing one test, each with one result: accepted, rejected (the test was wrong),
+infrastructure (the working app could not start, or the checker had a bug) or lost (the try stopped
+before its check). Writer and check costs are kept apart. kind is "practice" or "exam"."""
+def test_tries(exp: str, events: list[any], area: str, kind: str) -> ForgeLane {
+    out = ForgeLane(area=area);
+    resolved: list[str] = [];
+    for p in (forge_dir(exp) / "decisions").glob("*.json") {
+        d = load_json(p);
+        if d.get("kind") == "tests" and d.get("status") == "superseded" {
+            resolved.append(str(d.get("t", ""))[:16]);
+        }
+    }
+    practice_done = False;
+    gates = 0;
+    for e in events {
+        k = e.get("kind");
+        # A writer works on the practice test until that test is accepted; later writers write the exam.
+        in_exam = practice_done;
+        if k == "gate" and e.get("ok") and str(e.get("id", "")).startswith(f"{area}-practice") {
+            practice_done = True;
+        }
+        if k == "agent" and e.get("role") == "tests" and e.get("area") == area and in_exam == (kind == "exam") {
+            if e.get("status") == "running" {
+                out.attempts += 1;
+            } else {
+                out.writer_cost += float(e.get("cost") or 0);
+            }
+        }
+        if k == "gate" and str(e.get("id", "")).startswith(f"{area}-{kind}") {
+            gates += 1;
+            hm = str(e.get("t", ""))[11:16];
+            detail = [str(x) for x in (e.get("detail") or [])];
+            if e.get("ok") {
+                out.tries_log.append(f"{hm}|accepted|the judge passed the working app and caught every broken one");
+            } elif "reference: 0/0" in detail {
+                out.infra += 1;
+                out.tries_log.append(f"{hm}|infrastructure|the working app could not start (disk or VM problem), so nothing could be checked");
+            } elif str(e.get("t", ""))[:16] in resolved {
+                out.infra += 1;
+                out.tries_log.append(f"{hm}|infrastructure|the checker had a bug; the test itself was fine");
+            } else {
+                out.rejected += 1;
+                out.gate_note = plain_reasons(detail);
+                out.tries_log.append(f"{hm}|rejected|" + plain_reasons(detail));
+            }
+        }
+    }
+    out.lost = max(0, out.attempts - gates);
+    for g in (forge_dir(exp) / "gates").glob(f"{area}-{kind}-*.json") {
+        out.check_cost += float(load_json(g).get("cost_usd") or 0);
+    }
+    out.writer_cost = round(out.writer_cost, 2);
+    out.check_cost = round(out.check_cost, 2);
+    out.cost = round(out.writer_cost + out.check_cost, 2);
+    return out;
 }
 
 """The numbered checks of a test's judge checklist."""

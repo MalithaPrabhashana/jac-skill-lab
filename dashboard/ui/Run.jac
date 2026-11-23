@@ -24,10 +24,10 @@ def:pub RunView(exp: str, batch: str, name: str, tick: int) -> JsxElement {
 
     <div>
         <h2>{(("Student " if "forge" in exp else "Run ") + str(r.run)) + " · " + r.task.replace("forge-", "")}</h2>
-        <p className="small muted" style={{"marginTop": "-6px"}}>{"Skill set: " + r.arm}</p>
+        <p className="small muted" style={{"marginTop": "-6px"}}>{"Skills given to the student: " + r.arm}</p>
         {(<p className="muted">Loading...</p>) if not loaded else None}
         <div className="facts">
-            <StatusPill status={r.status}/>
+            {(<StatusPill status={r.status}/>) if r.tests_total == 0 else None}
             <span>{(str(r.tests_passed) + " of " + str(r.tests_total) + " checks passed") if r.tests_total > 0 else ""}</span>
             <span>{str(r.turns) + " turns"}</span>
             <span>{money(r.cost) if r.cost > 0 else ""}</span>

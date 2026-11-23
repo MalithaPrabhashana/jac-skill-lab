@@ -60,6 +60,7 @@ obj ExpSummary {
         spend: float = 0.0,
         updated: str = "",
         summary: str = "",
+        final_note: str = "",
         final_arms: list[ArmStat] = [];
 }
 
@@ -163,7 +164,12 @@ obj ForgeLane {
         cost: float = 0.0,
         ask: str = "",
         checklist: list[str] = [],
-        gate_note: str = "";
+        gate_note: str = "",
+        infra: int = 0,
+        lost: int = 0,
+        tries_log: list[str] = [],
+        writer_cost: float = 0.0,
+        check_cost: float = 0.0;
 }
 
 obj ForgeStage {
@@ -225,7 +231,8 @@ obj ForgeVersion {
 }
 
 obj ForgeView {
-    has exp: str = "",
+    has spend_parts: list[str] = [],
+        exp: str = "",
         names: list[str] = [],
         status: str = "",
         stage: str = "",

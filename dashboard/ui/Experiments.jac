@@ -65,7 +65,7 @@ def:pub ExperimentList(tick: int, onOpen: any) -> JsxElement {
             <table className="explist">
                 <thead><tr>
                     <th>Experiment</th><th>What it tested</th><th>Status</th><th className="hide-narrow">Runs</th><th title="Forge runs include judges and agents; hand-run experiments count students only">Spend</th>
-                    <th className="hide-narrow">Final exam turns (lower wins)</th>
+                    <th className="hide-narrow">Final exam (turns: lower wins)</th>
                 </tr></thead>
                 <tbody>
                     {[<tr key={e.name} className="clickable" onClick={lambda { if e.summary.startswith("Forge run") { window.location.hash = "#/forge/" + e.name; } else { onOpen(e.name); } }}>
@@ -76,7 +76,7 @@ def:pub ExperimentList(tick: int, onOpen: any) -> JsxElement {
                               ((<span className="pill">no runs</span>) if e.planned == 0 else (<span className="pill pill-partial">partial</span>)))}</td>
                         <td className="mono hide-narrow">{str(e.done) + "/" + str(e.planned)}</td>
                         <td className="mono">{money(e.spend)}{(<span className="small muted" style={{"display": "block"}}>with judges</span>) if e.summary.startswith("Forge run") else None}</td>
-                        <td className="small hide-narrow">{(<div className="armlist">{[<div key={x} className={"armrow" + (" win" if i == 0 else "")}><span>{x.split("=")[0]}</span><span className="mono">{x.split("=")[1]}</span></div> for (i, x) in enumerate(headline(e.final_arms).split("|"))]}</div>) if len(e.final_arms) > 0 else (<span className="muted">-</span>)}</td>
+                        <td className="small hide-narrow">{(<div className="armlist">{[<div key={x} className={"armrow" + (" win" if i == 0 else "")}><span>{x.split("=")[0]}</span><span className="mono">{x.split("=")[1]}</span></div> for (i, x) in enumerate(headline(e.final_arms).split("|"))]}</div>) if len(e.final_arms) > 0 else ((<span>{e.final_note}</span>) if e.final_note else (<span className="muted">-</span>))}</td>
                       </tr> for e in items]}
                 </tbody>
             </table>

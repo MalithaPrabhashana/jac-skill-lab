@@ -35,7 +35,8 @@ def:pub DecisionsPage(tick: int, onChanged: any) -> JsxElement {
         }
     }
     nOpen = len([d for d in items if d.status == "open"]);
-    shown = [d for d in items if d.status == "open" or showSettled or d.exp + "/" + d.id == sel];
+    shown = [d for d in items if d.status == "open"];
+    settled = [d for d in items if d.status != "open" and (showSettled or d.exp + "/" + d.id == sel)];
     nSettled = len(items) - nOpen;
 
     <div className="inbox">
@@ -52,6 +53,15 @@ def:pub DecisionsPage(tick: int, onChanged: any) -> JsxElement {
                 <span className="small muted" style={{"display": "block", "marginTop": "2px"}}>{d.exp + " · " + d.status}</span>
               </button> for d in shown]}
             {(<button className="linkbtn inbox-toggle" onClick={lambda { showSettled = not showSettled; }}>{("Hide" if showSettled else "Show") + " " + str(nSettled) + " settled"}</button>) if nSettled > 0 else None}
+            {[<button key={d.exp + d.id} className={"inbox-item" + (" sel" if d.exp + "/" + d.id == sel else "")} onClick={lambda { sel = d.exp + "/" + d.id; msg = ""; }}>
+                <span style={{"display": "flex", "justifyContent": "space-between", "gap": "8px"}}>
+                    <span className={"inbox-kind" + (" k-done" if d.status in ["approved", "info", "resolved"] else (" k-muted" if d.status not in ["open"] else ""))}>{d.kind}</span>
+                    <span className="small" style={{"color": "var(--faint)"}}>{d.t[11:]}</span>
+                </span>
+                <span style={{"display": "block", "marginTop": "4px", "fontWeight": "500"}}>{d.title[:1].upper() + d.title[1:]}</span>
+                <span className="small muted" style={{"display": "block", "marginTop": "2px"}}>{d.exp + " · " + d.status}</span>
+              </button> for d in settled]}
+
         </section>
 
         <section className="inbox-detail" aria-label="Decision">
