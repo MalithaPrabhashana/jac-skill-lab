@@ -346,7 +346,7 @@ class Forge:
                          for k, v in d["versions"].items())
         rep = f"""**{verdict}**
 
-Spent ${card['spent']:.2f} of ${self.a.budget:.2f} (students, judges and the run's own agents). {self.a.runs} {self.a.student} student agents per setup; every app is judged in a browser.
+Spent ${card['spent']:.2f} of ${self.a.budget:.2f} (students, judges and the run's own agents). Each setup was built {self.a.runs} times by student agents (model: {self.a.student}), and a judge agent used every app in a browser.
 
 ### Try today's skills
 

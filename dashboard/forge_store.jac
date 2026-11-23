@@ -77,7 +77,7 @@ def describe(e: any) -> list[str] {
         return [f"Stage {e.get('name', '')}: {e.get('status', '')}", "live" if e.get("status") == "running" else "good"];
     }
     if k == "decision" {
-        return [f"Decision: {e.get('title', '')}", "bad"];
+        return [f"Asked a person: {e.get('title', '')}", "plain"];
     }
     if k == "score" {
         return [f"Scored {e.get('batch', '')}: {e.get('full', '')}/{e.get('runs', '')} fully working, mean {e.get('mean', '')}", "good"];
@@ -156,6 +156,7 @@ merged, with how long it took), and divider rows for restarts and stage changes.
 def activity(events: list[any]) -> list[ForgeEvent] {
     rows: list[ForgeEvent] = [];
     open_at: dict[str, int] = {};
+    seen_decisions: list[str] = [];
     for e in events {
         k = e.get("kind", "");
         t = str(e.get("t", ""));
@@ -169,7 +170,7 @@ def activity(events: list[any]) -> list[ForgeEvent] {
                     rows[idx].tone = "bad";
                 }
                 open_at = {};
-                rows.append(ForgeEvent(t=hm, kind="divider", text="Run started" if len(rows) == 0 else "Engine restarted after a fix (see Technical notes in the Report step)"));
+                rows.append(ForgeEvent(t=hm, kind="divider", text="Run started" if len(rows) == 0 else "Engine restarted (see the maintainer notes in the Report step)"));
             } elif st in ["stopped", "paused", "done"] {
                 why = str(e.get("reason", ""));
                 if "--until" in why {
@@ -238,8 +239,9 @@ def activity(events: list[any]) -> list[ForgeEvent] {
             rows.append(ForgeEvent(t=hm, area=area, text="Test accepted" if e.get("ok") else "Test rejected",
                                    result="the judge passed the working app and caught every broken one" if e.get("ok") else why,
                                    tone="good" if e.get("ok") else "bad"));
-        } elif k == "decision" {
-            rows.append(ForgeEvent(t=hm, text="Decision recorded", result=str(e.get("title", "")), tone="bad"));
+        } elif k == "decision" and str(e.get("id", "")) not in seen_decisions {
+            seen_decisions.append(str(e.get("id", "")));
+            rows.append(ForgeEvent(t=hm, text="Asked a person" if e.get("status") == "open" else "Noted for a person", result=str(e.get("title", "")), tone="plain"));
         } elif k == "discover" {
             rows.append(ForgeEvent(t=hm, text="Areas found", result=f"{e.get('areas', '')} areas; probing " + ", ".join(e.get("probe", [])), tone="good"));
         } elif k == "score" and e.get("batch") == "final" {
@@ -514,7 +516,7 @@ def score_runs(rows: ForgeLane) -> ForgeLane {
                 }
             }
         }
-        rows.mean = total / len(done);
+        rows.mean = round(total / len(done), 3);
         rows.scored = True;
     }
     return rows;
@@ -583,8 +585,33 @@ def fix_rows_of(exp: str, events: list[any], data: any, runs_per: int, pick: str
         }
         exam_note = {"writing": "test writer is writing it", "checking": "a judge is checking it"}.get(exam_status, "");
     }
+    ex_try = 0;
+    ex_rej = 0;
+    ex_cost = 0.0;
+    ex_note: list[str] = [];
+    stg = "";
+    for e in events {
+        if e.get("kind") == "stage" and e.get("status") == "running" {
+            stg = str(e.get("name", ""));
+        }
+        if e.get("kind") == "agent" and e.get("role") == "tests" and e.get("area") == pick and stg == "exam" {
+            if e.get("status") == "running" {
+                ex_try += 1;
+            } else {
+                ex_cost += float(e.get("cost") or 0);
+            }
+        }
+        if e.get("kind") == "gate" and str(e.get("id", "")).startswith(pick + "-exam") and not e.get("ok") {
+            ex_rej += 1;
+            ex_note = [str(x) for x in (e.get("detail") or [])];
+        }
+    }
+    for g in (forge_dir(exp) / "gates").glob(f"{pick}-exam-*.json") {
+        ex_cost += float(load_json(g).get("cost_usd") or 0);
+    }
     if exam_status {
-        out.append(ForgeLane(area="Hidden exam", name="a new test the tuner never sees", test_status=exam_status, test_note=exam_note, checklist=exam_checks, ask=exam_ask,
+        out.append(ForgeLane(area="Hidden exam", attempts=ex_try, rejected=ex_rej, cost=round(ex_cost, 2),
+                             gate_note=plain_reasons(ex_note) if len(ex_note) > 0 else "", name="a new test the tuner never sees", test_status=exam_status, test_note=exam_note, checklist=exam_checks, ask=exam_ask,
                              runs=[ForgeRun(id=f"exam-{i}", status="queued") for i in range(runs_per)]));
     }
     best = data.get("best", "");
@@ -787,8 +814,11 @@ def decision_text(d: any) -> str {
     data = d.get("data") or {};
     kind = d.get("kind", "");
     if kind == "tests" {
-        return f"Area: {data.get('area', '')}\nWhat went wrong: " + plain_reasons(str(data.get("gate", "")).split("\n"))
-            + "\nWhat the engine did: skipped this area and carried on with the others.";
+        txt = f"Area: {data.get('area', '')}\nWhy the test was rejected: " + plain_reasons(str(data.get("gate", "")).split("\n"));
+        if d.get("status") == "superseded" {
+            return txt + "\nWhat happened next: the checker itself had a bug, so the area was run again; its test was accepted and the area was tested.";
+        }
+        return txt + "\nWhat the engine did: skipped this area and carried on with the others.";
     }
     if kind == "budget" {
         return f"Spent so far: ${data.get('spent', 0)}\nNext step needs about: ${data.get('needed', 0)}\nBudget: ${data.get('limit', 0)}";
@@ -823,7 +853,13 @@ def decisions_of(exp: str) -> list[ForgeDecision] {
         if dd.get("area") and dd.get("version") {
             link = f"#/skills/jac-{dd.get('area')}/{dd.get('version')}";
         }
-        out.append(ForgeDecision(id=d.get("id", p.stem), title=d.get("title", ""), status=d.get("status", ""),
+        st = str(d.get("status", ""));
+        title = str(d.get("title", ""));
+        if st == "superseded" {
+            st = "resolved";
+            title = f"{dd.get('area', '')} practice test was rejected by mistake (fixed)" if d.get("kind") == "tests" else title;
+        }
+        out.append(ForgeDecision(id=d.get("id", p.stem), title=title, status=st,
                                  kind=d.get("kind", ""), t=str(d.get("t", "")).replace("T", " ")[:16], exp=exp,
                                  data_text=decision_text(d), note=d.get("note", ""),
                                  verdict=str(dd.get("verdict") or "").split(" Recommended:")[0], recommend=rec, skill_link=link));

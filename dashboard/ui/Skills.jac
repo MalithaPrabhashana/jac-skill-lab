@@ -104,7 +104,7 @@ def:pub SkillsPage(tick: int, initSel: str = "", initVer: str = "") -> JsxElemen
                     <p className="small muted"><a href="#/decisions">Approve or reject it under Decisions</a></p></div>) if cur.status == "candidate" and len(drafts) > 0 else None}
                 <div className="label" style={{"marginTop": "14px"}}>Path</div>
                 <div className="mono small" style={{"marginTop": "4px", "color": "var(--ink2)", "wordBreak": "break-all"}}>{shownPath}</div>
-                <div className="actions"><button onClick={lambda { showText = not showText; }}>{"Hide skill" if showText else "Read skill"}</button></div>
+                <div className="actions"><button onClick={lambda { showText = not showText; }}>{"Hide the skill" if showText else "Read the skill"}</button></div>
             </div>
             <div style={{"flex": "2 1 460px"}}>
                 {(<div className="card skilltext"><Markdown text={shownText}/></div>) if showText else None}

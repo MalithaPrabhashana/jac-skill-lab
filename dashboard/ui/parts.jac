@@ -91,3 +91,8 @@ def:pub fmtInt(n: int) -> str {
     }
     return t + out;
 }
+
+"""True when a string starts with a digit (client code has no str.isdigit)."""
+def:pub startsNum(s: str) -> bool {
+    return len(s) > 0 and s[:1] >= "0" and s[:1] <= "9";
+}

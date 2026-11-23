@@ -23,7 +23,7 @@ def:pub RunView(exp: str, batch: str, name: str, tick: int) -> JsxElement {
     r = data.row;
 
     <div>
-        <h2>{"Run " + str(r.run) + " · " + r.task.replace("forge-", "")}</h2>
+        <h2>{(("Student " if "forge" in exp else "Run ") + str(r.run)) + " · " + r.task.replace("forge-", "")}</h2>
         <p className="small muted" style={{"marginTop": "-6px"}}>{"Skill set: " + r.arm}</p>
         {(<p className="muted">Loading...</p>) if not loaded else None}
         <div className="facts">

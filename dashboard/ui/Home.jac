@@ -3,7 +3,7 @@
 
 import from models { ForgeView, ForgeLane, ForgeDecision, SkillsView }
 import from api { get_forge, list_decisions, get_skills }
-import from .parts { money, dur, fmtInt, Tick, STEP_NAMES, STEP_TEXT }
+import from .parts { money, dur, fmtInt, startsNum, Tick, STEP_NAMES, STEP_TEXT }
 
 """What the run is doing right now, in one sentence."""
 def:pub nowText(v: ForgeView) -> str {
@@ -48,7 +48,8 @@ def:pub HomePage(tick: int, onGo: any) -> JsxElement {
     examReady = len([x for x in v.fix_rows if x.area == "Hidden exam" and x.test_status == "passed"]) > 0;
     verdicts = [d.verdict for d in openDecisions if d.verdict];
     isDone = v.status == "done";
-    pct = min(100, int(v.spent * 100 / v.budget)) if v.budget > 0 else 0;
+    nHelp = len([l for l in v.interventions.splitlines() if startsNum(l)]);
+    pct = min(100, int(v.spent * 100 / v.budget + 0.5)) if v.budget > 0 else 0;
 
     <div className="home">
         <div className="home-intro">
@@ -67,7 +68,7 @@ def:pub HomePage(tick: int, onGo: any) -> JsxElement {
                             <div className="label">{("Last run · " if isDone else "Current run · ") + v.exp}</div>
                             <div className="home-big">{("Finished all " + str(len(names)) + " steps") if isDone else ("Step " + str(stepNo) + " of " + str(len(names)) + ": " + STEP_NAMES.get(v.stage, v.stage))}</div>
                         </div>
-                        <span className={"pill pill-" + v.status}>{v.status}</span>
+                        <span className={"pill pill-" + v.status}><span className={"dot " + ("d-run" if v.status == "running" else ("d-warn" if v.status == "paused" else "d-done"))}></span>{v.status}</span>
                     </div>
                     {(<p className="home-verdict">{verdicts[0]}</p>) if isDone and len(verdicts) > 0 else None}
                     <div className="nownext">
@@ -121,19 +122,19 @@ def:pub HomePage(tick: int, onGo: any) -> JsxElement {
                     <p className="home-quiet">Nothing right now.</p>
                   </div>) if len(openDecisions) == 0 else None}
 
-                {(<div className="home-card trouble">
-                    <div className="label">Trouble</div>
+                {(<div className={"home-card" + ("" if isDone else " trouble")}>
+                    <div className="label">{"What went wrong" if isDone else "Trouble"}</div>
                     <dl className="facts2">
                         {[<div key={l.area} title={l.gate_note}><dt><a href={"#/forge/step-tests"}>{l.area + " test rejected"}</a></dt><dd>{str(l.rejected) + " of " + str(l.attempts) + " tries"}</dd></div> for l in v.lanes if l.rejected > 0]}
-                        {(<div title="The engine was restarted after an infrastructure problem; results were kept"><dt><a href="#/forge/step-report">Engine restarts</a></dt><dd>{v.restarts}</dd></div>) if v.restarts > 0 else None}
+                        {(<div title="Infrastructure problems a person fixed by hand; results were kept"><dt><a href="#/forge/step-report">A person stepped in</a></dt><dd>{str(nHelp) + " times"}</dd></div>) if nHelp > 0 else None}
                     </dl>
-                  </div>) if v.rejected_total > 0 or v.restarts > 0 else None}
+                  </div>) if v.rejected_total > 0 or nHelp > 0 else None}
 
                 <div className="home-card">
                     <div className="label">This run</div>
                     <dl className="facts2">
                         <div><dt>Started</dt><dd>{(v.exp[:10] + " " if len(v.exp) >= 10 else "") + v.started}</dd></div>
-                        <div><dt>Spent</dt><dd>{money(v.spent) + " of " + money(v.budget)}</dd></div>
+                        <div><dt>Spent</dt><dd>{money(v.spent) + " / " + money(v.budget)}</dd></div>
                         <div><dt>Areas found</dt><dd>{v.areas_total}</dd></div>
                         <div><dt>Tests ready</dt><dd>{str(testsReady) + " of " + str(len(v.lanes))}</dd></div>
                         <div><dt>Areas tried</dt><dd>{str(scored) + " of " + str(len(v.lanes))}</dd></div>

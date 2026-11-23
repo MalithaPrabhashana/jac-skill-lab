@@ -14,6 +14,7 @@ import from .Forge { ForgePage }
 import from .Home { HomePage }
 import from .Decisions { DecisionsPage }
 import from .Skills { SkillsPage }
+import from .parts { STEP_NAMES }
 
 def:pub DashboardApp -> JsxElement {
     has route: list[str] = [],
@@ -76,10 +77,11 @@ def:pub DashboardApp -> JsxElement {
 
     page = route[0] if len(route) > 0 else "home";
     known = ["home", "forge", "decisions", "skills", "experiments", "exp", "run", "areas", "area"];
-    titles = {"home": "Overview", "forge": "Live run", "decisions": "Decisions", "skills": "Skills", "experiments": "Past experiments",
+    titles = {"home": "Overview", "forge": "Latest run", "decisions": "Decisions", "skills": "Skills", "experiments": "Past experiments",
               "exp": "Experiment", "run": "Run log", "areas": "Test library", "area": "Area"};
     document.title = titles.get(page, "Not found") + " · Skill Forge";
     ago = int((now - updated) / 1000) if updated > 0 and now > 0 else 0;
+    runStep = "probe" if len(route) > 2 and route[2].startswith("probe-") else ("tune" if len(route) > 2 and route[2].startswith("tune-") else ("final" if len(route) > 2 and route[2].startswith("final-") else "probe"));
     runFrom = "forge" if page == "run" and len(route) > 4 and route[4] == "live" else "exp";
     stepParts = [p for p in route[1:] if p.startswith("step-")];
     forgeStep = stepParts[0].replace("step-", "") if len(stepParts) > 0 else "";
@@ -89,7 +91,7 @@ def:pub DashboardApp -> JsxElement {
         <nav className="side" aria-label="Sections">
             <div className="brand">Skill Forge</div>
             <a href="#/" className={"nav" + (" active" if page == "home" else "")}>Overview</a>
-            <a href="#/forge" className={"nav" + (" active" if page == "forge" or (page == "run" and runFrom == "forge") else "")}>Live run{(<span className={"count-live" + ("" if runState == "running" else " off")}>{runState}</span>) if runState and runState != "none" else None}</a>
+            <a href="#/forge" className={"nav" + (" active" if page == "forge" or (page == "run" and runFrom == "forge") else "")}>Latest run{(<span className={"count-live" + ("" if runState == "running" else " off")}>{runState}</span>) if runState and runState != "none" else None}</a>
             <a href="#/decisions" className={"nav" + (" active" if page == "decisions" else "")}>
                 Decisions{(<span className="badge">{openCount}</span>) if openCount > 0 else None}
             </a>
@@ -106,6 +108,7 @@ def:pub DashboardApp -> JsxElement {
         <div className="content">
             {(<HomePage tick={tick} onGo={lambda (p: str) { go(p); }}/>) if page == "home" else None}
             {(<div className="page notfound"><h1>Page not found</h1><p className="muted">This address does not exist.</p><p><a href="#/">Go to the Overview</a> or <a href="#/forge">the live run</a>.</p></div>) if page not in known else None}
+            {(<nav className="crumbs page-crumbs" aria-label="Breadcrumb"><a href="#/experiments">Past experiments</a><span>/</span><span>{forgeExp}</span></nav>) if page == "forge" and forgeExp else None}
             {(<ForgePage exp={forgeExp} initStep={forgeStep} tick={tick}
                 onRun={lambda (e: str, batch: str, name: str) { go("run/" + e + "/" + batch + "/" + name + "/live"); }}
                 onPick={lambda (name: str) { go("forge/" + name); }}/>) if page == "forge" else None}
@@ -116,7 +119,7 @@ def:pub DashboardApp -> JsxElement {
                 onRun={lambda (batch: str, name: str) { go("run/" + route[1] + "/" + batch + "/" + name); }}
                 onChanged={refresh}/></div>) if page == "exp" and len(route) > 1 else None}
             {(<div className="page">
-                {(<nav className="crumbs" aria-label="Breadcrumb"><a href="#" onClick={lambda (e: MouseEvent) { e.preventDefault(); window.history.back(); }}>Live run</a><span>/</span><span>{"Student " + route[3].split("__r")[-1] + " · " + route[3].split("__")[0].replace("forge-", "")}</span></nav>) if runFrom == "forge" else (<nav className="crumbs" aria-label="Breadcrumb"><a href="#/experiments">Past experiments</a><span>/</span><a href={"#/exp/" + route[1]}>{route[1]}</a><span>/</span><span>{route[3].split("__")[0] + ", run " + route[3].split("__r")[-1]}</span></nav>)}
+                {(<nav className="crumbs" aria-label="Breadcrumb"><a href={"#/forge/" + route[1] + "/step-" + runStep}>{"Run " + route[1] + " · " + STEP_NAMES.get(runStep, runStep)}</a><span>/</span><span>{"Student " + route[3].split("__r")[-1] + " · " + route[3].split("__")[0].replace("forge-", "")}</span></nav>) if runFrom == "forge" else (<nav className="crumbs" aria-label="Breadcrumb"><a href="#/experiments">Past experiments</a><span>/</span><a href={"#/exp/" + route[1]}>{route[1]}</a><span>/</span><span>{route[3].split("__")[0] + ", run " + route[3].split("__r")[-1]}</span></nav>)}
                 <RunView exp={route[1]} batch={route[2]} name={route[3]} tick={tick}/>
               </div>) if page == "run" and len(route) > 3 else None}
             {(<div className="page"><AreaList tick={tick} onOpen={lambda (name: str) { go("area/" + name); }}/></div>) if page == "areas" else None}

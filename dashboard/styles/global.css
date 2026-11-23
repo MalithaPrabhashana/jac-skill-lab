@@ -54,7 +54,7 @@ main { padding: 0; }
 /* Chips and pills */
 .chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; white-space: nowrap; background: var(--raise); color: var(--ink2); }
 .pill { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; white-space: nowrap; background: var(--raise); color: var(--muted); }
-.pill-pass, .pill-done, .pill-passed, .pill-approved, .pill-info, .pill-fixed { background: var(--good-bg); color: var(--good); }
+.pill-pass, .pill-done, .pill-passed, .pill-approved, .pill-info, .pill-resolved, .pill-fixed { background: var(--good-bg); color: var(--good); }
 .pill-fail, .pill-failed, .pill-stopped, .pill-rejected, .pill-crashed { background: var(--bad-bg); color: var(--bad); }
 .pill-running, .pill-writing, .pill-checking, .pill-judging { background: var(--run-bg); color: var(--run-ink); }
 .pill-open, .pill-paused, .pill-skipped, .pill-auto-skipped, .pill-new, .pill-candidate, .pill-needs-you { background: var(--warn-bg); color: var(--warn); }
@@ -579,4 +579,11 @@ a { text-decoration: none; } a:hover { text-decoration: underline; }
 @media (max-width: 860px) {
   .side { scrollbar-width: none; } .side::-webkit-scrollbar { display: none; }
   .hier-mid-label { position: static; display: inline-block; margin: 0 0 0 14px; }
+}
+.fam-pkg { background: var(--s-new); }
+.md, .md code, .md pre { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+a.cardlink, a.cardlink:hover { text-decoration: none; } a.cardlink:hover strong { text-decoration: underline; }
+.page-crumbs { padding: 12px 20px 0; margin: 0; }
+@media (max-width: 860px) {
+  .side { -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
 }

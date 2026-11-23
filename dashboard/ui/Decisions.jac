@@ -45,7 +45,7 @@ def:pub DecisionsPage(tick: int, onChanged: any) -> JsxElement {
             {(<p className="page muted">Nothing yet. The forge asks here when it needs a person.</p>) if loaded and len(items) == 0 else None}
             {[<button key={d.exp + d.id} className={"inbox-item" + (" sel" if d.exp + "/" + d.id == sel else "")} onClick={lambda { sel = d.exp + "/" + d.id; msg = ""; }}>
                 <span style={{"display": "flex", "justifyContent": "space-between", "gap": "8px"}}>
-                    <span className={"inbox-kind" + (" k-done" if d.status in ["approved", "info"] else (" k-muted" if d.status not in ["open"] else ""))}>{d.kind}</span>
+                    <span className={"inbox-kind" + (" k-done" if d.status in ["approved", "info", "resolved"] else (" k-muted" if d.status not in ["open"] else ""))}>{d.kind}</span>
                     <span className="small" style={{"color": "var(--faint)"}}>{d.t[11:]}</span>
                 </span>
                 <span style={{"display": "block", "marginTop": "4px", "fontWeight": "500"}}>{d.title[:1].upper() + d.title[1:]}</span>

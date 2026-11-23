@@ -9,6 +9,8 @@ def:pub family(arm: str) -> str {
         return "none";
     } elif arm.startswith("today") {
         return "today";
+    } elif arm.startswith("new-all") {
+        return "pkg";
     } elif arm.startswith("new") {
         return "new";
     }
@@ -75,7 +77,7 @@ def:pub LevelBars(stats: list[ArmStat]) -> JsxElement {
 }
 
 def:pub Legend(arms: list[str] = []) -> JsxElement {
-    labels = [["none", "no skill"], ["today", "today's skills"], ["new", "new skill"], ["draft", "other"]];
+    labels = [["none", "no skill"], ["today", "today's skills"], ["pkg", "skill package"], ["new", "new skill"], ["draft", "candidate skill"]];
     <div className="legend small">
         {[<span key={f[0]} title={", ".join([a for a in arms if family(a) == f[0]])}><span className={"swatch fam-" + f[0]}></span>{f[1] + ((": " + ", ".join([a for a in arms if family(a) == f[0]])) if len(arms) > 0 else "")}</span>
           for f in labels if len(arms) == 0 or f[0] in [family(a) for a in arms]]}

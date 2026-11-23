@@ -2,7 +2,7 @@
 
 import from models { AreaSummary, AreaDetail, TaskInfo, SkillVersion }
 import from api { list_areas, get_area }
-import from .parts { Doc, Markdown }
+import from .parts { Doc, Markdown, startsNum }
 
 def:pub doc_note(name: str) -> str {
     if name == "AREA.md" {
@@ -88,7 +88,7 @@ def:pub AreaView(area: str, tick: int, initTask: str = "") -> JsxElement {
                 <summary>{t.name}</summary>
                 <div className="label" style={{"marginTop": "10px"}}>What the user asks for</div>
                 <p className="askbox">{t.prompt.replace("\n", " ").replace("`", "")}</p>
-                {(<div><div className="label" style={{"marginTop": "10px"}}>What the judge checks</div><ol className="list checklist">{[<li key={str(i)} className="small">{c.strip().split(". ", 1)[-1].replace("`", "")}</li> for (i, c) in enumerate(t.checklist.splitlines()) if c.strip() and c.strip()[0].isdigit()]}</ol></div>) if t.checklist else None}
+                {(<div><div className="label" style={{"marginTop": "10px"}}>What the judge checks</div><ol className="list checklist">{[<li key={str(i)} className="small">{c.strip().split(". ", 1)[-1].replace("`", "")}</li> for (i, c) in enumerate(t.checklist.splitlines()) if startsNum(c.strip())]}</ol></div>) if t.checklist else None}
                 {(<p className="small muted">{"Broken apps the judge must catch: " + ", ".join(t.broken)}</p>) if len(t.broken) > 0 else None}
                 {(<details><summary>Grader tests</summary><pre className="code">{t.grader}</pre></details>) if t.grader else None}
             </details>

@@ -57,20 +57,20 @@ def:pub ExperimentList(tick: int, onOpen: any) -> JsxElement {
         <div className="topbar" style={{"padding": "0 0 12px", "minHeight": "0"}}>
             <div className="topbar-title">
                 <h1>Past experiments</h1>
-                <div className="topbar-sub">{str(len(items)) + " experiments · " + str(runs) + " student runs · " + money(spend) + " in all"}</div>
+                <div className="topbar-sub">{str(len(items)) + " experiments · " + str(runs) + " student runs · " + money(spend) + " in all (forge runs include judges)"}</div>
             </div>
         </div>
         {(<p className="muted">Loading...</p>) if not loaded else None}
         <div className="tablebox">
             <table className="explist">
                 <thead><tr>
-                    <th>Experiment</th><th>Question</th><th>Status</th><th className="hide-narrow">Runs</th><th title="Forge runs include judges and agents; hand-run experiments count students only">Spend</th>
+                    <th>Experiment</th><th>What it tested</th><th>Status</th><th className="hide-narrow">Runs</th><th title="Forge runs include judges and agents; hand-run experiments count students only">Spend</th>
                     <th className="hide-narrow">Final exam turns (lower wins)</th>
                 </tr></thead>
                 <tbody>
                     {[<tr key={e.name} className="clickable" onClick={lambda { if e.summary.startswith("Forge run") { window.location.hash = "#/forge/" + e.name; } else { onOpen(e.name); } }}>
                         <td className="mono" style={{"whiteSpace": "nowrap"}}><a className="rowlink" href={("#/forge/" if e.summary.startswith("Forge run") else "#/exp/") + e.name} onClick={lambda (ev: MouseEvent) { ev.stopPropagation(); }}>{e.name}</a></td>
-                        <td className="q"><span className="clamp2">{firstLine(e.summary) if e.summary else "See Runs"}</span></td>
+                        <td className="q" title={e.summary}><span className="clamp2">{firstLine(e.summary) if e.summary else "See Runs"}</span></td>
                         <td>{(<span className="pill pill-running">running</span>) if e.live > 0 else
                              ((<span className="pill pill-done">done</span>) if e.planned > 0 and e.done >= e.planned else
                               ((<span className="pill">no runs</span>) if e.planned == 0 else (<span className="pill pill-partial">partial</span>)))}</td>
@@ -185,8 +185,9 @@ def:pub ExperimentView(exp: str, tick: int, onRun: any, onChanged: any) -> JsxEl
     <div>
         <h2>{exp}</h2>
         {(<p className="muted">Loading...</p>) if not loaded else None}
-        {(<p><a href={"#/forge/" + exp}>This is a forge run: open it under Live run.</a></p>) if loaded and len(data.batches) == 0 and "forge" in exp else None}
-        {(<ResultBox data={data}/>) if loaded else None}
+        {(<p><a href={"#/forge/" + exp}>This is a forge run: open it under Latest run.</a></p>) if loaded and len(data.batches) == 0 and "forge" in exp else None}
+        {(<div className="notfound"><p className="muted">{"There is no experiment named " + exp + "."}</p><p><a href="#/experiments">See all experiments</a></p></div>) if loaded and len(data.batches) == 0 and not data.intro and "forge" not in exp else None}
+        {(<ResultBox data={data}/>) if loaded and (len(data.batches) > 0 or data.intro) else None}
         <h3>Batches</h3>
         <p className="small muted">{"A batch is one group of runs started together. Student spend (judges not included): " + money(data.spend)}</p>
         <div className="cards cards-wide">
