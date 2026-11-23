@@ -646,3 +646,8 @@ td.wrap { white-space: normal; }
 .seg-sm button { height: 26px; padding: 0 10px; font-size: 12px; }
 .snode-name { word-break: keep-all; overflow-wrap: anywhere; }
 .inbox-toggle:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+.step-partial .stepnum { border-color: var(--warn); color: var(--warn); font-weight: 700; }
+@media (max-width: 520px) {
+  .arealist td, .explist td, .areatable td { white-space: normal; }
+  details.arealist { box-shadow: none; }
+}

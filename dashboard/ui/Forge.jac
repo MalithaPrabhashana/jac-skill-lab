@@ -169,7 +169,7 @@ def:pub AppsTable(group: str, runs: list[ForgeRun], sel: str, onPick: any, filt:
     </div>
 }
 
-def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = "", initOpen: str = "") -> JsxElement {
+def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = "", initOpen: str = "", initArea: str = "") -> JsxElement {
     has v: ForgeView = ForgeView(),
         loaded: bool = False,
         msg: str = "",
@@ -188,6 +188,12 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
         logSteps: list[str] = [],
         judgeSteps: list[str] = [],
         notesOpen: bool = False;
+
+    can with [initArea] entry {
+        if initArea {
+            selArea = initArea;
+        }
+    }
 
     can with [initStep, initOpen] entry {
         selStep = initStep;
@@ -219,6 +225,10 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
         loaded = True;
         if logRef {
             logSteps = await get_now_log(v.exp, logRef, tick);
+        }
+        sp = sel.split("|");
+        if len(sp) == 3 and sp[2] in ["student", "judge"] and detailFor != sel and startsNum(sp[1]) {
+            pickApp(sp[0], int(sp[1]), sp[2]);
         }
     }
 
@@ -268,7 +278,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
     useEffect(lambda {
         if step {
             kind = sel.split("|")[2] if len(sel.split("|")) == 3 else "";
-            want = "#/forge/" + ((exp + "/") if exp else "") + "step-" + step + (("/open-" + sel.replace("|", "~")) if kind in ["gate", "writer", "tuner", "exam"] else "");
+            want = "#/forge/" + ((exp + "/") if exp else "") + "step-" + step + (("/area-" + encodeURIComponent(selArea)) if step == "probe" and selArea else "") + (("/open-" + encodeURIComponent(sel.replace("|", "~"))) if kind in ["gate", "writer", "tuner", "exam", "student", "judge"] else "");
             if window.location.hash != want {
                 if "/open-" in want and "/open-" not in window.location.hash {
                     window.history.pushState(None, "", want);
@@ -277,7 +287,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
                 }
             }
         }
-    }, [sel, step]);
+    }, [sel, step, selArea]);
 
     picked = [l for l in v.lanes if l.area == v.pick];
     base: ForgeLane = picked[0] if len(picked) > 0 else ForgeLane();
@@ -394,7 +404,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
                     {[<button key={s.name} role="tab" aria-selected={s.name == step} title={STEP_TEXT.get(s.name, "")}
                               className={"scard" + (" on" if s.name == step else "") + (" live" if s.status == "running" else "") + (" later" if s.status == "waiting" else "")}
                               onClick={lambda { goStep(s.name); }}>
-                        <span className="scard-top"><CardIcon state={{"done": "done", "running": "run"}.get(s.status, "queue")}/><span className="scard-n mono">{i + 1}</span></span>
+                        <span className="scard-top"><CardIcon state={"part" if s.name == "final" and s.status == "done" and len(finalRows) == 2 and abs(finalRows[1].mean - finalRows[0].mean) <= 0.005 else {"done": "done", "running": "run"}.get(s.status, "queue")}/><span className="scard-n mono">{i + 1}</span></span>
                         <span className="scard-name">{STEP_NAMES.get(s.name, s.name)}</span>
                         <span className="scard-key">{keyNo.get(s.name, "")}</span>
                       </button> for (i, s) in enumerate(v.stages)]}

@@ -18,6 +18,7 @@ def:pub RunView(exp: str, batch: str, name: str, tick: int) -> JsxElement {
     async def showFile(path: str) -> None {
         openFile = path;
         fileText = await get_run_file(exp, batch, name, path);
+        setTimeout(lambda { el: any = document.querySelector(".fileview"); if el { el.scrollIntoView({"block": "start", "behavior": "smooth"}); } }, 50);
     }
 
     r = data.row;

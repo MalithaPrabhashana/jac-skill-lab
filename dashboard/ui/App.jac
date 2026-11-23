@@ -29,7 +29,7 @@ def:pub DashboardApp -> JsxElement {
 
     def readHash {
         h = window.location.hash.replace("#/", "").replace("#", "");
-        route = [p for p in h.split("/") if p];
+        route = [decodeURIComponent(p) for p in h.split("/") if p];
     }
 
     def go(path: str) {
@@ -95,6 +95,8 @@ def:pub DashboardApp -> JsxElement {
     forgeStep = stepParts[0].replace("step-", "") if len(stepParts) > 0 else "";
     openParts = [p for p in route[1:] if p.startswith("open-")];
     forgeOpen = openParts[0].replace("open-", "").replace("~", "|") if len(openParts) > 0 else "";
+    areaParts = [p for p in route[1:] if p.startswith("area-")];
+    forgeArea = areaParts[0].replace("area-", "") if len(areaParts) > 0 else "";
     forgeExpRaw = route[1] if len(route) > 1 and not route[1].startswith("step-") and not route[1].startswith("open-") else "";
     forgeExp = "" if forgeExpRaw == latestName else forgeExpRaw;
 
@@ -120,7 +122,7 @@ def:pub DashboardApp -> JsxElement {
             {(<HomePage tick={tick} onGo={lambda (p: str) { go(p); }}/>) if page == "home" else None}
             {(<div className="page notfound"><h1>Page not found</h1><p className="muted">This address does not exist.</p><p><a href="#/">Go to the Overview</a> or <a href="#/forge">the live run</a>.</p></div>) if page not in known else None}
             {(<nav className="crumbs page-crumbs" aria-label="Breadcrumb"><a href="#/experiments">Past experiments</a><span>/</span><span>{forgeExpRaw}</span></nav>) if page == "forge" and forgeExpRaw else None}
-            {(<ForgePage exp={forgeExp} initStep={forgeStep} initOpen={forgeOpen} tick={tick}
+            {(<ForgePage exp={forgeExp} initStep={forgeStep} initOpen={forgeOpen} initArea={forgeArea} tick={tick}
                 onRun={lambda (e: str, batch: str, name: str) { go("run/" + e + "/" + batch + "/" + name + "/live"); }}
                 onPick={lambda (name: str) { go("forge/" + name); }}/>) if page == "forge" else None}
             {(<DecisionsPage tick={tick} onChanged={refresh} initSel={route[1] if len(route) > 1 else ""}/>) if page == "decisions" else None}

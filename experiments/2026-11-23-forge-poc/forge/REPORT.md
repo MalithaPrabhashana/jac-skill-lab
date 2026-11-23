@@ -4,7 +4,7 @@ Spent $106.48 of $150.00 (students, judges and the run's own agents). Each setup
 
 ### Try today's skills
 
-| Area | Apps that fully work | Checks passed | Student cost |
+| Area | Apps that fully work | Checks passed | Students' cost (judges not included) |
 |---|---|---|---|
 | streaming | 0 of 3 | 56% | $2.40 |
 | persistence | 0 of 3 | 63% | $2.22 |
@@ -24,7 +24,7 @@ Picked: **streaming** (lowest score).
 
 ### Final exam (hidden test, never seen while the skill was written)
 
-| Skills | Apps that fully work | Checks passed | Skill loaded | Student cost |
+| Skills | Apps that fully work | Checks passed | Skill loaded | Students' cost (judges not included) |
 |---|---|---|---|---|
 | today's skills | 0 of 3 | 41% | - | $1.93 |
 | + jac-streaming v2 | 0 of 3 | 41% | 3 of 3 | $2.19 |

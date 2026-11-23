@@ -88,11 +88,11 @@ def:pub HomePage(tick: int, onGo: any) -> JsxElement {
 
                 <h2 className="home-h">Steps</h2>
                 <ol className="steps">
-                    {[<li key={s.name} className={"stepitem step-" + s.status + (" clickable" if s.status != "waiting" else "")} title={STEP_TEXT.get(s.name, "")}
+                    {[<li key={s.name} className={"stepitem step-" + ("partial" if s.name == "final" and s.status == "done" and len(finals) == 2 and abs(finals[1].mean - finals[0].mean) <= 0.005 else s.status) + (" clickable" if s.status != "waiting" else "")} title={STEP_TEXT.get(s.name, "")}
                           role={"link" if s.status != "waiting" else "listitem"} tabIndex={0 if s.status != "waiting" else -1}
                           onKeyDown={lambda (e: KeyboardEvent) { if e.key == "Enter" and s.status != "waiting" { window.location.hash = "#/forge/step-" + s.name; } }}
                           onClick={lambda { if s.status != "waiting" { window.location.hash = "#/forge/step-" + s.name; } }}>
-                        <span className="stepnum">{(<Tick/>) if s.status == "done" else str(i + 1)}</span>
+                        <span className="stepnum">{"=" if s.name == "final" and s.status == "done" and len(finals) == 2 and abs(finals[1].mean - finals[0].mean) <= 0.005 else ((<Tick/>) if s.status == "done" else str(i + 1))}</span>
                         <div>
                             <div className="stepname">{STEP_NAMES.get(s.name, s.name)}
                                 {(<span className="pill pill-running" style={{"marginLeft": "8px"}}>happening now</span>) if s.status == "running" else None}

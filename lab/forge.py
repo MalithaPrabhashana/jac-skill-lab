@@ -350,7 +350,7 @@ Spent ${card['spent']:.2f} of ${self.a.budget:.2f} (students, judges and the run
 
 ### Try today's skills
 
-| Area | Apps that fully work | Checks passed | Student cost |
+| Area | Apps that fully work | Checks passed | Students' cost (judges not included) |
 |---|---|---|---|
 {rows}
 
@@ -365,7 +365,7 @@ Picked: **{area}** (lowest score).
 
 ### Final exam (hidden test, never seen while the skill was written)
 
-| Skills | Apps that fully work | Checks passed | Skill loaded | Student cost |
+| Skills | Apps that fully work | Checks passed | Skill loaded | Students' cost (judges not included) |
 |---|---|---|---|---|
 | today's skills | {f['base']['full']} of {f['base']['runs']} | {pct(f['base']['mean'])} | - | ${f['base']['cost']:.2f} |
 | + {best['skill'].split('/')[-1]} {d['best']} | {f['best']['full']} of {f['best']['runs']} | {pct(f['best']['mean'])} | {f['best']['loaded']} of {f['best']['runs']} | ${f['best']['cost']:.2f} |

@@ -151,11 +151,12 @@ def judge_name(rid: str) -> list[str] {
     if not m {
         return ["", "Judge uses the app"];
     }
-    which = "final exam" if m.group(2) == "exam" else "test";
+    which = "hidden exam" if m.group(2) == "exam" else "test";
+    grp = "hidden exam" if m.group(2) == "exam" else m.group(1);
     if m.group(3) == "ref" {
-        return [m.group(1), f"Judge checks the working app of the {which}"];
+        return [grp, f"Judge checks the working app of the {which}"];
     }
-    return [m.group(1), f"Judge checks a broken app ({m.group(4)})"];
+    return [grp, f"Judge checks a broken app ({m.group(4)})"];
 }
 
 """The event log as an activity table, newest first: one row per piece of work (its start and finish
@@ -239,6 +240,7 @@ def activity(exp: str, events: list[any]) -> list[ForgeEvent] {
                         jc = float((load_json(rp).get("judge") or {}).get("cost_usd") or 0);
                     }
                     r.cost = f"${float(e.get('cost') or 0) + jc:.2f}";
+                    r.result = r.result + f" · student ${float(e.get('cost') or 0):.2f} + judge ${jc:.2f}";
                     r.tone = "plain";
                 } else {
                     sc = str(e.get("score", "0/0")).split("/");
@@ -255,7 +257,7 @@ def activity(exp: str, events: list[any]) -> list[ForgeEvent] {
             }
         } elif k == "gate" {
             m = re.match(r"(.+)-(practice|exam)-\d+$", str(e.get("id", "")));
-            area = m.group(1) if m else "";
+            area = ("hidden exam" if "-exam" in str(e.get("id", "")) else m.group(1)) if m else "";
             lines = e.get("detail") or [];
             why = plain_reasons([str(x) for x in lines]);
             infra = (not e.get("ok")) and ("reference: 0/0" in [str(x) for x in lines] or str(e.get("t", ""))[:16] in resolved);
