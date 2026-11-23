@@ -19,7 +19,10 @@ def:pub DashboardApp -> JsxElement {
     has route: list[str] = [],
         tick: int = 0,
         live: bool = True,
-        openCount: int = 0;
+        openCount: int = 0,
+        updated: int = 0,
+        now: int = 0,
+        flash: bool = False;
 
     def readHash {
         h = window.location.hash.replace("#/", "").replace("#", "");
@@ -32,16 +35,25 @@ def:pub DashboardApp -> JsxElement {
 
     def refresh {
         tick = int(Date.now());
+        flash = True;
+        setTimeout(lambda { flash = False; }, 900);
     }
 
     can with entry {
         readHash();
-        document.title = "Skill Forge";
+        if not document.querySelector("link[rel=icon]") {
+            icon: any = document.createElement("link");
+            icon.setAttribute("rel", "icon");
+            icon.setAttribute("href", "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%235B9DFF'/%3E%3Cpath d='M4 8.5l2.5 2.5L12 5' stroke='%230F1114' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+            head: any = document.head;
+            head.appendChild(icon);
+        }
     }
 
     async can with [tick] entry {
         ds = await list_decisions(tick);
         openCount = len([d for d in ds if d.status == "open"]);
+        updated = int(Date.now());
     }
 
     useEffect(lambda {
@@ -55,43 +67,56 @@ def:pub DashboardApp -> JsxElement {
         return lambda { clearInterval(interval); };
     }, [live]);
 
+    useEffect(lambda {
+        clock = setInterval(lambda { now = int(Date.now()); }, 1000);
+        return lambda { clearInterval(clock); };
+    }, []);
+
     page = route[0] if len(route) > 0 else "home";
+    known = ["home", "forge", "decisions", "skills", "experiments", "exp", "run", "areas", "area"];
+    titles = {"home": "Overview", "forge": "Live run", "decisions": "Decisions", "skills": "Skills", "experiments": "Past experiments",
+              "exp": "Experiment", "run": "Run log", "areas": "Test library", "area": "Area"};
+    document.title = titles.get(page, "Not found") + " · Skill Forge";
+    ago = int((now - updated) / 1000) if updated > 0 and now > 0 else 0;
+    forgeStep = route[1].replace("step-", "") if len(route) > 1 and route[1].startswith("step-") else "";
+    forgeExp = route[1] if len(route) > 1 and not route[1].startswith("step-") else "";
 
     <div className="shell">
         <nav className="side" aria-label="Sections">
             <div className="brand">Skill Forge</div>
             <a href="#/" className={"nav" + (" active" if page == "home" else "")}>Overview</a>
-            <a href="#/forge" className={"nav" + (" active" if page == "forge" else "")}>Live run<span className="count-live">live</span></a>
+            <a href="#/forge" className={"nav" + (" active" if page == "forge" or page == "run" else "")}>Live run<span className={"count-live" + ("" if live else " off")}>{"live" if live else "paused"}</span></a>
             <a href="#/decisions" className={"nav" + (" active" if page == "decisions" else "")}>
                 Decisions{(<span className="badge">{openCount}</span>) if openCount > 0 else None}
             </a>
             <a href="#/skills" className={"nav" + (" active" if page == "skills" else "")}>Skills</a>
             <div className="nav-sep"></div>
             <div className="label" style={{"padding": "0 10px 4px"}}>Lab notebook</div>
-            <a href="#/experiments" className={"nav" + (" active" if page == "experiments" or page == "exp" or page == "run" else "")}>Past experiments</a>
+            <a href="#/experiments" className={"nav" + (" active" if page == "experiments" or page == "exp" else "")}>Past experiments</a>
             <a href="#/areas" className={"nav" + (" active" if page == "areas" or page == "area" else "")}>Test library</a>
             <div className="side-foot">
                 <label title="Reload the numbers on every page every 8 seconds"><input type="checkbox" checked={live} onChange={lambda (e: ChangeEvent) { live = e.target.checked; }}/>{" auto-refresh (8 s)"}</label>
-                <button onClick={refresh}>Refresh now</button>
+                <button className={"primary-quiet" + (" flash" if flash else "")} onClick={refresh}>{"Updated " + (str(ago) + " s ago" if ago < 60 else str(int(ago / 60)) + " min ago") + " · refresh"}</button>
             </div>
         </nav>
         <div className="content">
             {(<HomePage tick={tick} onGo={lambda (p: str) { go(p); }}/>) if page == "home" else None}
-            {(<ForgePage exp={route[1] if len(route) > 1 else ""} tick={tick}
+            {(<div className="page notfound"><h1>Page not found</h1><p className="muted">This address does not exist.</p><p><a href="#/">Go to the Overview</a> or <a href="#/forge">the live run</a>.</p></div>) if page not in known else None}
+            {(<ForgePage exp={forgeExp} initStep={forgeStep} tick={tick}
                 onRun={lambda (e: str, batch: str, name: str) { go("run/" + e + "/" + batch + "/" + name); }}
                 onPick={lambda (name: str) { go("forge/" + name); }}/>) if page == "forge" else None}
             {(<DecisionsPage tick={tick} onChanged={refresh}/>) if page == "decisions" else None}
-            {(<SkillsPage tick={tick}/>) if page == "skills" else None}
+            {(<SkillsPage tick={tick} initSel={route[1] if len(route) > 1 else ""} initVer={route[2] if len(route) > 2 else ""}/>) if page == "skills" else None}
             {(<div className="page"><ExperimentList tick={tick} onOpen={lambda (name: str) { go("exp/" + name); }}/></div>) if page == "experiments" else None}
-            {(<div className="page"><ExperimentView exp={route[1]} tick={tick}
+            {(<div className="page"><nav className="crumbs" aria-label="Breadcrumb"><a href="#/experiments">Past experiments</a><span>/</span><span>{route[1]}</span></nav><ExperimentView exp={route[1]} tick={tick}
                 onRun={lambda (batch: str, name: str) { go("run/" + route[1] + "/" + batch + "/" + name); }}
                 onChanged={refresh}/></div>) if page == "exp" and len(route) > 1 else None}
             {(<div className="page">
-                <p className="small clickable crumb" onClick={lambda { window.history.back(); }}>{"< back"}</p>
+                <nav className="crumbs" aria-label="Breadcrumb"><a href="#" onClick={lambda (e: MouseEvent) { e.preventDefault(); window.history.back(); }}>Back</a><span>/</span><span>{"Run log · " + route[3].split("__")[0] + ", run " + route[3].split("__r")[-1]}</span></nav>
                 <RunView exp={route[1]} batch={route[2]} name={route[3]} tick={tick}/>
               </div>) if page == "run" and len(route) > 3 else None}
             {(<div className="page"><AreaList tick={tick} onOpen={lambda (name: str) { go("area/" + name); }}/></div>) if page == "areas" else None}
-            {(<div className="page"><AreaView area={route[1]} tick={tick}/></div>) if page == "area" and len(route) > 1 else None}
+            {(<div className="page"><nav className="crumbs" aria-label="Breadcrumb"><a href="#/areas">Test library</a><span>/</span><span>{route[1].replace("forge-", "")}</span></nav><AreaView area={route[1]} tick={tick}/></div>) if page == "area" and len(route) > 1 else None}
         </div>
     </div>
 }

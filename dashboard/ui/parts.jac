@@ -76,3 +76,14 @@ def:pub dur(m: int) -> str {
     }
     return str(m // 60) + " h " + str(m % 60) + " min";
 }
+
+"""4960 as "4,960"."""
+def:pub fmtInt(n: int) -> str {
+    t = str(n);
+    out = "";
+    while len(t) > 3 {
+        out = "," + t[len(t) - 3:] + out;
+        t = t[:len(t) - 3];
+    }
+    return t + out;
+}

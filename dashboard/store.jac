@@ -74,7 +74,7 @@ def row_from_result(exp: str, batch: str, name: str, res: dict[str, any]) -> Run
         exp=exp, batch=batch, name=name,
         task=res.get("task", ""), arm=res.get("arm", ""), run=int(res.get("run") or 0),
         level=level_of(res.get("task", "")),
-        status="pass" if res.get("pass") else "fail",
+        status=(("checks " + str((res.get("judge") or {}).get("passed", 0)) + "/" + str((res.get("judge") or {}).get("total", 0))) if res.get("judge") else ("pass" if res.get("pass") else "fail")),
         passed=bool(res.get("pass")),
         tests_passed=int(res.get("tests_passed") or 0), tests_total=int(res.get("tests_total") or 0),
         turns=int(turns), cost=float(res.get("cost_usd") or 0.0), duration=int(res.get("duration_s") or 0),
@@ -523,10 +523,16 @@ def get_run_file_data(exp: str, batch: str, name: str, rel: str) -> str {
         return "";
     }
     kept = exp_dir(exp) / "results" / batch / name / "final" / rel;
-    if kept.exists() {
-        return read_text(kept);
+    f = kept if kept.exists() else Path(RUNS) / exp / batch / name / "work" / rel;
+    try {
+        head = f.read_bytes()[:4096];
+        if b"\x00" in head or f.suffix in [".jab", ".png", ".jpg", ".gif", ".zip", ".gz", ".ico", ".woff", ".woff2"] {
+            return f"Binary file ({int(f.stat().st_size / 1024)} KB), not shown.";
+        }
+    } except Exception {
+        return "";
     }
-    return read_text(Path(RUNS) / exp / batch / name / "work" / rel);
+    return read_text(f);
 }
 
 def list_areas_data -> list[AreaSummary] {

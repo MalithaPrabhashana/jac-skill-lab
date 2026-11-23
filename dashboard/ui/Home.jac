@@ -3,7 +3,7 @@
 
 import from models { ForgeView, ForgeLane, ForgeDecision, SkillsView }
 import from api { get_forge, list_decisions, get_skills }
-import from .parts { money, dur, Tick, STEP_NAMES, STEP_TEXT }
+import from .parts { money, dur, fmtInt, Tick, STEP_NAMES, STEP_TEXT }
 
 """What the run is doing right now, in one sentence."""
 def:pub nowText(v: ForgeView) -> str {
@@ -39,8 +39,13 @@ def:pub HomePage(tick: int, onGo: any) -> JsxElement {
     testsReady = len([l for l in v.lanes if l.test_status == "passed"]);
     scored = len([l for l in v.lanes if l.scored]);
     openDecisions = [d for d in decisions if d.status == "open"];
-    nSkills = len(skills.tasks) + len(skills.areas);
-    words = sum([s.words for s in skills.tasks + skills.areas]);
+    pkg = [x for x in skills.tasks + skills.areas if x.status != "candidate"];
+    cands = [x for x in skills.areas if x.status == "candidate"];
+    nSkills = len(pkg);
+    words = sum([x.words for x in pkg]);
+    best = [x for x in v.versions if x.best];
+    finals = [x for x in v.fix_rows if x.area.startswith("Final exam") and x.scored];
+    examReady = len([x for x in v.fix_rows if x.area == "Hidden exam" and x.test_status == "passed"]) > 0;
     pct = min(100, int(v.spent * 100 / v.budget)) if v.budget > 0 else 0;
 
     <div className="home">
@@ -57,7 +62,7 @@ def:pub HomePage(tick: int, onGo: any) -> JsxElement {
                 <div className="home-card">
                     <div className="home-card-head">
                         <div>
-                            <div className="label">Current run</div>
+                            <div className="label">{"Current run · " + v.exp}</div>
                             <div className="home-big">{"Step " + str(stepNo) + " of " + str(len(names)) + ": " + STEP_NAMES.get(v.stage, v.stage)}</div>
                         </div>
                         <span className={"pill pill-" + v.status}>{v.status}</span>
@@ -75,22 +80,27 @@ def:pub HomePage(tick: int, onGo: any) -> JsxElement {
 
                 <h2 className="home-h">Steps</h2>
                 <ol className="steps">
-                    {[<li key={s.name} className={"stepitem step-" + s.status} title={STEP_TEXT.get(s.name, "")}>
+                    {[<li key={s.name} className={"stepitem step-" + s.status + (" clickable" if s.status != "waiting" else "")} title={STEP_TEXT.get(s.name, "")}
+                          onClick={lambda { if s.status != "waiting" { window.location.hash = "#/forge/step-" + s.name; } }}>
                         <span className="stepnum">{(<Tick/>) if s.status == "done" else str(i + 1)}</span>
                         <div>
                             <div className="stepname">{STEP_NAMES.get(s.name, s.name)}
                                 {(<span className="pill pill-running" style={{"marginLeft": "8px"}}>happening now</span>) if s.status == "running" else None}
                             </div>
-                            {(<div className="steptext">{STEP_TEXT.get(s.name, "")}</div>) if s.status == "running" else None}
+                            <div className="steptext">{STEP_TEXT.get(s.name, "")}</div>
                             {(<div className="stepfact">{str(v.areas_total) + " found, " + str(len(v.lanes)) + " tested"}
-                                <details className="arealist"><summary>See all areas</summary>
+                                <details className="arealist" onClick={lambda (e: MouseEvent) { e.stopPropagation(); }}><summary>See all areas</summary>
                                     <table><thead><tr><th>Area</th><th>What a user wants</th><th>Covered by</th><th>In this run</th></tr></thead>
-                                    <tbody>{[<tr key={x}><td className="mono">{x.split("|")[0]}</td><td>{x.split("|")[1]}</td><td>{x.split("|")[2] if x.split("|")[2] else "no skill yet"}</td>
-                                        <td>{"tested" if x.split("|")[3] else ("already covered" if x.split("|")[2] else ("not visible in a web app" if not x.split("|")[4] else "next run"))}</td></tr> for x in v.areas_all]}</tbody></table>
+                                    <tbody>{[<tr key={x}><td className="mono">{x.split("|")[0]}</td><td>{x.split("|")[1]}</td><td>{x.split("|")[2] if x.split("|")[2] else ("candidate: jac-" + x.split("|")[0] if x.split("|")[0] == v.pick and len(v.versions) > 0 else "not yet")}</td>
+                                        <td>{"tested" if x.split("|")[3] else ("already covered" if x.split("|")[2] else ("out of scope (no web page to check)" if not x.split("|")[4] else "next run"))}</td></tr> for x in v.areas_all]}</tbody></table>
                                 </details></div>) if s.name == "discover" and s.status == "done" else None}
                             {(<div className="stepfact">{str(testsReady) + " of " + str(len(v.lanes)) + " ready" + ((", " + str(v.rejected_total) + " attempts rejected") if v.rejected_total > 0 else "")}</div>) if s.name == "tests" and s.status != "waiting" else None}
                             {(<div className="stepfact">{str(scored) + " of " + str(len(v.lanes)) + " areas tried"}</div>) if s.name == "probe" and s.status != "waiting" else None}
-                            {(<div className="stepfact">{"Picked: " + v.pick}</div>) if s.name == "pick" and v.pick else None}
+                            {(<div className="stepfact">{"Picked: " + v.pick + " (lowest score)"}</div>) if s.name == "pick" and v.pick else None}
+                            {(<div className="stepfact">{"Hidden exam ready" if examReady or s.status == "done" else "Being written"}</div>) if s.name == "exam" and s.status != "waiting" else None}
+                            {(<div className="stepfact">{(best[0].version + ": " + str(int(best[0].mean * 100)) + "% of checks, was " + str(int(([l.mean for l in v.lanes if l.area == v.pick] + [0.0])[0] * 100)) + "%") if len(best) > 0 else (str(len(v.versions)) + " draft(s) so far")}</div>) if s.name == "tune" and s.status != "waiting" else None}
+                            {(<div className="stepfact">{("Today's skills " + str(int(finals[0].mean * 100)) + "%, new skill " + str(int(finals[1].mean * 100)) + "%") if len(finals) == 2 else "Running"}</div>) if s.name == "final" and s.status != "waiting" else None}
+                            {(<div className="stepfact">A decision is waiting for you</div>) if s.name == "report" and s.status == "done" else None}
                         </div>
                       </li> for (i, s) in enumerate(v.stages)]}
                 </ol>
@@ -115,21 +125,23 @@ def:pub HomePage(tick: int, onGo: any) -> JsxElement {
                 <div className="home-card">
                     <div className="label">This run</div>
                     <dl className="facts2">
-                        <div><dt>Started</dt><dd>{v.started}</dd></div>
+                        <div><dt>Started</dt><dd>{(v.exp[:10] + " " if len(v.exp) >= 10 else "") + v.started}</dd></div>
                         <div><dt>Spent</dt><dd>{money(v.spent) + " of " + money(v.budget)}</dd></div>
                         <div><dt>Areas found</dt><dd>{v.areas_total}</dd></div>
                         <div><dt>Tests ready</dt><dd>{str(testsReady) + " of " + str(len(v.lanes))}</dd></div>
                         <div><dt>Areas tried</dt><dd>{str(scored) + " of " + str(len(v.lanes))}</dd></div>
-                        <div><dt>New skills</dt><dd>{len(v.versions)}</dd></div>
+                        <div><dt>New skill</dt><dd>{("jac-" + v.pick + " (" + str(len(v.versions)) + " drafts" + ((", best " + str(int(best[0].mean * 100)) + "%") if len(best) > 0 else "") + ")") if len(v.versions) > 0 else "none yet"}</dd></div>
                     </dl>
-                    <div className="meter-track" style={{"marginTop": "10px"}} title={"Budget used: " + str(pct) + "%"}><div className={"meter-fill" + (" hot" if pct >= 80 else "")} style={{"width": str(pct) + "%"}}></div></div>
+                    <div className="small muted" style={{"marginTop": "10px"}}>{"Budget used: " + str(pct) + "%"}</div>
+                    <div className="meter-track" style={{"marginTop": "4px"}}><div className={"meter-fill" + (" hot" if pct >= 80 else "")} style={{"width": str(pct) + "%"}}></div></div>
                 </div>
 
                 <div className="home-card">
                     <div className="label">Skill package</div>
                     <dl className="facts2">
-                        <div><dt>Skills</dt><dd>{nSkills}</dd></div>
-                        <div><dt>Words</dt><dd>{words}</dd></div>
+                        <div><dt>Skills in the package</dt><dd>{nSkills}</dd></div>
+                        <div><dt>Words</dt><dd>{fmtInt(words)}</dd></div>
+                        {(<div><dt>Waiting for approval</dt><dd>{", ".join([c.id for c in cands])}</dd></div>) if len(cands) > 0 else None}
                     </dl>
                     <div className="actions"><button onClick={lambda { onGo("skills"); }}>See the skills</button></div>
                 </div>

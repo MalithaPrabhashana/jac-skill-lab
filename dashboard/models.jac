@@ -198,7 +198,8 @@ obj SkillNode {
         words: int = 0,
         path: str = "",
         status: str = "",
-        text: str = "";
+        text: str = "",
+        drafts: list[str] = [];
 }
 
 obj SkillsView {

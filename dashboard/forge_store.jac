@@ -5,6 +5,7 @@ decisions/*.json, REPORT.md. Nothing here writes, except the PAUSE and STOP file
 """
 
 import json;
+import gzip;
 import from pathlib { Path }
 import re;
 import time;
@@ -168,11 +169,11 @@ def activity(events: list[any]) -> list[ForgeEvent] {
                     rows[idx].tone = "bad";
                 }
                 open_at = {};
-                rows.append(ForgeEvent(t=hm, kind="divider", text="Run started" if len(rows) == 0 else "Engine restarted"));
+                rows.append(ForgeEvent(t=hm, kind="divider", text="Run started" if len(rows) == 0 else "Engine restarted after a fix (see Technical notes in the Report step)"));
             } elif st in ["stopped", "paused", "done"] {
                 why = str(e.get("reason", ""));
                 if "--until" in why {
-                    why = "a first test of this step only";
+                    why = "stopped on purpose after step 1, to check it";
                 } elif "budget" in why {
                     why = "the budget was reached";
                 } elif "STOP" in why {
@@ -210,7 +211,10 @@ def activity(events: list[any]) -> list[ForgeEvent] {
                     r.result = "app did not start";
                     r.tone = "bad";
                 } elif e.get("role") == "student" {
-                    r.result = "judge: " + str(e.get("score", "")) + ", " + str(e.get("turns") or 0) + " turns";
+                    r.result = ("app did not start" if str(e.get("score", "")) in ["0/0", ""] else ("judge: " + str(e.get("score", "")) + " checks")) + ", " + str(e.get("turns") or 0) + " turns";
+                    if str(e.get("score", "")) in ["0/0", ""] {
+                        r.tone = "bad";
+                    }
                     r.cost = f"${float(e.get('cost') or 0):.2f}";
                     r.tone = "plain";
                 } else {
@@ -245,7 +249,8 @@ def activity(events: list[any]) -> list[ForgeEvent] {
             rows.append(ForgeEvent(t=hm, area=str(e.get("area") or ""), text="Picked the biggest gap", tone="good"));
         } elif k == "skill" {
             rows.append(ForgeEvent(t=hm, area=str(e.get("area", "")), text=f"Skill {e.get('version', '')} scored",
-                                   result=f"{e.get('words', '')} words, {e.get('full', '')}/{e.get('runs', '')} fully working", tone="good"));
+                                   result=f"{int(float(e.get('mean') or 0) * 100)}% of checks, {e.get('full', '')} of {e.get('runs', '')} apps work, {e.get('words', '')} words",
+                                   tone="good" if e.get("full") == e.get("runs") else "plain"));
         }
     }
     last = time.strftime("%Y-%m-%dT%H:%M:%S");
@@ -348,18 +353,21 @@ def last_step(p: Path) -> list[any] {
 
 """An agent's recent steps in plain words, oldest first, from the end of its transcript."""
 def recent_steps(p: Path, limit: int = 40) -> list[str] {
-    out: list[str] = [];
-    if not p.exists() {
-        return out;
-    }
+    tail: list[str] = [];
     try {
-        with open(p, "rb") as f {
-            f.seek(max(0, p.stat().st_size - 600000));
-            tail = f.read().decode("utf-8", "replace").splitlines();
+        if p.exists() {
+            with open(p, "rb") as f {
+                tail = f.read().decode("utf-8", "replace").splitlines();
+            }
+        } elif Path(str(p) + ".gz").exists() {
+            with gzip.open(str(p) + ".gz", "rt", errors="replace") as f {
+                tail = f.read().splitlines();
+            }
         }
     } except Exception {
-        return out;
+        return [];
     }
+    out: list[str] = [];
     for line in tail {
         if '"tool_use"' not in line {
             continue;
@@ -376,15 +384,14 @@ def recent_steps(p: Path, limit: int = 40) -> list[str] {
                 if inp.get("description") {
                     text = str(inp.get("description"));
                 } elif inp.get("file_path") {
-                    text = {"Write": "writes ", "Edit": "edits ", "Read": "reads "}.get(c.get("name", ""), "") + str(inp.get("file_path")).split("/")[-1];
+                    text = {"Write": "Writes ", "Edit": "Edits ", "Read": "Reads "}.get(c.get("name", ""), "") + str(inp.get("file_path")).split("/")[-1];
                 } elif inp.get("skill") {
-                    text = "loads the skill " + str(inp.get("skill"));
+                    text = "Loads the skill " + str(inp.get("skill"));
                 } elif inp.get("command") {
                     text = str(inp.get("command")).strip().splitlines()[0][:110];
                 }
-                if text {
-                    out.append(text[:160]);
-                }
+                text = text[:1].upper() + text[1:] if text else "";
+                out.append(f"{len(out) + 1}|" + (text[:160] if text else c.get("name", "step")));
             }
         }
     }
@@ -404,11 +411,18 @@ def now_log_data(exp: str, ref: str) -> list[str] {
         return recent_steps(Path(RUNS).parent / "forge-judge" / exp / parts[1] / "transcript.jsonl");
     }
     if parts[0] == "run" and len(parts) == 4 {
-        hits = sorted((Path(RUNS) / exp / parts[1]).glob(f"*__r{parts[2]}"));
-        if len(hits) == 0 {
-            return [];
+        live = sorted((Path(RUNS) / exp / parts[1]).glob(f"*__r{parts[2]}"));
+        kept = sorted((exp_dir(exp) / "results" / parts[1]).glob(f"*__r{parts[2]}"));
+        if parts[3] == "judge" {
+            if len(live) > 0 and (live[0] / "judge" / "transcript.jsonl").exists() {
+                return recent_steps(live[0] / "judge" / "transcript.jsonl", 200);
+            }
+            return recent_steps(kept[0] / "judge-transcript.jsonl", 200) if len(kept) > 0 else [];
         }
-        return recent_steps(hits[0] / "judge" / "transcript.jsonl") if parts[3] == "judge" else recent_steps(hits[0] / "transcript.jsonl");
+        if len(live) > 0 and (live[0] / "transcript.jsonl").exists() {
+            return recent_steps(live[0] / "transcript.jsonl", 200);
+        }
+        return recent_steps(kept[0] / "transcript.jsonl", 200) if len(kept) > 0 else [];
     }
     return [];
 }
@@ -465,7 +479,7 @@ def now_of(exp: str, events: list[any], pick: str) -> list[ForgeNow] {
             hits = sorted((Path(RUNS) / exp / batch).glob(f"*__r{num}"));
             run_dir = hits[0] if len(hits) > 0 else Path(RUNS) / exp / batch / "none";
             judging = (run_dir / "judge").is_dir();
-            n.who = "Judge" if judging else "Student " + num;
+            n.who = ("Judge " if judging else "Student ") + num;
             label = "final exam" if batch.startswith("final") else (("skill " + batch.split("-")[-1]) if batch.startswith("tune") else "today's skills");
             n.what = ("using the " + area + " app in a browser" if judging else "building the " + area + " app") + " (" + label + ")";
             n.ref = "run:" + batch + ":" + num + ":" + ("judge" if judging else "student");
@@ -565,8 +579,9 @@ def fix_rows_of(exp: str, events: list[any], data: any, runs_per: int, pick: str
                              runs=[ForgeRun(id=f"exam-{i}", status="queued") for i in range(runs_per)]));
     }
     best = data.get("best", "");
+    final_started = len([e for e in events if str(e.get("batch", "")).startswith("final-")]) > 0 or "exam" in state_done(exp);
     for (b, label, arm) in [("final-base", "Final exam: today's skills", "new-all-v3"), ("final-best", "Final exam: new skill " + best, f"forge-{exp}-{pick}-{best}")] {
-        if len([e for e in events if e.get("batch") == b]) > 0 {
+        if final_started and best {
             row = ForgeLane(area=label, name="hidden test", test_status="passed",
                             runs=runs_of(exp, events, b, runs_per, f"forge-{pick}-exam", arm));
             out.append(score_runs(row));
@@ -828,6 +843,8 @@ def skills_data -> SkillsView {
     for p in sorted(Path(LAB, "areas").glob("forge-*/skills/v*/jac-*/SKILL.md")) {
         rel = str(p.parent.relative_to(Path(LAB)));
         cand = skill_node(rel, "area", "candidate");
+        old = [a for a in v.areas if a.id == cand.id];
+        cand.drafts = (old[0].drafts if len(old) > 0 else []) + [cand.version + "\u001f" + str(cand.words) + "\u001f" + cand.text];
         v.areas = [a for a in v.areas if a.id != cand.id];
         v.areas.append(cand);
     }

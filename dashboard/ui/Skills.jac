@@ -4,13 +4,22 @@ see its details and text; its own links light up."""
 
 import from models { SkillsView, SkillNode }
 import from api { get_skills }
-import from .parts { Markdown }
+import from .parts { Markdown, fmtInt }
 
-def:pub SkillsPage(tick: int) -> JsxElement {
+def:pub SkillsPage(tick: int, initSel: str = "", initVer: str = "") -> JsxElement {
     has v: SkillsView = SkillsView(),
         loaded: bool = False,
         sel: str = "",
+        ver: str = "",
         showText: bool = False;
+
+    can with [initSel, initVer] entry {
+        if initSel {
+            sel = initSel;
+            ver = initVer;
+            showText = True;
+        }
+    }
 
     async can with [tick] entry {
         v = await get_skills(tick);
@@ -32,11 +41,16 @@ def:pub SkillsPage(tick: int) -> JsxElement {
             cur = s;
         }
     }
-    words = sum([s.words for s in v.tasks + v.areas]);
+    pkg = [x for x in v.tasks + v.areas if x.status != "candidate"];
+    cands = [x for x in v.areas if x.status == "candidate"];
+    words = sum([x.words for x in pkg]);
+    drafts = [d.split("\u001f") for d in cur.drafts] if cur is not None else [];
+    shownDraft = [d for d in drafts if d[0] == ver];
+    shownText = shownDraft[0][2] if len(shownDraft) > 0 else (cur.text if cur is not None else "");
 
     <div>
         <div className="topbar">
-            <div className="topbar-title"><h1>Skill package</h1><div className="topbar-sub">{str(len(v.tasks) + len(v.areas)) + " skills, " + str(words) + " words"}</div></div>
+            <div className="topbar-title"><h1>Skill package</h1><div className="topbar-sub">{"In the package: " + str(len(pkg)) + " skills, " + fmtInt(words) + " words" + ((" · waiting for approval: " + ", ".join([c.id for c in cands])) if len(cands) > 0 else "")}</div></div>
         </div>
         {(<p className="page muted">Loading...</p>) if not loaded else None}
         {(<div className="hier">
@@ -57,7 +71,7 @@ def:pub SkillsPage(tick: int) -> JsxElement {
             <div className="hier-row" style={{"gridTemplateColumns": "repeat(" + str(nA) + ", minmax(0, 1fr))"}}>
                 {[<div key={a.id} className="hier-cell">
                     <button className={"snode" + (" sel" if a.id == sel else "") + (" linked" if a.id in linked or sel in linked and a.id == sel else "") + (" cand" if a.status == "candidate" else "")} onClick={lambda { sel = a.id; showText = False; }}>
-                        <span className="snode-name">{a.id}{(<span className="pill pill-candidate">new</span>) if a.status == "candidate" else None}</span>
+                        <span className="snode-name">{a.id}{(<span className="pill pill-candidate">candidate</span>) if a.status == "candidate" else None}</span>
                         <span className="snode-meta">{a.version + "  " + str(a.words) + " words"}</span>
                     </button>
                   </div> for a in v.areas]}
@@ -69,7 +83,7 @@ def:pub SkillsPage(tick: int) -> JsxElement {
                 <div style={{"display": "flex", "alignItems": "center", "gap": "8px"}}>
                     <h2 style={{"margin": "0", "fontSize": "16px"}}>{cur.id}</h2>
                     <span className="mono muted">{cur.version}</span>
-                    <span className={"pill " + ("pill-candidate" if cur.status == "candidate" else "pill-done")}>{cur.status}</span>
+                    <span className={"pill " + ("pill-candidate" if cur.status == "candidate" else "pill-done")}>{"candidate, not approved yet" if cur.status == "candidate" else "in the package"}</span>
                 </div>
                 <dl className="stats">
                     <div className="stat"><dt>Words</dt><dd>{cur.words}</dd></div>
@@ -79,13 +93,19 @@ def:pub SkillsPage(tick: int) -> JsxElement {
                 <div className="label" style={{"marginTop": "14px"}}>{"Points to" if cur.layer == "task" else "Used by"}</div>
                 <div style={{"display": "flex", "flexWrap": "wrap", "gap": "6px", "marginTop": "6px"}}>
                     {[<span key={x} className="chip">{x}</span> for x in linked if x != sel]}
+                    {(<span className="small muted">{"No task skill points to it yet." if cur.layer == "area" else "It names no area skill."}</span>) if len(linked) <= 1 else None}
                 </div>
+                {(<div><div className="label" style={{"marginTop": "14px"}}>Drafts</div>
+                    <div className="seg" style={{"display": "inline-flex", "marginTop": "6px"}}>
+                        {[<button key={d[0]} className={"on" if (d[0] == ver or (not ver and d[0] == cur.version)) else ""} onClick={lambda { ver = d[0]; showText = True; }}>{d[0] + " · " + d[1] + " words"}</button> for d in drafts]}
+                    </div>
+                    <p className="small muted"><a href="#/decisions">Approve or reject it under Decisions</a></p></div>) if cur.status == "candidate" and len(drafts) > 0 else None}
                 <div className="label" style={{"marginTop": "14px"}}>Path</div>
                 <div className="mono small" style={{"marginTop": "4px", "color": "var(--ink2)"}}>{cur.path}</div>
                 <div className="actions"><button onClick={lambda { showText = not showText; }}>{"Hide skill" if showText else "Read skill"}</button></div>
             </div>
             <div style={{"flex": "2 1 460px"}}>
-                {(<div className="card"><Markdown text={cur.text}/></div>) if showText else None}
+                {(<div className="card skilltext"><Markdown text={shownText}/></div>) if showText else None}
             </div>
           </div>) if cur is not None else None}
     </div>
