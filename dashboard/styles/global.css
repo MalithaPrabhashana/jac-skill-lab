@@ -411,3 +411,32 @@ tr.rowsel td { background: var(--raise); }
 .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 400px; max-width: 92vw; z-index: 15; padding: 16px 18px; overflow: auto; border-left: 1px solid var(--line2); background: var(--panel); box-shadow: -12px 0 30px rgba(0, 0, 0, .35); }
 .drawer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .drawer .ev { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+/* Pipeline graph (the mock-up's design): area tabs, cards in columns, straight connectors */
+.story { max-width: 1180px; }
+.areatabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.areatab { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--muted); }
+.areatab.on { background: var(--raise); border-color: var(--line3); color: var(--ink); }
+.areatab-name { font-weight: 600; } .areatab-n { font-size: 12px; color: var(--muted); }
+.viewtabs { display: inline-flex; margin-top: 10px; }
+.fchip { height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--muted); }
+.fchip.on { background: var(--raise); border-color: var(--line3); color: var(--ink); } .fchip-n { margin-left: 6px; font-size: 11px; opacity: .8; }
+.pipebox { margin-top: 12px; padding: 12px 16px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow-x: auto; }
+.pipe { min-width: 760px; display: grid; grid-template-columns: minmax(150px, .9fr) 32px minmax(190px, 1.2fr) 32px minmax(190px, 1.2fr) 32px minmax(170px, 1fr); align-items: center; }
+.pipe-h { grid-row: 1; display: flex; justify-content: space-between; align-items: center; padding: 0 2px; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+.pipe-h .mono { color: var(--faint); text-transform: none; }
+.pcard { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 12px; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel2); text-align: left; color: var(--ink); }
+.pbtn:hover { border-color: var(--line3); background: var(--panel2); }
+.pcard.sel { border-color: var(--muted); background: var(--raise); } .pcard.live { border-color: var(--run-line); }
+.pcard.dim { opacity: .3; } .pcard.gapcard { border-color: var(--warn-line); }
+.pcard-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pcard-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcard-sub { font-size: 11px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcard-val { font-family: var(--mono); font-size: 12px; color: var(--ink2); white-space: nowrap; }
+.pcard.live .pcard-val, .pcard.live .pcard-sub { color: var(--run-ink); }
+.gapcard .pcard-val { color: var(--warn); }
+.cicon { flex: none; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.ci-done { background: var(--good); } .ci-fail { background: var(--bad); }
+.ci-run { border: 1.5px solid var(--run); } .cicon-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--run); }
+.ci-queue { border: 1.5px dashed var(--faint); }
+.fh.dash { background: none; border-top: 1px dashed var(--line3); height: 0; }
