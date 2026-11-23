@@ -216,6 +216,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
                             <button className={"on" if view == "table" else ""} onClick={lambda { view = "table"; sel = ""; }}>All agents</button>
                         </div>
 <span className="legend2">
+                            <span><span className="sq sq-built"></span>built</span>
                             <span><span className="sq sq-full"></span>works fully</span>
                             <span><span className="sq sq-part"></span>partly works</span>
                             <span><span className="sq sq-fail"></span>failed</span>
