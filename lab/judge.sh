@@ -33,13 +33,14 @@ docker run -d --name "$NAME" $(sandbox_net_args) --user "$(id -u):$(id -g)" --me
   --label jac-skill-lab=judge -v "$APP:/srv/app" -v "$SEAT:$SEAT" -w "$SEAT" \
   "$CONTAINER_IMAGE" sleep infinity >/dev/null || { echo '{"served":false,"error":"no container"}'; exit 1; }
 
-# `jac build` is recorded, not required: the prompt promises only `jac run main.jac`. A build
-# leaves a stale embedded-postgres pidfile in ~/.cache/jac/pg; in a container its pid is soon
-# reused, and the next `jac run` waits on it and never serves (2026-11-23). So the build runs in a
-# throwaway copy with its own HOME.
-docker exec "$NAME" bash -c '
-  mkdir -p /tmp/buildhome && cp -R /srv/app /tmp/buildcheck && cd /tmp/buildcheck && cp -R /opt/jsl/webapp-skel/.jac . 2>/dev/null
-  HOME=/tmp/buildhome jac build > /srv/app/.judge-build.log 2>&1'
+# `jac build` is recorded, not required: the prompt promises only `jac run main.jac`. A build in
+# the same container leaves its embedded Postgres behind (a running postmaster, its socket lock and a
+# pidfile in the account's ~/.cache/jac/pg), and the next `jac run` then never serves (2026-11-23).
+# So the build runs in a separate throwaway container on a copy of the app.
+docker run --rm --network none --user "$(id -u):$(id -g)" --memory "$CONTAINER_MEMORY" \
+  --label jac-skill-lab=judge-build -v "$APP:/srv/app:ro" "$CONTAINER_IMAGE" bash -c '
+  cp -R /srv/app /tmp/buildcheck && cd /tmp/buildcheck && cp -R /opt/jsl/webapp-skel/.jac . 2>/dev/null
+  jac build' > "$BASE/build.log" 2>&1
 build_ok=$([ $? -eq 0 ] && echo true || echo false)
 docker exec -w /srv/app "$NAME" bash -c '
   cp -R /opt/jsl/webapp-skel/.jac . 2>/dev/null
@@ -47,7 +48,7 @@ docker exec -w /srv/app "$NAME" bash -c '
   for _ in $(seq 1 180); do curl -s -o /dev/null -m 2 localhost:8000 && exit 0; sleep 1; done
   exit 4'
 serve_rc=$?
-cp "$APP/.judge-build.log" "$APP/.judge-serve.log" "$OUT/" 2>/dev/null
+cp "$APP/.judge-serve.log" "$OUT/" 2>/dev/null; cp "$BASE/build.log" "$OUT/.judge-build.log" 2>/dev/null
 if [ "$serve_rc" -ne 0 ]; then
   jq -nc --argjson rc "$serve_rc" --argjson b "$build_ok" '{served:false, serve_rc:$rc, build_ok:$b, passed:0, total:0, items:[]}'
   exit 0
