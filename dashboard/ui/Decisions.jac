@@ -9,7 +9,8 @@ def:pub DecisionsPage(tick: int, onChanged: any) -> JsxElement {
         loaded: bool = False,
         sel: str = "",
         note: str = "",
-        msg: str = "";
+        msg: str = "",
+        showSettled: bool = False;
 
     async can with [tick] entry {
         items = await list_decisions(tick);
@@ -34,10 +35,12 @@ def:pub DecisionsPage(tick: int, onChanged: any) -> JsxElement {
         }
     }
     nOpen = len([d for d in items if d.status == "open"]);
+    shown = [d for d in items if d.status == "open" or showSettled or d.exp + "/" + d.id == sel];
+    nSettled = len(items) - nOpen;
 
     <div className="inbox">
         <section className="inbox-list" aria-label="Decisions">
-            <div className="topbar"><div className="topbar-title"><h1>Decisions</h1><div className="topbar-sub">{(str(nOpen) + " waiting for you") if nOpen > 0 else "Nothing is waiting for you"}{" · " + str(len(items) - nOpen) + " already settled"}</div></div></div>
+            <div className="topbar"><div className="topbar-title"><h1>Decisions</h1><div className="topbar-sub">{(str(nOpen) + " waiting for you") if nOpen > 0 else "Nothing is waiting for you"}</div></div></div>
             {(<p className="page muted">Loading...</p>) if not loaded else None}
             {(<p className="page muted">Nothing yet. The forge asks here when it needs a person.</p>) if loaded and len(items) == 0 else None}
             {[<button key={d.exp + d.id} className={"inbox-item" + (" sel" if d.exp + "/" + d.id == sel else "")} onClick={lambda { sel = d.exp + "/" + d.id; msg = ""; }}>
@@ -47,7 +50,8 @@ def:pub DecisionsPage(tick: int, onChanged: any) -> JsxElement {
                 </span>
                 <span style={{"display": "block", "marginTop": "4px", "fontWeight": "500"}}>{d.title[:1].upper() + d.title[1:]}</span>
                 <span className="small muted" style={{"display": "block", "marginTop": "2px"}}>{d.exp + " · " + d.status}</span>
-              </button> for d in items]}
+              </button> for d in shown]}
+            {(<button className="linkbtn inbox-toggle" onClick={lambda { showSettled = not showSettled; }}>{("Hide" if showSettled else "Show") + " " + str(nSettled) + " settled"}</button>) if nSettled > 0 else None}
         </section>
 
         <section className="inbox-detail" aria-label="Decision">
@@ -57,19 +61,29 @@ def:pub DecisionsPage(tick: int, onChanged: any) -> JsxElement {
                     <span className={"pill pill-" + cur.status}>{cur.status}</span>
                 </div>
                 <div className="page" style={{"maxWidth": "900px"}}>
-                    {(<div className="notice"><span className="pill pill-open">Needs you</span><span>Waiting for your answer.</span></div>) if cur.status == "open" else None}
-                    {(<div className={"notice" + (" good" if cur.status == "approved" else " quiet")}><span>{cur.note if cur.note else "No note."}</span></div>) if cur.status != "open" and cur.note else None}
-                    {(<p className="small muted">Settled automatically.</p>) if cur.status not in ["open", "approved", "rejected", "more-runs"] else None}
-                    <div className="label" style={{"margin": "14px 0 6px"}}>What happened</div>
+                    {(<div className={"verdict " + ("v-good" if cur.recommend == "approve" else "v-bad")}>
+                        <div className="label">{"Recommended: " + cur.recommend}</div>
+                        <p>{cur.verdict}</p>
+                      </div>) if cur.verdict else None}
+                    {(<div className={"notice" + (" good" if cur.status == "approved" else " quiet")}><span>{"You answered: " + cur.status + ((". " + cur.note) if cur.note else ".")}</span></div>) if cur.status in ["approved", "rejected", "more-runs"] else None}
+                    {(<p className="small muted">Settled automatically, nothing to answer.</p>) if cur.status not in ["open", "approved", "rejected", "more-runs"] else None}
+                    <div className="label" style={{"margin": "16px 0 6px"}}>What happened</div>
                     <div className="whatbox">{[<p key={str(i)}>{ln}</p> for (i, ln) in enumerate(cur.data_text.split("\n"))]}</div>
-                    {(<div>
-                        <label className="small muted" style={{"display": "block", "marginTop": "14px"}}>Note (optional)
-                            <input type="text" value={note} onChange={lambda (e: ChangeEvent) { note = e.target.value; }} style={{"display": "block", "width": "100%", "marginTop": "5px"}}/>
+                    <div className="evidence">
+                        {(<a href={cur.skill_link}>Read the skill</a>) if cur.skill_link else None}
+                        {(<a href={"#/forge/" + cur.exp + "/step-final"}>Final exam results</a>) if cur.kind == "skill" else None}
+                        {(<a href={"#/forge/" + cur.exp + "/step-tests"}>See the tests</a>) if cur.kind == "tests" else None}
+                        <a href={"#/forge/" + cur.exp + "/step-report"}>Run report</a>
+                    </div>
+                    {(<div className="answerbox">
+                        <label className="small muted" style={{"display": "block"}}>Note (optional)
+                            <input type="text" value={note} placeholder="Why you decided this" onChange={lambda (e: ChangeEvent) { note = e.target.value; }} style={{"display": "block", "width": "100%", "marginTop": "5px"}}/>
                         </label>
                         <div className="actions">
-                            <button className="primary" onClick={lambda { answer("approved"); }}>Approve</button>
+                            {(<button className="primary" onClick={lambda { answer("rejected"); }}>Reject</button>) if cur.recommend == "reject" else None}
+                            <button className={"primary" if cur.recommend != "reject" else ""} onClick={lambda { answer("approved"); }}>Approve</button>
                             <button onClick={lambda { answer("more-runs"); }}>Run more first</button>
-                            <button className="danger" onClick={lambda { answer("rejected"); }}>Reject</button>
+                            {(<button className="danger" onClick={lambda { answer("rejected"); }}>Reject</button>) if cur.recommend != "reject" else None}
                         </div>
                       </div>) if cur.status == "open" else None}
                     {(<p className="small muted">{msg}</p>) if msg else None}

@@ -261,3 +261,4 @@
 {"t": "2026-11-23T23:25:15", "kind": "decision", "id": "02-skill", "title": "Add jac-streaming v2 to the package?", "status": "open"}
 {"t": "2026-11-23T23:25:15", "kind": "stage", "name": "report", "status": "done"}
 {"t": "2026-11-23T23:25:15", "kind": "forge", "status": "done", "spent": 106.48}
+{"t": "2026-11-23T23:41:57", "kind": "decision", "id": "02-skill", "title": "Add jac-streaming v2 to the package?", "status": "open"}

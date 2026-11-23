@@ -190,7 +190,10 @@ obj ForgeDecision {
         t: str = "",
         exp: str = "",
         data_text: str = "",
-        note: str = "";
+        note: str = "",
+        verdict: str = "",
+        recommend: str = "",
+        skill_link: str = "";
 }
 
 obj SkillNode {

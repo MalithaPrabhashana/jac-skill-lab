@@ -47,6 +47,9 @@ def:pub SkillsPage(tick: int, initSel: str = "", initVer: str = "") -> JsxElemen
     drafts = [d.split("\u001f") for d in cur.drafts] if cur is not None else [];
     shownDraft = [d for d in drafts if d[0] == ver];
     shownText = shownDraft[0][2] if len(shownDraft) > 0 else (cur.text if cur is not None else "");
+    shownVer = shownDraft[0][0] if len(shownDraft) > 0 else (cur.version if cur is not None else "");
+    shownWords = shownDraft[0][1] if len(shownDraft) > 0 else (str(cur.words) if cur is not None else "");
+    shownPath = (cur.path.replace("/" + cur.version + "/", "/" + shownVer + "/") if len(shownDraft) > 0 else cur.path) if cur is not None else "";
 
     <div>
         <div className="topbar">
@@ -82,17 +85,16 @@ def:pub SkillsPage(tick: int, initSel: str = "", initVer: str = "") -> JsxElemen
             <div style={{"flex": "1 1 320px"}}>
                 <div style={{"display": "flex", "alignItems": "center", "gap": "8px"}}>
                     <h2 style={{"margin": "0", "fontSize": "16px"}}>{cur.id}</h2>
-                    <span className="mono muted">{cur.version}</span>
+                    <span className="mono muted">{shownVer}</span>
                     <span className={"pill " + ("pill-candidate" if cur.status == "candidate" else "pill-done")}>{"candidate, not approved yet" if cur.status == "candidate" else "in the package"}</span>
                 </div>
                 <dl className="stats">
-                    <div className="stat"><dt>Words</dt><dd>{cur.words}</dd></div>
+                    <div className="stat"><dt>Words</dt><dd>{shownWords}</dd></div>
                     <div className="stat"><dt>Layer</dt><dd>{cur.layer}</dd></div>
-                    <div className="stat"><dt>{"Points to" if cur.layer == "task" else "Used by"}</dt><dd>{len(linked) - 1}</dd></div>
                 </dl>
                 <div className="label" style={{"marginTop": "14px"}}>{"Points to" if cur.layer == "task" else "Used by"}</div>
                 <div style={{"display": "flex", "flexWrap": "wrap", "gap": "6px", "marginTop": "6px"}}>
-                    {[<span key={x} className="chip">{x}</span> for x in linked if x != sel]}
+                    {[<button key={x} className="chip chipbtn" onClick={lambda { sel = x; ver = ""; showText = False; }}>{x}</button> for x in linked if x != sel]}
                     {(<span className="small muted">{"No task skill points to it yet." if cur.layer == "area" else "It names no area skill."}</span>) if len(linked) <= 1 else None}
                 </div>
                 {(<div><div className="label" style={{"marginTop": "14px"}}>Drafts</div>
@@ -101,7 +103,7 @@ def:pub SkillsPage(tick: int, initSel: str = "", initVer: str = "") -> JsxElemen
                     </div>
                     <p className="small muted"><a href="#/decisions">Approve or reject it under Decisions</a></p></div>) if cur.status == "candidate" and len(drafts) > 0 else None}
                 <div className="label" style={{"marginTop": "14px"}}>Path</div>
-                <div className="mono small" style={{"marginTop": "4px", "color": "var(--ink2)"}}>{cur.path}</div>
+                <div className="mono small" style={{"marginTop": "4px", "color": "var(--ink2)", "wordBreak": "break-all"}}>{shownPath}</div>
                 <div className="actions"><button onClick={lambda { showText = not showText; }}>{"Hide skill" if showText else "Read skill"}</button></div>
             </div>
             <div style={{"flex": "2 1 460px"}}>

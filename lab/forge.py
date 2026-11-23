@@ -328,40 +328,49 @@ class Forge:
         d = self.state["data"]
         area, f = d["pick"], d["final"]
         best = d["versions"][d["best"]]
-        merge_ok = f["best"]["mean"] >= f["base"]["mean"] and f["best"]["full"] >= f["base"]["full"]
+        pct = lambda m: f"{round(m * 100)}%"
+        # A skill earns its place only by doing better on the hidden exam; "no worse" is not enough.
+        improved = f["best"]["mean"] > f["base"]["mean"] and f["best"]["full"] >= f["base"]["full"]
+        base_practice = d["probe_scores"][area]["mean"]
+        verdict = (f"The new skill helps: {pct(f['base']['mean'])} -> {pct(f['best']['mean'])} of checks on a test it never saw."
+                   if improved else
+                   f"No improvement on the hidden exam ({pct(f['base']['mean'])} -> {pct(f['best']['mean'])}), "
+                   f"although it scored {pct(best['score']['mean'])} vs {pct(base_practice)} on the practice test. Recommended: reject.")
         card = {"area": area, "skill": best["skill"], "version": d["best"], "words": best["words"],
                 "final": f, "probe": d["probe_scores"], "tuning": {k: v["score"] for k, v in d["versions"].items()},
-                "merge_rule_met": merge_ok, "spent": self.spent()}
+                "merge_rule_met": improved, "improved": improved, "verdict": verdict,
+                "practice_before": base_practice, "practice_after": best["score"]["mean"], "spent": self.spent()}
         json.dump(card, open(os.path.join(self.dir, "scorecard.json"), "w"), indent=1)
-        rows = "\n".join(f"| {a} | {s['full']}/{s['runs']} | {s['mean']:.2f} | ${s['cost']} |" for a, s in d["probe_scores"].items())
-        tune = "\n".join(f"| {k} | {v['words']} | {v['score']['full']}/{v['score']['runs']} | {v['score']['mean']:.2f} | {v['score']['loaded']}/{v['score']['runs']} |"
+        rows = "\n".join(f"| {a} | {s['full']} of {s['runs']} | {pct(s['mean'])} | ${s['cost']:.2f} |" for a, s in d["probe_scores"].items())
+        tune = "\n".join(f"| {k} | {v['words']} | {v['score']['full']} of {v['score']['runs']} | {pct(v['score']['mean'])} | {v['score']['loaded']} of {v['score']['runs']} |"
                          for k, v in d["versions"].items())
-        rep = f"""# Forge run {self.exp}
+        rep = f"""**{verdict}**
 
-Student model {self.a.student}, {self.a.runs} runs per cell, judged in a browser. Spent ${card['spent']} of ${self.a.budget} (students, judges, gates and forge agents).
+Spent ${card['spent']:.2f} of ${self.a.budget:.2f} (students, judges and the run's own agents). {self.a.runs} {self.a.student} student agents per setup; every app is judged in a browser.
 
-## Probe: where the current package falls short
+### Try today's skills
 
-| Area | Fully working | Mean checks passed | Student cost |
+| Area | Apps that fully work | Checks passed | Student cost |
 |---|---|---|---|
 {rows}
 
-Picked: **{area}** (lowest mean).
+Picked: **{area}** (lowest score).
 
-## Tuning on the practice test
+### Write the skill (practice test)
 
-| Version | Words | Fully working | Mean | Skill loaded |
+| Version | Words | Apps that fully work | Checks passed | Skill loaded |
 |---|---|---|---|---|
+| today's skills | - | {d['probe_scores'][area]['full']} of {d['probe_scores'][area]['runs']} | {pct(base_practice)} | - |
 {tune}
 
-## Final exam (written separately, never seen while tuning)
+### Final exam (hidden test, never seen while the skill was written)
 
-| Setup | Fully working | Mean | Skill loaded | Student cost |
+| Skills | Apps that fully work | Checks passed | Skill loaded | Student cost |
 |---|---|---|---|---|
-| package | {f['base']['full']}/{f['base']['runs']} | {f['base']['mean']:.2f} | - | ${f['base']['cost']} |
-| package + {best['skill'].split('/')[-1]} {d['best']} | {f['best']['full']}/{f['best']['runs']} | {f['best']['mean']:.2f} | {f['best']['loaded']}/{f['best']['runs']} | ${f['best']['cost']} |
+| today's skills | {f['base']['full']} of {f['base']['runs']} | {pct(f['base']['mean'])} | - | ${f['base']['cost']:.2f} |
+| + {best['skill'].split('/')[-1]} {d['best']} | {f['best']['full']} of {f['best']['runs']} | {pct(f['best']['mean'])} | {f['best']['loaded']} of {f['best']['runs']} | ${f['best']['cost']:.2f} |
 
-Merge rule (no worse on the final exam): {'met' if merge_ok else 'NOT met'}.
+Rule for adding a skill (better on the final exam): {'met' if improved else 'not met'}.
 """
         open(os.path.join(self.dir, "REPORT.md"), "w").write(rep)
         self.decide("skill", f"Add {best['skill'].split('/')[-1]} {d['best']} to the package?", card)

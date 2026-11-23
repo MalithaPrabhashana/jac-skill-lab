@@ -11,11 +11,11 @@
 
 2. 2026-11-23 14:55-15:15, infrastructure. The disk-full moment had damaged colima's data disk
    (ext4 journal aborted, image blobs unreadable), so styling's reference "did not start" again.
-   Done by hand, with Malitha's OK: paused and stopped the forge, ran e2fsck on the colima data
+   Done by hand, with the owner's OK: paused and stopped the forge, ran e2fsck on the colima data
    disk, removed and rebuilt the student image, checked it (served 3 of 3), reset styling again.
 
 3. 2026-11-23 15:26-15:55, infrastructure. New I/O errors at 15:26 on both colima disks (root and
-   data) broke the dashboard and styling's reference again. With Malitha's OK: stopped the forge,
+   data) broke the dashboard and styling's reference again. With the owner's OK: stopped the forge,
    deleted colima including its data disk (`colima delete --data`; plain delete keeps it), new VM
    with a 60 GB disk, rebuilt the student image from scratch, reset styling. Both disks failing at
    once points at the host volume briefly filling, not the disk image; a free-space logger now runs

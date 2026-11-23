@@ -70,15 +70,20 @@ def plan_runs(exp: str, plan: str) -> list[str] {
 
 def row_from_result(exp: str, batch: str, name: str, res: dict[str, any]) -> RunRow {
     turns = res.get("turns") or res.get("tool_calls") or 0;
+    j = res.get("judge") or {};
+    jp = int(j.get("passed") or 0);
+    jt = int(j.get("total") or 0);
     return RunRow(
         exp=exp, batch=batch, name=name,
         task=res.get("task", ""), arm=res.get("arm", ""), run=int(res.get("run") or 0),
         level=level_of(res.get("task", "")),
-        status=(("checks " + str((res.get("judge") or {}).get("passed", 0)) + "/" + str((res.get("judge") or {}).get("total", 0))) if res.get("judge") else ("pass" if res.get("pass") else "fail")),
-        passed=bool(res.get("pass")),
-        tests_passed=int(res.get("tests_passed") or 0), tests_total=int(res.get("tests_total") or 0),
+        status=(f"checks {jp}/{jt}" if j else ("pass" if res.get("pass") else "fail")),
+        passed=(jt > 0 and jp == jt) if j else bool(res.get("pass")),
+        tests_passed=jp if j else int(res.get("tests_passed") or 0),
+        tests_total=jt if j else int(res.get("tests_total") or 0),
         turns=int(turns), cost=float(res.get("cost_usd") or 0.0), duration=int(res.get("duration_s") or 0),
-        skills=list(res.get("skills_loaded") or []), failed=list(res.get("failed_tests") or []),
+        skills=[str(x) for x in (res.get("skills_loaded") or []) if str(x).startswith("jac")],
+        failed=list(res.get("failed_tests") or []),
         sandbox=res.get("sandbox", "host")
     );
 }

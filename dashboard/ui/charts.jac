@@ -75,12 +75,9 @@ def:pub LevelBars(stats: list[ArmStat]) -> JsxElement {
 }
 
 def:pub Legend(arms: list[str] = []) -> JsxElement {
-    fams = [family(a) for a in arms];
-    show = lambda (f: str) -> bool { return len(arms) == 0 or f in fams; };
+    labels = [["none", "no skill"], ["today", "today's skills"], ["new", "new skill"], ["draft", "other"]];
     <div className="legend small">
-        {(<span><span className="swatch fam-none"></span>no skill</span>) if show("none") else None}
-        {(<span><span className="swatch fam-today"></span>today's skills</span>) if show("today") else None}
-        {(<span><span className="swatch fam-new"></span>new skill</span>) if show("new") else None}
-        {(<span><span className="swatch fam-draft"></span>draft or other version</span>) if show("draft") else None}
+        {[<span key={f[0]} title={", ".join([a for a in arms if family(a) == f[0]])}><span className={"swatch fam-" + f[0]}></span>{f[1] + ((": " + ", ".join([a for a in arms if family(a) == f[0]])) if len(arms) > 0 else "")}</span>
+          for f in labels if len(arms) == 0 or f[0] in [family(a) for a in arms]]}
     </div>
 }

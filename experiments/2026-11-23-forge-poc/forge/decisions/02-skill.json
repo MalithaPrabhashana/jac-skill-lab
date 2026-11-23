@@ -77,8 +77,12 @@
     "cost": 1.42
    }
   },
-  "merge_rule_met": true,
+  "merge_rule_met": false,
+  "improved": false,
+  "verdict": "No improvement on the hidden exam (41% -> 41%), although it scored 82% vs 56% on the practice test. Recommended: reject.",
+  "practice_before": 0.556,
+  "practice_after": 0.815,
   "spent": 106.48
  },
- "t": "2026-11-23T23:25:15"
+ "t": "2026-11-23T23:41:57"
 }

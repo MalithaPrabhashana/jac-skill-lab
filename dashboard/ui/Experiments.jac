@@ -34,7 +34,7 @@ def:pub headline(arms: list[ArmStat]) -> str {
         }
         xs.insert(i, a);
     }
-    return "|".join([a.arm + "=" + str(a.turns) for a in xs[:3]]);
+    return "|".join([a.arm + "=" + str(int(a.turns + 0.5)) for a in xs[:3]]);
 }
 
 def:pub ExperimentList(tick: int, onOpen: any) -> JsxElement {
@@ -57,27 +57,26 @@ def:pub ExperimentList(tick: int, onOpen: any) -> JsxElement {
         <div className="topbar" style={{"padding": "0 0 12px", "minHeight": "0"}}>
             <div className="topbar-title">
                 <h1>Past experiments</h1>
-                <div className="topbar-sub">{str(len(items)) + " experiments · " + str(runs) + " student runs · " + money(spend) + " on students"}</div>
+                <div className="topbar-sub">{str(len(items)) + " experiments · " + str(runs) + " student runs · " + money(spend) + " in all"}</div>
             </div>
         </div>
         {(<p className="muted">Loading...</p>) if not loaded else None}
         <div className="tablebox">
             <table className="explist">
                 <thead><tr>
-                    <th>Experiment</th><th>Question</th><th>Status</th><th>Runs</th><th>Spend</th>
-                    <th>Final exam turns (lower wins)</th><th>Updated</th>
+                    <th>Experiment</th><th>Question</th><th>Status</th><th className="hide-narrow">Runs</th><th title="Forge runs include judges and agents; hand-run experiments count students only">Spend</th>
+                    <th className="hide-narrow">Final exam turns (lower wins)</th>
                 </tr></thead>
                 <tbody>
                     {[<tr key={e.name} className="clickable" onClick={lambda { if e.summary.startswith("Forge run") { window.location.hash = "#/forge/" + e.name; } else { onOpen(e.name); } }}>
-                        <td className="mono" style={{"whiteSpace": "nowrap"}}>{e.name}</td>
+                        <td className="mono" style={{"whiteSpace": "nowrap"}}><a className="rowlink" href={("#/forge/" if e.summary.startswith("Forge run") else "#/exp/") + e.name} onClick={lambda (ev: MouseEvent) { ev.stopPropagation(); }}>{e.name}</a></td>
                         <td className="q"><span className="clamp2">{firstLine(e.summary) if e.summary else "See Runs"}</span></td>
                         <td>{(<span className="pill pill-running">running</span>) if e.live > 0 else
                              ((<span className="pill pill-done">done</span>) if e.planned > 0 and e.done >= e.planned else
                               ((<span className="pill">no runs</span>) if e.planned == 0 else (<span className="pill pill-partial">partial</span>)))}</td>
-                        <td className="mono">{str(e.done) + "/" + str(e.planned)}</td>
-                        <td className="mono">{money(e.spend)}</td>
-                        <td className="small">{(<div className="armlist">{[<div key={x} className="armrow"><span>{x.split("=")[0]}</span><span className="mono">{x.split("=")[1]}</span></div> for x in headline(e.final_arms).split("|")]}</div>) if len(e.final_arms) > 0 else (<span className="muted">-</span>)}</td>
-                        <td className="mono small" style={{"whiteSpace": "nowrap", "color": "var(--faint)"}}>{e.updated[:10]}</td>
+                        <td className="mono hide-narrow">{str(e.done) + "/" + str(e.planned)}</td>
+                        <td className="mono">{money(e.spend)}{(<span className="small muted" style={{"display": "block"}}>with judges</span>) if e.summary.startswith("Forge run") else None}</td>
+                        <td className="small hide-narrow">{(<div className="armlist">{[<div key={x} className={"armrow" + (" win" if i == 0 else "")}><span>{x.split("=")[0]}</span><span className="mono">{x.split("=")[1]}</span></div> for (i, x) in enumerate(headline(e.final_arms).split("|"))]}</div>) if len(e.final_arms) > 0 else (<span className="muted">-</span>)}</td>
                       </tr> for e in items]}
                 </tbody>
             </table>
@@ -112,7 +111,7 @@ def:pub ArmTable(rows: list[ArmStat], showLevel: bool) -> JsxElement {
 
 def:pub ResultBox(data: ExpDetail) -> JsxElement {
     <div className="card result">
-        <h3>Result</h3>
+        <h3>Summary</h3>
         <Markdown text={data.intro}/>
         {(<div>
             <p className="small muted">{"Final exam (" + ", ".join(data.final_batches) + " together). Fewer turns and lower cost are better; hover a bar for runs and passes."}</p>
@@ -189,8 +188,8 @@ def:pub ExperimentView(exp: str, tick: int, onRun: any, onChanged: any) -> JsxEl
         {(<p><a href={"#/forge/" + exp}>This is a forge run: open it under Live run.</a></p>) if loaded and len(data.batches) == 0 and "forge" in exp else None}
         {(<ResultBox data={data}/>) if loaded else None}
         <h3>Batches</h3>
-        <p className="small muted">{"A batch is one group of runs started together. Student spend: " + money(data.spend)}</p>
-        <div className="cards">
+        <p className="small muted">{"A batch is one group of runs started together. Student spend (judges not included): " + money(data.spend)}</p>
+        <div className="cards cards-wide">
             {[<BatchCard key={b.name} exp={exp} b={b} onChanged={onChanged}/> for b in data.batches]}
         </div>
         <h3>Runs</h3>
@@ -213,7 +212,7 @@ def:pub ExperimentView(exp: str, tick: int, onRun: any, onChanged: any) -> JsxEl
                 {[
                     <tr key={r.batch + r.name} className={"clickable" if r.status != "queued" and r.status != "cut" else ""}
                         onClick={lambda { if r.status != "queued" and r.status != "cut" { onRun(r.batch, r.name); } }}>
-                        <td>{r.batch}</td>
+                        <td>{(<a className="rowlink" href={"#/run/" + exp + "/" + r.batch + "/" + r.name} onClick={lambda (ev: MouseEvent) { ev.stopPropagation(); }}>{r.batch}</a>) if r.status != "queued" and r.status != "cut" else r.batch}</td>
                         <td>{r.task}</td>
                         <td>{r.arm}</td>
                         <td>{r.run}</td>

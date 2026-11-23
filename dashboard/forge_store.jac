@@ -242,14 +242,18 @@ def activity(events: list[any]) -> list[ForgeEvent] {
             rows.append(ForgeEvent(t=hm, text="Decision recorded", result=str(e.get("title", "")), tone="bad"));
         } elif k == "discover" {
             rows.append(ForgeEvent(t=hm, text="Areas found", result=f"{e.get('areas', '')} areas; probing " + ", ".join(e.get("probe", [])), tone="good"));
+        } elif k == "score" and e.get("batch") == "final" {
+            rows.append(ForgeEvent(t=hm, area="final exam", text="Final exam scored",
+                                   result=f"today's skills {pct(e.get('base_mean'))}, new skill {pct(e.get('best_mean'))} of checks; {e.get('base_full', 0)} and {e.get('best_full', 0)} of {e.get('best_runs', 0)} apps fully working",
+                                   tone="plain"));
         } elif k == "score" {
             rows.append(ForgeEvent(t=hm, area=str(e.get("batch", "")).replace("probe-", ""), text="Area scored",
-                                   result=f"{int(float(e.get('mean') or 0) * 100)}% of checks passed, {e.get('full', '')} of {e.get('runs', '')} apps fully working", tone="plain"));
+                                   result=f"{pct(e.get('mean'))} of checks passed, {e.get('full', '')} of {e.get('runs', '')} apps fully working", tone="plain"));
         } elif k == "pick" {
             rows.append(ForgeEvent(t=hm, area=str(e.get("area") or ""), text="Picked the biggest gap", tone="good"));
         } elif k == "skill" {
             rows.append(ForgeEvent(t=hm, area=str(e.get("area", "")), text=f"Skill {e.get('version', '')} scored",
-                                   result=f"{int(float(e.get('mean') or 0) * 100)}% of checks, {e.get('full', '')} of {e.get('runs', '')} apps work, {e.get('words', '')} words",
+                                   result=f"{pct(e.get('mean'))} of checks, {e.get('full', '')} of {e.get('runs', '')} apps work, {e.get('words', '')} words",
                                    tone="good" if e.get("full") == e.get("runs") else "plain"));
         }
     }
@@ -530,6 +534,11 @@ def fix_rows_of(exp: str, events: list[any], data: any, runs_per: int, pick: str
             since = i;
         }
     }
+    practice_dir = Path(LAB) / "areas" / f"forge-{pick}" / "tuning" / f"forge-{pick}-practice";
+    exam_dir = Path(LAB) / "areas" / f"forge-{pick}" / "heldout" / f"forge-{pick}-exam";
+    practice_checks = checks_of(practice_dir);
+    exam_checks = checks_of(exam_dir);
+    exam_ask = read_text(exam_dir / "prompt.md").split("Setup:")[0].strip();
     tuner_events = [e for e in events[since:] if e.get("kind") == "agent" and e.get("role") == "tuner"];
     tuner_running = len(tuner_events) > 0 and tuner_events[-1].get("status") == "running";
     tuner_cost = sum([float(e.get("cost") or 0) for e in events if e.get("kind") == "agent" and e.get("role") == "tuner" and e.get("status") != "running"]);
@@ -544,7 +553,7 @@ def fix_rows_of(exp: str, events: list[any], data: any, runs_per: int, pick: str
         ver = b.split("-")[-1];
         sk = Path(LAB) / "areas" / f"forge-{pick}" / "skills" / ver / f"jac-{pick}" / "SKILL.md";
         words = len(read_text(sk).split());
-        row = ForgeLane(area=f"Skill {ver}", name=f"{words} words", test_status="passed", ask=str(sk.relative_to(Path(LAB))) if sk.exists() else "",
+        row = ForgeLane(area=f"Skill {ver}", name=f"{words} words", test_status="passed", ask=str(sk.relative_to(Path(LAB))) if sk.exists() else "", checklist=practice_checks,
                         runs=runs_of(exp, events, b, runs_per, f"forge-{pick}-practice", f"forge-{exp}-{pick}-{ver}"));
         out.append(score_runs(row));
     }
@@ -575,14 +584,14 @@ def fix_rows_of(exp: str, events: list[any], data: any, runs_per: int, pick: str
         exam_note = {"writing": "test writer is writing it", "checking": "a judge is checking it"}.get(exam_status, "");
     }
     if exam_status {
-        out.append(ForgeLane(area="Hidden exam", name="a new test the tuner never sees", test_status=exam_status, test_note=exam_note,
+        out.append(ForgeLane(area="Hidden exam", name="a new test the tuner never sees", test_status=exam_status, test_note=exam_note, checklist=exam_checks, ask=exam_ask,
                              runs=[ForgeRun(id=f"exam-{i}", status="queued") for i in range(runs_per)]));
     }
     best = data.get("best", "");
     final_started = len([e for e in events if str(e.get("batch", "")).startswith("final-")]) > 0 or "exam" in state_done(exp);
     for (b, label, arm) in [("final-base", "Final exam: today's skills", "new-all-v3"), ("final-best", "Final exam: new skill " + best, f"forge-{exp}-{pick}-{best}")] {
         if final_started and best {
-            row = ForgeLane(area=label, name="hidden test", test_status="passed",
+            row = ForgeLane(area=label, name="hidden test", test_status="passed", checklist=exam_checks, ask=exam_ask,
                             runs=runs_of(exp, events, b, runs_per, f"forge-{pick}-exam", arm));
             out.append(score_runs(row));
         }
@@ -640,6 +649,9 @@ def get_forge_data(exp: str) -> ForgeView {
         k = e.get("kind");
         if k == "forge" {
             status = {"start": "running", "done": "done", "stopped": "stopped", "paused": "paused"}.get(e.get("status"), "running");
+            if e.get("spent") is not None {
+                spent = max(spent, float(e.get("spent") or 0));
+            }
             if e.get("status") == "start" {
                 budget = float(e.get("budget") or 0);
                 runs_per = int(e.get("runs") or 3);
@@ -647,7 +659,7 @@ def get_forge_data(exp: str) -> ForgeView {
             }
         }
         if k == "budget" {
-            spent = float(e.get("spent") or 0);
+            spent = max(spent, float(e.get("spent") or 0));
         }
         if k == "stage" and e.get("status") == "running" {
             current = e.get("name", "");
@@ -668,13 +680,17 @@ def get_forge_data(exp: str) -> ForgeView {
         sc = probe_scores.get(area);
         tdir = Path(LAB) / "areas" / f"forge-{area}" / "tuning" / f"forge-{area}-practice";
         ask = read_text(tdir / "prompt.md").split("Setup:")[0].strip();
-        checks = [c.strip() for c in read_text(tdir / "judge" / "checklist.md").splitlines() if re.match(r"\d+\. ", c.strip())];
+        checks = checks_of(tdir);
         n_try = 0;
+        stg = "";
         n_rej = 0;
         a_cost = 0.0;
         last_gate: list[str] = [];
         for e in events {
-            if e.get("kind") == "agent" and e.get("role") == "tests" and e.get("area") == area {
+            if e.get("kind") == "stage" and e.get("status") == "running" {
+                stg = str(e.get("name", ""));
+            }
+            if e.get("kind") == "agent" and e.get("role") == "tests" and e.get("area") == area and stg != "exam" {
                 if e.get("status") == "running" {
                     n_try += 1;
                 } else {
@@ -688,7 +704,7 @@ def get_forge_data(exp: str) -> ForgeView {
                 }
             }
         }
-        for g in (fd / "gates").glob(f"{area}-*.json") {
+        for g in (fd / "gates").glob(f"{area}-practice-*.json") {
             a_cost += float(load_json(g).get("cost_usd") or 0);
         }
         lanes.append(ForgeLane(
@@ -725,7 +741,7 @@ def get_forge_data(exp: str) -> ForgeView {
         versions=versions, decisions=decisions, events=feed,
         report_md=read_text(fd / "REPORT.md"), interventions=read_text(fd / "INTERVENTIONS.md"),
         restarts=max(0, len([e for e in events if e.get("kind") == "forge" and e.get("status") == "start"]) - 1),
-        rejected_total=len([e for e in events if e.get("kind") == "gate" and not e.get("ok")]),
+        rejected_total=len([e for e in events if e.get("kind") == "gate" and not e.get("ok") and "-practice" in str(e.get("id", ""))]),
         areas_all=[f"{k}|{a.get('name', '')}|{', '.join(a.get('covered_by') or [])}|{'yes' if k in data.get('probe', []) else ''}|{'yes' if a.get('web_visible') else ''}" for (k, a) in data.get("areas", {}).items()],
         areas_total=len(data.get("areas", {})), started=str(events[0].get("t", ""))[11:16] if len(events) > 0 else ""
     );
@@ -756,6 +772,16 @@ def forge_control_data(exp: str, action: str) -> str {
     return "unknown action";
 }
 
+"""The numbered checks of a test's judge checklist."""
+def checks_of(tdir: Path) -> list[str] {
+    return [c.strip() for c in read_text(tdir / "judge" / "checklist.md").splitlines() if re.match(r"\d+\. ", c.strip())];
+}
+
+"""A 0..1 score as a rounded percent string."""
+def pct(x: any) -> str {
+    return f"{int(float(x or 0) * 100 + 0.5)}%";
+}
+
 """A decision's data as plain lines, not JSON."""
 def decision_text(d: any) -> str {
     data = d.get("data") or {};
@@ -771,11 +797,15 @@ def decision_text(d: any) -> str {
         f = data.get("final") or {};
         b = f.get("base") or {};
         n = f.get("best") or {};
-        return (f"Area: {data.get('area', '')}\nSkill: {data.get('skill', '')} ({data.get('version', '')}, {data.get('words', 0)} words)\n"
-            + f"Final exam with the current skills: {b.get('full', 0)} of {b.get('runs', 0)} apps fully working, {int(float(b.get('mean', 0)) * 100)}% of checks passed\n"
-            + f"Final exam with the new skill: {n.get('full', 0)} of {n.get('runs', 0)} apps fully working, {int(float(n.get('mean', 0)) * 100)}% of checks passed, skill loaded in {n.get('loaded', 0)} of {n.get('runs', 0)} runs\n"
-            + f"Rule for adding a skill (no worse on the final exam): {'met' if data.get('merge_rule_met') else 'NOT met'}\n"
-            + f"Run cost: ${data.get('spent', 0)}");
+        lines = [f"Area: {data.get('area', '')}",
+                 f"Skill: jac-{data.get('area', '')} {data.get('version', '')}, {data.get('words', 0)} words",
+                 f"Final exam (hidden test), today's skills: {pct(b.get('mean'))} of checks passed, {b.get('full', 0)} of {b.get('runs', 0)} apps fully working",
+                 f"Final exam (hidden test), with the new skill: {pct(n.get('mean'))} of checks passed, {n.get('full', 0)} of {n.get('runs', 0)} apps fully working (skill used in {n.get('loaded', 0)} of {n.get('runs', 0)} runs)"];
+        if data.get("practice_before") is not None {
+            lines.append(f"Practice test: {pct(data.get('practice_before'))} before, {pct(data.get('practice_after'))} after");
+        }
+        lines.append(f"Run cost: ${float(data.get('spent') or 0):.2f}");
+        return "\n".join(lines);
     }
     return json.dumps(data, indent=1);
 }
@@ -784,9 +814,19 @@ def decisions_of(exp: str) -> list[ForgeDecision] {
     out: list[ForgeDecision] = [];
     for p in sorted((forge_dir(exp) / "decisions").glob("*.json")) {
         d = load_json(p);
+        dd = d.get("data") or {};
+        rec = "";
+        if "improved" in dd {
+            rec = "approve" if dd.get("improved") else "reject";
+        }
+        link = "";
+        if dd.get("area") and dd.get("version") {
+            link = f"#/skills/jac-{dd.get('area')}/{dd.get('version')}";
+        }
         out.append(ForgeDecision(id=d.get("id", p.stem), title=d.get("title", ""), status=d.get("status", ""),
                                  kind=d.get("kind", ""), t=str(d.get("t", "")).replace("T", " ")[:16], exp=exp,
-                                 data_text=decision_text(d), note=d.get("note", "")));
+                                 data_text=decision_text(d), note=d.get("note", ""),
+                                 verdict=str(dd.get("verdict") or "").split(" Recommended:")[0], recommend=rec, skill_link=link));
     }
     return out;
 }

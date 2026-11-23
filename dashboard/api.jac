@@ -18,11 +18,16 @@ def:pub list_experiments(tick: int = 0) -> list[ExpSummary] {
     for name in forge {
         f = get_forge_data(name);
         n = sum([len(l.runs) for l in f.lanes]) + sum([len(x.runs) for x in f.fix_rows]);
-        d = sum([len([r for r in l.runs if r.status == "done"]) for l in f.lanes]) + sum([len([r for r in x.runs if r.status == "done"]) for x in f.fix_rows]);
+        d = n if f.status == "done" else sum([len([r for r in l.runs if r.status == "done"]) for l in f.lanes]) + sum([len([r for r in x.runs if r.status == "done"]) for x in f.fix_rows]);
         rows.insert(0, ExpSummary(name=name, summary="Forge run: where do today's skills fall short, and can a new skill fix the weakest area?",
                                   planned=n, done=d, live=1 if f.status == "running" else 0, spend=f.spent, updated=name[:10]));
     }
     return rows;
+}
+
+"""The newest forge run's state (running | paused | done | stopped | none), for the sidebar badge."""
+def:pub forge_status(tick: int = 0) -> str {
+    return get_forge_data("").status;
 }
 
 def:pub get_experiment(exp: str, tick: int = 0) -> ExpDetail {
