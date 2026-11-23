@@ -240,7 +240,7 @@ def activity(events: list[any]) -> list[ForgeEvent] {
             rows.append(ForgeEvent(t=hm, text="Areas found", result=f"{e.get('areas', '')} areas; probing " + ", ".join(e.get("probe", [])), tone="good"));
         } elif k == "score" {
             rows.append(ForgeEvent(t=hm, area=str(e.get("batch", "")).replace("probe-", ""), text="Area scored",
-                                   result=f"{e.get('full', '')}/{e.get('runs', '')} fully working, mean {e.get('mean', '')}", tone="good"));
+                                   result=f"{int(float(e.get('mean') or 0) * 100)}% of checks passed, {e.get('full', '')} of {e.get('runs', '')} apps fully working", tone="plain"));
         } elif k == "pick" {
             rows.append(ForgeEvent(t=hm, area=str(e.get("area") or ""), text="Picked the biggest gap", tone="good"));
         } elif k == "skill" {
@@ -258,7 +258,7 @@ def activity(events: list[any]) -> list[ForgeEvent] {
         }
     }
     rows.reverse();
-    return rows[:80];
+    return rows[:400];
 }
 
 def runs_of(exp: str, events: list[any], batch: str, planned: int, task: str, arm: str) -> list[ForgeRun] {

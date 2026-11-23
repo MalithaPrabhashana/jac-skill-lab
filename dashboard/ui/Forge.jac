@@ -22,6 +22,28 @@ def:pub judgeState(r: ForgeRun) -> str {
     return "queue";
 }
 
+"""Checks passed as a percentage, from a score like "5/9"."""
+def:pub pctOf(score: str) -> int {
+    parts = score.split("/");
+    if len(parts) != 2 or not parts[1] or int(parts[1]) == 0 {
+        return 0;
+    }
+    return int(int(parts[0]) * 100 / int(parts[1]));
+}
+
+"""One app's state for its score bar: queue, build, judge, fail, part or full."""
+def:pub appState(r: ForgeRun) -> str {
+    if r.status == "queued" { return "queue"; }
+    if r.status == "running" { return "judge" if r.phase == "judging" else "build"; }
+    if r.status == "failed" or (len(r.checks) > 0 and r.checks[0].startswith("0|")) { return "fail"; }
+    return "full" if pctOf(r.score) == 100 else "part";
+}
+
+def:pub costOf(text: str) -> float {
+    t = text.replace("$", "");
+    return float(t) if t else 0.0;
+}
+
 def:pub testState(lane: ForgeLane) -> str {
     if lane.test_status == "passed" { return "done"; }
     if lane.test_status == "writing" or lane.test_status == "checking" { return "run"; }
@@ -38,7 +60,8 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
         view: str = "lanes",
         tab: str = "events",
         detail: RunDetail = RunDetail(),
-        detailFor: str = "";
+        detailFor: str = "",
+        openGroups: list[str] = [];
 
     async can with [tick, exp] entry {
         v = await get_forge(exp, tick);
@@ -105,6 +128,27 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
     sl: ForgeLane = selLane if selLane is not None else ForgeLane();
     sr: ForgeRun = selRun if selRun is not None else ForgeRun();
 
+    # Activity grouped by area (newest first inside each group); run-level events go under "engine".
+    groups: dict[str, list[ForgeEvent]] = {};
+    groupNames: list[str] = [];
+    for e in v.events {
+        g = e.area if e.area else "engine";
+        if g not in groups {
+            groups[g] = [];
+            groupNames.append(g);
+        }
+        groups[g].append(e);
+    }
+    ranked = [l for l in v.lanes if l.scored];
+    order: list[ForgeLane] = [];
+    for l in ranked {
+        i = 0;
+        while i < len(order) and order[i].mean <= l.mean {
+            i += 1;
+        }
+        order.insert(i, l);
+    }
+
     <div>
         {(<p className="page muted">Loading...</p>) if not loaded else None}
         {(<p className="page muted">No forge runs yet. Start one with python3 lab/forge.py &lt;name&gt;.</p>) if loaded and v.status == "none" else None}
@@ -165,7 +209,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
                     </div>
 
                     {(<div className="lanes">
-                        <div className="lane-grid lane-head"><span>Area</span><span>Test</span><span title="AI agents that build the app">Students</span><span title="AI agents that use the app in a browser">Judges</span><span>Result</span><span></span></div>
+                        <div className="lane-grid lane-head"><span>Area</span><span>Test</span><span title="One bar per app a student agent built, filled by the share of the judge's checks it passed">Apps: checks passed</span><span>Area result</span><span></span></div>
                         {[<div key={l.area} className={"lane" + (" open" if l.area in openLanes else "")}>
                             <div className="lane-grid lane-row" role="button" tabIndex={0} aria-expanded={l.area in openLanes} onClick={lambda { toggle(l.area); }}>
                                 <span style={{"minWidth": "0"}} title={l.name}>
@@ -176,17 +220,17 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
                                     <span className={"dot d-" + testState(l)}></span>
                                     <span className="small muted">{TEST_WORDS.get(l.test_status, l.test_status)}</span>
                                 </span>
-                                <span className="dots">
-                                    {[<span key={r.id} className={"dot d-" + studentState(r)}></span> for r in l.runs]}
-                                    <span className="dots-sum">{str(len([r for r in l.runs if studentState(r) == "done"])) + "/" + str(len(l.runs))}</span>
-                                </span>
-                                <span className="dots">
-                                    {[<span key={r.id + "j"} className={"dot d-" + judgeState(r)}></span> for r in l.runs]}
-                                    <span className="dots-sum">{str(len([r for r in l.runs if judgeState(r) == "done"])) + "/" + str(len(l.runs))}</span>
+                                <span className="apps">
+                                    {[<span key={r.id} className={"appbar ab-" + appState(r)} title={"Student " + str(i + 1) + ": " + (r.score + " checks passed" if r.score else r.status)}>
+                                        <span className="appbar-fill" style={{"width": str(pctOf(r.score) if r.score else (100 if r.status == "running" else 0)) + "%"}}></span>
+                                        <span className="appbar-lab">{r.score if r.score and appState(r) != "fail" else {"build": "building", "judge": "judging", "fail": "did not start", "queue": ""}.get(appState(r), "")}</span>
+                                      </span> for (i, r) in enumerate(l.runs)]}
                                 </span>
                                 <span>
-                                    {(<span className={"pill " + ("pill-new" if l.picked else ("pill-done" if l.mean >= 0.95 else "pill-open"))}>
-                                        {str(l.full) + "/" + str(len(l.runs)) + " full, " + str(int(l.mean * 100)) + "%"}
+                                    {(<span className="meanrow" title={str(l.full) + " of " + str(len(l.runs)) + " apps passed every check"}>
+                                        <span className="meanbar"><span className={"meanbar-fill" + (" low" if l.mean < 0.95 else "")} style={{"width": str(int(l.mean * 100)) + "%"}}></span></span>
+                                        <span className="mono">{str(int(l.mean * 100)) + "%"}</span>
+                                        {(<span className="pill pill-needs-you">gap</span>) if l.picked else None}
                                       </span>) if l.scored else (<span className="small muted">{"-" if l.test_status != "skipped" else "skipped"}</span>)}
                                 </span>
                                 <span className="chev" aria-hidden="true">{"−" if l.area in openLanes else "+"}</span>
@@ -240,22 +284,28 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
                         <button className={"on" if tab == "tuning" else ""} onClick={lambda { tab = "tuning"; }}>{"New skill" + ((": " + v.pick) if v.pick else "")}</button>
                         <button className={"on" if tab == "report" else ""} onClick={lambda { tab = "report"; }}>Report</button>
                     </div>
-                    {(<div className="tablebox" style={{"marginTop": "10px"}}>
-                        <table className="activity">
-                            <thead><tr><th>Time</th><th>Area</th><th>Step</th><th>Result</th><th>Took</th><th>Cost</th></tr></thead>
-                            <tbody>
-                                {[(<tr key={str(i)} className="divider"><td className="mono">{e.t}</td><td colSpan={5}>{e.text}</td></tr>) if e.kind == "divider" else
-                                  (<tr key={str(i)}>
-                                    <td className="mono">{e.t}</td>
-                                    <td>{e.area if e.area else "-"}</td>
-                                    <td>{e.text}</td>
-                                    <td><span className={"res res-" + e.tone}>{e.result}</span></td>
-                                    <td className="mono">{e.took}</td>
-                                    <td className="mono">{e.cost}</td>
-                                  </tr>)
-                                  for (i, e) in enumerate(v.events)]}
-                            </tbody>
-                        </table>
+                    {(<div className="groups">
+                        {[<div key={g} className={"grp" + (" open" if g in openGroups else "")}>
+                            <button className="grp-head" aria-expanded={g in openGroups} onClick={lambda { openGroups = [x for x in openGroups if x != g] if g in openGroups else openGroups + [g]; }}>
+                                <span className="grp-name">{g}</span>
+                                <span className="grp-last"><span className={"res res-" + groups[g][0].tone}>{groups[g][0].text + ((": " + groups[g][0].result) if groups[g][0].result else "")}</span></span>
+                                <span className="mono grp-n">{str(len([e for e in groups[g] if e.kind != "divider"])) + " steps"}</span>
+                                <span className="mono grp-n">{money(sum([costOf(e.cost) for e in groups[g]]))}</span>
+                                <span className="mono grp-t">{groups[g][0].t}</span>
+                                <span className="chev" aria-hidden="true">{"−" if g in openGroups else "+"}</span>
+                            </button>
+                            {(<table className="activity">
+                                <tbody>
+                                    {[<tr key={str(i)}>
+                                        <td className="mono">{e.t}</td>
+                                        <td>{e.text}</td>
+                                        <td><span className={"res res-" + e.tone}>{e.result}</span></td>
+                                        <td className="mono">{e.took}</td>
+                                        <td className="mono">{e.cost}</td>
+                                      </tr> for (i, e) in enumerate(groups[g])]}
+                                </tbody>
+                              </table>) if g in openGroups else None}
+                          </div> for g in groupNames]}
                       </div>) if tab == "events" else None}
                     {(<div style={{"paddingTop": "10px"}}>
                         {(<p className="muted">No skill written yet.</p>) if len(v.versions) == 0 else None}
@@ -273,7 +323,24 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
                 </section>
 
                 <aside className="watch-side" aria-label="Selected agent">
-                    {(<p className="empty">Select an agent.</p>) if selLane is None else None}
+                    {(<div>
+                        <div className="label">Checks passed with today's skills</div>
+                        {(<p className="small muted" style={{"marginTop": "8px"}}>No area tried yet.</p>) if len(order) == 0 else None}
+                        <div className="gapchart">
+                            {[<div key={l.area} className="gaprow">
+                                <span className="gapname">{l.area}</span>
+                                <span className="gapbar"><span className={"gapbar-fill" + (" worst" if i == 0 and l.mean < 0.95 else "")} style={{"width": str(int(l.mean * 100)) + "%"}}></span></span>
+                                <span className="mono gapval">{str(int(l.mean * 100)) + "%"}</span>
+                              </div> for (i, l) in enumerate(order)]}
+                            {[<div key={l.area} className="gaprow dim">
+                                <span className="gapname">{l.area}</span>
+                                <span className="gapbar"></span>
+                                <span className="gapval small">{"skipped" if l.test_status == "skipped" else "not yet"}</span>
+                              </div> for l in v.lanes if not l.scored]}
+                        </div>
+                        {(<p className="small muted">{"Lowest so far: " + order[0].area + ". The lowest area after all are tried gets a new skill."}</p>) if len(order) > 0 else None}
+                        <p className="small muted" style={{"marginTop": "14px"}}>Select an agent for details.</p>
+                      </div>) if selLane is None else None}
 
                     {(<div>
                         <div className="sp-head">
