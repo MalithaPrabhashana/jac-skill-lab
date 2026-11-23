@@ -168,7 +168,7 @@ def:pub AppsTable(group: str, runs: list[ForgeRun], sel: str, onPick: any, filt:
     </div>
 }
 
-def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = "") -> JsxElement {
+def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = "", initOpen: str = "") -> JsxElement {
     has v: ForgeView = ForgeView(),
         loaded: bool = False,
         msg: str = "",
@@ -185,12 +185,14 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
         logRef: str = "",
         logTitle: str = "",
         logSteps: list[str] = [],
-        judgeSteps: list[str] = [];
+        judgeSteps: list[str] = [],
+        notesOpen: bool = False;
 
-    can with [initStep] entry {
+    can with [initStep, initOpen] entry {
         selStep = initStep;
         selView = "";
-        sel = "";
+        sel = initOpen if initOpen != "notes" else "";
+        notesOpen = initOpen == "notes";
     }
 
     def goStep(name: str) {
@@ -299,7 +301,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
     selKind = selParts[2] if len(selParts) == 3 else "";
     selRow = rowsByKey.get(selParts[0]) if len(selParts) == 3 and selKind in ["student", "judge"] else None;
     sr: ForgeRun = selRow.runs[int(selParts[1])] if selRow is not None and int(selParts[1]) < len(selRow.runs) else ForgeRun();
-    testLanes = [l for l in v.lanes if l.area == selParts[0]] if selKind in ["writer", "gate"] else [];
+    testLanes = ([examRows[0]] if len(examRows) > 0 else []) if selParts[0] == "exam" and selKind in ["writer", "gate"] else ([l for l in v.lanes if l.area == selParts[0]] if selKind in ["writer", "gate"] else []);
     tl: ForgeLane = testLanes[0] if len(testLanes) > 0 else ForgeLane();
     steps = [s for s in detail.steps if s.n > 0][-8:] if detailFor == sel and selKind == "student" else [];
     noApp = len(sr.checks) > 0 and sr.checks[0].startswith("0|");
@@ -405,7 +407,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
                                <CardIcon state={{"passed": "done", "checking": "run", "skipped": "fail"}.get(l.test_status, "queue")}/>
                                <span className="pcard-main"><span className="pcard-name">{{"passed": "Test accepted", "checking": "Checking the test", "skipped": "Test rejected, area skipped"}.get(l.test_status, "Waiting")}</span>
                                    <span className="pcard-sub">{(money(l.check_cost) + " checking") if l.check_cost else ""}</span></span>
-                               <span className="pcard-val" title={str(l.rejected) + " rejected, " + str(l.infra + l.lost) + " lost to infrastructure"}>{(str(l.rejected) + " rejected") if l.rejected else ((str(l.infra + l.lost) + " infra") if l.infra + l.lost > 0 else "")}</span>
+                               <span className="pcard-val stack" title={str(l.rejected) + " rejected, " + str(l.infra + l.lost) + " lost to infrastructure"}>{(<span>{str(l.rejected) + " rejected"}</span>) if l.rejected else None}{(<span>{str(l.infra + l.lost) + " infra"}</span>) if l.infra + l.lost > 0 else None}</span>
                            </button>] for l in v.lanes]}
                       </div></div>) if step == "tests" else None}
 
@@ -445,7 +447,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
                       </div><div className="rowpipe">
                         <div className="rowpipe-name"><strong>{v.pick if v.pick else "-"}</strong></div>
                         <div className="fconn"><span className="fh" style={{"left": "0", "right": "0"}}></span></div>
-                        <button className={"pcard pbtn" + (" live" if "writing" in examWords else "") + (" sel" if selKind == "exam" else "")} onClick={lambda { sel = "exam|x|exam"; }}>
+                        <button className={"pcard pbtn" + (" live" if "writing" in examWords else "") + (" sel" if sel == "exam|test|writer" else "")} onClick={lambda { sel = "exam|test|writer"; }}>
                             <CardIcon state={"run" if "writing" in examWords else ("queue" if not examWords else "fin")}/>
                             <span className="pcard-main"><span className="pcard-name">Test writer</span><span className="pcard-sub">{(money(examLane.writer_cost) + " writing") if examLane.writer_cost else "a second, hidden test"}</span></span>
                             <span className="pcard-val">{(str(examLane.attempts) + (" try" if examLane.attempts == 1 else " tries")) if examLane.attempts else ""}</span>
@@ -453,13 +455,15 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
                         <div className="fconn"><span className={"fh" + (" live" if "checking" in examWords else "")} style={{"left": "0", "right": "0"}}></span></div>
                         <button className={"pcard pbtn" + (" live" if "checking" in examWords else "") + (" sel" if sel == "exam|test|gate" else "")} onClick={lambda { sel = "exam|test|gate"; }}>
                             <CardIcon state={"run" if "checking" in examWords else ("done" if "ready" in examWords else "queue")}/>
-                            <span className="pcard-main"><span className="pcard-name">{"Exam accepted" if "ready" in examWords else ("Checking the exam" if "checking" in examWords else "Waiting")}</span><span className="pcard-sub">{"hidden from the tuner" if "ready" in examWords else ""}</span></span>
-                            <span className="pcard-val">{(str(examLane.rejected) + " rejected") if examLane.rejected else ((str(len(examLane.checklist)) + " checks") if len(examLane.checklist) > 0 else "")}</span>
+                            <span className="pcard-main"><span className="pcard-name">{"Exam accepted" if "ready" in examWords else ("Checking the exam" if "checking" in examWords else "Waiting")}</span><span className="pcard-sub">{(money(examLane.check_cost) + " checking") if examLane.check_cost else ("hidden from the tuner" if "ready" in examWords else "")}</span></span>
+                            <span className="pcard-val stack">{(<span>{str(examLane.rejected) + " rejected"}</span>) if examLane.rejected else None}{(<span>{str(examLane.infra + examLane.lost) + " infra"}</span>) if examLane.infra + examLane.lost > 0 else None}{(<span>{str(len([t for t in examLane.tries_log if t.split("|")[1] == "replaced"])) + " replaced"}</span>) if len([t for t in examLane.tries_log if t.split("|")[1] == "replaced"]) > 0 else None}</span>
                         </button>
                       </div></div>) if step == "exam" else None}
 
                     {(<div>
                         {(<p className="muted">Starts once the lowest area is picked.</p>) if len(skillRows) == 0 else None}
+                        {(<div className="toolbar" style={{"marginBottom": "10px"}}><div className="seg" role="group" aria-label="View"><button className={"on" if viewMode == "graph" else ""} onClick={lambda { mode = "graph"; }}>Graph</button><button className={"on" if viewMode == "table" else ""} onClick={lambda { mode = "table"; }}>Table</button></div>
+                            {(<button onClick={lambda { sel = curTune + "|x|tuner"; }}>Open the tuner</button>) if viewMode == "table" and curTune else None}</div>) if len(skillRows) > 0 else None}
                         {(<div className="seg viewtabs" role="tablist">
                             {[<button key={k} className={"on" if k == curTune else ""} onClick={lambda { selView = k; sel = ""; }}>{k + ((": " + str(int(rowsByKey[k].mean * 100 + 0.5)) + "%") if rowsByKey[k].scored else "")}</button> for k in tuneKeys]}
                           </div>) if len(tuneKeys) > 0 else None}
@@ -473,6 +477,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
 
                     {(<div>
                         {(<p className="muted">Starts when the hidden exam is ready.</p>) if len(finalRows) == 0 else None}
+                        {(<div className="toolbar" style={{"marginBottom": "10px"}}><div className="seg" role="group" aria-label="View"><button className={"on" if viewMode == "graph" else ""} onClick={lambda { mode = "graph"; }}>Graph</button><button className={"on" if viewMode == "table" else ""} onClick={lambda { mode = "table"; }}>Table</button></div></div>) if len(finalRows) > 0 else None}
                         {(<div className="compare">
                             {[<div key={x.area} className="cmp">
                                 <div className="label">{x.area.replace("Final exam: ", "").replace("today's skills", "Today's skills").replace("new skill", "New skill")}</div>
@@ -500,13 +505,13 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
                             {[<tr key={p}><td>{p.split("|")[0]}</td><td className="mono" style={{"textAlign": "right"}}>{"$" + p.split("|")[1]}</td></tr> for p in v.spend_parts]}
                         </tbody></table></div>
                         {(<div className="card" style={{"marginTop": "12px"}}><Markdown text={v.report_md}/></div>) if v.report_md else (<p className="muted">The report is written when the final exam finishes.</p>)}
-                        {(<details className="doc technotes"><summary>{"For maintainers: " + str(len([l for l in v.interventions.splitlines() if startsNum(l)])) + " times a person had to step in (infrastructure, power or engine problems, never a judgment call); results were kept"}</summary><div className="technotes-body"><Markdown text={v.interventions.replace("# Human interventions", "")}/></div></details>) if v.interventions else None}
+                        {(<details className="doc technotes" open={notesOpen}><summary>{"For maintainers: " + str(len([l for l in v.interventions.splitlines() if startsNum(l)])) + " times a person had to step in (infrastructure, power or engine problems, never a judgment call); results were kept"}</summary><div className="technotes-body"><Markdown text={v.interventions.replace("# Human interventions", "")}/></div></details>) if v.interventions else None}
                       </div>) if step == "report" else None}
                 </div>
 
                 <section className="history">
                     <button onClick={lambda { showHistory = not showHistory; }}>{"Hide full run history" if showHistory else "Show full run history"}</button>
-                    {(<p className="small muted" style={{"margin": "8px 0 0"}}>{"Costs here are for students, test writers and tuners. Judge costs are on each judge card. Total spend for the run: " + money(v.spent) + "."}</p>) if showHistory else None}
+                    {(<p className="small muted" style={{"margin": "8px 0 0"}}>{"These rows add up to " + money(sum([costOf(e.cost) for e in v.events])) + " of the " + money(v.spent) + " spent. Student rows include their judge. The rest is judges checking new tests (on each test check panel). The Report step has the full breakdown."}</p>) if showHistory else None}
                     {(<div className="groups">
                         {[<div key={g} className={"grp" + (" open" if g in openGroups else "")}>
                             <button className="grp-head" aria-expanded={g in openGroups} onClick={lambda { openGroups = [x for x in openGroups if x != g] if g in openGroups else openGroups + [g]; }}>
@@ -573,7 +578,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
 
             {(<aside className="drawer" role="dialog" aria-label="Details">
                 <div className="drawer-head">
-                    <div><div className="sp-name">{"Test writer · " + tl.area}</div><div className="sp-role">writes the request and the checklist</div></div>
+                    <div><div className="sp-name">{("Test writer · hidden exam, " + v.pick) if selParts[0] == "exam" else ("Test writer · " + tl.area)}</div><div className="sp-role">writes the request and the checklist</div></div>
                     <button onClick={lambda { sel = ""; }}>Close</button>
                 </div>
                 <dl className="stats">
@@ -586,7 +591,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
                 {(<div><div className="label" style={{"marginTop": "16px"}}>What the user asks for</div><p className="askbox">{tl.ask.replace("\n", " ")}</p></div>) if tl.ask else None}
                 {(<div><div className="label" style={{"marginTop": "16px"}}>{"What the judge checks (" + str(len(tl.checklist)) + ")"}</div>
                     <ol className="list">{[<li key={str(i)} className="small">{c.split(". ", 1)[-1]}</li> for (i, c) in enumerate(tl.checklist)]}</ol></div>) if len(tl.checklist) > 0 else None}
-                <div className="sp-actions"><a className="btnlink" href={"#/area/forge-" + tl.area + "/forge-" + tl.area + "-practice"}>Open the test files</a></div>
+                <div className="sp-actions"><a className="btnlink" href={("#/area/forge-" + v.pick + "/forge-" + v.pick + "-exam") if selParts[0] == "exam" else ("#/area/forge-" + tl.area + "/forge-" + tl.area + "-practice")}>Open the test files</a></div>
               </aside>) if selKind == "writer" and len(testLanes) > 0 else None}
 
             {(<aside className="drawer" role="dialog" aria-label="Details">
@@ -607,7 +612,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
 
                 </ol>
                 <p className="small muted">{"Cost: writer " + money(gl.writer_cost) + " + checks " + money(gl.check_cost) + " = " + money(gl.cost)}</p>
-                {(<div className="sp-actions"><button onClick={lambda { pickTest(gl.area); }}>Open the test writer</button></div>) if selParts[0] != "exam" else None}
+                <div className="sp-actions"><button onClick={lambda { sel = ("exam|test|writer" if selParts[0] == "exam" else gl.area + "|test|writer"); }}>Open the test writer</button></div>
               </aside>) if selKind == "gate" and (len(testLanes) > 0 or selParts[0] == "exam") else None}
 
             {(<aside className="drawer" role="dialog" aria-label="Details">
@@ -620,7 +625,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
                     <div className="stat"><dt>Practice test</dt><dd>{(str(int(rowsByKey[selParts[0]].mean * 100 + 0.5)) + "%") if selParts[0] in rowsByKey and rowsByKey[selParts[0]].scored else "-"}</dd></div>
                     <div className="stat"><dt>Before</dt><dd>{(str(int(base.mean * 100 + 0.5)) + "%") if base.scored else "-"}</dd></div>
                 </dl>
-                <p className="small muted" style={{"marginTop": "14px"}}>{"The tuner reads how students failed the practice test and writes or edits the skill. Students then build the same app again with it. Tuner cost for all versions: " + money(tunerCost) + "."}</p>
+                <p className="small muted" style={{"marginTop": "14px"}}>{"The tuner reads how students failed the practice test and writes or edits the skill. Students then build the same app again with it. Tuner cost for all versions: " + money(tunerCost) + "." + ((" " + str(skillRows[0].lost) + " tuner try was cut off by a restart and run again; it is not counted.") if len(skillRows) > 0 and skillRows[0].lost > 0 else "")}</p>
                 <div className="sp-actions"><a className="btnlink" href={"#/skills/jac-" + v.pick + "/" + selParts[0].replace("Skill ", "")}>Read the skill</a></div>
               </aside>) if selKind == "tuner" else None}
 

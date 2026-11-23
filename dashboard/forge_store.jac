@@ -580,6 +580,8 @@ def fix_rows_of(exp: str, events: list[any], data: any, runs_per: int, pick: str
     }
     if len(out) > 0 {
         out[0].cost = round(tuner_cost, 2);
+        t_all = [e for e in events if e.get("kind") == "agent" and e.get("role") == "tuner"];
+        out[0].lost = max(0, len([e for e in t_all if e.get("status") == "running"]) - len([e for e in t_all if e.get("status") != "running"]) - (1 if tuner_running else 0));
     }
     exam_status = "";
     exam_note = "";
@@ -856,7 +858,7 @@ def decision_text(d: any, exp: str = "") -> str {
     data = d.get("data") or {};
     kind = d.get("kind", "");
     if kind == "tests" {
-        txt = f"Area: {data.get('area', '')}\nWhy the test was rejected: " + plain_reasons(str(data.get("gate", "")).split("\n"));
+        txt = f"Area: {data.get('area', '')}\nTry at {str(d.get('t', ''))[11:16]}, rejected because: " + plain_reasons(str(data.get("gate", "")).split("\n"));
         if d.get("status") == "superseded" {
             return txt + "\nWhat happened next: the checker itself had a bug, so the area was run again; its test was accepted and the area was tested.";
         }

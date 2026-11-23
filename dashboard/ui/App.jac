@@ -77,6 +77,10 @@ def:pub DashboardApp -> JsxElement {
 
     page = route[0] if len(route) > 0 else "home";
     known = ["home", "forge", "decisions", "skills", "experiments", "exp", "run", "areas", "area"];
+    useEffect(lambda {
+        act: any = document.querySelector(".side .nav.active");
+        if act { act.scrollIntoView({"inline": "center", "block": "nearest"}); }
+    }, [route]);
     titles = {"home": "Overview", "forge": "Latest run", "decisions": "Decisions", "skills": "Skills", "experiments": "Past experiments",
               "exp": "Experiment", "run": "Run log", "areas": "Test library", "area": "Area"};
     document.title = titles.get(page, "Not found") + " · Skill Forge";
@@ -85,6 +89,8 @@ def:pub DashboardApp -> JsxElement {
     runFrom = "forge" if page == "run" and len(route) > 4 and route[4] == "live" else "exp";
     stepParts = [p for p in route[1:] if p.startswith("step-")];
     forgeStep = stepParts[0].replace("step-", "") if len(stepParts) > 0 else "";
+    openParts = [p for p in route[1:] if p.startswith("open-")];
+    forgeOpen = openParts[0].replace("open-", "").replace("~", "|") if len(openParts) > 0 else "";
     forgeExp = route[1] if len(route) > 1 and not route[1].startswith("step-") else "";
 
     <div className="shell">
@@ -109,7 +115,7 @@ def:pub DashboardApp -> JsxElement {
             {(<HomePage tick={tick} onGo={lambda (p: str) { go(p); }}/>) if page == "home" else None}
             {(<div className="page notfound"><h1>Page not found</h1><p className="muted">This address does not exist.</p><p><a href="#/">Go to the Overview</a> or <a href="#/forge">the live run</a>.</p></div>) if page not in known else None}
             {(<nav className="crumbs page-crumbs" aria-label="Breadcrumb"><a href="#/experiments">Past experiments</a><span>/</span><span>{forgeExp}</span></nav>) if page == "forge" and forgeExp else None}
-            {(<ForgePage exp={forgeExp} initStep={forgeStep} tick={tick}
+            {(<ForgePage exp={forgeExp} initStep={forgeStep} initOpen={forgeOpen} tick={tick}
                 onRun={lambda (e: str, batch: str, name: str) { go("run/" + e + "/" + batch + "/" + name + "/live"); }}
                 onPick={lambda (name: str) { go("forge/" + name); }}/>) if page == "forge" else None}
             {(<DecisionsPage tick={tick} onChanged={refresh}/>) if page == "decisions" else None}

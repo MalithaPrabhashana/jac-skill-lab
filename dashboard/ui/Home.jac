@@ -125,9 +125,10 @@ def:pub HomePage(tick: int, onGo: any) -> JsxElement {
                 {(<div className={"home-card" + ("" if isDone else " trouble")}>
                     <div className="label">{"What went wrong" if isDone else "Trouble"}</div>
                     <dl className="facts2">
-                        {[<div key={l.area} title={l.gate_note}><dt><a href={"#/forge/step-tests"}>{l.area + " test rejected"}</a></dt><dd>{str(l.rejected) + " of " + str(l.attempts) + " tries"}</dd></div> for l in v.lanes if l.rejected > 0]}
-                        {(<div title="Tries lost to disk, VM or checker problems; they say nothing about the tests"><dt><a href="#/forge/step-tests">Tries lost to infrastructure</a></dt><dd>{sum([l.infra + l.lost for l in v.lanes + [x for x in v.fix_rows if x.area == "Hidden exam"]])}</dd></div>) if sum([l.infra + l.lost for l in v.lanes + [x for x in v.fix_rows if x.area == "Hidden exam"]]) > 0 else None}
-                        {(<div title="Infrastructure problems a person fixed by hand; results were kept"><dt><a href="#/forge/step-report">A person stepped in</a></dt><dd>{str(nHelp) + " times"}</dd></div>) if nHelp > 0 else None}
+                        {[<div key={l.area} title={l.gate_note}><dt><a href={"#/forge/step-tests/open-" + l.area + "~test~gate"}>{l.area + " test rejected"}</a></dt><dd>{str(l.rejected) + " of " + str(l.attempts) + " tries"}</dd></div> for l in v.lanes if l.rejected > 0]}
+                        {[<div key={"i" + l.area} title="Tries lost to disk, VM or checker problems; they say nothing about the test"><dt><a href={"#/forge/step-tests/open-" + l.area + "~test~gate"}>{l.area + " tries lost to infrastructure"}</a></dt><dd>{l.infra + l.lost}</dd></div> for l in v.lanes if l.infra + l.lost > 0]}
+                        {[<div key={"ix"} title="Tries lost to disk, VM or checker problems; they say nothing about the exam"><dt><a href="#/forge/step-exam/open-exam~test~gate">exam tries lost to infrastructure</a></dt><dd>{x.infra + x.lost}</dd></div> for x in v.fix_rows if x.area == "Hidden exam" and x.infra + x.lost > 0]}
+                        {(<div title="Infrastructure problems a person fixed by hand; results were kept"><dt><a href="#/forge/step-report/open-notes">A person stepped in</a></dt><dd>{str(nHelp) + " times"}</dd></div>) if nHelp > 0 else None}
                     </dl>
                   </div>) if v.rejected_total > 0 or nHelp > 0 else None}
 

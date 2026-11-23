@@ -84,7 +84,7 @@ def:pub DecisionsPage(tick: int, onChanged: any) -> JsxElement {
                     <div className="evidence">
                         {(<a href={cur.skill_link}>Read the skill</a>) if cur.skill_link else None}
                         {(<a href={runBase + "step-final"}>Final exam results</a>) if cur.kind == "skill" else None}
-                        {(<a href={runBase + "step-tests"}>See the tests</a>) if cur.kind == "tests" else None}
+                        {(<a href={runBase + "step-tests/open-" + cur.data_text.split("\n")[0].replace("Area: ", "") + "~test~gate"}>See every try for this test</a>) if cur.kind == "tests" else None}
                         <a href={runBase + "step-report"}>Run report</a>
                     </div>
                     {(<div className="answerbox">
