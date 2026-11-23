@@ -1,0 +1,9 @@
+{
+ "ok": true,
+ "lines": [
+  "reference: 10/10",
+  "lost-continuation: fails [8], expected 8, caught",
+  "shared-stories: fails [9], expected 9, caught"
+ ],
+ "cost_usd": 1.6290818
+}

@@ -1,0 +1,164 @@
+{
+  "areas": [
+    {
+      "id": "walkers",
+      "name": "Walk a graph to compute something",
+      "jac_skills": ["jac-walker-patterns"],
+      "covered_by": ["jac-graph"],
+      "web_visible": true,
+      "example_request": "Compute the shortest path between two nodes in my graph and show the result on the page."
+    },
+    {
+      "id": "graph-model",
+      "name": "Model data as nodes and typed edges",
+      "jac_skills": ["jac-node-edge-patterns", "jac-has-fields"],
+      "covered_by": ["jac-graph"],
+      "web_visible": true,
+      "example_request": "Model my app's data as users and posts connected by typed edges."
+    },
+    {
+      "id": "byllm",
+      "name": "Have a model fill in a function",
+      "jac_skills": ["jac-by-llm"],
+      "covered_by": ["jac-byllm"],
+      "web_visible": true,
+      "example_request": "Write a function that uses an LLM to summarize the text I pass it."
+    },
+    {
+      "id": "streaming",
+      "name": "Stream a model's answer to the page",
+      "jac_skills": ["jac-sv-streaming"],
+      "covered_by": [],
+      "web_visible": true,
+      "example_request": "Stream the chatbot's answer to the page token by token, like ChatGPT does."
+    },
+    {
+      "id": "endpoints",
+      "name": "Call server logic from the client",
+      "jac_skills": ["jac-sv-endpoints", "jac-fullstack-patterns", "jac-codespaces"],
+      "covered_by": ["jac-webapp"],
+      "web_visible": true,
+      "example_request": "Let my client call a server function to save a new todo item."
+    },
+    {
+      "id": "accounts",
+      "name": "Sign up, log in and log out",
+      "jac_skills": ["jac-sv-auth", "jac-cl-auth"],
+      "covered_by": ["jac-webapp-auth-pages"],
+      "web_visible": true,
+      "example_request": "Add sign up, log in, and log out to my app."
+    },
+    {
+      "id": "sharing",
+      "name": "Share data between users",
+      "jac_skills": ["jac-sv-multi-user"],
+      "covered_by": [],
+      "web_visible": true,
+      "example_request": "Let one user share their document with another user."
+    },
+    {
+      "id": "persistence",
+      "name": "Keep data around permanently",
+      "jac_skills": ["jac-sv-persistence"],
+      "covered_by": [],
+      "web_visible": true,
+      "example_request": "Make sure the notes I create are still there after I refresh the page."
+    },
+    {
+      "id": "components",
+      "name": "Build a reactive UI component",
+      "jac_skills": ["jac-cl-components"],
+      "covered_by": ["jac-webapp"],
+      "web_visible": true,
+      "example_request": "Build a reactive counter component with a button that updates on click."
+    },
+    {
+      "id": "routing",
+      "name": "Add pages and navigation",
+      "jac_skills": ["jac-cl-routing"],
+      "covered_by": ["jac-webapp-auth-pages"],
+      "web_visible": true,
+      "example_request": "Add a settings page and a profile page with a nav link between them."
+    },
+    {
+      "id": "styling",
+      "name": "Style the app and use prebuilt UI",
+      "jac_skills": ["jac-cl-styling", "jac-shadcn-components", "jac-shadcn-blocks"],
+      "covered_by": [],
+      "web_visible": true,
+      "example_request": "Style my app with Tailwind and use a shadcn button and card."
+    },
+    {
+      "id": "js-interop",
+      "name": "Use a JS library or browser API",
+      "jac_skills": ["jac-cl-js-interop", "jac-npm-packages"],
+      "covered_by": [],
+      "web_visible": true,
+      "example_request": "Use a JavaScript charting library to draw a graph on my page."
+    },
+    {
+      "id": "organization",
+      "name": "Split code across files and components",
+      "jac_skills": ["jac-cl-organization", "jac-impl-files"],
+      "covered_by": ["jac-multifile"],
+      "web_visible": false,
+      "example_request": "Split my big page component's event handlers into a separate implementation file."
+    },
+    {
+      "id": "concurrency",
+      "name": "Run several things at once",
+      "jac_skills": ["jac-concurrency"],
+      "covered_by": [],
+      "web_visible": false,
+      "example_request": "Fetch data from two slow APIs at the same time instead of one after another."
+    },
+    {
+      "id": "python-interop",
+      "name": "Use a Python library from Jac",
+      "jac_skills": ["jac-python-interop"],
+      "covered_by": [],
+      "web_visible": true,
+      "example_request": "Use the pandas library to process a CSV the user uploads and show the summary."
+    },
+    {
+      "id": "testing",
+      "name": "Write and run tests",
+      "jac_skills": ["jac-testing"],
+      "covered_by": [],
+      "web_visible": false,
+      "example_request": "Write a test that checks my walker returns the right nodes."
+    },
+    {
+      "id": "type-system",
+      "name": "Jac syntax and the type system",
+      "jac_skills": ["jac-types", "jac-core-cheatsheet", "jac-essentials"],
+      "covered_by": [],
+      "web_visible": false,
+      "example_request": "Fix this type error on my function's return value."
+    },
+    {
+      "id": "dev-tooling",
+      "name": "Set up and configure a Jac project",
+      "jac_skills": ["jac-scaffold", "jac-project-kinds", "jac-config", "jac-apps", "jac-debugging", "jac-comptime", "jac-arch-wiring"],
+      "covered_by": [],
+      "web_visible": false,
+      "example_request": "Create a new Jac web-app project and configure jac.toml."
+    },
+    {
+      "id": "microservices",
+      "name": "Split an app into backend services",
+      "jac_skills": ["jac-sv-microservices"],
+      "covered_by": [],
+      "web_visible": false,
+      "example_request": "Split my app into a web-app and a separate background-worker service."
+    }
+  ],
+  "probe": ["streaming", "sharing", "persistence", "styling", "python-interop"],
+  "why": {
+    "streaming": "Users increasingly expect LLM answers to stream token by token, and no package skill covers building that SSE endpoint, so it probes a real, high-demand gap.",
+    "sharing": "Letting one user see or share another user's data is a common ask that sits outside jac-webapp-auth-pages's per-user isolation focus, so it's untested by the current package.",
+    "persistence": "Data surviving a page refresh is a baseline expectation of any real app, yet no package skill specifically covers the persistence lifecycle.",
+    "styling": "Making the app look good with Tailwind/shadcn is one of the first things users ask for, and no package skill addresses it.",
+    "python-interop": "Pulling in a Python library is one of Jac's flagship selling points and a frequent user request, but it's uncovered by the current package."
+  }
+}

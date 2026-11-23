@@ -1,0 +1,12 @@
+{
+ "id": "01-tests",
+ "kind": "tests",
+ "title": "practice test for sharing failed its check twice; area skipped",
+ "status": "superseded",
+ "data": {
+  "area": "sharing",
+  "gate": "reference: 10/10\nshare-silent: fails [7], expected 7, caught\nshares-all-docs: fails [], expected 9, NOT caught"
+ },
+ "t": "2026-11-23T13:30:10",
+ "note": "Skipped by mistake: the tool that checks tests had a bug, not the test itself. The area was run again and its test was accepted."
+}
