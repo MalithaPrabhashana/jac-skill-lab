@@ -5,6 +5,32 @@ import from api { list_experiments, get_experiment, stop_batch, resume_batch }
 import from .parts { StatusPill, Progress, Doc, Markdown, money }
 import from .charts { ArmBars, LevelBars, Legend }
 
+"""One line of an experiment's question: drop the "Question:" label, keep the first sentence."""
+def:pub firstLine(text: str) -> str {
+    t = text.replace("Question: ", "").replace("Operator note: ", "").strip();
+    cut = t.find(". ");
+    if cut > 0 and cut < 160 {
+        t = t[:cut + 1];
+    }
+    return t[:157] + "..." if len(t) > 160 else t;
+}
+
+"""The final exam as plain numbers: fewest turns first, at most three arms."""
+def:pub headline(arms: list[ArmStat]) -> str {
+    if len(arms) == 0 {
+        return "";
+    }
+    xs: list[ArmStat] = [];
+    for a in arms {
+        i = 0;
+        while i < len(xs) and xs[i].turns <= a.turns {
+            i += 1;
+        }
+        xs.insert(i, a);
+    }
+    return "|".join([a.arm + "=" + str(a.turns) for a in xs[:3]]);
+}
+
 def:pub ExperimentList(tick: int, onOpen: any) -> JsxElement {
     has items: list[ExpSummary] = [],
         loaded: bool = False;
@@ -22,32 +48,33 @@ def:pub ExperimentList(tick: int, onOpen: any) -> JsxElement {
     }
 
     <div>
-        <h2>Experiments</h2>
-        {(<p className="muted">Loading...</p>) if not loaded else None}
-        <div className="tiles">
-            <div className="tile"><span className="tile-n">{len(items)}</span><span className="small muted">experiments</span></div>
-            <div className="tile"><span className="tile-n">{runs}</span><span className="small muted">student runs</span></div>
-            <div className="tile"><span className="tile-n">{money(spend)}</span><span className="small muted">spent on students</span></div>
+        <div className="topbar" style={{"padding": "0 0 12px", "minHeight": "0"}}>
+            <div className="topbar-title">
+                <h1>Experiments</h1>
+                <div className="topbar-sub">{str(len(items)) + " experiments · " + str(runs) + " student runs · " + money(spend) + " on students"}</div>
+            </div>
         </div>
-        <Legend/>
-        <div className="cards">
-            {[
-                <div key={e.name} className="card clickable" onClick={lambda { onOpen(e.name); }}>
-                    <div className="card-head">
-                        <strong>{e.name}</strong>
-                        {(<StatusPill status="running"/>) if e.live > 0 else None}
-                    </div>
-                    <p className="small">{e.summary}</p>
-                    {(<ArmBars title="Final exam: turns per run (fewer is better)" stats={e.final_arms} metric="turns"/>) if len(e.final_arms) > 0 else None}
-                    <Progress done={e.done} live={e.live} planned={e.planned}/>
-                    <p className="small muted">
-                        {str(e.done) + " / " + str(e.planned) + " runs done"}
-                        {(" · " + str(e.live) + " running") if e.live > 0 else ""}
-                        {" · " + money(e.spend) + " · updated " + e.updated}
-                    </p>
-                </div>
-                for e in items
-            ]}
+        {(<p className="muted">Loading...</p>) if not loaded else None}
+        <div className="tablebox">
+            <table className="explist">
+                <thead><tr>
+                    <th>Experiment</th><th>Question</th><th>Status</th><th>Runs</th><th>Spend</th>
+                    <th>Final exam turns (lower wins)</th><th>Updated</th>
+                </tr></thead>
+                <tbody>
+                    {[<tr key={e.name} className="clickable" onClick={lambda { onOpen(e.name); }}>
+                        <td className="mono" style={{"whiteSpace": "nowrap"}}>{e.name}</td>
+                        <td className="q"><span className="clamp2">{firstLine(e.summary) if e.summary else "See Runs"}</span></td>
+                        <td>{(<span className="pill pill-running">running</span>) if e.live > 0 else
+                             ((<span className="pill pill-done">done</span>) if e.planned > 0 and e.done >= e.planned else
+                              ((<span className="pill">forge run</span>) if e.planned == 0 else (<span className="pill pill-partial">partial</span>)))}</td>
+                        <td className="mono">{str(e.done) + "/" + str(e.planned)}</td>
+                        <td className="mono">{money(e.spend)}</td>
+                        <td className="small">{(<div className="armlist">{[<div key={x} className="armrow"><span>{x.split("=")[0]}</span><span className="mono">{x.split("=")[1]}</span></div> for x in headline(e.final_arms).split("|")]}</div>) if len(e.final_arms) > 0 else (<span className="muted">-</span>)}</td>
+                        <td className="mono small" style={{"whiteSpace": "nowrap", "color": "var(--faint)"}}>{e.updated[:10]}</td>
+                      </tr> for e in items]}
+                </tbody>
+            </table>
         </div>
     </div>
 }
