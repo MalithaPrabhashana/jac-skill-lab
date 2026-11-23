@@ -217,5 +217,7 @@ obj ForgeView {
         decisions: list[ForgeDecision] = [],
         events: list[ForgeEvent] = [],
         report_md: str = "",
-        interventions: str = "";
+        interventions: str = "",
+        areas_total: int = 0,
+        started: str = "";
 }

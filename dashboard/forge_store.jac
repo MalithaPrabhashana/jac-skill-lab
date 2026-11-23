@@ -375,7 +375,8 @@ def get_forge_data(exp: str) -> ForgeView {
         exp=exp, names=names, status=status, stage=current, spent=spent, budget=budget,
         student=student, runs_per=runs_per, stages=stages, lanes=lanes, pick=pick or "",
         versions=versions, decisions=decisions, events=feed,
-        report_md=read_text(fd / "REPORT.md"), interventions=read_text(fd / "INTERVENTIONS.md")
+        report_md=read_text(fd / "REPORT.md"), interventions=read_text(fd / "INTERVENTIONS.md"),
+        areas_total=len(data.get("areas", {})), started=str(events[0].get("t", ""))[11:16] if len(events) > 0 else ""
     );
 }
 

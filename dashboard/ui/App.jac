@@ -11,6 +11,7 @@ import from .Experiments { ExperimentList, ExperimentView }
 import from .Run { RunView }
 import from .Areas { AreaList, AreaView }
 import from .Forge { ForgePage }
+import from .Home { HomePage }
 import from .Decisions { DecisionsPage }
 import from .Skills { SkillsPage }
 
@@ -53,12 +54,13 @@ def:pub DashboardApp -> JsxElement {
         return lambda { clearInterval(interval); };
     }, [live]);
 
-    page = route[0] if len(route) > 0 else "forge";
+    page = route[0] if len(route) > 0 else "home";
 
     <div className="shell">
         <nav className="side" aria-label="Sections">
             <div className="brand">Skill Forge</div>
-            <div className={"nav" + (" active" if page == "forge" else "")} onClick={lambda { go("forge"); }}>Runs<span className="count-live">live</span></div>
+            <div className={"nav" + (" active" if page == "home" else "")} onClick={lambda { go(""); }}>Overview</div>
+            <div className={"nav" + (" active" if page == "forge" else "")} onClick={lambda { go("forge"); }}>Live run<span className="count-live">live</span></div>
             <div className={"nav" + (" active" if page == "decisions" else "")} onClick={lambda { go("decisions"); }}>
                 Decisions{(<span className="badge">{openCount}</span>) if openCount > 0 else None}
             </div>
@@ -72,6 +74,7 @@ def:pub DashboardApp -> JsxElement {
             </div>
         </nav>
         <div className="content">
+            {(<HomePage tick={tick} onGo={lambda (p: str) { go(p); }}/>) if page == "home" else None}
             {(<ForgePage exp={route[1] if len(route) > 1 else ""} tick={tick}
                 onRun={lambda (e: str, batch: str, name: str) { go("run/" + e + "/" + batch + "/" + name); }}
                 onPick={lambda (name: str) { go("forge/" + name); }}/>) if page == "forge" else None}
