@@ -26,7 +26,7 @@ Student cost is per run; judging adds about $0.80 (notes) to $1.40 (Pronet) a ru
 | Sonnet, feature skills | Pronet | 3/5 | 15.6/16 | 3.69 | 90 |
 | Sonnet, feature + build-an-app v1 | Pronet | 3/5 | 13.2/16 | 5.42 | 126 |
 | Haiku, feature skills | notes | 0/5 | 3.0/13 | 0.69 | 57 |
-| Haiku, feature + build-an-app v1 | notes | 1/5 | 7.2/13 | 0.85 | 82 |
+| Haiku, feature + build-an-app v1 (never loaded) | notes | 1/5 | 7.2/13 | 0.85 | 82 |
 
 How Jac is used (`jac_static.sh`): every Sonnet app keeps its data in nodes and edges, calls the
 model with `by llm` and the real model, with no SQL, hand-written HTTP or hand-parsed JSON. No
@@ -42,10 +42,16 @@ What failed:
   not a function", "Iterator value s is not an entry object", Add Note sends no request), and
   one app that `jac build` rejects with "Cannot assign list[Note] to JSX prop of type list[Note]".
 
-The skill's clearest effect is on browser checking. Haiku with feature skills opened the browser
-in 1 of 5 runs, with the skill in 3 of 5, and those three scored 10, 9 and 13; the two that never
-looked scored 4 and 0. Sonnet already checks (74-99 browser commands a Pronet run, 101-181 with the
-skill), and for Sonnet the skill adds cost without a measurable gain at 5 runs.
+The skill fixed both Pronet misses it was written for: item 15 (a second user sees nothing) passed in
+5 of 5 skill runs and item 10 (job title) in every run that reached it. Pronet's average still fell
+because run 5's add-person form failed for the judge. That student reported the jac dev server drops
+a page's function parameters on its first compile ("field required") and worked around it; the
+judge's fresh server likely hit the same thing. Not yet verified or filed.
+
+Haiku never loaded the skill (0 of 5 runs; every Sonnet run loaded it first). Its higher scores with
+that arm (mean 3.0 to 7.2) are therefore not from the skill's text and are most likely run-to-run
+variance at 5 runs. Next step for Haiku: a description that gets it loaded, then measure again.
+For Sonnet the skill adds cost (Pronet $3.69 to $5.42 a run) without a measurable gain at 5 runs.
 
 Today's skills reach the same result as the feature skills on notes at 3.3x the cost.
 
