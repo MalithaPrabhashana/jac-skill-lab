@@ -37,7 +37,8 @@ class Forge:
             os.makedirs(os.path.join(self.dir, d), exist_ok=True)
         self.state_path = os.path.join(self.dir, "state.json")
         self.state = json.load(open(self.state_path)) if os.path.exists(self.state_path) else {"done": [], "data": {}}
-        self.sealed = os.path.join(TMP, "forge-sealed", self.exp)
+        # Outside the lab (the tuner works there) and outside /tmp (macOS empties it on restart).
+        self.sealed = os.path.join(os.path.expanduser("~"), ".jac-skill-lab-sealed", self.exp)
         self.env = dict(os.environ, SANDBOX_NET="jsl-llm")
 
     # ---------- bookkeeping ----------
