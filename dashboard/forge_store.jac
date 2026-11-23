@@ -140,6 +140,9 @@ def test_status(area: str, state: any, events: list[any]) -> list[str] {
     latest = None;
     attempts = 0;
     for e in events {
+        if e.get("kind") == "forge" and e.get("status") == "start" {
+            attempts = 0;
+        }
         if e.get("kind") == "agent" and e.get("role") == "tests" and e.get("area") == area {
             latest = e;
             if e.get("status") == "running" {
