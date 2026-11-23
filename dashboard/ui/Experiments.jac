@@ -50,8 +50,8 @@ def:pub ExperimentList(tick: int, onOpen: any) -> JsxElement {
     <div>
         <div className="topbar" style={{"padding": "0 0 12px", "minHeight": "0"}}>
             <div className="topbar-title">
-                <h1>Experiments</h1>
-                <div className="topbar-sub">{str(len(items)) + " experiments · " + str(runs) + " student runs · " + money(spend) + " on students"}</div>
+                <h1>Past experiments</h1>
+                <div className="topbar-sub">{str(len(items)) + " experiments · " + str(runs) + " student runs · " + money(spend) + " on students. Hand-run studies from before the forge; the current forge run is under Live run."}</div>
             </div>
         </div>
         {(<p className="muted">Loading...</p>) if not loaded else None}

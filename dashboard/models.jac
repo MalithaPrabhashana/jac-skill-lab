@@ -144,7 +144,13 @@ obj ForgeLane {
         scored: bool = False,
         mean: float = 0.0,
         full: int = 0,
-        picked: bool = False;
+        picked: bool = False,
+        attempts: int = 0,
+        rejected: int = 0,
+        cost: float = 0.0,
+        ask: str = "",
+        checklist: list[str] = [],
+        gate_note: str = "";
 }
 
 obj ForgeStage {
@@ -219,5 +225,8 @@ obj ForgeView {
         report_md: str = "",
         interventions: str = "",
         areas_total: int = 0,
-        started: str = "";
+        started: str = "",
+        restarts: int = 0,
+        rejected_total: int = 0,
+        areas_all: list[str] = [];
 }

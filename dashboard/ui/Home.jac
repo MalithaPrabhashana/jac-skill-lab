@@ -3,28 +3,7 @@
 
 import from models { ForgeView, ForgeLane, ForgeDecision, SkillsView }
 import from api { get_forge, list_decisions, get_skills }
-import from .parts { money }
-
-glob STEP_NAMES: dict[str, str] = {
-    "discover": "Find the areas of Jac",
-    "tests": "Write a test for each area",
-    "probe": "Try today's skills",
-    "pick": "Pick the weakest area",
-    "exam": "Write a sealed final exam",
-    "tune": "Write a skill for it",
-    "final": "Run the final exam",
-    "report": "Report and ask you"
-},
-STEP_TEXT: dict[str, str] = {
-    "discover": "An agent reads Jac and lists what a user might ask for.",
-    "tests": "Each test is a request in a user's words plus a working app and broken apps. It counts only if a judge agent passes the working app and catches the broken ones.",
-    "probe": "Three student agents build each app using the current skills. A judge agent then uses every app in a browser.",
-    "pick": "The area whose apps worked least is where a skill is needed most.",
-    "exam": "A second test for that area. The agent that writes the skill never sees it.",
-    "tune": "A tuner agent reads what went wrong and writes a skill. Students try again, up to two rounds.",
-    "final": "Current skills against the new skill, on the sealed exam.",
-    "report": "A scorecard, and one question for a person: add this skill to the package?"
-};
+import from .parts { money, Tick, STEP_NAMES, STEP_TEXT }
 
 """What the run is doing right now, in one sentence."""
 def:pub nowText(v: ForgeView) -> str {
@@ -67,7 +46,7 @@ def:pub HomePage(tick: int, onGo: any) -> JsxElement {
     <div className="home">
         <div className="home-intro">
             <h1>Skill Forge</h1>
-            <p>Finds where AI agents struggle to build with Jac, writes skills that fix it, and proves each fix on tests the skill writer never saw. Agents do the work; you approve the result.</p>
+            <p>Jac is a programming language. Skill Forge finds where AI coding agents struggle to build with it, writes skills (short instruction files) that fix it, and proves each fix on tests the skill writer never saw. Agents do the work; a person on the Jac team approves the result, and this page says when that is needed.</p>
         </div>
 
         {(<p className="muted">Loading...</p>) if not loaded else None}
@@ -93,14 +72,20 @@ def:pub HomePage(tick: int, onGo: any) -> JsxElement {
                 <h2 className="home-h">How a run works, and where this one is</h2>
                 <ol className="steps">
                     {[<li key={s.name} className={"stepitem step-" + s.status}>
-                        <span className="stepnum">{("ok" if s.status == "done" else str(i + 1))}</span>
+                        <span className="stepnum">{(<Tick/>) if s.status == "done" else str(i + 1)}</span>
                         <div>
                             <div className="stepname">{STEP_NAMES.get(s.name, s.name)}
                                 {(<span className="pill pill-running" style={{"marginLeft": "8px"}}>happening now</span>) if s.status == "running" else None}
                             </div>
                             <div className="steptext">{STEP_TEXT.get(s.name, "")}</div>
-                            {(<div className="stepfact">{"Found " + str(v.areas_total) + " areas; testing " + str(len(v.lanes)) + " that no current skill covers: " + ", ".join([l.area for l in v.lanes]) + "."}</div>) if s.name == "discover" and s.status == "done" else None}
-                            {(<div className="stepfact">{str(testsReady) + " of " + str(len(v.lanes)) + " tests are ready."}</div>) if s.name == "tests" and s.status != "waiting" else None}
+                            {(<div className="stepfact">{"Found " + str(v.areas_total) + " areas; testing " + str(len(v.lanes)) + " that no current skill covers: " + ", ".join([l.area for l in v.lanes]) + "."}
+                                <details className="arealist"><summary>{"See all " + str(v.areas_total) + " areas and why only " + str(len(v.lanes)) + " are tested"}</summary>
+                                    <p className="small muted">An area is tested in this run when no current skill covers it and its result can be seen in a web app.</p>
+                                    <table><thead><tr><th>Area</th><th>What a user wants</th><th>Covered by</th><th>In this run</th></tr></thead>
+                                    <tbody>{[<tr key={x}><td className="mono">{x.split("|")[0]}</td><td>{x.split("|")[1]}</td><td>{x.split("|")[2] if x.split("|")[2] else "no skill yet"}</td>
+                                        <td>{"tested" if x.split("|")[3] else ("already covered" if x.split("|")[2] else ("not visible in a web app" if not x.split("|")[4] else "next run"))}</td></tr> for x in v.areas_all]}</tbody></table>
+                                </details></div>) if s.name == "discover" and s.status == "done" else None}
+                            {(<div className="stepfact">{str(testsReady) + " of " + str(len(v.lanes)) + " tests are ready." + ((" " + str(v.rejected_total) + " test attempts were rejected and rewritten.") if v.rejected_total > 0 else "")}</div>) if s.name == "tests" and s.status != "waiting" else None}
                             {(<div className="stepfact">{str(scored) + " of " + str(len(v.lanes)) + " areas tried."}</div>) if s.name == "probe" and s.status != "waiting" else None}
                             {(<div className="stepfact">{"Picked: " + v.pick + "."}</div>) if s.name == "pick" and v.pick else None}
                         </div>
@@ -116,6 +101,12 @@ def:pub HomePage(tick: int, onGo: any) -> JsxElement {
                     {(<div className="actions"><button onClick={lambda { onGo("decisions"); }}>Open decisions</button></div>) if len(openDecisions) > 0 else None}
                 </div>
 
+                {(<div className="home-card trouble">
+                    <div className="label">Trouble so far</div>
+                    {[<p key={l.area}><strong>{l.area}</strong>{": " + str(l.rejected) + " of " + str(l.attempts) + " test attempts rejected, " + money(l.cost) + " spent." + ((" Latest reason: " + l.gate_note + ".") if l.gate_note and l.gate_note != "passed" else "")}</p> for l in v.lanes if l.rejected > 0]}
+                    {(<p>{"The engine was restarted " + str(v.restarts) + " time" + ("s" if v.restarts != 1 else "") + " after infrastructure fixes by a person (details under Live run, Report)."}</p>) if v.restarts > 0 else None}
+                  </div>) if v.rejected_total > 0 or v.restarts > 0 else None}
+
                 <div className="home-card">
                     <div className="label">This run so far</div>
                     <dl className="facts2">
@@ -126,15 +117,17 @@ def:pub HomePage(tick: int, onGo: any) -> JsxElement {
                         <div><dt>Areas tried</dt><dd>{str(scored) + " of " + str(len(v.lanes))}</dd></div>
                         <div><dt>New skills written</dt><dd>{len(v.versions)}</dd></div>
                     </dl>
-                    <div className="meter-track" style={{"marginTop": "10px"}}><div className={"meter-fill" + (" hot" if pct >= 80 else "")} style={{"width": str(pct) + "%"}}></div></div>
+                    <div className="small muted" style={{"marginTop": "10px"}}>{"Budget used: " + str(pct) + "%"}</div>
+                    <div className="meter-track" style={{"marginTop": "4px"}}><div className={"meter-fill" + (" hot" if pct >= 80 else "")} style={{"width": str(pct) + "%"}}></div></div>
                 </div>
 
                 <div className="home-card">
                     <div className="label">Skill package today</div>
                     <dl className="facts2">
                         <div><dt>Skills</dt><dd>{nSkills}</dd></div>
-                        <div><dt>Words</dt><dd>{words}</dd></div>
+                        <div><dt>Words in total</dt><dd>{words}</dd></div>
                     </dl>
+                    <p className="small muted">A skill is a short instruction file an AI agent loads before it writes Jac. Shorter skills cost less every time they are loaded.</p>
                     <div className="actions"><button onClick={lambda { onGo("skills"); }}>See the skills</button></div>
                 </div>
             </aside>

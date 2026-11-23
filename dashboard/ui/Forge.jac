@@ -3,7 +3,7 @@
 
 import from models { ForgeView, ForgeLane, ForgeRun, ForgeEvent, RunDetail, Step }
 import from api { get_forge, forge_control, get_run }
-import from .parts { Markdown, money }
+import from .parts { Markdown, money, STEP_NAMES, STEP_TEXT, TEST_WORDS }
 
 """Status of a student and of its judge, as dot classes and labels."""
 def:pub studentState(r: ForgeRun) -> str {
@@ -113,7 +113,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
                 <div className="topbar-title">
                     <h1>{"Forge: " + v.exp}</h1>{" "}
                     <span className={"pill pill-" + v.status}><span className={"dot " + ("d-run" if v.status == "running" else ("d-warn" if v.status == "paused" else "d-queue"))}></span>{v.status}</span>
-                    <div className="topbar-sub">{v.student + " students, " + str(v.runs_per) + " runs per area" + ((", stage: " + v.stage) if v.stage else "")}</div>
+                    <div className="topbar-sub">{((STEP_NAMES.get(v.stage, v.stage) + " · ") if v.stage else "") + str(v.runs_per) + " " + v.student + " student agents per area"}</div>
                 </div>
                 <div className="meter">
                     <div className="meter-top"><span>Budget</span><b>{money(v.spent) + " / " + money(v.budget)}</b></div>
@@ -129,18 +129,20 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
             {(<p className="small muted" style={{"padding": "6px 20px", "margin": "0"}}>{msg}</p>) if msg else None}
 
             <ol className="stages" aria-label="Stages">
-                {[<li key={s.name} className={"stage stage-" + s.status}>
-                    <span className={"dot " + ("d-done" if s.status == "done" else ("d-run" if s.status == "running" else "d-queue"))}></span>{s.name}
-                  </li> for s in v.stages]}
+                {[<li key={s.name} className={"stage stage-" + s.status} title={STEP_TEXT.get(s.name, "")}>
+                    <span className={"dot " + ("d-done" if s.status == "done" else ("d-run" if s.status == "running" else "d-queue"))}></span>{str(i + 1) + ". " + STEP_NAMES.get(s.name, s.name)}
+                  </li> for (i, s) in enumerate(v.stages)]}
             </ol>
 
             <section className="totals" aria-label="Agent totals">
                 <div className="totals-row">
-                    <strong>{str(len(states)) + " agents"}</strong>
-                    <span><span className="dot d-done"></span>Done <b>{nDone}</b></span>
-                    <span><span className="dot d-run"></span>Running <b>{nRun}</b></span>
-                    <span><span className="dot d-fail"></span>Failed <b>{nFail}</b></span>
-                    <span><span className="dot d-queue"></span>Queued <b>{nQueue}</b></span>
+                    <strong>{"Planned work: " + str(len(states)) + " agent jobs"}</strong>
+                    <span><span className="dot d-done"></span>Finished <b>{nDone}</b></span>
+                    <span><span className="dot d-run"></span>Running now <b>{nRun}</b></span>
+                    <span><span className="dot d-fail"></span>Gave up <b>{nFail}</b></span>
+                    <span><span className="dot d-queue"></span>Not started <b>{nQueue}</b></span>
+                    {(<span className="warnchip">{str(v.rejected_total) + " test attempt" + ("s" if v.rejected_total != 1 else "") + " rejected and redone"}</span>) if v.rejected_total > 0 else None}
+                    {(<span className="warnchip">{str(v.restarts) + " engine restart" + ("s" if v.restarts != 1 else "")}</span>) if v.restarts > 0 else None}
                 </div>
                 <div className="stackbar" aria-hidden="true">
                     <span style={{"flex": str(nDone) + " 1 0", "background": "var(--good)"}}></span>
@@ -154,18 +156,19 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
                 <section className="watch-main" aria-label="Areas">
                     <div className="toolbar">
                         <div className="seg" role="group" aria-label="View">
-                            <button className={"on" if view == "lanes" else ""} onClick={lambda { view = "lanes"; }}>Lanes</button>
-                            <button className={"on" if view == "table" else ""} onClick={lambda { view = "table"; }}>Table</button>
+                            <button className={"on" if view == "lanes" else ""} onClick={lambda { view = "lanes"; }}>By area</button>
+                            <button className={"on" if view == "table" else ""} onClick={lambda { view = "table"; sel = ""; }}>All agents</button>
                         </div>
-                        <button onClick={lambda { openLanes = [l.area for l in v.lanes] if len(openLanes) < len(v.lanes) else []; }}>
+                        {(<button onClick={lambda { openLanes = [l.area for l in v.lanes] if len(openLanes) < len(v.lanes) else []; }}>
                             {"Collapse all" if len(openLanes) == len(v.lanes) and len(v.lanes) > 0 else "Expand all"}
-                        </button>
+                        </button>) if view == "lanes" else None}
+                        <span className="small muted">Each area gets a test, then 3 student agents build the app and 3 judge agents use it.</span>
                     </div>
 
                     {(<div className="lanes">
-                        <div className="lane-grid lane-head"><span>Area</span><span>Test</span><span>Students</span><span>Judges</span><span>Result</span><span></span></div>
+                        <div className="lane-grid lane-head"><span>Area</span><span>Its test</span><span>Students (build the app)</span><span>Judges (use the app)</span><span>How the apps did</span><span></span></div>
                         {[<div key={l.area} className={"lane" + (" open" if l.area in openLanes else "")}>
-                            <div className="lane-grid lane-row" onClick={lambda { toggle(l.area); }}>
+                            <div className="lane-grid lane-row" role="button" tabIndex={0} aria-expanded={l.area in openLanes} onClick={lambda { toggle(l.area); }}>
                                 <span style={{"minWidth": "0"}}>
                                     <span className="lane-name">{l.area}</span>
                                     {(<span className="pill pill-needs-you picked-tag">biggest gap</span>) if l.picked else None}
@@ -173,7 +176,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
                                 </span>
                                 <span style={{"display": "flex", "alignItems": "center", "gap": "6px"}}>
                                     <span className={"dot d-" + testState(l)}></span>
-                                    <span className="small muted">{l.test_status}</span>
+                                    <span className="small muted">{TEST_WORDS.get(l.test_status, l.test_status)}</span>
                                 </span>
                                 <span className="dots">
                                     {[<span key={r.id} className={"dot d-" + studentState(r)}></span> for r in l.runs]}
@@ -186,15 +189,15 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
                                 <span>
                                     {(<span className={"pill " + ("pill-new" if l.picked else ("pill-done" if l.mean >= 0.95 else "pill-open"))}>
                                         {str(l.full) + "/" + str(len(l.runs)) + " full, " + str(int(l.mean * 100)) + "%"}
-                                      </span>) if l.scored else (<span className="small muted">{"waiting" if l.test_status != "skipped" else "skipped"}</span>)}
+                                      </span>) if l.scored else (<span className="small muted">{"not tried yet" if l.test_status != "skipped" else "skipped"}</span>)}
                                 </span>
-                                <span className="chev" aria-hidden="true">{"-" if l.area in openLanes else "+"}</span>
+                                <span className="chev" aria-hidden="true">{"hide" if l.area in openLanes else "show"}</span>
                             </div>
                             {(<div className="cards7">
                                 <button className={"acard" + (" sel" if sel == l.area + "|tests|0" else "") + (" fail" if testState(l) == "fail" else "")}
                                         onClick={lambda { pick(l.area + "|tests|0", "", ""); }}>
                                     <span className="acard-top">Test writer<span className={"dot d-" + testState(l)}></span></span>
-                                    <span className="acard-val">{l.test_status + ((" " + l.test_note) if l.test_note else "")}</span>
+                                    <span className="acard-val">{TEST_WORDS.get(l.test_status, l.test_status)}</span>
                                 </button>
                                 {[<button key={r.id} className={"acard" + (" sel" if sel == l.area + "|student|" + str(i) else "") + (" fail" if studentState(r) == "fail" else "")}
                                           onClick={lambda { pick(l.area + "|student|" + str(i), r.batch, r.name); }}>
@@ -212,22 +215,31 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
 
                     {(<div className="tablebox" style={{"marginTop": "12px"}}>
                         <table>
-                            <thead><tr><th>Area</th><th>Run</th><th>Student</th><th>Turns</th><th>Judge</th><th>Cost</th></tr></thead>
+                            <thead><tr><th>Area</th><th>Agent</th><th>Status</th><th>Result</th><th>Cost</th></tr></thead>
                             <tbody>
-                                {[[<tr key={r.id} className={"clickable" if r.status == "done" else ""} onClick={lambda { if r.status == "done" { onRun(v.exp, r.batch, r.name); } }}>
-                                    <td>{l.area}</td><td className="mono">{r.id}</td>
-                                    <td><span className={"pill pill-" + r.status}>{r.phase if r.status == "running" else r.status}</span></td>
-                                    <td className="mono">{str(r.turns) if r.turns else "-"}</td>
-                                    <td className="mono">{r.score if r.score else "-"}</td>
-                                    <td className="mono">{money(r.cost + r.judge_cost) if r.cost else "-"}</td>
-                                  </tr> for r in l.runs] for l in v.lanes]}
+                                {[[<tr key={l.area + "t"}>
+                                    <td>{l.area}</td><td>Test writer</td>
+                                    <td><span className={"pill pill-" + l.test_status}>{TEST_WORDS.get(l.test_status, l.test_status)}</span></td>
+                                    <td>{(str(l.attempts) + " tries, " + str(l.rejected) + " rejected") if l.attempts > 0 else "-"}</td>
+                                    <td className="mono">{money(l.cost) if l.cost else "-"}</td>
+                                  </tr>] + [<tr key={r.id} className={"clickable" if r.status == "done" else ""} onClick={lambda { if r.status == "done" { onRun(v.exp, r.batch, r.name); } }}>
+                                    <td>{l.area}</td><td>{"Student " + str(i + 1)}</td>
+                                    <td><span className={"pill pill-" + r.status}>{r.phase if r.status == "running" else ("not started" if r.status == "queued" else r.status)}</span></td>
+                                    <td>{(str(r.turns) + " turns") if r.turns else "-"}</td>
+                                    <td className="mono">{money(r.cost) if r.cost else "-"}</td>
+                                  </tr> for (i, r) in enumerate(l.runs)] + [<tr key={r.id + "j"}>
+                                    <td>{l.area}</td><td>{"Judge " + str(i + 1)}</td>
+                                    <td><span className={"pill pill-" + {"done": "done", "run": "running", "fail": "failed", "queue": "queued"}.get(judgeState(r), "queued")}>{{"done": "done", "run": "using the app", "fail": "app did not start", "queue": "not started"}.get(judgeState(r), "")}</span></td>
+                                    <td>{(r.score + " checks passed") if r.score else "-"}</td>
+                                    <td className="mono">{money(r.judge_cost) if r.judge_cost else "-"}</td>
+                                  </tr> for (i, r) in enumerate(l.runs)] for l in v.lanes]}
                             </tbody>
                         </table>
                       </div>) if view == "table" else None}
 
                     <div className="tabs" role="tablist">
                         <button className={"on" if tab == "events" else ""} onClick={lambda { tab = "events"; }}>Activity</button>
-                        <button className={"on" if tab == "tuning" else ""} onClick={lambda { tab = "tuning"; }}>{"Tuning" + ((": " + v.pick) if v.pick else "")}</button>
+                        <button className={"on" if tab == "tuning" else ""} onClick={lambda { tab = "tuning"; }}>{"New skill" + ((": " + v.pick) if v.pick else "")}</button>
                         <button className={"on" if tab == "report" else ""} onClick={lambda { tab = "report"; }}>Report</button>
                     </div>
                     {(<div className="tablebox" style={{"marginTop": "10px"}}>
@@ -248,7 +260,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
                         </table>
                       </div>) if tab == "events" else None}
                     {(<div style={{"paddingTop": "10px"}}>
-                        {(<p className="muted">The forge picks an area after the probe; its skill versions appear here.</p>) if len(v.versions) == 0 else None}
+                        {(<p className="muted">After today's skills are tried on every area, the weakest area is picked and a skill is written for it. Each version of that skill appears here with its score.</p>) if len(v.versions) == 0 else None}
                         {(<div className="tablebox"><table>
                             <thead><tr><th>Version</th><th>Words</th><th>Fully working</th><th>Mean</th><th>Skill loaded</th></tr></thead>
                             <tbody>{[<tr key={x.version}><td>{x.version}{(<span className="pill pill-done" style={{"marginLeft": "6px"}}>best</span>) if x.best else None}</td>
@@ -258,20 +270,31 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
                       </div>) if tab == "tuning" else None}
                     {(<div style={{"paddingTop": "10px"}}>
                         {(<Markdown text={v.report_md}/>) if v.report_md else (<p className="muted">The report appears when the run finishes.</p>)}
-                        {(<details className="doc"><summary>Human interventions</summary><Markdown text={v.interventions}/></details>) if v.interventions else None}
+                        {(<details className="doc"><summary>Technical notes: infrastructure fixes made by a person during this run</summary><Markdown text={v.interventions}/></details>) if v.interventions else None}
                       </div>) if tab == "report" else None}
                 </section>
 
                 <aside className="watch-side" aria-label="Selected agent">
-                    {(<p className="empty">Open an area and click an agent to see what it is doing.</p>) if selLane is None else None}
+                    {(<div className="empty"><p>Click "show" on an area, then click an agent, to see what it did.</p>
+                        <p className="small">Test writer: writes the request, a working app and broken apps. Student: an AI agent that builds the app from the request using the current skills. Judge: an AI agent that uses the finished app in a browser and ticks a checklist.</p></div>) if selLane is None else None}
 
                     {(<div>
                         <div className="sp-head">
                             <span className={"dot d-" + testState(sl)} style={{"width": "14px", "height": "14px"}}></span>
                             <div style={{"flex": "1"}}><div className="sp-name">Test writer</div><div className="sp-role">{sl.area + ": writes the user prompt, a working app, a checklist and broken apps"}</div></div>
-                            <span className={"pill pill-" + sl.test_status}>{sl.test_status}</span>
+                            <span className={"pill pill-" + sl.test_status}>{TEST_WORDS.get(sl.test_status, sl.test_status)}</span>
                         </div>
-                        <p className="small muted" style={{"marginTop": "12px"}}>{"The test is trusted only after the judge passes the working app and catches every broken one. " + (sl.test_note if sl.test_note else "")}</p>
+                        <dl className="stats">
+                            <div className="stat"><dt>Tries</dt><dd>{sl.attempts}</dd></div>
+                            <div className="stat"><dt>Rejected</dt><dd>{sl.rejected}</dd></div>
+                            <div className="stat"><dt>Cost</dt><dd>{money(sl.cost) if sl.cost else "-"}</dd></div>
+                        </dl>
+                        <p className="small muted" style={{"marginTop": "12px"}}>A test is used only after a judge agent passes its working app and catches every deliberately broken app.</p>
+                        {(<div className="notice" style={{"marginTop": "8px"}}><span>{"Latest check: " + sl.gate_note + "."}</span></div>) if sl.gate_note and sl.gate_note != "passed" and sl.test_status != "passed" else None}
+                        {(<div><div className="label" style={{"marginTop": "14px"}}>What the user asks for</div><p className="askbox">{sl.ask}</p></div>) if sl.ask else None}
+                        {(<div><div className="label" style={{"marginTop": "14px"}}>{"What the judge checks (" + str(len(sl.checklist)) + ")"}</div>
+                            <ol className="list">{[<li key={str(i)} className="small">{c}</li> for (i, c) in enumerate(sl.checklist)]}</ol></div>) if len(sl.checklist) > 0 else None}
+                        <div className="sp-actions"><a className="btnlink" href={"#/area/forge-" + sl.area}>Open the test files</a></div>
                       </div>) if selLane is not None and selKind == "tests" else None}
 
                     {(<div>

@@ -6,3 +6,5 @@ __pycache__/
 .DS_Store
 # core dumps a student process left in its work folder
 core
+# screenshots taken while reviewing the dashboard
+dashboard/.review/

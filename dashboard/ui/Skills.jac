@@ -36,32 +36,32 @@ def:pub SkillsPage(tick: int) -> JsxElement {
 
     <div>
         <div className="topbar">
-            <div className="topbar-title"><h1>Skill package</h1><div className="topbar-sub">{str(len(v.tasks) + len(v.areas)) + " skills, " + str(words) + " words"}</div></div>
+            <div className="topbar-title"><h1>Skill package</h1><div className="topbar-sub">{str(len(v.tasks) + len(v.areas)) + " skills, " + str(words) + " words. A skill is a short instruction file an agent loads before writing Jac. A line means the task skill tells the agent to load that area skill."}</div></div>
         </div>
         {(<p className="page muted">Loading...</p>) if not loaded else None}
         {(<div className="hier">
             <div className="label hier-label">Task skills: what users ask for</div>
             <div className="hier-row" style={{"gridTemplateColumns": "repeat(" + str(nT) + ", minmax(0, 1fr))"}}>
                 {[<div key={t.id} className="hier-cell">
-                    <button className={"snode" + (" sel" if t.id == sel else "") + (" dim" if t.id not in linked else "")} onClick={lambda { sel = t.id; showText = False; }}>
-                        <span className="snode-name">{t.name}</span>
+                    <button className={"snode" + (" sel" if t.id == sel else "")} onClick={lambda { sel = t.id; showText = False; }}>
+                        <span className="snode-name">{t.id}</span>
                         <span className="snode-meta">{t.version + "  " + str(t.words) + " words"}</span>
                     </button>
                   </div> for t in v.tasks]}
             </div>
+            <div className="hier-mid"><span className="label hier-mid-label">Area skills: how Jac works</span>
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                 {[<path key={l} d={"M " + str(tx.get(l.split(">")[0], 0)) + " 0 C " + str(tx.get(l.split(">")[0], 0)) + " 55, " + str(ax.get(l.split(">")[1], 0)) + " 45, " + str(ax.get(l.split(">")[1], 0)) + " 100"}
                         fill="none" stroke={"#B4BAC4" if sel in l.split(">") else "#262B33"} strokeWidth="1.3" vectorEffect="non-scaling-stroke"></path> for l in v.links]}
-            </svg>
+            </svg></div>
             <div className="hier-row" style={{"gridTemplateColumns": "repeat(" + str(nA) + ", minmax(0, 1fr))"}}>
                 {[<div key={a.id} className="hier-cell">
-                    <button className={"snode" + (" sel" if a.id == sel else "") + (" dim" if a.id not in linked else "") + (" cand" if a.status == "candidate" else "")} onClick={lambda { sel = a.id; showText = False; }}>
-                        <span className="snode-name">{a.name}{(<span className="pill pill-candidate">new</span>) if a.status == "candidate" else None}</span>
+                    <button className={"snode" + (" sel" if a.id == sel else "") + (" linked" if a.id in linked or sel in linked and a.id == sel else "") + (" cand" if a.status == "candidate" else "")} onClick={lambda { sel = a.id; showText = False; }}>
+                        <span className="snode-name">{a.id}{(<span className="pill pill-candidate">new</span>) if a.status == "candidate" else None}</span>
                         <span className="snode-meta">{a.version + "  " + str(a.words) + " words"}</span>
                     </button>
                   </div> for a in v.areas]}
             </div>
-            <div className="label" style={{"padding": "10px 14px 0"}}>Area skills: how Jac works</div>
           </div>) if loaded else None}
 
         {(<div className="skill-detail">

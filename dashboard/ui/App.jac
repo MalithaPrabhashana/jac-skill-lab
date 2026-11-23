@@ -36,6 +36,7 @@ def:pub DashboardApp -> JsxElement {
 
     can with entry {
         readHash();
+        document.title = "Skill Forge";
     }
 
     async can with [tick] entry {
@@ -59,18 +60,19 @@ def:pub DashboardApp -> JsxElement {
     <div className="shell">
         <nav className="side" aria-label="Sections">
             <div className="brand">Skill Forge</div>
-            <div className={"nav" + (" active" if page == "home" else "")} onClick={lambda { go(""); }}>Overview</div>
-            <div className={"nav" + (" active" if page == "forge" else "")} onClick={lambda { go("forge"); }}>Live run<span className="count-live">live</span></div>
-            <div className={"nav" + (" active" if page == "decisions" else "")} onClick={lambda { go("decisions"); }}>
+            <a href="#/" className={"nav" + (" active" if page == "home" else "")}>Overview</a>
+            <a href="#/forge" className={"nav" + (" active" if page == "forge" else "")}>Live run<span className="count-live">live</span></a>
+            <a href="#/decisions" className={"nav" + (" active" if page == "decisions" else "")}>
                 Decisions{(<span className="badge">{openCount}</span>) if openCount > 0 else None}
-            </div>
-            <div className={"nav" + (" active" if page == "skills" else "")} onClick={lambda { go("skills"); }}>Skills</div>
+            </a>
+            <a href="#/skills" className={"nav" + (" active" if page == "skills" else "")}>Skills</a>
             <div className="nav-sep"></div>
-            <div className={"nav" + (" active" if page == "experiments" or page == "exp" or page == "run" else "")} onClick={lambda { go("experiments"); }}>Experiments</div>
-            <div className={"nav" + (" active" if page == "areas" or page == "area" else "")} onClick={lambda { go("areas"); }}>Areas</div>
+            <div className="label" style={{"padding": "0 10px 4px"}}>Lab notebook</div>
+            <a href="#/experiments" className={"nav" + (" active" if page == "experiments" or page == "exp" or page == "run" else "")}>Past experiments</a>
+            <a href="#/areas" className={"nav" + (" active" if page == "areas" or page == "area" else "")}>Test library</a>
             <div className="side-foot">
-                <label><input type="checkbox" checked={live} onChange={lambda (e: ChangeEvent) { live = e.target.checked; }}/>{" live (8 s)"}</label>
-                <button onClick={refresh}>Refresh</button>
+                <label title="Reload the numbers on every page every 8 seconds"><input type="checkbox" checked={live} onChange={lambda (e: ChangeEvent) { live = e.target.checked; }}/>{" auto-refresh (8 s)"}</label>
+                <button onClick={refresh}>Refresh now</button>
             </div>
         </nav>
         <div className="content">

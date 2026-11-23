@@ -5,14 +5,16 @@ for 60 s, keyed by arguments, so a new tick forces fresh data.
 """
 
 import from models { ExpSummary, ExpDetail, RunDetail, AreaSummary, AreaDetail, ForgeView, ForgeDecision, SkillsView }
-import from forge_store { get_forge_data, forge_control_data, all_decisions_data, decide_data, skills_data }
+import from forge_store { list_forge_names, get_forge_data, forge_control_data, all_decisions_data, decide_data, skills_data }
 import from store {
     list_experiments_data, get_experiment_data, get_run_data, get_run_file_data,
     list_areas_data, get_area_data, exp_dir, safe_name
 }
 
+"""Hand-run experiments only: forge runs have their own page (Live run), with judges and agents counted."""
 def:pub list_experiments(tick: int = 0) -> list[ExpSummary] {
-    return list_experiments_data();
+    forge = list_forge_names();
+    return [e for e in list_experiments_data() if e.name not in forge];
 }
 
 def:pub get_experiment(exp: str, tick: int = 0) -> ExpDetail {

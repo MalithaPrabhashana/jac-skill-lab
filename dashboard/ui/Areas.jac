@@ -23,15 +23,16 @@ def:pub AreaList(tick: int, onOpen: any) -> JsxElement {
     }
 
     <div>
-        <h2>Areas</h2>
+        <h2>Test library</h2>
+        <p className="muted" style={{"maxWidth": "760px"}}>Every area that has tests on disk, from earlier hand-run experiments and from forge runs (marked). Practice tasks are used while a skill is written; final-exam tasks are kept away from the agent that writes the skill, and are shown here for people.</p>
         <div className="cards">
             {[
-                <div key={a.name} className="card clickable" onClick={lambda { onOpen(a.name); }}>
-                    <strong>{a.name}</strong>
-                    <p className="small">{str(a.explore) + " explore jobs · " + str(a.tuning) + " practice tasks · " + str(a.heldout) + " final-exam tasks"}</p>
-                    <p className="small muted">{"Skill versions: " + ", ".join(a.versions)}</p>
-                </div>
-                for a in items
+                <a key={a.name} href={"#/area/" + a.name} className="card clickable cardlink">
+                    <strong>{a.name.replace("forge-", "")}</strong>{(<span className="pill" style={{"marginLeft": "8px"}}>from a forge run</span>) if a.name.startswith("forge-") else None}
+                    <p className="small">{str(a.explore) + " free-form job" + ("" if a.explore == 1 else "s") + " · " + str(a.tuning) + " practice task" + ("" if a.tuning == 1 else "s") + " · " + str(a.heldout) + " final-exam task" + ("" if a.heldout == 1 else "s")}</p>
+                    <p className="small muted">{("Skill versions: " + ", ".join(a.versions)) if len(a.versions) > 0 else "No skill written yet"}</p>
+                </a>
+                for a in items if a.explore + a.tuning + a.heldout + len(a.versions) > 0
             ]}
         </div>
     </div>
