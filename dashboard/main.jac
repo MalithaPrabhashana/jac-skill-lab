@@ -5,7 +5,7 @@ Start it with lab/dashboard.sh (serves on http://localhost:8800).
 
 import from api {
     list_experiments, get_experiment, get_run, get_run_file, list_areas, get_area,
-    stop_batch, resume_batch, get_forge, forge_control
+    stop_batch, resume_batch, get_forge, forge_control, list_decisions, decide, get_skills
 }
 
 import ".styles.global.css";

@@ -1,0 +1,79 @@
+"""Decisions: what the forge asks a person, as an inbox. Open ones first; answers are written back
+to the decision file (approved, rejected, more-runs) with an optional note."""
+
+import from models { ForgeDecision }
+import from api { list_decisions, decide }
+
+def:pub DecisionsPage(tick: int, onChanged: any) -> JsxElement {
+    has items: list[ForgeDecision] = [],
+        loaded: bool = False,
+        sel: str = "",
+        note: str = "",
+        msg: str = "";
+
+    async can with [tick] entry {
+        items = await list_decisions(tick);
+        loaded = True;
+        if not sel and len(items) > 0 {
+            sel = items[0].exp + "/" + items[0].id;
+        }
+    }
+
+    async def answer(status: str) {
+        parts = sel.split("/");
+        msg = await decide(parts[0], parts[1], status, note);
+        note = "";
+        items = await list_decisions(int(Date.now()));
+        onChanged();
+    }
+
+    cur = None;
+    for d in items {
+        if d.exp + "/" + d.id == sel {
+            cur = d;
+        }
+    }
+    nOpen = len([d for d in items if d.status == "open"]);
+
+    <div className="inbox">
+        <section className="inbox-list" aria-label="Decisions">
+            <div className="topbar"><div className="topbar-title"><h1>Decisions</h1><div className="topbar-sub">{str(nOpen) + " open, " + str(len(items) - nOpen) + " closed"}</div></div></div>
+            {(<p className="page muted">Loading...</p>) if not loaded else None}
+            {(<p className="page muted">Nothing yet. The forge asks here when it needs a person.</p>) if loaded and len(items) == 0 else None}
+            {[<button key={d.exp + d.id} className={"inbox-item" + (" sel" if d.exp + "/" + d.id == sel else "")} onClick={lambda { sel = d.exp + "/" + d.id; msg = ""; }}>
+                <span style={{"display": "flex", "justifyContent": "space-between", "gap": "8px"}}>
+                    <span className={"inbox-kind" + (" k-done" if d.status in ["approved", "info"] else (" k-muted" if d.status not in ["open"] else ""))}>{d.kind}</span>
+                    <span className="small" style={{"color": "var(--faint)"}}>{d.t[11:]}</span>
+                </span>
+                <span style={{"display": "block", "marginTop": "4px", "fontWeight": "500"}}>{d.title}</span>
+                <span className="small muted" style={{"display": "block", "marginTop": "2px"}}>{d.exp + " · " + d.status}</span>
+              </button> for d in items]}
+        </section>
+
+        <section className="inbox-detail" aria-label="Decision">
+            {(<div>
+                <div className="topbar">
+                    <div className="topbar-title"><h1>{cur.title}</h1><div className="topbar-sub">{cur.exp + " · " + cur.t}</div></div>
+                    <span className={"pill pill-" + cur.status}>{cur.status}</span>
+                </div>
+                <div className="page" style={{"maxWidth": "900px"}}>
+                    {(<div className="notice"><span className="pill pill-open">Needs you</span><span>The forge stopped here and waits for an answer.</span></div>) if cur.status == "open" else None}
+                    {(<div className="notice good"><span className="pill pill-done">{cur.status}</span><span>{cur.note if cur.note else "No note."}</span></div>) if cur.status != "open" and cur.note else None}
+                    <div className="label" style={{"margin": "14px 0 6px"}}>Details</div>
+                    <pre className="box">{cur.data_text}</pre>
+                    {(<div>
+                        <label className="small muted" style={{"display": "block", "marginTop": "14px"}}>Note (optional)
+                            <input type="text" value={note} onChange={lambda (e: ChangeEvent) { note = e.target.value; }} style={{"display": "block", "width": "100%", "marginTop": "5px"}}/>
+                        </label>
+                        <div className="actions">
+                            <button className="primary" onClick={lambda { answer("approved"); }}>Approve</button>
+                            <button onClick={lambda { answer("more-runs"); }}>Run more first</button>
+                            <button className="danger" onClick={lambda { answer("rejected"); }}>Reject</button>
+                        </div>
+                      </div>) if cur.status == "open" else None}
+                    {(<p className="small muted">{msg}</p>) if msg else None}
+                </div>
+              </div>) if cur is not None else (<p className="page muted">Select a decision.</p>)}
+        </section>
+    </div>
+}

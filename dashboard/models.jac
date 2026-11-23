@@ -128,7 +128,11 @@ obj ForgeRun {
         turns: int = 0,
         cost: float = 0.0,
         batch: str = "",
-        name: str = "";
+        name: str = "",
+        phase: str = "",
+        checks: list[str] = [],
+        judge_cost: float = 0.0,
+        build_ok: str = "";
 }
 
 obj ForgeLane {
@@ -158,7 +162,28 @@ obj ForgeDecision {
     has id: str = "",
         title: str = "",
         status: str = "",
-        kind: str = "";
+        kind: str = "",
+        t: str = "",
+        exp: str = "",
+        data_text: str = "",
+        note: str = "";
+}
+
+obj SkillNode {
+    has id: str = "",
+        name: str = "",
+        layer: str = "",
+        version: str = "",
+        words: int = 0,
+        path: str = "",
+        status: str = "",
+        text: str = "";
+}
+
+obj SkillsView {
+    has tasks: list[SkillNode] = [],
+        areas: list[SkillNode] = [],
+        links: list[str] = [];
 }
 
 obj ForgeVersion {

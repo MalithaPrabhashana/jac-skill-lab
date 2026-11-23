@@ -1,125 +1,305 @@
-"""The Forge page: one forge run (lab/forge.py) as it happens. Stages on top, one row per area with
-its test, students and result, then tuning, decisions and the event feed. Runs open the run page."""
+"""Watch: one forge run as it happens. Header with controls, stages, totals, one lane per area
+(test, students, judges, result) that opens into agent cards, and a side panel for the selected agent."""
 
-import from models { ForgeView, ForgeLane, ForgeRun, ForgeStage, ForgeEvent, ForgeDecision, ForgeVersion }
-import from api { get_forge, forge_control }
-import from .parts { StatusPill, Markdown, Doc, money }
+import from models { ForgeView, ForgeLane, ForgeRun, ForgeEvent, RunDetail, Step }
+import from api { get_forge, forge_control, get_run }
+import from .parts { Markdown, money }
 
-def:pub RunDot(r: ForgeRun, onRun: any) -> JsxElement {
-    label = r.score if r.score else r.status;
-    done = r.status == "done";
-    <span className={"rundot rundot-" + r.status + (" clickable" if done else "")}
-          title={r.id + ": " + r.status + ((", " + str(r.turns) + " turns, " + money(r.cost)) if done else "")}
-          onClick={lambda { if done { onRun(r.batch, r.name); } }}>
-        <span className="dot"></span>{label}
-    </span>
+"""Status of a student and of its judge, as dot classes and labels."""
+def:pub studentState(r: ForgeRun) -> str {
+    if r.status == "queued" { return "queue"; }
+    if r.status == "running" and r.phase != "judging" { return "run"; }
+    if r.status == "failed" { return "fail"; }
+    return "done";
 }
 
-def:pub LaneRow(lane: ForgeLane, onRun: any) -> JsxElement {
-    <tr className={"lane" + (" lane-picked" if lane.picked else "")}>
-        <td>
-            <strong>{lane.area}</strong>
-            {(<span className="pill pill-picked">biggest gap</span>) if lane.picked else None}
-            <div className="small muted">{lane.name}</div>
-        </td>
-        <td>
-            <StatusPill status={lane.test_status}/>
-            {(<span className="small muted">{" " + lane.test_note}</span>) if lane.test_note else None}
-        </td>
-        <td><div className="rundots">{[<RunDot key={r.id} r={r} onRun={onRun}/> for r in lane.runs]}</div></td>
-        <td>
-            {(<span><strong>{str(lane.full) + "/" + str(len(lane.runs))}</strong><span className="small muted">{" fully working, mean " + str(int(lane.mean * 100)) + "%"}</span></span>) if lane.scored else (<span className="small muted">-</span>)}
-        </td>
-    </tr>
+def:pub judgeState(r: ForgeRun) -> str {
+    if r.status == "running" and r.phase == "judging" { return "run"; }
+    if r.status == "done" or r.status == "failed" {
+        if len(r.checks) > 0 and r.checks[0].startswith("0|") { return "fail"; }
+        return "done";
+    }
+    return "queue";
+}
+
+def:pub testState(lane: ForgeLane) -> str {
+    if lane.test_status == "passed" { return "done"; }
+    if lane.test_status == "writing" or lane.test_status == "checking" { return "run"; }
+    if lane.test_status == "skipped" { return "fail"; }
+    return "queue";
 }
 
 def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
     has v: ForgeView = ForgeView(),
         loaded: bool = False,
-        msg: str = "";
+        msg: str = "",
+        openLanes: list[str] = [],
+        sel: str = "",
+        view: str = "lanes",
+        tab: str = "events",
+        detail: RunDetail = RunDetail(),
+        detailFor: str = "";
 
     async can with [tick, exp] entry {
         v = await get_forge(exp, tick);
         loaded = True;
+        if len(openLanes) == 0 and len(v.lanes) > 0 {
+            running = [l.area for l in v.lanes if any([r.status == "running" for r in l.runs]) or l.test_status in ["writing", "checking"]];
+            openLanes = running[:1] if len(running) > 0 else [v.lanes[0].area];
+        }
     }
 
-    async def control(action: str) -> None {
+    async def control(action: str) {
         msg = await forge_control(v.exp, action);
         v = await get_forge(v.exp, int(Date.now()));
     }
 
-    pct = str(min(100, int(v.spent * 100 / v.budget))) + "%" if v.budget > 0 else "0%";
+    async def pick(key: str, batch: str, name: str) {
+        sel = key;
+        if batch and name {
+            detail = await get_run(v.exp, batch, name, int(Date.now()));
+            detailFor = key;
+        }
+    }
+
+    def toggle(area: str) {
+        if area in openLanes {
+            openLanes = [a for a in openLanes if a != area];
+        } else {
+            openLanes = openLanes + [area];
+        }
+    }
+
+    # Totals over every agent in the lanes (test writer, students, judges).
+    states: list[str] = [];
+    for l in v.lanes {
+        states.append(testState(l));
+        for r in l.runs {
+            states.append(studentState(r));
+            states.append(judgeState(r));
+        }
+    }
+    nDone = len([s for s in states if s == "done"]);
+    nRun = len([s for s in states if s == "run"]);
+    nFail = len([s for s in states if s == "fail"]);
+    nQueue = len([s for s in states if s == "queue"]);
+    pct = min(100, int(v.spent * 100 / v.budget)) if v.budget > 0 else 0;
+
+    # The selected agent: "<area>|<kind>|<i>"
+    parts = sel.split("|");
+    selLane = None;
+    for l in v.lanes {
+        if len(parts) == 3 and l.area == parts[0] {
+            selLane = l;
+        }
+    }
+    selKind = parts[1] if len(parts) == 3 else "";
+    selRun = None;
+    if selLane is not None and selKind != "tests" {
+        idx = int(parts[2]);
+        if idx < len(selLane.runs) {
+            selRun = selLane.runs[idx];
+        }
+    }
+    steps = [s for s in detail.steps if s.n > 0][-6:] if detailFor == sel else [];
+    sl: ForgeLane = selLane if selLane is not None else ForgeLane();
+    sr: ForgeRun = selRun if selRun is not None else ForgeRun();
 
     <div>
-        {(<p className="muted">Loading...</p>) if not loaded else None}
-        {(<p className="muted">No forge runs yet. Start one with: python3 lab/forge.py &lt;name&gt;</p>) if loaded and v.status == "none" else None}
+        {(<p className="page muted">Loading...</p>) if not loaded else None}
+        {(<p className="page muted">No forge runs yet. Start one with python3 lab/forge.py &lt;name&gt;.</p>) if loaded and v.status == "none" else None}
         {(<div>
-            <div className="forge-head">
-                <div className="forge-title">
-                    <h2>{"Forge: " + v.exp}</h2>
-                    <StatusPill status={v.status}/>
-                    <span className="small muted">{(v.student + " students, " + str(v.runs_per) + " runs per area") if v.student else ""}</span>
+            <div className="topbar">
+                <div className="topbar-title">
+                    <h1>{"Forge: " + v.exp}</h1>{" "}
+                    <span className={"pill pill-" + v.status}><span className={"dot " + ("d-run" if v.status == "running" else ("d-warn" if v.status == "paused" else "d-queue"))}></span>{v.status}</span>
+                    <div className="topbar-sub">{v.student + " students, " + str(v.runs_per) + " runs per area" + ((", stage: " + v.stage) if v.stage else "")}</div>
                 </div>
-                <div className="budget">
-                    <div className="small muted">{"Budget " + money(v.spent) + " of " + money(v.budget) + " (students, judges, agents)"}</div>
-                    <div className="progress"><div className="progress-done" style={{"width": pct}}></div></div>
+                <div className="meter">
+                    <div className="meter-top"><span>Budget</span><b>{money(v.spent) + " / " + money(v.budget)}</b></div>
+                    <div className="meter-track"><div className={"meter-fill" + (" hot" if pct >= 80 else "")} style={{"width": str(pct) + "%"}}></div></div>
                 </div>
-                <div className="actions">
-                    {(<button onClick={lambda { control("pause"); }}>Pause</button>) if v.status == "running" else None}
-                    {(<button onClick={lambda { control("resume"); }}>Resume</button>) if v.status == "paused" else None}
-                    {(<button className="danger" onClick={lambda { control("stop"); }}>Stop</button>) if v.status == "running" or v.status == "paused" else None}
-                    {(<select value={v.exp} onChange={lambda (e: ChangeEvent) { onPick(e.target.value); }}>
-                        {[<option key={n} value={n}>{n}</option> for n in v.names]}
-                      </select>) if len(v.names) > 1 else None}
-                </div>
+                {(<button onClick={lambda { control("pause"); }}>Pause</button>) if v.status == "running" else None}
+                {(<button onClick={lambda { control("resume"); }}>Resume</button>) if v.status == "paused" else None}
+                {(<button className="danger" onClick={lambda { control("stop"); }}>Stop</button>) if v.status == "running" or v.status == "paused" else None}
+                {(<select value={v.exp} onChange={lambda (e: ChangeEvent) { onPick(e.target.value); }}>
+                    {[<option key={n} value={n}>{n}</option> for n in v.names]}
+                  </select>) if len(v.names) > 1 else None}
             </div>
-            {(<p className="small">{msg}</p>) if msg else None}
+            {(<p className="small muted" style={{"padding": "6px 20px", "margin": "0"}}>{msg}</p>) if msg else None}
 
-            <ol className="stages">
-                {[<li key={s.name} className={"stage stage-" + s.status}><span className="dot"></span>{s.name}</li> for s in v.stages]}
+            <ol className="stages" aria-label="Stages">
+                {[<li key={s.name} className={"stage stage-" + s.status}>
+                    <span className={"dot " + ("d-done" if s.status == "done" else ("d-run" if s.status == "running" else "d-queue"))}></span>{s.name}
+                  </li> for s in v.stages]}
             </ol>
 
-            <h3>Areas</h3>
-            <table className="lanes">
-                <thead><tr><th>Area</th><th>Test</th><th>Students (click a finished one)</th><th>Result</th></tr></thead>
-                <tbody>{[<LaneRow key={l.area} lane={l} onRun={lambda (b: str, n: str) { onRun(v.exp, b, n); }}/> for l in v.lanes]}</tbody>
-            </table>
+            <section className="totals" aria-label="Agent totals">
+                <div className="totals-row">
+                    <strong>{str(len(states)) + " agents"}</strong>
+                    <span><span className="dot d-done"></span>Done <b>{nDone}</b></span>
+                    <span><span className="dot d-run"></span>Running <b>{nRun}</b></span>
+                    <span><span className="dot d-fail"></span>Failed <b>{nFail}</b></span>
+                    <span><span className="dot d-queue"></span>Queued <b>{nQueue}</b></span>
+                </div>
+                <div className="stackbar" aria-hidden="true">
+                    <span style={{"flex": str(nDone) + " 1 0", "background": "var(--good)"}}></span>
+                    <span style={{"flex": str(nRun) + " 1 0", "background": "var(--run)"}}></span>
+                    <span style={{"flex": str(nFail) + " 1 0", "background": "var(--bad)"}}></span>
+                    <span style={{"flex": str(nQueue) + " 1 0", "background": "var(--line2)"}}></span>
+                </div>
+            </section>
 
-            {(<div>
-                <h3>{"Tuning: " + v.pick}</h3>
-                <table>
-                    <thead><tr><th>Version</th><th>Words</th><th>Fully working</th><th>Mean</th><th>Skill loaded</th></tr></thead>
-                    <tbody>
-                        {[<tr key={x.version}>
-                            <td>{x.version}{(<span className="pill pill-pass">{" best"}</span>) if x.best else None}</td>
-                            <td>{x.words}</td>
-                            <td>{str(x.full) + "/" + str(x.runs)}</td>
-                            <td>{str(int(x.mean * 100)) + "%"}</td>
-                            <td>{str(x.loaded) + "/" + str(x.runs)}</td>
-                          </tr> for x in v.versions]}
-                    </tbody>
-                </table>
-              </div>) if len(v.versions) > 0 else None}
-
-            <div className="split">
-                <div>
-                    <h3>What just happened</h3>
-                    <div className="feed">
-                        {[<div key={str(i)} className={"feed-row tone-" + e.tone}><span className="feed-t">{e.t}</span><span className="dot"></span><span>{e.text}</span></div> for (i, e) in enumerate(v.events)]}
+            <div className="watch">
+                <section className="watch-main" aria-label="Areas">
+                    <div className="toolbar">
+                        <div className="seg" role="group" aria-label="View">
+                            <button className={"on" if view == "lanes" else ""} onClick={lambda { view = "lanes"; }}>Lanes</button>
+                            <button className={"on" if view == "table" else ""} onClick={lambda { view = "table"; }}>Table</button>
+                        </div>
+                        <button onClick={lambda { openLanes = [l.area for l in v.lanes] if len(openLanes) < len(v.lanes) else []; }}>
+                            {"Collapse all" if len(openLanes) == len(v.lanes) and len(v.lanes) > 0 else "Expand all"}
+                        </button>
                     </div>
-                </div>
-                <div>
-                    <h3>Decisions</h3>
-                    {(<p className="small muted">None yet. The forge asks here when it needs a person.</p>) if len(v.decisions) == 0 else None}
-                    {[<div key={d.id} className="card decision">
-                        <div className="card-head"><strong>{d.title}</strong><StatusPill status={d.status}/></div>
-                        <span className="small muted">{d.kind}</span>
-                      </div> for d in v.decisions]}
-                    {(<Doc name="Human interventions" text={v.interventions}/>) if v.interventions else None}
-                </div>
-            </div>
 
-            {(<div><h3>Report</h3><div className="card"><Markdown text={v.report_md}/></div></div>) if v.report_md else None}
+                    {(<div className="lanes">
+                        <div className="lane-grid lane-head"><span>Area</span><span>Test</span><span>Students</span><span>Judges</span><span>Result</span><span></span></div>
+                        {[<div key={l.area} className={"lane" + (" open" if l.area in openLanes else "")}>
+                            <div className="lane-grid lane-row" onClick={lambda { toggle(l.area); }}>
+                                <span style={{"minWidth": "0"}}>
+                                    <span className="lane-name">{l.area}</span>
+                                    {(<span className="pill pill-needs-you picked-tag">biggest gap</span>) if l.picked else None}
+                                    <span className="lane-sub" style={{"display": "block"}}>{l.name}</span>
+                                </span>
+                                <span style={{"display": "flex", "alignItems": "center", "gap": "6px"}}>
+                                    <span className={"dot d-" + testState(l)}></span>
+                                    <span className="small muted">{l.test_status}</span>
+                                </span>
+                                <span className="dots">
+                                    {[<span key={r.id} className={"dot d-" + studentState(r)}></span> for r in l.runs]}
+                                    <span className="dots-sum">{str(len([r for r in l.runs if studentState(r) == "done"])) + "/" + str(len(l.runs))}</span>
+                                </span>
+                                <span className="dots">
+                                    {[<span key={r.id + "j"} className={"dot d-" + judgeState(r)}></span> for r in l.runs]}
+                                    <span className="dots-sum">{str(len([r for r in l.runs if judgeState(r) == "done"])) + "/" + str(len(l.runs))}</span>
+                                </span>
+                                <span>
+                                    {(<span className={"pill " + ("pill-new" if l.picked else ("pill-done" if l.mean >= 0.95 else "pill-open"))}>
+                                        {str(l.full) + "/" + str(len(l.runs)) + " full, " + str(int(l.mean * 100)) + "%"}
+                                      </span>) if l.scored else (<span className="small muted">{"waiting" if l.test_status != "skipped" else "skipped"}</span>)}
+                                </span>
+                                <span className="chev" aria-hidden="true">{"-" if l.area in openLanes else "+"}</span>
+                            </div>
+                            {(<div className="cards7">
+                                <button className={"acard" + (" sel" if sel == l.area + "|tests|0" else "") + (" fail" if testState(l) == "fail" else "")}
+                                        onClick={lambda { pick(l.area + "|tests|0", "", ""); }}>
+                                    <span className="acard-top">Test writer<span className={"dot d-" + testState(l)}></span></span>
+                                    <span className="acard-val">{l.test_status + ((" " + l.test_note) if l.test_note else "")}</span>
+                                </button>
+                                {[<button key={r.id} className={"acard" + (" sel" if sel == l.area + "|student|" + str(i) else "") + (" fail" if studentState(r) == "fail" else "")}
+                                          onClick={lambda { pick(l.area + "|student|" + str(i), r.batch, r.name); }}>
+                                    <span className="acard-top">{"Student " + str(i + 1)}<span className={"dot d-" + studentState(r)}></span></span>
+                                    <span className="acard-val">{(str(r.turns) + " turns") if r.status == "done" else (r.phase if r.status == "running" else r.status)}</span>
+                                  </button> for (i, r) in enumerate(l.runs)]}
+                                {[<button key={r.id + "j"} className={"acard" + (" sel" if sel == l.area + "|judge|" + str(i) else "") + (" fail" if judgeState(r) == "fail" else "")}
+                                          onClick={lambda { pick(l.area + "|judge|" + str(i), "", ""); }}>
+                                    <span className="acard-top">{"Judge " + str(i + 1)}<span className={"dot d-" + judgeState(r)}></span></span>
+                                    <span className="acard-val">{r.score if r.score else ("checking" if judgeState(r) == "run" else "queued")}</span>
+                                  </button> for (i, r) in enumerate(l.runs)]}
+                              </div>) if l.area in openLanes else None}
+                          </div> for l in v.lanes]}
+                      </div>) if view == "lanes" else None}
+
+                    {(<div className="tablebox" style={{"marginTop": "12px"}}>
+                        <table>
+                            <thead><tr><th>Area</th><th>Run</th><th>Student</th><th>Turns</th><th>Judge</th><th>Cost</th></tr></thead>
+                            <tbody>
+                                {[[<tr key={r.id} className={"clickable" if r.status == "done" else ""} onClick={lambda { if r.status == "done" { onRun(v.exp, r.batch, r.name); } }}>
+                                    <td>{l.area}</td><td className="mono">{r.id}</td>
+                                    <td><span className={"pill pill-" + r.status}>{r.phase if r.status == "running" else r.status}</span></td>
+                                    <td className="mono">{str(r.turns) if r.turns else "-"}</td>
+                                    <td className="mono">{r.score if r.score else "-"}</td>
+                                    <td className="mono">{money(r.cost + r.judge_cost) if r.cost else "-"}</td>
+                                  </tr> for r in l.runs] for l in v.lanes]}
+                            </tbody>
+                        </table>
+                      </div>) if view == "table" else None}
+
+                    <div className="tabs" role="tablist">
+                        <button className={"on" if tab == "events" else ""} onClick={lambda { tab = "events"; }}>Events</button>
+                        <button className={"on" if tab == "tuning" else ""} onClick={lambda { tab = "tuning"; }}>{"Tuning" + ((": " + v.pick) if v.pick else "")}</button>
+                        <button className={"on" if tab == "report" else ""} onClick={lambda { tab = "report"; }}>Report</button>
+                    </div>
+                    {(<div>{[<div key={str(i)} className="feed-row"><span className="feed-t">{e.t}</span>
+                        <span className={"dot " + {"good": "d-done", "bad": "d-fail", "live": "d-run"}.get(e.tone, "d-queue")}></span><span>{e.text}</span></div>
+                        for (i, e) in enumerate(v.events)]}</div>) if tab == "events" else None}
+                    {(<div style={{"paddingTop": "10px"}}>
+                        {(<p className="muted">The forge picks an area after the probe; its skill versions appear here.</p>) if len(v.versions) == 0 else None}
+                        {(<div className="tablebox"><table>
+                            <thead><tr><th>Version</th><th>Words</th><th>Fully working</th><th>Mean</th><th>Skill loaded</th></tr></thead>
+                            <tbody>{[<tr key={x.version}><td>{x.version}{(<span className="pill pill-done" style={{"marginLeft": "6px"}}>best</span>) if x.best else None}</td>
+                                <td className="mono">{x.words}</td><td className="mono">{str(x.full) + "/" + str(x.runs)}</td>
+                                <td className="mono">{str(int(x.mean * 100)) + "%"}</td><td className="mono">{str(x.loaded) + "/" + str(x.runs)}</td></tr> for x in v.versions]}</tbody>
+                          </table></div>) if len(v.versions) > 0 else None}
+                      </div>) if tab == "tuning" else None}
+                    {(<div style={{"paddingTop": "10px"}}>
+                        {(<Markdown text={v.report_md}/>) if v.report_md else (<p className="muted">The report appears when the run finishes.</p>)}
+                        {(<details className="doc"><summary>Human interventions</summary><Markdown text={v.interventions}/></details>) if v.interventions else None}
+                      </div>) if tab == "report" else None}
+                </section>
+
+                <aside className="watch-side" aria-label="Selected agent">
+                    {(<p className="empty">Open an area and click an agent to see what it is doing.</p>) if selLane is None else None}
+
+                    {(<div>
+                        <div className="sp-head">
+                            <span className={"dot d-" + testState(sl)} style={{"width": "14px", "height": "14px"}}></span>
+                            <div style={{"flex": "1"}}><div className="sp-name">Test writer</div><div className="sp-role">{sl.area + ": writes the user prompt, a working app, a checklist and broken apps"}</div></div>
+                            <span className={"pill pill-" + sl.test_status}>{sl.test_status}</span>
+                        </div>
+                        <p className="small muted" style={{"marginTop": "12px"}}>{"The test is trusted only after the judge passes the working app and catches every broken one. " + (sl.test_note if sl.test_note else "")}</p>
+                      </div>) if selLane is not None and selKind == "tests" else None}
+
+                    {(<div>
+                        <div className="sp-head">
+                            <span className={"dot d-" + studentState(sr)} style={{"width": "14px", "height": "14px"}}></span>
+                            <div style={{"flex": "1"}}><div className="sp-name">{"Student " + str(int(parts[2]) + 1)}</div><div className="sp-role">{sl.area + ": builds the app from the user prompt"}</div></div>
+                            <span className={"pill pill-" + sr.status}>{sr.phase if sr.status == "running" else sr.status}</span>
+                        </div>
+                        <dl className="stats">
+                            <div className="stat"><dt>Turns</dt><dd>{str(sr.turns) if sr.turns else str(len(steps))}</dd></div>
+                            <div className="stat"><dt>Cost</dt><dd>{money(sr.cost) if sr.cost else "-"}</dd></div>
+                            <div className="stat"><dt>Judge</dt><dd>{sr.score if sr.score else "-"}</dd></div>
+                        </dl>
+                        <div className="label" style={{"marginTop": "14px"}}>Latest steps</div>
+                        {(<ol className="list">{[<li key={str(s.n)} className="steprow"><span className="n">{s.n}</span><span className="t">{s.text}</span></li> for s in steps]}</ol>)
+                            if len(steps) > 0 else (<p className="small muted">{"Not started yet." if sr.status == "queued" else "Loading..."}</p>)}
+                        <div className="sp-actions">
+                            {(<button className="primary" onClick={lambda { onRun(v.exp, sr.batch, sr.name); }}>Open full log</button>) if sr.status != "queued" else None}
+                        </div>
+                      </div>) if selRun is not None and selKind == "student" else None}
+
+                    {(<div>
+                        <div className="sp-head">
+                            <span className={"dot d-" + judgeState(sr)} style={{"width": "14px", "height": "14px"}}></span>
+                            <div style={{"flex": "1"}}><div className="sp-name">{"Judge " + str(int(parts[2]) + 1)}</div><div className="sp-role">{sl.area + ": uses the app in a browser"}</div></div>
+                            <span className="pill">{sr.score if sr.score else judgeState(sr)}</span>
+                        </div>
+                        <dl className="stats">
+                            <div className="stat"><dt>Checks</dt><dd>{sr.score if sr.score else "-"}</dd></div>
+                            <div className="stat"><dt>Cost</dt><dd>{money(sr.judge_cost) if sr.judge_cost else "-"}</dd></div>
+                            <div className="stat"><dt>Build</dt><dd>{sr.build_ok if sr.build_ok else "-"}</dd></div>
+                        </dl>
+                        <div className="label" style={{"marginTop": "14px"}}>Checklist</div>
+                        {(<ul className="list">{[<li key={str(i)}>
+                            <div className="check">
+                                <span className={"pill " + ("pill-pass" if c.split("|")[1] == "pass" else "pill-fail")} style={{"minWidth": "40px", "justifyContent": "center"}}>{"Pass" if c.split("|")[1] == "pass" else "Fail"}</span>
+                                <div><div>{"Item " + c.split("|")[0]}</div>{(<div className="ev">{c.split("|", 2)[2]}</div>) if c.split("|")[1] != "pass" else None}</div>
+                            </div>
+                          </li> for (i, c) in enumerate(sr.checks)]}</ul>) if len(sr.checks) > 0 else (<p className="small muted">The judge runs after the student finishes.</p>)}
+                      </div>) if selRun is not None and selKind == "judge" else None}
+                </aside>
+            </div>
           </div>) if loaded and v.status != "none" else None}
     </div>
 }

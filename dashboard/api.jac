@@ -4,8 +4,8 @@ Readers take a `tick` the client bumps when it polls: the client runtime caches 
 for 60 s, keyed by arguments, so a new tick forces fresh data.
 """
 
-import from models { ExpSummary, ExpDetail, RunDetail, AreaSummary, AreaDetail, ForgeView }
-import from forge_store { get_forge_data, forge_control_data }
+import from models { ExpSummary, ExpDetail, RunDetail, AreaSummary, AreaDetail, ForgeView, ForgeDecision, SkillsView }
+import from forge_store { get_forge_data, forge_control_data, all_decisions_data, decide_data, skills_data }
 import from store {
     list_experiments_data, get_experiment_data, get_run_data, get_run_file_data,
     list_areas_data, get_area_data, exp_dir, safe_name
@@ -66,4 +66,16 @@ def:pub get_forge(exp: str = "", tick: int = 0) -> ForgeView {
 """pause | stop | resume: writes or clears experiments/<exp>/forge/PAUSE and STOP."""
 def:pub forge_control(exp: str, action: str) -> str {
     return forge_control_data(exp, action);
+}
+
+def:pub list_decisions(tick: int = 0) -> list[ForgeDecision] {
+    return all_decisions_data();
+}
+
+def:pub decide(exp: str, did: str, status: str, note: str = "") -> str {
+    return decide_data(exp, did, status, note);
+}
+
+def:pub get_skills(tick: int = 0) -> SkillsView {
+    return skills_data();
 }

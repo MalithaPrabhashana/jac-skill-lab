@@ -1,34 +1,45 @@
-"""Dashboard shell: navigation kept in the URL hash, and a poll that refreshes every view.
+"""Dashboard shell: a sidebar, navigation kept in the URL hash, and a poll that refreshes every view.
 
-Routes: #/ (experiments), #/exp/<exp>, #/run/<exp>/<batch>/<run>, #/areas, #/area/<area>.
+Routes: #/ and #/forge[/<exp>] (the live run), #/decisions, #/skills, #/experiments, #/exp/<exp>,
+#/run/<exp>/<batch>/<run>, #/areas, #/area/<area>.
 """
 
 import from "react" { useEffect }
+import from api { list_decisions }
+import from models { ForgeDecision }
 import from .Experiments { ExperimentList, ExperimentView }
 import from .Run { RunView }
 import from .Areas { AreaList, AreaView }
 import from .Forge { ForgePage }
+import from .Decisions { DecisionsPage }
+import from .Skills { SkillsPage }
 
 def:pub DashboardApp -> JsxElement {
     has route: list[str] = [],
         tick: int = 0,
-        live: bool = True;
+        live: bool = True,
+        openCount: int = 0;
 
-    def readHash -> None {
+    def readHash {
         h = window.location.hash.replace("#/", "").replace("#", "");
         route = [p for p in h.split("/") if p];
     }
 
-    def go(path: str) -> None {
+    def go(path: str) {
         window.location.hash = "#/" + path;
     }
 
-    def refresh -> None {
+    def refresh {
         tick = int(Date.now());
     }
 
     can with entry {
         readHash();
+    }
+
+    async can with [tick] entry {
+        ds = await list_decisions(tick);
+        openCount = len([d for d in ds if d.status == "open"]);
     }
 
     useEffect(lambda {
@@ -42,36 +53,40 @@ def:pub DashboardApp -> JsxElement {
         return lambda { clearInterval(interval); };
     }, [live]);
 
-    page = route[0] if len(route) > 0 else "";
+    page = route[0] if len(route) > 0 else "forge";
 
     <div className="shell">
-        <header>
-            <span className="brand clickable" onClick={lambda { go(""); }}>jac-skill-lab</span>
-            <nav>
-                <span className={"clickable" + (" active" if page == "" or page == "exp" or page == "run" else "")} onClick={lambda { go(""); }}>Experiments</span>
-                <span className={"clickable" + (" active" if page == "forge" else "")} onClick={lambda { go("forge"); }}>Forge</span>
-                <span className={"clickable" + (" active" if page == "areas" or page == "area" else "")} onClick={lambda { go("areas"); }}>Areas</span>
-            </nav>
-            <label className="small">
-                <input type="checkbox" checked={live} onChange={lambda (e: ChangeEvent) { live = e.target.checked; }}/>
-                {" live (every 8 s)"}
-            </label>
-            <button onClick={refresh}>Refresh</button>
-        </header>
-        <main>
-            {(<ExperimentList tick={tick} onOpen={lambda (name: str) { go("exp/" + name); }}/>) if page == "" else None}
-            {(<ExperimentView exp={route[1]} tick={tick}
-                onRun={lambda (batch: str, name: str) { go("run/" + route[1] + "/" + batch + "/" + name); }}
-                onChanged={refresh}/>) if page == "exp" and len(route) > 1 else None}
-            {(<div>
-                <p className="small clickable crumb" onClick={lambda { go("exp/" + route[1]); }}>{"< " + route[1]}</p>
-                <RunView exp={route[1]} batch={route[2]} name={route[3]} tick={tick}/>
-              </div>) if page == "run" and len(route) > 3 else None}
+        <nav className="side" aria-label="Sections">
+            <div className="brand">Skill Forge</div>
+            <div className={"nav" + (" active" if page == "forge" else "")} onClick={lambda { go("forge"); }}>Runs<span className="count-live">live</span></div>
+            <div className={"nav" + (" active" if page == "decisions" else "")} onClick={lambda { go("decisions"); }}>
+                Decisions{(<span className="badge">{openCount}</span>) if openCount > 0 else None}
+            </div>
+            <div className={"nav" + (" active" if page == "skills" else "")} onClick={lambda { go("skills"); }}>Skills</div>
+            <div className="nav-sep"></div>
+            <div className={"nav" + (" active" if page == "experiments" or page == "exp" or page == "run" else "")} onClick={lambda { go("experiments"); }}>Experiments</div>
+            <div className={"nav" + (" active" if page == "areas" or page == "area" else "")} onClick={lambda { go("areas"); }}>Areas</div>
+            <div className="side-foot">
+                <label><input type="checkbox" checked={live} onChange={lambda (e: ChangeEvent) { live = e.target.checked; }}/>{" live (8 s)"}</label>
+                <button onClick={refresh}>Refresh</button>
+            </div>
+        </nav>
+        <div className="content">
             {(<ForgePage exp={route[1] if len(route) > 1 else ""} tick={tick}
                 onRun={lambda (e: str, batch: str, name: str) { go("run/" + e + "/" + batch + "/" + name); }}
                 onPick={lambda (name: str) { go("forge/" + name); }}/>) if page == "forge" else None}
-            {(<AreaList tick={tick} onOpen={lambda (name: str) { go("area/" + name); }}/>) if page == "areas" else None}
-            {(<AreaView area={route[1]} tick={tick}/>) if page == "area" and len(route) > 1 else None}
-        </main>
+            {(<DecisionsPage tick={tick} onChanged={refresh}/>) if page == "decisions" else None}
+            {(<SkillsPage tick={tick}/>) if page == "skills" else None}
+            {(<div className="page"><ExperimentList tick={tick} onOpen={lambda (name: str) { go("exp/" + name); }}/></div>) if page == "experiments" else None}
+            {(<div className="page"><ExperimentView exp={route[1]} tick={tick}
+                onRun={lambda (batch: str, name: str) { go("run/" + route[1] + "/" + batch + "/" + name); }}
+                onChanged={refresh}/></div>) if page == "exp" and len(route) > 1 else None}
+            {(<div className="page">
+                <p className="small clickable crumb" onClick={lambda { window.history.back(); }}>{"< back"}</p>
+                <RunView exp={route[1]} batch={route[2]} name={route[3]} tick={tick}/>
+              </div>) if page == "run" and len(route) > 3 else None}
+            {(<div className="page"><AreaList tick={tick} onOpen={lambda (name: str) { go("area/" + name); }}/></div>) if page == "areas" else None}
+            {(<div className="page"><AreaView area={route[1]} tick={tick}/></div>) if page == "area" and len(route) > 1 else None}
+        </div>
     </div>
 }
