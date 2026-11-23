@@ -122,7 +122,7 @@ def:pub DashboardApp -> JsxElement {
             {(<ForgePage exp={forgeExp} initStep={forgeStep} initOpen={forgeOpen} tick={tick}
                 onRun={lambda (e: str, batch: str, name: str) { go("run/" + e + "/" + batch + "/" + name + "/live"); }}
                 onPick={lambda (name: str) { go("forge/" + name); }}/>) if page == "forge" else None}
-            {(<DecisionsPage tick={tick} onChanged={refresh}/>) if page == "decisions" else None}
+            {(<DecisionsPage tick={tick} onChanged={refresh} initSel={route[1] if len(route) > 1 else ""}/>) if page == "decisions" else None}
             {(<SkillsPage tick={tick} initSel={route[1] if len(route) > 1 else ""} initVer={route[2] if len(route) > 2 else ""}/>) if page == "skills" else None}
             {(<div className="page"><ExperimentList tick={tick} onOpen={lambda (name: str) { go("exp/" + name); }}/></div>) if page == "experiments" else None}
             {(<div className="page"><nav className="crumbs" aria-label="Breadcrumb"><a href="#/experiments">Past experiments</a><span>/</span><span>{route[1]}</span></nav><ExperimentView exp={route[1]} tick={tick}

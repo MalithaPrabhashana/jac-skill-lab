@@ -1,4 +1,4 @@
-**No improvement on the hidden exam (41% -> 41%), although it scored 82% vs 56% on the practice test. Recommended: reject.**
+**No improvement on the hidden exam (41% with today's skills, 41% with the new skill), although it scored 82% vs 56% on the practice test. Recommended: reject.**
 
 Spent $106.48 of $150.00 (students, judges and the run's own agents). Each setup was built 3 times by student agents (model: haiku), and a judge agent used every app in a browser.
 

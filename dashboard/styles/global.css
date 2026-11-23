@@ -637,3 +637,7 @@ a.nav:hover, .side a:hover { text-decoration: none; }
   details.arealist { box-shadow: inset -12px 0 10px -10px rgba(0,0,0,.6); }
 }
 .tablebox .linkbtn { padding: 0; min-height: 0; }
+td.wrap { white-space: normal; }
+@media (max-width: 520px) {
+  .arealist th:nth-child(2), .arealist td:nth-child(2), .areatable th:nth-child(2), .areatable td:nth-child(2) { display: none; }
+}

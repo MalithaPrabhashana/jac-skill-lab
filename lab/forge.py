@@ -328,13 +328,13 @@ class Forge:
         d = self.state["data"]
         area, f = d["pick"], d["final"]
         best = d["versions"][d["best"]]
-        pct = lambda m: f"{round(m * 100)}%"
+        pct = lambda m: f"{int(m * 100 + 0.5)}%"
         # A skill earns its place only by doing better on the hidden exam; "no worse" is not enough.
         improved = f["best"]["mean"] > f["base"]["mean"] and f["best"]["full"] >= f["base"]["full"]
         base_practice = d["probe_scores"][area]["mean"]
-        verdict = (f"The new skill helps: {pct(f['base']['mean'])} -> {pct(f['best']['mean'])} of checks on a test it never saw."
+        verdict = (f"The new skill helps: {pct(f['best']['mean'])} of checks with it vs {pct(f['base']['mean'])} without, on a test it never saw."
                    if improved else
-                   f"No improvement on the hidden exam ({pct(f['base']['mean'])} -> {pct(f['best']['mean'])}), "
+                   f"No improvement on the hidden exam ({pct(f['base']['mean'])} with today's skills, {pct(f['best']['mean'])} with the new skill), "
                    f"although it scored {pct(best['score']['mean'])} vs {pct(base_practice)} on the practice test. Recommended: reject.")
         card = {"area": area, "skill": best["skill"], "version": d["best"], "words": best["words"],
                 "final": f, "probe": d["probe_scores"], "tuning": {k: v["score"] for k, v in d["versions"].items()},

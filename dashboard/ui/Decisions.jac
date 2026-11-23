@@ -4,7 +4,7 @@ to the decision file (approved, rejected, more-runs) with an optional note."""
 import from models { ForgeDecision }
 import from api { list_decisions, decide }
 
-def:pub DecisionsPage(tick: int, onChanged: any) -> JsxElement {
+def:pub DecisionsPage(tick: int, onChanged: any, initSel: str = "") -> JsxElement {
     has items: list[ForgeDecision] = [],
         loaded: bool = False,
         sel: str = "",
@@ -15,6 +15,9 @@ def:pub DecisionsPage(tick: int, onChanged: any) -> JsxElement {
     async can with [tick] entry {
         items = await list_decisions(tick);
         loaded = True;
+        if not sel and initSel {
+            sel = initSel.replace("~", "/");
+        }
         if not sel and len(items) > 0 {
             sel = items[0].exp + "/" + items[0].id;
         }
@@ -46,7 +49,7 @@ def:pub DecisionsPage(tick: int, onChanged: any) -> JsxElement {
             <div className="topbar"><div className="topbar-title"><h1>Decisions</h1><div className="topbar-sub">{(str(nOpen) + " waiting for you") if nOpen > 0 else "Nothing is waiting for you"}</div></div></div>
             {(<p className="page muted">Loading...</p>) if not loaded else None}
             {(<p className="page muted">Nothing yet. The forge asks here when it needs a person.</p>) if loaded and len(items) == 0 else None}
-            {[<button key={d.exp + d.id} className={"inbox-item" + (" sel" if d.exp + "/" + d.id == sel else "")} onClick={lambda { sel = d.exp + "/" + d.id; msg = ""; }}>
+            {[<button key={d.exp + d.id} className={"inbox-item" + (" sel" if d.exp + "/" + d.id == sel else "")} onClick={lambda { sel = d.exp + "/" + d.id; msg = ""; window.history.replaceState(None, "", "#/decisions/" + d.exp + "~" + d.id); }}>
                 <span style={{"display": "flex", "justifyContent": "space-between", "gap": "8px"}}>
                     <span className={"inbox-kind" + (" k-done" if d.status in ["approved", "info", "resolved"] else (" k-muted" if d.status not in ["open"] else ""))}>{d.kind}</span>
                     <span className="small" style={{"color": "var(--faint)"}}>{d.t[11:]}</span>
@@ -54,8 +57,8 @@ def:pub DecisionsPage(tick: int, onChanged: any) -> JsxElement {
                 <span style={{"display": "block", "marginTop": "4px", "fontWeight": "500"}}>{d.title[:1].upper() + d.title[1:]}</span>
                 <span className="small muted" style={{"display": "block", "marginTop": "2px"}}>{d.exp + " · " + d.status}</span>
               </button> for d in shown]}
-            {(<button className="linkbtn inbox-toggle" onClick={lambda { showSettled = not showSettled; }}>{("Hide" if showSettled else "Show") + " " + str(nSettled) + " settled"}</button>) if nSettled > 0 else None}
-            {[<button key={d.exp + d.id} className={"inbox-item" + (" sel" if d.exp + "/" + d.id == sel else "")} onClick={lambda { sel = d.exp + "/" + d.id; msg = ""; }}>
+            {(<button className="linkbtn inbox-toggle" onClick={lambda { if len(settled) > 0 { showSettled = False; sel = items[0].exp + "/" + items[0].id; } else { showSettled = True; } }}>{"Hide settled" if len(settled) > 0 else ("Show " + str(nSettled) + " settled")}</button>) if nSettled > 0 else None}
+            {[<button key={d.exp + d.id} className={"inbox-item" + (" sel" if d.exp + "/" + d.id == sel else "")} onClick={lambda { sel = d.exp + "/" + d.id; msg = ""; window.history.replaceState(None, "", "#/decisions/" + d.exp + "~" + d.id); }}>
                 <span style={{"display": "flex", "justifyContent": "space-between", "gap": "8px"}}>
                     <span className={"inbox-kind" + (" k-done" if d.status in ["approved", "info", "resolved"] else (" k-muted" if d.status not in ["open"] else ""))}>{d.kind}</span>
                     <span className="small" style={{"color": "var(--faint)"}}>{d.t[11:]}</span>
@@ -78,7 +81,8 @@ def:pub DecisionsPage(tick: int, onChanged: any) -> JsxElement {
                         <p>{cur.verdict}</p>
                       </div>) if cur.verdict else None}
                     {(<div className={"notice" + (" good" if cur.status == "approved" else " quiet")}><span>{"You answered: " + cur.status + ((". " + cur.note) if cur.note else ".")}</span></div>) if cur.status in ["approved", "rejected", "more-runs"] else None}
-                    {(<p className="small muted">Settled automatically, nothing to answer.</p>) if cur.status not in ["open", "approved", "rejected", "more-runs"] else None}
+                    {(<p className="small muted">{"Resolved by a person during the run; nothing to answer." if cur.status == "resolved" else "Settled automatically; nothing to answer."}</p>) if cur.status not in ["open", "approved", "rejected", "more-runs"] else None}
+                    {(<div className="notice quiet"><span>{cur.note}</span></div>) if cur.status == "resolved" and cur.note else None}
                     <div className="label" style={{"margin": "16px 0 6px"}}>What happened</div>
                     <div className="whatbox">{[<p key={str(i)}>{ln}</p> for (i, ln) in enumerate(cur.data_text.split("\n"))]}</div>
                     <div className="evidence">

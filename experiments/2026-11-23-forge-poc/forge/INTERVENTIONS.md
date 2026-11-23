@@ -5,7 +5,7 @@
    container leaves its Postgres running). The disk then filled and damaged Docker's storage.
    Done by hand: freed 5 GB of old run folders, restarted colima, moved the judge's build check to
    its own container (served 3 of 3 after), stopped the forge, and reset the two areas whose tests
-   failed only because their apps could not start (sharing attempt 2, styling attempt 1). Old gate
+   failed only because an app could not start (sharing attempt 2: a broken app, so it looked uncaught; styling attempt 1: the working app). Old gate
    results kept as gates/*-infra.json so their cost still counts. Sharing attempt 1 was a real
    failure (reference 9/10) and is redone with the rest.
 

@@ -207,6 +207,7 @@ def activity(exp: str, events: list[any]) -> list[ForgeEvent] {
                     b = str(e.get("batch", ""));
                     phase = "final exam, today's skills" if b == "final-base" else ("final exam, new skill" if b == "final-best" else (("skill " + b.split("-")[-1]) if b.startswith("tune-") else "today's skills"));
                     step = "Student " + str(e.get("id", "")).split("-r")[-1] + " (" + phase + ") builds the app, then a judge uses it";
+                    area = "final exam" if b.startswith("final-") else (area + " tuning" if b.startswith("tune-") else area);
                 }
                 open_at[key] = len(rows);
                 rows.append(ForgeEvent(t=hm, area=area, text=step, result="running", tone="live", took=t));
@@ -255,7 +256,7 @@ def activity(exp: str, events: list[any]) -> list[ForgeEvent] {
             later = gid.split("-exam")[0] + "-exam" if "-exam" in gid else "";
             lost_after = bool(e.get("ok")) and later != "" and len([x for x in events if x.get("kind") == "gate" and str(x.get("id", "")).startswith(later) and str(x.get("t", "")) > str(e.get("t", ""))]) > 0;
             rows.append(ForgeEvent(t=hm, area=area, text=("Exam accepted, later lost in a restart and replaced" if lost_after else "Test accepted") if e.get("ok") else ("Test try lost to infrastructure" if infra else "Test rejected"),
-                                   result="the judge passed the working app and caught every broken one" if e.get("ok") else ((("the checker had a bug; the test itself was fine") if str(e.get("t", ""))[:16] in resolved else "the working app could not start, so nothing could be checked") if infra else why),
+                                   result="the judge passed the working app and caught every broken one" if e.get("ok") else ((("a broken app could not start, so it looked uncaught; the test itself was fine") if str(e.get("t", ""))[:16] in resolved else "the working app could not start, so nothing could be checked") if infra else why),
                                    tone="good" if e.get("ok") else ("plain" if infra else "bad")));
         } elif k == "decision" and str(e.get("id", "")) not in seen_decisions {
             seen_decisions.append(str(e.get("id", "")));
@@ -821,7 +822,7 @@ def test_tries(exp: str, events: list[any], area: str, kind: str) -> ForgeLane {
                 out.tries_log.append(f"{hm}|infrastructure|the working app could not start (disk or VM problem), so nothing could be checked");
             } elif str(e.get("t", ""))[:16] in resolved {
                 out.infra += 1;
-                out.tries_log.append(f"{hm}|infrastructure|the checker had a bug; the test itself was fine");
+                out.tries_log.append(f"{hm}|infrastructure|a broken app could not start, so it looked uncaught; the test itself was fine");
             } else {
                 out.rejected += 1;
                 out.gate_note = plain_reasons(detail);
@@ -863,8 +864,8 @@ def decision_text(d: any, exp: str = "") -> str {
     if kind == "tests" {
         hm = str(d.get("t", ""))[11:16];
         if d.get("status") == "superseded" {
-            return (f"Area: {data.get('area', '')}\nThis is about the try at {hm}. At the time, the checker reported: " + plain_reasons(str(data.get("gate", "")).split("\n"))
-                + "\nLater a person found the checker itself had a bug, so this try does not count against the test (it is listed as infrastructure)."
+            return (f"Area: {data.get('area', '')}\nThis is about the try at {hm}. At the time it looked like: " + plain_reasons(str(data.get("gate", "")).split("\n"))
+                + "\nA person then found that broken app had not started at all (the judge's Postgres problem), so the judge could not have caught it. The try counts as infrastructure, not against the test."
                 + "\nThe area was run again; its test was accepted and the area was tested.");
         }
         txt = f"Area: {data.get('area', '')}\nTry at {hm}, rejected because: " + plain_reasons(str(data.get("gate", "")).split("\n"));
@@ -913,7 +914,7 @@ def decisions_of(exp: str) -> list[ForgeDecision] {
         title = str(d.get("title", ""));
         if st == "superseded" {
             st = "resolved";
-            title = f"{dd.get('area', '')} practice test: second try wrongly rejected by a checker bug (fixed)" if d.get("kind") == "tests" else title;
+            title = f"{dd.get('area', '')} practice test: second try lost to infrastructure (resolved by a person)" if d.get("kind") == "tests" else title;
         }
         out.append(ForgeDecision(id=d.get("id", p.stem), title=title, status=st,
                                  kind=d.get("kind", ""), t=str(d.get("t", "")).replace("T", " ")[:16], exp=exp,
