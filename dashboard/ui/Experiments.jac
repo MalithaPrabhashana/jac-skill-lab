@@ -81,6 +81,7 @@ def:pub ExperimentList(tick: int, onOpen: any) -> JsxElement {
                 </tbody>
             </table>
         </div>
+        <p className="small muted" style={{"marginTop": "8px"}}>Final exam result: forge runs show checks passed, today's skills vs the new skill (higher is better). Other experiments show turns per run for each skill set (fewer is better).</p>
     </div>
 }
 

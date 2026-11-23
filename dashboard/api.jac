@@ -28,7 +28,8 @@ def:pub list_experiments(tick: int = 0) -> list[ExpSummary] {
 
 """The newest forge run's state (running | paused | done | stopped | none), for the sidebar badge."""
 def:pub forge_status(tick: int = 0) -> str {
-    return get_forge_data("").status;
+    f = get_forge_data("");
+    return f.status + "|" + f.exp;
 }
 
 def:pub get_experiment(exp: str, tick: int = 0) -> ExpDetail {

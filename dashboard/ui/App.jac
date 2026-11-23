@@ -24,7 +24,8 @@ def:pub DashboardApp -> JsxElement {
         updated: int = 0,
         now: int = 0,
         flash: bool = False,
-        runState: str = "";
+        runState: str = "",
+        latestName: str = "";
 
     def readHash {
         h = window.location.hash.replace("#/", "").replace("#", "");
@@ -55,7 +56,9 @@ def:pub DashboardApp -> JsxElement {
     async can with [tick] entry {
         ds = await list_decisions(tick);
         openCount = len([d for d in ds if d.status == "open"]);
-        runState = await forge_status(tick);
+        fs = await forge_status(tick);
+        runState = fs.split("|")[0];
+        latestName = fs.split("|")[1] if "|" in fs else "";
         updated = int(Date.now());
     }
 
@@ -91,7 +94,8 @@ def:pub DashboardApp -> JsxElement {
     forgeStep = stepParts[0].replace("step-", "") if len(stepParts) > 0 else "";
     openParts = [p for p in route[1:] if p.startswith("open-")];
     forgeOpen = openParts[0].replace("open-", "").replace("~", "|") if len(openParts) > 0 else "";
-    forgeExp = route[1] if len(route) > 1 and not route[1].startswith("step-") else "";
+    forgeExpRaw = route[1] if len(route) > 1 and not route[1].startswith("step-") and not route[1].startswith("open-") else "";
+    forgeExp = "" if forgeExpRaw == latestName else forgeExpRaw;
 
     <div className="shell">
         <nav className="side" aria-label="Sections">
@@ -125,7 +129,7 @@ def:pub DashboardApp -> JsxElement {
                 onRun={lambda (batch: str, name: str) { go("run/" + route[1] + "/" + batch + "/" + name); }}
                 onChanged={refresh}/></div>) if page == "exp" and len(route) > 1 else None}
             {(<div className="page">
-                {(<nav className="crumbs" aria-label="Breadcrumb"><a href={"#/forge/" + route[1] + "/step-" + runStep}>{"Run " + route[1] + " · " + STEP_NAMES.get(runStep, runStep)}</a><span>/</span><span>{"Student " + route[3].split("__r")[-1] + " · " + route[3].split("__")[0].replace("forge-", "")}</span></nav>) if runFrom == "forge" else (<nav className="crumbs" aria-label="Breadcrumb"><a href="#/experiments">Past experiments</a><span>/</span><a href={"#/exp/" + route[1]}>{route[1]}</a><span>/</span><span>{route[3].split("__")[0] + ", run " + route[3].split("__r")[-1]}</span></nav>)}
+                {(<nav className="crumbs" aria-label="Breadcrumb"><a href={"#/forge/" + ("" if route[1] == latestName else route[1] + "/") + "step-" + runStep}>{"Run " + route[1] + " · " + STEP_NAMES.get(runStep, runStep)}</a><span>/</span><span>{"Student " + route[3].split("__r")[-1] + " · " + route[3].split("__")[0].replace("forge-", "")}</span></nav>) if runFrom == "forge" else (<nav className="crumbs" aria-label="Breadcrumb"><a href="#/experiments">Past experiments</a><span>/</span><a href={"#/exp/" + route[1]}>{route[1]}</a><span>/</span><span>{route[3].split("__")[0] + ", run " + route[3].split("__r")[-1]}</span></nav>)}
                 <RunView exp={route[1]} batch={route[2]} name={route[3]} tick={tick}/>
               </div>) if page == "run" and len(route) > 3 else None}
             {(<div className="page"><AreaList tick={tick} onOpen={lambda (name: str) { go("area/" + name); }}/></div>) if page == "areas" else None}

@@ -251,7 +251,10 @@ def activity(exp: str, events: list[any]) -> list[ForgeEvent] {
             lines = e.get("detail") or [];
             why = plain_reasons([str(x) for x in lines]);
             infra = (not e.get("ok")) and ("reference: 0/0" in [str(x) for x in lines] or str(e.get("t", ""))[:16] in resolved);
-            rows.append(ForgeEvent(t=hm, area=area, text="Test accepted" if e.get("ok") else ("Test try lost to infrastructure" if infra else "Test rejected"),
+            gid = str(e.get("id", ""));
+            later = gid.split("-exam")[0] + "-exam" if "-exam" in gid else "";
+            lost_after = bool(e.get("ok")) and later != "" and len([x for x in events if x.get("kind") == "gate" and str(x.get("id", "")).startswith(later) and str(x.get("t", "")) > str(e.get("t", ""))]) > 0;
+            rows.append(ForgeEvent(t=hm, area=area, text=("Exam accepted, later lost in a restart and replaced" if lost_after else "Test accepted") if e.get("ok") else ("Test try lost to infrastructure" if infra else "Test rejected"),
                                    result="the judge passed the working app and caught every broken one" if e.get("ok") else ((("the checker had a bug; the test itself was fine") if str(e.get("t", ""))[:16] in resolved else "the working app could not start, so nothing could be checked") if infra else why),
                                    tone="good" if e.get("ok") else ("plain" if infra else "bad")));
         } elif k == "decision" and str(e.get("id", "")) not in seen_decisions {
@@ -858,10 +861,13 @@ def decision_text(d: any, exp: str = "") -> str {
     data = d.get("data") or {};
     kind = d.get("kind", "");
     if kind == "tests" {
-        txt = f"Area: {data.get('area', '')}\nTry at {str(d.get('t', ''))[11:16]}, rejected because: " + plain_reasons(str(data.get("gate", "")).split("\n"));
+        hm = str(d.get("t", ""))[11:16];
         if d.get("status") == "superseded" {
-            return txt + "\nWhat happened next: the checker itself had a bug, so the area was run again; its test was accepted and the area was tested.";
+            return (f"Area: {data.get('area', '')}\nThis is about the try at {hm}. At the time, the checker reported: " + plain_reasons(str(data.get("gate", "")).split("\n"))
+                + "\nLater a person found the checker itself had a bug, so this try does not count against the test (it is listed as infrastructure)."
+                + "\nThe area was run again; its test was accepted and the area was tested.");
         }
+        txt = f"Area: {data.get('area', '')}\nTry at {hm}, rejected because: " + plain_reasons(str(data.get("gate", "")).split("\n"));
         return txt + "\nWhat the engine did: skipped this area and carried on with the others.";
     }
     if kind == "budget" {

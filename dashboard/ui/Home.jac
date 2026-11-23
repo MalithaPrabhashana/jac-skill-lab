@@ -79,7 +79,7 @@ def:pub HomePage(tick: int, onGo: any) -> JsxElement {
                         </div>) if not isDone else None}
                         {(<div><span className="label">Next</span><p>{STEP_NAMES.get(nextName, nextName)}</p></div>) if nextName and v.status != "done" else None}
                     </div>
-                    {(<div className="notice needs"><span className="pill pill-open">Needs you</span><span>{openDecisions[0].title}</span></div>) if len(openDecisions) > 0 else None}
+                    {(<div className="notice needs"><span className="pill pill-open">Needs you</span><span>{openDecisions[0].title}</span>{(<span className="pill pill-partial">{"Recommended: " + openDecisions[0].recommend}</span>) if openDecisions[0].recommend else None}</div>) if len(openDecisions) > 0 else None}
                     <div className="actions">
                         {(<button className="primary" onClick={lambda { onGo("decisions"); }}>Review the decision</button>) if len(openDecisions) > 0 else None}
                         <button className={"" if len(openDecisions) > 0 else "primary"} onClick={lambda { onGo("forge"); }}>{"See the run" if isDone else "Watch it live"}</button>
