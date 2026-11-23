@@ -61,7 +61,8 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
         tab: str = "events",
         detail: RunDetail = RunDetail(),
         detailFor: str = "",
-        openGroups: list[str] = [];
+        openGroups: list[str] = [],
+        focus: str = "";
 
     async can with [tick, exp] entry {
         v = await get_forge(exp, tick);
@@ -139,6 +140,17 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
         }
         groups[g].append(e);
     }
+    nL = len(v.lanes);
+    mid = (nL - 1) // 2 if nL > 0 else 0;
+    flx = [l for l in v.lanes if l.area == focus];
+    fl: ForgeLane = flx[0] if len(flx) > 0 else ForgeLane();
+    checkText: dict[str, str] = {"0": "the app did not start"};
+    for c in fl.checklist {
+        bits = c.split(". ", 1);
+        if len(bits) == 2 {
+            checkText[bits[0]] = bits[1];
+        }
+    }
     ranked = [l for l in v.lanes if l.scored];
     order: list[ForgeLane] = [];
     for l in ranked {
@@ -200,60 +212,107 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
                 <section className="watch-main" aria-label="Areas">
                     <div className="toolbar">
                         <div className="seg" role="group" aria-label="View">
-                            <button className={"on" if view == "lanes" else ""} onClick={lambda { view = "lanes"; }}>By area</button>
+                            <button className={"on" if view == "lanes" else ""} onClick={lambda { view = "lanes"; }}>Flow</button>
                             <button className={"on" if view == "table" else ""} onClick={lambda { view = "table"; sel = ""; }}>All agents</button>
                         </div>
-                        {(<button onClick={lambda { openLanes = [l.area for l in v.lanes] if len(openLanes) < len(v.lanes) else []; }}>
-                            {"Collapse all" if len(openLanes) == len(v.lanes) and len(v.lanes) > 0 else "Expand all"}
-                        </button>) if view == "lanes" else None}
+<span className="legend2">
+                            <span><span className="sq sq-full"></span>works fully</span>
+                            <span><span className="sq sq-part"></span>partly works</span>
+                            <span><span className="sq sq-fail"></span>failed</span>
+                            <span><span className="sq sq-run"></span>in progress</span>
+                            <span><span className="sq sq-queue"></span>waiting</span>
+                        </span>
                     </div>
 
-                    {(<div className="lanes">
-                        <div className="lane-grid lane-head"><span>Area</span><span>Test</span><span title="One bar per app a student agent built, filled by the share of the judge's checks it passed">Apps: checks passed</span><span>Area result</span><span></span></div>
-                        {[<div key={l.area} className={"lane" + (" open" if l.area in openLanes else "")}>
-                            <div className="lane-grid lane-row" role="button" tabIndex={0} aria-expanded={l.area in openLanes} onClick={lambda { toggle(l.area); }}>
-                                <span style={{"minWidth": "0"}} title={l.name}>
-                                    <span className="lane-name">{l.area}</span>
-                                    {(<span className="pill pill-needs-you picked-tag">biggest gap</span>) if l.picked else None}
-                                </span>
-                                <span style={{"display": "flex", "alignItems": "center", "gap": "6px"}}>
-                                    <span className={"dot d-" + testState(l)}></span>
-                                    <span className="small muted">{TEST_WORDS.get(l.test_status, l.test_status)}</span>
-                                </span>
-                                <span className="apps">
-                                    {[<span key={r.id} className={"appbar ab-" + appState(r)} title={"Student " + str(i + 1) + ": " + (r.score + " checks passed" if r.score else r.status)}>
-                                        <span className="appbar-fill" style={{"width": str(pctOf(r.score) if r.score else (100 if r.status == "running" else 0)) + "%"}}></span>
-                                        <span className="appbar-lab">{r.score if r.score and appState(r) != "fail" else {"build": "building", "judge": "judging", "fail": "did not start", "queue": ""}.get(appState(r), "")}</span>
-                                      </span> for (i, r) in enumerate(l.runs)]}
-                                </span>
-                                <span>
-                                    {(<span className="meanrow" title={str(l.full) + " of " + str(len(l.runs)) + " apps passed every check"}>
-                                        <span className="meanbar"><span className={"meanbar-fill" + (" low" if l.mean < 0.95 else "")} style={{"width": str(int(l.mean * 100)) + "%"}}></span></span>
-                                        <span className="mono">{str(int(l.mean * 100)) + "%"}</span>
-                                        {(<span className="pill pill-needs-you">gap</span>) if l.picked else None}
-                                      </span>) if l.scored else (<span className="small muted">{"-" if l.test_status != "skipped" else "skipped"}</span>)}
-                                </span>
-                                <span className="chev" aria-hidden="true">{"−" if l.area in openLanes else "+"}</span>
+                    {(<div>
+                      <div className="flowbox">
+                        <div className="flow" style={{"gridTemplateRows": "22px repeat(" + str(nL) + ", minmax(58px, auto))"}}>
+                            <span className="flow-h" style={{"gridColumn": "1"}}>Areas</span>
+                            <span className="flow-h" style={{"gridColumn": "3"}}>Tests</span>
+                            <span className="flow-h" style={{"gridColumn": "5"}} title="AI agents that build the app from the user's request">Students build</span>
+                            <span className="flow-h" style={{"gridColumn": "7"}} title="AI agents that use each app in a browser">Judges score</span>
+                            <span className="flow-h" style={{"gridColumn": "9"}}>Area result</span>
+                            <span className="flow-h" style={{"gridColumn": "11"}}>Then</span>
+
+                            <div className="fnode" style={{"gridColumn": "1", "gridRow": str(mid + 2)}}>
+                                <span className="fnode-top"><span className="dot d-done"></span>Find areas</span>
+                                <span className="fnode-sub">{str(v.areas_total) + " found, " + str(nL) + " tested"}</span>
                             </div>
-                            {(<div className="cards7">
-                                <button className={"acard" + (" sel" if sel == l.area + "|tests|0" else "") + (" fail" if testState(l) == "fail" else "")}
-                                        onClick={lambda { pick(l.area + "|tests|0", "", ""); }}>
-                                    <span className="acard-top">Test writer<span className={"dot d-" + testState(l)}></span></span>
-                                    <span className="acard-val">{TEST_WORDS.get(l.test_status, l.test_status)}</span>
-                                </button>
-                                {[<button key={r.id} className={"acard" + (" sel" if sel == l.area + "|student|" + str(i) else "") + (" fail" if studentState(r) == "fail" else "")}
-                                          onClick={lambda { pick(l.area + "|student|" + str(i), r.batch, r.name); }}>
-                                    <span className="acard-top">{"Student " + str(i + 1)}<span className={"dot d-" + studentState(r)}></span></span>
-                                    <span className="acard-val">{(str(r.turns) + " turns") if r.status == "done" else (r.phase if r.status == "running" else r.status)}</span>
-                                  </button> for (i, r) in enumerate(l.runs)]}
-                                {[<button key={r.id + "j"} className={"acard" + (" sel" if sel == l.area + "|judge|" + str(i) else "") + (" fail" if judgeState(r) == "fail" else "")}
-                                          onClick={lambda { pick(l.area + "|judge|" + str(i), "", ""); }}>
-                                    <span className="acard-top">{"Judge " + str(i + 1)}<span className={"dot d-" + judgeState(r)}></span></span>
-                                    <span className="acard-val">{r.score if r.score else ("checking" if judgeState(r) == "run" else "queued")}</span>
-                                  </button> for (i, r) in enumerate(l.runs)]}
-                              </div>) if l.area in openLanes else None}
-                          </div> for l in v.lanes]}
-                      </div>) if view == "lanes" else None}
+
+                            {[<div key={"a" + str(i)} className="fconn" style={{"gridColumn": "2", "gridRow": str(i + 2)}}>
+                                <span className="fv" style={{"top": "50%" if i == 0 else "0", "bottom": "50%" if i == nL - 1 else "0"}}></span>
+                                <span className="fh" style={{"left": "50%", "right": "0"}}></span>
+                                {(<span className="fh" style={{"left": "0", "right": "50%"}}></span>) if i == mid else None}
+                              </div> for (i, l) in enumerate(v.lanes)]}
+
+                            {[<button key={"t" + l.area} className={"fnode fbtn" + (" sel" if focus == l.area else "")} style={{"gridColumn": "3", "gridRow": str(i + 2)}}
+                                      onClick={lambda { focus = l.area; pick(l.area + "|tests|0", "", ""); }}>
+                                <span className="fnode-top"><span className={"dot d-" + testState(l)}></span>{l.area}</span>
+                                <span className="fnode-sub">{"test " + TEST_WORDS.get(l.test_status, l.test_status)}</span>
+                              </button> for (i, l) in enumerate(v.lanes)]}
+
+                            {[<div key={"b" + str(i)} className="fconn" style={{"gridColumn": "4", "gridRow": str(i + 2)}}>
+                                <span className={"fh" + (" live" if any([studentState(r) == "run" for r in l.runs]) else "")} style={{"left": "0", "right": "0"}}></span>
+                              </div> for (i, l) in enumerate(v.lanes)]}
+
+                            {[<button key={"s" + l.area} className={"fnode fbtn" + (" sel" if focus == l.area else "")} style={{"gridColumn": "5", "gridRow": str(i + 2)}} onClick={lambda { focus = l.area; sel = ""; }}>
+                                <span className="sqs">{[<span key={r.id} className={"sq sq-" + {"done": "built", "run": "run", "fail": "fail", "queue": "queue"}.get(studentState(r), "queue")}></span> for r in l.runs]}</span>
+                                <span className="fnode-sub">{str(len([r for r in l.runs if studentState(r) == "done"])) + " of " + str(len(l.runs)) + " built" + ((", " + str(len([r for r in l.runs if studentState(r) == "run"])) + " building") if any([studentState(r) == "run" for r in l.runs]) else "")}</span>
+                              </button> for (i, l) in enumerate(v.lanes)]}
+
+                            {[<div key={"c" + str(i)} className="fconn" style={{"gridColumn": "6", "gridRow": str(i + 2)}}>
+                                <span className={"fh" + (" live" if any([judgeState(r) == "run" for r in l.runs]) else "")} style={{"left": "0", "right": "0"}}></span>
+                              </div> for (i, l) in enumerate(v.lanes)]}
+
+                            {[<button key={"j" + l.area} className={"fnode fbtn" + (" sel" if focus == l.area else "")} style={{"gridColumn": "7", "gridRow": str(i + 2)}} onClick={lambda { focus = l.area; sel = ""; }}>
+                                <span className="sqs">{[<span key={r.id} className={"sq sq-" + {"full": "full", "part": "part", "fail": "fail", "judge": "run"}.get(appState(r), "queue")} title={r.score}></span> for r in l.runs]}</span>
+                                <span className="fnode-sub">{str(len([r for r in l.runs if judgeState(r) == "done"])) + " of " + str(len(l.runs)) + " scored" + ((", " + str(len([r for r in l.runs if judgeState(r) == "run"])) + " judging") if any([judgeState(r) == "run" for r in l.runs]) else "")}</span>
+                              </button> for (i, l) in enumerate(v.lanes)]}
+
+                            {[<div key={"d" + str(i)} className="fconn" style={{"gridColumn": "8", "gridRow": str(i + 2)}}><span className="fh" style={{"left": "0", "right": "0"}}></span></div> for (i, l) in enumerate(v.lanes)]}
+
+                            {[<button key={"r" + l.area} className={"fnode fbtn" + (" sel" if focus == l.area else "") + (" gap" if l.picked else "")} style={{"gridColumn": "9", "gridRow": str(i + 2)}} onClick={lambda { focus = l.area; sel = ""; }}>
+                                {(<span className="fnode-top">{str(int(l.mean * 100)) + "% of checks"}{(<span className="pill pill-needs-you">gap</span>) if l.picked else None}</span>) if l.scored else (<span className="fnode-top muted">{"skipped" if l.test_status == "skipped" else "not yet"}</span>)}
+                                {(<span className="fnode-sub">{str(l.full) + " of " + str(len(l.runs)) + " apps work"}</span>) if l.scored else None}
+                              </button> for (i, l) in enumerate(v.lanes)]}
+
+                            {[<div key={"e" + str(i)} className="fconn" style={{"gridColumn": "10", "gridRow": str(i + 2)}}>
+                                <span className="fv" style={{"top": "50%" if i == 0 else "0", "bottom": "50%" if i == nL - 1 else "0"}}></span>
+                                <span className="fh" style={{"left": "0", "right": "50%"}}></span>
+                                {(<span className="fh" style={{"left": "50%", "right": "0"}}></span>) if i == mid else None}
+                              </div> for (i, l) in enumerate(v.lanes)]}
+
+                            <div className="fnode" style={{"gridColumn": "11", "gridRow": str(mid + 2)}}>
+                                {[<span key={s.name} className="fnode-line"><span className={"dot " + ("d-done" if s.status == "done" else ("d-run" if s.status == "running" else "d-queue"))}></span>{STEP_NAMES.get(s.name, s.name)}</span>
+                                  for s in v.stages if s.name in ["pick", "tune", "final"]]}
+                            </div>
+                        </div>
+                      </div>
+
+                      {(<div className="areadetail">
+                          <div className="areadetail-head">
+                              <strong>{fl.area}</strong>
+                              <span className="muted">{fl.name}</span>
+                              <span className="muted" style={{"marginLeft": "auto"}}>{"test: " + str(fl.attempts) + " tries, " + money(fl.cost)}</span>
+                          </div>
+                          <div className="tablebox">
+                              <table>
+                                  <thead><tr><th>App</th><th>Student (builds)</th><th>Judge (scores)</th><th>What failed</th><th>Cost</th></tr></thead>
+                                  <tbody>
+                                      {[<tr key={r.id} className={"clickable" + (" rowsel" if sel == fl.area + "|student|" + str(i) else "")} onClick={lambda { pick(fl.area + "|student|" + str(i), r.batch, r.name); }}>
+                                          <td className="mono">{i + 1}</td>
+                                          <td><span className={"sq sq-" + {"done": "built", "run": "run", "fail": "fail", "queue": "queue"}.get(studentState(r), "queue")}></span>{" " + ((str(r.turns) + " turns") if studentState(r) == "done" else {"run": "building", "fail": "failed", "queue": "waiting"}.get(studentState(r), ""))}</td>
+                                          <td><span className={"sq sq-" + {"full": "full", "part": "part", "fail": "fail", "judge": "run"}.get(appState(r), "queue")}></span>{" " + ((r.score + " checks") if r.score and appState(r) != "fail" else {"judge": "judging", "fail": "app did not start", "build": "waiting", "queue": "waiting"}.get(appState(r), ""))}</td>
+                                          <td className="small muted">{(<span className="failtext" title={"; ".join([checkText.get(c.split("|")[0], "item " + c.split("|")[0]) for c in r.checks if c.split("|")[1] != "pass"])}>
+                                              {(checkText.get([c.split("|")[0] for c in r.checks if c.split("|")[1] != "pass"][0], "") + ((" (+" + str(len([c for c in r.checks if c.split("|")[1] != "pass"]) - 1) + " more)") if len([c for c in r.checks if c.split("|")[1] != "pass"]) > 1 else ""))}
+                                            </span>) if r.status == "done" and len([c for c in r.checks if c.split("|")[1] != "pass"]) > 0 else ("nothing" if r.status == "done" and len(r.checks) > 0 else "")}</td>
+                                          <td className="mono">{money(r.cost + r.judge_cost) if r.cost else "-"}</td>
+                                        </tr> for (i, r) in enumerate(fl.runs)]}
+                                  </tbody>
+                              </table>
+                          </div>
+                        </div>) if focus else (<p className="small muted" style={{"marginTop": "10px"}}>Click any box in a row to see that area's apps.</p>)}
+                    </div>) if view == "lanes" else None}
 
                     {(<div className="tablebox" style={{"marginTop": "12px"}}>
                         <table>
@@ -363,7 +422,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
                     {(<div>
                         <div className="sp-head">
                             <span className={"dot d-" + studentState(sr)} style={{"width": "14px", "height": "14px"}}></span>
-                            <div style={{"flex": "1"}}><div className="sp-name">{"Student " + str(int(parts[2]) + 1)}</div><div className="sp-role">{sl.area + " · builds the app"}</div></div>
+                            <div style={{"flex": "1"}}><div className="sp-name">{"App " + str(int(parts[2]) + 1)}</div><div className="sp-role">{sl.area + " · built by a student, scored by a judge"}</div></div>
                             <span className={"pill pill-" + sr.status}>{sr.phase if sr.status == "running" else sr.status}</span>
                         </div>
                         <dl className="stats">
@@ -374,6 +433,15 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
                         <div className="label" style={{"marginTop": "14px"}}>Latest steps</div>
                         {(<ol className="list">{[<li key={str(s.n)} className="steprow"><span className="n">{s.n}</span><span className="t">{s.text}</span></li> for s in steps]}</ol>)
                             if len(steps) > 0 else (<p className="small muted">{"Not started yet." if sr.status == "queued" else "Loading..."}</p>)}
+                        {(<div><div className="label" style={{"marginTop": "14px"}}>{"Judge: " + sr.score + " checks"}</div>
+                            <ul className="list">{[<li key={str(i)}>
+                                <div className="check">
+                                    <span className={"pill " + ("pill-pass" if c.split("|")[1] == "pass" else "pill-fail")} style={{"minWidth": "40px", "justifyContent": "center"}}>{"Pass" if c.split("|")[1] == "pass" else "Fail"}</span>
+                                    <div><div>{"Item " + c.split("|")[0]}</div>{(<div className="ev">{c.split("|", 2)[2]}</div>) if c.split("|")[1] != "pass" else None}</div>
+                                </div>
+                              </li> for (i, c) in enumerate(sr.checks) if c.split("|")[1] != "pass"]}</ul>
+                            {(<p className="small muted">Every check passed.</p>) if len([c for c in sr.checks if c.split("|")[1] != "pass"]) == 0 else None}
+                          </div>) if len(sr.checks) > 0 else None}
                         <div className="sp-actions">
                             {(<button className="primary" onClick={lambda { onRun(v.exp, sr.batch, sr.name); }}>Open full log</button>) if sr.status != "queued" else None}
                         </div>
