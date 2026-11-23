@@ -36,11 +36,11 @@ def:pub SkillsPage(tick: int) -> JsxElement {
 
     <div>
         <div className="topbar">
-            <div className="topbar-title"><h1>Skill package</h1><div className="topbar-sub">{str(len(v.tasks) + len(v.areas)) + " skills, " + str(words) + " words. A skill is a short instruction file an agent loads before writing Jac. A line means the task skill tells the agent to load that area skill."}</div></div>
+            <div className="topbar-title"><h1>Skill package</h1><div className="topbar-sub">{str(len(v.tasks) + len(v.areas)) + " skills, " + str(words) + " words"}</div></div>
         </div>
         {(<p className="page muted">Loading...</p>) if not loaded else None}
         {(<div className="hier">
-            <div className="label hier-label">Task skills: what users ask for</div>
+            <div className="label hier-label">Task skills</div>
             <div className="hier-row" style={{"gridTemplateColumns": "repeat(" + str(nT) + ", minmax(0, 1fr))"}}>
                 {[<div key={t.id} className="hier-cell">
                     <button className={"snode" + (" sel" if t.id == sel else "")} onClick={lambda { sel = t.id; showText = False; }}>
@@ -49,7 +49,7 @@ def:pub SkillsPage(tick: int) -> JsxElement {
                     </button>
                   </div> for t in v.tasks]}
             </div>
-            <div className="hier-mid"><span className="label hier-mid-label">Area skills: how Jac works</span>
+            <div className="hier-mid"><span className="label hier-mid-label">Area skills</span>
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                 {[<path key={l} d={"M " + str(tx.get(l.split(">")[0], 0)) + " 0 C " + str(tx.get(l.split(">")[0], 0)) + " 55, " + str(ax.get(l.split(">")[1], 0)) + " 45, " + str(ax.get(l.split(">")[1], 0)) + " 100"}
                         fill="none" stroke={"#B4BAC4" if sel in l.split(">") else "#262B33"} strokeWidth="1.3" vectorEffect="non-scaling-stroke"></path> for l in v.links]}
@@ -85,7 +85,7 @@ def:pub SkillsPage(tick: int) -> JsxElement {
                 <div className="actions"><button onClick={lambda { showText = not showText; }}>{"Hide skill" if showText else "Read skill"}</button></div>
             </div>
             <div style={{"flex": "2 1 460px"}}>
-                {(<div className="card"><Markdown text={cur.text}/></div>) if showText else (<p className="muted small">Click "Read skill" to see the full text.</p>)}
+                {(<div className="card"><Markdown text={cur.text}/></div>) if showText else None}
             </div>
           </div>) if cur is not None else None}
     </div>

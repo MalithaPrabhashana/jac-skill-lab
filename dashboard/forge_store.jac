@@ -11,7 +11,7 @@ import time;
 import from models { ForgeRun, ForgeLane, ForgeStage, ForgeEvent, ForgeDecision, ForgeVersion, ForgeView, SkillNode, SkillsView }
 import from store { exp_dir, safe_name, read_text, LAB, RUNS }
 
-glob STAGE_PLAIN: dict[str, str] = {"discover": "Find the areas of Jac", "tests": "Write a test for each area", "probe": "Try today's skills", "pick": "Pick the weakest area", "exam": "Write a sealed final exam", "tune": "Write a skill for it", "final": "Run the final exam", "report": "Report and ask you"};
+glob STAGE_PLAIN: dict[str, str] = {"discover": "Find areas", "tests": "Write tests", "probe": "Try today's skills", "pick": "Pick the gap", "exam": "Write the exam", "tune": "Write the skill", "final": "Final exam", "report": "Report"};
 
 glob STAGES: list[str] = ["discover", "tests", "probe", "pick", "exam", "tune", "final", "report"],
      BASE_ARM: str = "new-all-v3";
@@ -168,7 +168,7 @@ def activity(events: list[any]) -> list[ForgeEvent] {
                     rows[idx].tone = "bad";
                 }
                 open_at = {};
-                rows.append(ForgeEvent(t=hm, kind="divider", text="Run started" if len(rows) == 0 else "Engine restarted after an infrastructure fix (see Technical notes in the Report tab)"));
+                rows.append(ForgeEvent(t=hm, kind="divider", text="Run started" if len(rows) == 0 else "Engine restarted"));
             } elif st in ["stopped", "paused", "done"] {
                 why = str(e.get("reason", ""));
                 if "--until" in why {

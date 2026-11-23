@@ -47,28 +47,22 @@ def:pub Doc(name: str, text: str, note: str = "") -> JsxElement {
 
 """The eight steps of a forge run, in the words every page uses."""
 glob STEP_NAMES: dict[str, str] = {
-    "discover": "Find the areas of Jac",
-    "tests": "Write a test for each area",
-    "probe": "Try today's skills",
-    "pick": "Pick the weakest area",
-    "exam": "Write a sealed final exam",
-    "tune": "Write a skill for it",
-    "final": "Run the final exam",
-    "report": "Report and ask you"
+    "discover": "Find areas", "tests": "Write tests", "probe": "Try today's skills", "pick": "Pick the gap",
+    "exam": "Write the exam", "tune": "Write the skill", "final": "Final exam", "report": "Report"
 },
 STEP_TEXT: dict[str, str] = {
-    "discover": "An agent reads Jac and lists what a user might ask for.",
-    "tests": "Each test is a request in a user's words plus a working app and broken apps. It counts only if a judge agent passes the working app and catches the broken ones.",
-    "probe": "Three student agents build each app using the current skills. A judge agent then uses every app in a browser.",
-    "pick": "The area whose apps worked least is where a skill is needed most.",
-    "exam": "A second test for that area. The agent that writes the skill never sees it.",
-    "tune": "A tuner agent reads what went wrong and writes a skill. Students try again, up to two rounds.",
-    "final": "Current skills against the new skill, on the sealed exam.",
-    "report": "A scorecard, and one question for a person: add this skill to the package?"
+    "discover": "An agent lists what users might ask Jac for.",
+    "tests": "A user-style request, a working app and broken apps per area. A judge agent must pass the first and catch the rest.",
+    "probe": "3 student agents build each app with the current skills; judge agents use each app.",
+    "pick": "The area whose apps worked least.",
+    "exam": "A second, hidden test for that area.",
+    "tune": "A tuner agent writes a skill from what went wrong; students retry.",
+    "final": "Current skills vs the new skill on the hidden test.",
+    "report": "A scorecard and one question: add the skill?"
 },
 TEST_WORDS: dict[str, str] = {
-    "passed": "test ready", "writing": "writing the test", "checking": "checking the test",
-    "skipped": "no usable test, skipped", "waiting": "not started"
+    "passed": "ready", "writing": "writing", "checking": "checking",
+    "skipped": "skipped", "waiting": "not started"
 };
 
 def:pub Tick -> JsxElement {

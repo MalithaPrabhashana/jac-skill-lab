@@ -279,3 +279,8 @@ a.nav { text-decoration: none; }
 .hier-mid { position: relative; } .hier-mid-label { position: absolute; left: 8px; bottom: 4px; z-index: 1; background: var(--panel); padding: 0 6px; }
 .snode.linked { border-color: var(--line3); }
 a.cardlink { display: block; color: var(--ink); text-decoration: none; }
+
+/* Less text: fold details */
+.fold { margin-top: 12px; } .fold summary { color: var(--run-ink); font-weight: 400; font-size: 12px; }
+.fold .askbox, .fold .list { margin-top: 6px; }
+.chev { font-size: 16px; color: var(--muted); }
