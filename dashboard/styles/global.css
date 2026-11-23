@@ -440,3 +440,24 @@ tr.rowsel td { background: var(--raise); }
 .ci-run { border: 1.5px solid var(--run); } .cicon-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--run); }
 .ci-queue { border: 1.5px dashed var(--faint); }
 .fh.dash { background: none; border-top: 1px dashed var(--line3); height: 0; }
+
+/* Two zoom levels: the eight steps as cards, then the selected step */
+.stepline { margin-top: 8px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; }
+.scard { position: relative; display: flex; flex-direction: column; gap: 3px; height: auto; min-height: 74px; margin-right: 14px; padding: 9px 10px; text-align: left; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel2); color: var(--ink); }
+.scard:last-child { margin-right: 0; }
+.scard::after { content: ""; position: absolute; right: -15px; top: 50%; width: 14px; height: 1px; background: var(--line3); }
+.scard:last-child::after { display: none; }
+.scard:hover { border-color: var(--line3); background: var(--panel2); }
+.scard.live { border-color: var(--run-line); } .scard.on { border-color: var(--ink); background: var(--raise); }
+.scard.later .scard-name { color: var(--muted); }
+.scard-top { display: flex; align-items: center; justify-content: space-between; }
+.scard-n { font-size: 11px; color: var(--faint); }
+.scard-name { font-weight: 600; font-size: 12.5px; line-height: 1.25; }
+.scard-key { font-family: var(--mono); font-size: 11px; color: var(--muted); min-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scard.live .scard-key { color: var(--run-ink); }
+.stepview { margin-top: 18px; }
+.stepview-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 12px; }
+.stepview-head h2 { margin: 0; font-size: 15px; }
+.rowpipe { min-width: 720px; display: grid; grid-template-columns: 150px 28px minmax(200px, 1fr) 28px minmax(280px, 1.5fr); row-gap: 10px; align-items: center; }
+.rowpipe .fconn { height: 48px; } .rowpipe-name { padding-left: 2px; }
+.pipebox .pcard-sub { white-space: nowrap; }
