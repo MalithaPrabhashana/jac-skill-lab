@@ -339,3 +339,10 @@ a.cardlink { display: block; color: var(--ink); text-decoration: none; }
 tr.rowsel td { background: var(--raise); }
 .flowbox { scrollbar-color: var(--line3) transparent; scrollbar-width: thin; }
 .failtext { display: block; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Second half of a run: fixing the gap */
+.fixbox { margin-top: 12px; padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow-x: auto; }
+.fix-title { font-weight: 600; margin-bottom: 8px; }
+.fix-grid { min-width: 720px; display: grid; grid-template-columns: minmax(150px, 1fr) minmax(130px, 1fr) minmax(120px, 1fr) minmax(130px, 1fr) minmax(150px, 1.1fr); column-gap: 14px; align-items: center; }
+.fix-grid .flow-h { grid-row: auto; padding-bottom: 2px; }
+.fnode-top { flex-wrap: wrap; overflow: visible; white-space: normal; }

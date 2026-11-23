@@ -151,6 +151,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
             checkText[bits[0]] = bits[1];
         }
     }
+    baseScore = [l.mean for l in v.lanes if l.area == v.pick and l.scored];
     ranked = [l for l in v.lanes if l.scored];
     order: list[ForgeLane] = [];
     for l in ranked {
@@ -289,6 +290,33 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any) -> JsxElement {
                             </div>
                         </div>
                       </div>
+
+                      {(<div className="fixbox">
+                          <div className="fix-title">{"Fixing the gap: " + v.pick}</div>
+                          <div className="fix-grid">
+                              <span className="flow-h">Step</span><span className="flow-h">Writer</span><span className="flow-h">Students build</span><span className="flow-h">Judges score</span><span className="flow-h">Result</span>
+                              {[[<div key={x.area + "a"} className="fnode">
+                                    <span className="fnode-top">{x.area}</span>
+                                    <span className="fnode-sub">{x.name}</span>
+                                  </div>,
+                                  <div key={x.area + "b"} className="fnode">
+                                    <span className="fnode-top"><span className={"dot " + ("d-run" if x.test_status == "writing" else "d-done")}></span>{"Tuner" if x.area.startswith("Skill") else "Test writer"}</span>
+                                    <span className="fnode-sub">{("writing the skill" if x.test_status == "writing" else ("skill written" + ((", " + money(x.cost)) if x.cost else ""))) if x.area.startswith("Skill") else "hidden test, ready"}</span>
+                                  </div>,
+                                  <div key={x.area + "c"} className="fnode">
+                                    <span className="sqs">{[<span key={r.id} className={"sq sq-" + {"done": "built", "run": "run", "fail": "fail", "queue": "queue"}.get(studentState(r), "queue")}></span> for r in x.runs]}</span>
+                                    <span className="fnode-sub">{str(len([r for r in x.runs if studentState(r) == "done"])) + " of " + str(len(x.runs)) + " built" + ((", " + str(len([r for r in x.runs if studentState(r) == "run"])) + " building") if any([studentState(r) == "run" for r in x.runs]) else "")}</span>
+                                  </div>,
+                                  <div key={x.area + "d"} className="fnode">
+                                    <span className="sqs">{[<span key={r.id} className={"sq sq-" + {"full": "full", "part": "part", "fail": "fail", "judge": "run"}.get(appState(r), "queue")} title={r.score}></span> for r in x.runs]}</span>
+                                    <span className="fnode-sub">{", ".join([r.score if r.score and appState(r) != "fail" else ("did not start" if appState(r) == "fail" else "-") for r in x.runs])}</span>
+                                  </div>,
+                                  <div key={x.area + "e"} className={"fnode" + (" gap" if x.scored and len(baseScore) > 0 and x.mean < baseScore[0] else "")}>
+                                    {(<span className="fnode-top">{str(int(x.mean * 100)) + "% of checks"}</span>) if x.scored else (<span className="fnode-top muted">not yet</span>)}
+                                    {(<span className="fnode-sub">{str(x.full) + " of " + str(len(x.runs)) + " apps work" + ((" · today's skills: " + str(int(baseScore[0] * 100)) + "%") if len(baseScore) > 0 and x.area.startswith("Skill") else "")}</span>) if x.scored else None}
+                                  </div>] for x in v.fix_rows]}
+                          </div>
+                        </div>) if v.pick and len(v.fix_rows) > 0 else None}
 
                       {(<div className="areadetail">
                           <div className="areadetail-head">

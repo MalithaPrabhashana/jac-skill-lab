@@ -220,6 +220,7 @@ obj ForgeView {
         lanes: list[ForgeLane] = [],
         pick: str = "",
         versions: list[ForgeVersion] = [],
+        fix_rows: list[ForgeLane] = [],
         decisions: list[ForgeDecision] = [],
         events: list[ForgeEvent] = [],
         report_md: str = "",

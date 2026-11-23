@@ -300,6 +300,76 @@ def runs_of(exp: str, events: list[any], batch: str, planned: int, task: str, ar
     return out;
 }
 
+"""Score a set of runs the way lab/forge.py does: mean share of checks, apps that passed all."""
+def score_runs(rows: ForgeLane) -> ForgeLane {
+    done = [r for r in rows.runs if r.status == "done" or r.status == "failed"];
+    if len(done) == len(rows.runs) and len(done) > 0 {
+        total = 0.0;
+        for r in done {
+            sc = r.score.split("/");
+            if len(sc) == 2 and sc[1] not in ["", "0"] {
+                total += int(sc[0]) / int(sc[1]);
+                if sc[0] == sc[1] {
+                    rows.full += 1;
+                }
+            }
+        }
+        rows.mean = total / len(done);
+        rows.scored = True;
+    }
+    return rows;
+}
+
+"""Rows for the second half of a run, once the weakest area is picked: one per skill version the
+tuner wrote (tuner, then students and judges on the practice test), then the final exam with
+today's skills and with the best new skill."""
+def fix_rows_of(exp: str, events: list[any], data: any, runs_per: int, pick: str) -> list[ForgeLane] {
+    out: list[ForgeLane] = [];
+    if not pick {
+        return out;
+    }
+    since = 0;
+    for (i, e) in enumerate(events) {
+        if e.get("kind") == "forge" and e.get("status") == "start" {
+            since = i;
+        }
+    }
+    tuner_events = [e for e in events[since:] if e.get("kind") == "agent" and e.get("role") == "tuner"];
+    tuner_running = len(tuner_events) > 0 and tuner_events[-1].get("status") == "running";
+    tuner_cost = sum([float(e.get("cost") or 0) for e in events if e.get("kind") == "agent" and e.get("role") == "tuner" and e.get("status") != "running"]);
+    batches: list[str] = [];
+    for e in events {
+        b = str(e.get("batch", ""));
+        if b.startswith(f"tune-{pick}-v") and b not in batches {
+            batches.append(b);
+        }
+    }
+    for b in batches {
+        ver = b.split("-")[-1];
+        sk = Path(LAB) / "areas" / f"forge-{pick}" / "skills" / ver / f"jac-{pick}" / "SKILL.md";
+        words = len(read_text(sk).split());
+        row = ForgeLane(area=f"Skill {ver}", name=f"{words} words", test_status="passed", ask=str(sk.relative_to(Path(LAB))) if sk.exists() else "",
+                        runs=runs_of(exp, events, b, runs_per, f"forge-{pick}-practice", f"forge-{exp}-{pick}-{ver}"));
+        out.append(score_runs(row));
+    }
+    if tuner_running {
+        out.append(ForgeLane(area=f"Skill v{len(batches) + 1}", name="tuner is writing it", test_status="writing",
+                             runs=[ForgeRun(id=f"pending-{i}", status="queued") for i in range(runs_per)]));
+    }
+    if len(out) > 0 {
+        out[0].cost = round(tuner_cost, 2);
+    }
+    best = data.get("best", "");
+    for (b, label, arm) in [("final-base", "Final exam: today's skills", "new-all-v3"), ("final-best", "Final exam: new skill " + best, f"forge-{exp}-{pick}-{best}")] {
+        if len([e for e in events if e.get("batch") == b]) > 0 {
+            row = ForgeLane(area=label, name="hidden test", test_status="passed",
+                            runs=runs_of(exp, events, b, runs_per, f"forge-{pick}-exam", arm));
+            out.append(score_runs(row));
+        }
+    }
+    return out;
+}
+
 def test_status(area: str, state: any, events: list[any]) -> list[str] {
     practice = state.get("data", {}).get("practice", {});
     if area in practice {
@@ -411,6 +481,7 @@ def get_forge_data(exp: str) -> ForgeView {
         ));
     }
 
+    fix_rows = fix_rows_of(exp, events, data, runs_per, pick or "");
     versions: list[ForgeVersion] = [];
     for (key, v) in data.get("versions", {}).items() {
         s = v.get("score", {});
@@ -429,7 +500,7 @@ def get_forge_data(exp: str) -> ForgeView {
 
     return ForgeView(
         exp=exp, names=names, status=status, stage=current, spent=spent, budget=budget,
-        student=student, runs_per=runs_per, stages=stages, lanes=lanes, pick=pick or "",
+        student=student, runs_per=runs_per, stages=stages, lanes=lanes, pick=pick or "", fix_rows=fix_rows,
         versions=versions, decisions=decisions, events=feed,
         report_md=read_text(fd / "REPORT.md"), interventions=read_text(fd / "INTERVENTIONS.md"),
         restarts=max(0, len([e for e in events if e.get("kind") == "forge" and e.get("status") == "start"]) - 1),
