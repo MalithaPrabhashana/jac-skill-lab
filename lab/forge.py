@@ -1,0 +1,401 @@
+#!/usr/bin/env python3
+"""Skill Forge: the tuning loop end to end, with no human in it until the final decision.
+
+  discover areas -> write a user-style test per area (gated by the judge) -> probe with students
+  -> pick the biggest gap -> write a final exam (sealed) -> tune a skill (rounds) -> final exam
+  -> scorecard, report and an open decision for a person.
+
+Usage: python3 lab/forge.py <experiment> [--budget 150] [--probe 5] [--runs 3] [--rounds 2]
+                            [--student haiku] [--agent-model sonnet] [--par 2]
+Resumable: finished stages are kept in experiments/<exp>/forge/state.json; run the same command again.
+Control: touch experiments/<exp>/forge/PAUSE (waits) or STOP (ends after the current step).
+Everything the dashboard shows is in experiments/<exp>/forge/events.jsonl, one JSON object a line.
+Budget counts students, judges, gates and the forge's own agents.
+"""
+import argparse, concurrent.futures as cf, glob, json, os, shutil, subprocess, sys, threading, time
+
+LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+JAC_VERSION = os.environ.get("JAC_VERSION", "0.39.2")
+TMP = os.path.realpath("/tmp/jac-skill-lab")
+BASE_ARM = "new-all-v3"
+# Rough costs for the budget check before each step (from the 2026-11-22 runs).
+COST = {"test": 9.0, "run": 2.0, "agent": 3.0}
+
+lock = threading.Lock()
+
+
+class Stop(Exception):
+    pass
+
+
+class Forge:
+    def __init__(self, a):
+        self.a = a
+        self.exp = a.experiment
+        self.dir = os.path.join(LAB, "experiments", self.exp, "forge")
+        for d in ("agents", "gates", "decisions"):
+            os.makedirs(os.path.join(self.dir, d), exist_ok=True)
+        self.state_path = os.path.join(self.dir, "state.json")
+        self.state = json.load(open(self.state_path)) if os.path.exists(self.state_path) else {"done": [], "data": {}}
+        self.sealed = os.path.join(TMP, "forge-sealed", self.exp)
+        self.env = dict(os.environ, SANDBOX_NET="jsl-llm")
+
+    # ---------- bookkeeping ----------
+    def emit(self, kind, **kw):
+        rec = {"t": time.strftime("%Y-%m-%dT%H:%M:%S"), "kind": kind, **kw}
+        with lock:
+            with open(os.path.join(self.dir, "events.jsonl"), "a") as f:
+                f.write(json.dumps(rec) + "\n")
+        print(f"[{rec['t'][11:]}] {kind} " + " ".join(f"{k}={v}" for k, v in kw.items() if k not in ("detail",)), flush=True)
+
+    def save(self):
+        with lock:
+            json.dump(self.state, open(self.state_path, "w"), indent=1)
+
+    def spent(self):
+        total = 0.0
+        for f in glob.glob(os.path.join(LAB, "experiments", self.exp, "results", "*", "*", "result.json")):
+            r = json.load(open(f))
+            total += r.get("cost_usd") or 0
+            total += ((r.get("judge") or {}).get("cost_usd")) or 0
+        for f in glob.glob(os.path.join(self.dir, "gates", "*.json")):
+            total += json.load(open(f)).get("cost_usd", 0)
+        p = os.path.join(self.dir, "agents.jsonl")
+        if os.path.exists(p):
+            total += sum(json.loads(l).get("cost_usd") or 0 for l in open(p) if l.strip())
+        return round(total, 2)
+
+    def guard(self, need, what):
+        while os.path.exists(os.path.join(self.dir, "PAUSE")):
+            time.sleep(30)
+        if os.path.exists(os.path.join(self.dir, "STOP")):
+            raise Stop("stopped by STOP file")
+        s = self.spent()
+        self.emit("budget", spent=s, limit=self.a.budget)
+        if s + need > self.a.budget:
+            self.decide("budget", f"Budget reached before: {what}", {"spent": s, "needed": need, "limit": self.a.budget})
+            raise Stop(f"budget: spent {s}, {what} needs about {need}, limit {self.a.budget}")
+
+    def decide(self, kind, title, data, status="open"):
+        did = f"{len(os.listdir(os.path.join(self.dir, 'decisions'))) + 1:02d}-{kind}"
+        rec = {"id": did, "kind": kind, "title": title, "status": status, "data": data,
+               "t": time.strftime("%Y-%m-%dT%H:%M:%S")}
+        json.dump(rec, open(os.path.join(self.dir, "decisions", did + ".json"), "w"), indent=1)
+        self.emit("decision", id=did, title=title, status=status)
+
+    def stage(self, name, fn):
+        if name in self.state["done"]:
+            return
+        self.emit("stage", name=name, status="running")
+        fn()
+        self.state["done"].append(name)
+        self.save()
+        self.emit("stage", name=name, status="done")
+
+    # ---------- workers ----------
+    def agent(self, role, area, prompt, timeout=5400):
+        self.guard(COST["agent"], f"{role} agent")
+        n = len(glob.glob(os.path.join(self.dir, "agents", f"{role}-{area}-*.jsonl"))) + 1
+        aid = f"{role}-{area}-{n}"
+        out = os.path.join(self.dir, "agents", aid + ".jsonl")
+        self.emit("agent", id=aid, role=role, area=area, status="running")
+        cmd = ["claude", "-p", prompt, "--model", self.a.agent_model, "--output-format", "stream-json",
+               "--verbose", "--no-session-persistence", "--setting-sources", "project",
+               "--allowedTools", "Bash", "Read", "Write", "Edit", "Glob", "Grep",
+               "--disallowedTools", "WebFetch", "WebSearch", "Agent"]
+        try:
+            with open(out, "w") as f:
+                subprocess.run(cmd, cwd=LAB, env=self.env, stdout=f, stderr=subprocess.DEVNULL, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            pass
+        final = {}
+        for line in open(out):
+            if '"type":"result"' in line:
+                final = json.loads(line)
+        cost = final.get("total_cost_usd") or 0
+        with lock:
+            with open(os.path.join(self.dir, "agents.jsonl"), "a") as f:
+                f.write(json.dumps({"id": aid, "role": role, "area": area, "cost_usd": cost,
+                                    "turns": final.get("num_turns")}) + "\n")
+        ok = bool(final) and not final.get("is_error")
+        self.emit("agent", id=aid, role=role, area=area, status="done" if ok else "failed",
+                  cost=round(cost, 2), turns=final.get("num_turns"))
+        return (final.get("result") or "").strip()
+
+    def judge(self, app, checklist, label):
+        out = os.path.join(TMP, "forge-judge", self.exp, label)
+        os.makedirs(out, exist_ok=True)
+        self.emit("run", id=label, role="judge", status="running")
+        p = subprocess.run(["bash", "lab/judge.sh", app, checklist, out], cwd=LAB, env=self.env,
+                           capture_output=True, text=True)
+        try:
+            j = json.loads(p.stdout.strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            j = {"served": False, "passed": 0, "total": 0, "items": []}
+        self.emit("run", id=label, role="judge", status="done", served=j.get("served"),
+                  score=f"{j.get('passed', 0)}/{j.get('total', 0)}")
+        return j
+
+    def gate(self, task, label):
+        """The test is trusted only if the judge passes the reference and catches every broken app."""
+        checklist = os.path.join(task, "judge", "checklist.md")
+        res = {"reference": self.judge(os.path.join(task, "reference"), checklist, f"{label}-ref")}
+        ref = res["reference"]
+        ok = ref.get("served") and ref.get("total", 0) > 0 and ref.get("passed") == ref.get("total")
+        lines = [f"reference: {ref.get('passed')}/{ref.get('total')}"]
+        for bad in sorted(glob.glob(os.path.join(task, "judge", "known-bad", "*", ""))):
+            name = os.path.basename(bad.rstrip("/"))
+            try:
+                expect = int(open(os.path.join(bad, "EXPECT")).read().strip())
+            except (OSError, ValueError):
+                expect = None
+            j = self.judge(bad, checklist, f"{label}-bad-{name}")
+            res[name] = j
+            fails = [it.get("id") for it in j.get("items", []) if it.get("verdict") != "pass"]
+            caught = bool(j.get("served")) and expect in fails
+            ok = ok and caught
+            lines.append(f"{name}: fails {fails}, expected {expect}, {'caught' if caught else 'NOT caught'}")
+        if len(res) < 3:
+            ok = False
+            lines.append("fewer than 2 known-bad apps")
+        cost = sum((v.get("cost_usd") or 0) for v in res.values())
+        json.dump({"ok": ok, "lines": lines, "cost_usd": cost},
+                  open(os.path.join(self.dir, "gates", label + ".json"), "w"), indent=1)
+        self.emit("gate", id=label, ok=ok, detail=lines)
+        return ok, "\n".join(lines)
+
+    def write_test(self, area, kind, folder):
+        """kind: practice or exam. Two attempts; returns True when the test passed its gate."""
+        info = self.state["data"]["areas"][area]
+        base = (f"Read playbook/forge/TEST-WRITER.md and follow it.\n\nArea: {json.dumps(info)}\n"
+                f"Folder to write: {folder}\nThis is the {'final exam' if kind == 'exam' else 'practice test'}.\n"
+                f"JAC_VERSION={JAC_VERSION}.")
+        self.guard(COST["test"], f"{kind} test for {area}")
+        self.agent("tests", area, base)
+        ok, summary = self.gate(folder, f"{area}-{kind}-1")
+        if not ok:
+            self.agent("tests", area, base + f"\n\nYour test failed its check:\n{summary}\n"
+                       "Fix what is wrong (reference, checklist or a known-bad app) and keep the rest.")
+            ok, summary = self.gate(folder, f"{area}-{kind}-2")
+        if not ok:
+            self.decide("tests", f"{kind} test for {area} failed its check twice; area skipped",
+                        {"area": area, "gate": summary}, status="auto-skipped")
+        return ok
+
+    def batch(self, name, task_rel, arm, n):
+        """n student runs (each judged by run_one.sh), par at a time. Returns their result.json dicts."""
+        self.guard(COST["run"] * n, f"batch {name}")
+        env = dict(self.env, MODEL=self.a.student, BUDGET_USD=str(self.a.budget))
+        area = task_rel.split("/")[1]
+
+        def one(i):
+            rid = f"{name}-r{i}"
+            self.emit("run", id=rid, role="student", area=area, batch=name, status="running")
+            subprocess.run(["bash", "lab/run_one.sh", self.exp, name, task_rel, arm, str(i)], cwd=LAB, env=env,
+                           capture_output=True, text=True)
+            hits = glob.glob(os.path.join(LAB, "experiments", self.exp, "results", name, f"*__{arm}__r{i}", "result.json"))
+            r = json.load(open(hits[0])) if hits else {}
+            j = r.get("judge") or {}
+            self.emit("run", id=rid, role="student", area=area, batch=name, status="done" if r else "failed",
+                      turns=r.get("turns"), cost=round(r.get("cost_usd") or 0, 2),
+                      score=f"{j.get('passed', 0)}/{j.get('total', 0)}", loaded=r.get("skills_loaded"))
+            return r
+
+        with cf.ThreadPoolExecutor(self.a.par) as ex:
+            return [r for r in ex.map(one, range(1, n + 1)) if r]
+
+    @staticmethod
+    def score(results, skill=None):
+        n = len(results)
+        fr, full, loaded = [], 0, 0
+        for r in results:
+            j = r.get("judge") or {}
+            t = j.get("total") or 0
+            fr.append((j.get("passed", 0) / t) if t else 0.0)
+            full += 1 if t and j.get("passed") == t else 0
+            loaded += 1 if skill and skill in (r.get("skills_loaded") or []) else 0
+        return {"runs": n, "full": full, "mean": round(sum(fr) / n, 3) if n else 0.0,
+                "loaded": loaded if skill else None,
+                "cost": round(sum((r.get("cost_usd") or 0) for r in results), 2)}
+
+    # ---------- stages ----------
+    def s_discover(self):
+        out = self.dir
+        reply = self.agent("discover", "all", f"Read playbook/forge/DISCOVER.md and follow it.\n\n"
+                           f"JAC_VERSION={JAC_VERSION}, platform macos-aarch64. Package arm file: arms/{BASE_ARM}.arm.\n"
+                           f"Probe set size: {self.a.probe}. out_dir: {out}")
+        d = json.load(open(os.path.join(out, "areas.json")))
+        self.state["data"]["areas"] = {x["id"]: x for x in d["areas"]}
+        self.state["data"]["probe"] = d["probe"][: self.a.probe]
+        self.emit("discover", areas=len(d["areas"]), probe=self.state["data"]["probe"], detail=reply)
+
+    def area_dir(self, area):
+        return os.path.join("areas", f"forge-{area}")
+
+    def s_tests(self):
+        ok = self.state["data"].setdefault("practice", {})
+        for area in self.state["data"]["probe"]:
+            if area in ok:
+                continue
+            ad = os.path.join(LAB, self.area_dir(area))
+            os.makedirs(os.path.join(ad, "tuning"), exist_ok=True)
+            info = self.state["data"]["areas"][area]
+            with open(os.path.join(ad, "AREA.md"), "w") as f:
+                f.write(f"# Area: forge-{area}\n\n{info.get('name', '')}\n\nWritten by the forge ({self.exp}).\n")
+            task_rel = os.path.join(self.area_dir(area), "tuning", f"forge-{area}-practice")
+            ok[area] = task_rel if self.write_test(area, "practice", os.path.join(LAB, task_rel)) else None
+            self.save()
+
+    def s_probe(self):
+        sc = self.state["data"].setdefault("probe_scores", {})
+        for area, task_rel in self.state["data"]["practice"].items():
+            if task_rel and area not in sc:
+                sc[area] = self.score(self.batch(f"probe-{area}", task_rel, BASE_ARM, self.a.runs))
+                self.emit("score", batch=f"probe-{area}", **sc[area])
+                self.save()
+
+    def s_pick(self):
+        sc = self.state["data"]["probe_scores"]
+        if not sc:
+            raise Stop("no area got a working test")
+        area = min(sc, key=lambda k: (sc[k]["mean"], sc[k]["full"]))
+        self.state["data"]["pick"] = area if sc[area]["mean"] < 0.95 else None
+        self.emit("pick", area=self.state["data"]["pick"], scores=sc)
+        if not self.state["data"]["pick"]:
+            self.decide("no-gap", "Every probed area already works with the current package", {"scores": sc}, "info")
+            raise Stop("no gap found")
+
+    def s_exam(self):
+        area = self.state["data"]["pick"]
+        folder = os.path.join(self.sealed, area, f"forge-{area}-exam")
+        os.makedirs(os.path.dirname(folder), exist_ok=True)
+        if not self.write_test(area, "exam", folder):
+            raise Stop(f"final exam for {area} failed its check")
+        self.state["data"]["exam_sealed"] = folder
+
+    def s_tune(self):
+        d = self.state["data"]
+        area = d["pick"]
+        task_rel = d["practice"][area]
+        skill = f"jac-{area}"
+        versions = d.setdefault("versions", {})
+        last_batch = f"probe-{area}"
+        prev = None
+        for v in range(1, self.a.rounds + 1):
+            key = f"v{v}"
+            sdir_rel = os.path.join(self.area_dir(area), "skills", key, skill)
+            if key not in versions:
+                runs = sorted(glob.glob(os.path.join("experiments", self.exp, "results", last_batch, "*", "")))
+                pkg = [l.strip() for l in open(os.path.join(LAB, "arms", BASE_ARM + ".arm")) if l.strip() and not l.startswith("#")]
+                reply = self.agent("tuner", area, "Read playbook/forge/TUNER.md and follow it.\n\n"
+                                   f"Area: {json.dumps(d['areas'][area])}\nPractice test: {task_rel}\n"
+                                   f"Result folders of the latest batch: {json.dumps(runs)}\n"
+                                   f"Current package skill folders: {json.dumps(pkg)}\n"
+                                   f"Version to write: {key}. Write it to {sdir_rel}/SKILL.md, with `name: {skill}` in the frontmatter.\n"
+                                   f"Previous version: {prev or 'none'}\nJAC_VERSION={JAC_VERSION}.")
+                if not os.path.exists(os.path.join(LAB, sdir_rel, "SKILL.md")):
+                    raise Stop(f"tuner wrote no skill for {key}")
+                arm = f"forge-{self.exp}-{area}-{key}"
+                with open(os.path.join(LAB, "arms", arm + ".arm"), "w") as f:
+                    f.write(f"# {BASE_ARM} plus the forge's {skill} {key}\n" + "\n".join(pkg) + f"\n{sdir_rel}\n")
+                words = len(open(os.path.join(LAB, sdir_rel, "SKILL.md")).read().split())
+                s = self.score(self.batch(f"tune-{area}-{key}", task_rel, arm, self.a.runs), skill)
+                versions[key] = {"arm": arm, "skill": sdir_rel, "words": words, "score": s, "tuner": reply[-600:]}
+                self.emit("skill", area=area, version=key, words=words, **s)
+                self.save()
+            prev = versions[key]["skill"]
+            last_batch = f"tune-{area}-{key}"
+            if versions[key]["score"]["full"] == versions[key]["score"]["runs"]:
+                break
+        best = max(versions, key=lambda k: (versions[k]["score"]["mean"], -versions[k]["words"]))
+        d["best"] = best
+
+    def s_final(self):
+        d = self.state["data"]
+        area = d["pick"]
+        dest_rel = os.path.join(self.area_dir(area), "heldout", f"forge-{area}-exam")
+        if not os.path.exists(os.path.join(LAB, dest_rel)):
+            shutil.copytree(d["exam_sealed"], os.path.join(LAB, dest_rel))
+        best = d["versions"][d["best"]]
+        d["final"] = {
+            "base": self.score(self.batch("final-base", dest_rel, BASE_ARM, self.a.runs), f"jac-{area}"),
+            "best": self.score(self.batch("final-best", dest_rel, best["arm"], self.a.runs), f"jac-{area}"),
+        }
+        self.emit("score", batch="final", **{k + "_" + m: v for k, s in d["final"].items() for m, v in s.items()})
+
+    def s_report(self):
+        d = self.state["data"]
+        area, f = d["pick"], d["final"]
+        best = d["versions"][d["best"]]
+        merge_ok = f["best"]["mean"] >= f["base"]["mean"] and f["best"]["full"] >= f["base"]["full"]
+        card = {"area": area, "skill": best["skill"], "version": d["best"], "words": best["words"],
+                "final": f, "probe": d["probe_scores"], "tuning": {k: v["score"] for k, v in d["versions"].items()},
+                "merge_rule_met": merge_ok, "spent": self.spent()}
+        json.dump(card, open(os.path.join(self.dir, "scorecard.json"), "w"), indent=1)
+        rows = "\n".join(f"| {a} | {s['full']}/{s['runs']} | {s['mean']:.2f} | ${s['cost']} |" for a, s in d["probe_scores"].items())
+        tune = "\n".join(f"| {k} | {v['words']} | {v['score']['full']}/{v['score']['runs']} | {v['score']['mean']:.2f} | {v['score']['loaded']}/{v['score']['runs']} |"
+                         for k, v in d["versions"].items())
+        rep = f"""# Forge run {self.exp}
+
+Student model {self.a.student}, {self.a.runs} runs per cell, judged in a browser. Spent ${card['spent']} of ${self.a.budget} (students, judges, gates and forge agents).
+
+## Probe: where the current package falls short
+
+| Area | Fully working | Mean checks passed | Student cost |
+|---|---|---|---|
+{rows}
+
+Picked: **{area}** (lowest mean).
+
+## Tuning on the practice test
+
+| Version | Words | Fully working | Mean | Skill loaded |
+|---|---|---|---|---|
+{tune}
+
+## Final exam (written separately, never seen while tuning)
+
+| Setup | Fully working | Mean | Skill loaded | Student cost |
+|---|---|---|---|---|
+| package | {f['base']['full']}/{f['base']['runs']} | {f['base']['mean']:.2f} | - | ${f['base']['cost']} |
+| package + {best['skill'].split('/')[-1]} {d['best']} | {f['best']['full']}/{f['best']['runs']} | {f['best']['mean']:.2f} | {f['best']['loaded']}/{f['best']['runs']} | ${f['best']['cost']} |
+
+Merge rule (no worse on the final exam): {'met' if merge_ok else 'NOT met'}.
+"""
+        open(os.path.join(self.dir, "REPORT.md"), "w").write(rep)
+        self.decide("skill", f"Add {best['skill'].split('/')[-1]} {d['best']} to the package?", card)
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("experiment")
+    p.add_argument("--budget", type=float, default=150)
+    p.add_argument("--probe", type=int, default=5)
+    p.add_argument("--runs", type=int, default=3)
+    p.add_argument("--rounds", type=int, default=2)
+    p.add_argument("--student", default="haiku")
+    p.add_argument("--agent-model", default="sonnet")
+    p.add_argument("--par", type=int, default=2)
+    p.add_argument("--until", default=None, help="stop after this stage (for smoke tests)")
+    a = p.parse_args()
+    os.chdir(LAB)
+    fg = Forge(a)
+    if not subprocess.run(["bash", "lab/llm_proxy.sh", "status"], capture_output=True, text=True).stdout.strip():
+        subprocess.run(["bash", "lab/llm_proxy.sh", "start"])
+    fg.emit("forge", status="start", budget=a.budget, student=a.student, probe=a.probe, runs=a.runs)
+    try:
+        for name, fn in [("discover", fg.s_discover), ("tests", fg.s_tests), ("probe", fg.s_probe),
+                         ("pick", fg.s_pick), ("exam", fg.s_exam), ("tune", fg.s_tune),
+                         ("final", fg.s_final), ("report", fg.s_report)]:
+            fg.stage(name, fn)
+            if name == a.until:
+                fg.emit("forge", status="paused", reason=f"--until {name}", spent=fg.spent())
+                return
+        fg.emit("forge", status="done", spent=fg.spent())
+    except Stop as e:
+        fg.emit("forge", status="stopped", reason=str(e), spent=fg.spent())
+        sys.exit(3)
+
+
+if __name__ == "__main__":
+    main()
