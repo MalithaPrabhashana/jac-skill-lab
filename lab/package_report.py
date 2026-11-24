@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Report for lab/package_test.py: per setup, the score, every check, which skills were opened,
+and whether differences between setups are bigger than chance (permutation test).
+
+Usage: python3 lab/package_report.py <experiment> --task <task_path> --setup A=<arm> ...
+Writes experiments/<experiment>/REPORT.md and prints it.
+"""
+import argparse, glob, json, os, random, re, statistics
+
+LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Check groups for tasks we know; other tasks get per-check rows only.
+GROUPS = {
+    "forge-streaming-exam": [("Streaming: answer shown, saved, listed, reopened", [3, 5, 6, 7]),
+                             ("Login: logged out, signup, second user, password", [1, 2, 8, 9]),
+                             ("Stop keeps partial words", [4])],
+}
+
+
+def load(exp, batch):
+    out = []
+    for p in sorted(glob.glob(os.path.join(LAB, "experiments", exp, "results", batch, "*", "result.json"))):
+        r = json.load(open(p))
+        j = r.get("judge") or {}
+        items = {int(it["id"]): it.get("verdict") == "pass" for it in j.get("items", []) if str(it.get("id", "")).isdigit()}
+        out.append({"run": r.get("run"), "passed": j.get("passed") or 0, "total": j.get("total") or 0,
+                    "served": j.get("served"), "build_ok": j.get("build_ok"), "items": items,
+                    "opened": [s for s in (r.get("skills_loaded") or []) if str(s).startswith("jac")],
+                    "cost": float(r.get("cost_usd") or 0) + float(j.get("cost_usd") or 0),
+                    "turns": r.get("turns") or r.get("tool_calls") or 0, "timed_out": r.get("agent_timed_out")})
+    return out
+
+
+def frac(r):
+    return r["passed"] / r["total"] if r["total"] else 0.0
+
+
+def perm_p(x, y, n=20000):
+    """Two-sided permutation p-value for a difference in means."""
+    if not x or not y:
+        return None
+    obs = abs(statistics.mean(x) - statistics.mean(y))
+    pool, k, hit = x + y, len(x), 0
+    rng = random.Random(7)
+    for _ in range(n):
+        rng.shuffle(pool)
+        if abs(statistics.mean(pool[:k]) - statistics.mean(pool[k:])) >= obs - 1e-12:
+            hit += 1
+    return hit / n
+
+
+def pct(v):
+    return f"{int(v * 100 + 0.5)}%"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("experiment")
+    ap.add_argument("--task", required=True)
+    ap.add_argument("--setup", action="append", required=True)
+    a = ap.parse_args()
+    setups = [s.split("=", 1) for s in a.setup]
+    task = os.path.basename(a.task.rstrip("/"))
+    data = {name: load(a.experiment, name) for name, _ in setups}
+    checks = [re.sub(r"^\d+\.\s*", "", c.strip()) for c in open(os.path.join(LAB, a.task, "judge", "checklist.md"))
+              if re.match(r"\s*\d+\.\s", c)]
+    L = [f"# Package test {a.experiment}", ""]
+    L.append(f"Task: `{a.task}`. Each run is one student building the app from the user's request, then a judge using it in a browser.")
+    L.append("")
+    L.append("| Setup | Arm | Runs | Checks passed | Apps fully working | App served | Mean cost |")
+    L.append("|---|---|---|---|---|---|---|")
+    for name, arm in setups:
+        rs = data[name]
+        if not rs:
+            L.append(f"| {name} | `{arm}` | 0 | - | - | - | - |")
+            continue
+        fr = [frac(r) for r in rs]
+        sd = statistics.pstdev(fr) if len(fr) > 1 else 0
+        L.append(f"| {name} | `{arm}` | {len(rs)} | {pct(statistics.mean(fr))} (sd {pct(sd)}) | "
+                 f"{sum(1 for r in rs if r['total'] and r['passed'] == r['total'])} of {len(rs)} | "
+                 f"{sum(1 for r in rs if r['served'])} of {len(rs)} | ${statistics.mean([r['cost'] for r in rs]):.2f} |")
+    L.append("")
+    L.append("Differences (permutation test on checks passed per app; p below 0.05 is unlikely to be chance):")
+    L.append("")
+    names = [n for n, _ in setups]
+    for i in range(len(names)):
+        for k in range(i + 1, len(names)):
+            x, y = [frac(r) for r in data[names[i]]], [frac(r) for r in data[names[k]]]
+            if x and y:
+                d = statistics.mean(y) - statistics.mean(x)
+                L.append(f"- {names[k]} vs {names[i]}: {'+' if d >= 0 else ''}{int(round(d * 100))} points, p = {perm_p(x, y):.3f}")
+    L.append("")
+    groups = GROUPS.get(task, [])
+    if groups:
+        L.append("By kind of check (passes out of possible):")
+        L.append("")
+        L.append("| Checks | " + " | ".join(names) + " |")
+        L.append("|---|" + "---|" * len(names))
+        for label, ids in groups:
+            row = [label]
+            for n in names:
+                rs = data[n]
+                got = sum(1 for r in rs for c in ids if r["items"].get(c))
+                row.append(f"{got} of {len(rs) * len(ids)}")
+            L.append("| " + " | ".join(row) + " |")
+        L.append("")
+    L.append("Every check (apps that passed it):")
+    L.append("")
+    L.append("| # | Check | " + " | ".join(names) + " |")
+    L.append("|---|---|" + "---|" * len(names))
+    for c, text in enumerate(checks, 1):
+        L.append(f"| {c} | {text[:90]} | " + " | ".join(f"{sum(1 for r in data[n] if r['items'].get(c))}/{len(data[n])}" for n in names) + " |")
+    L.append("")
+    L.append("Skills opened (apps that opened each skill):")
+    L.append("")
+    allsk = sorted({s for n in names for r in data[n] for s in r["opened"]})
+    L.append("| Skill | " + " | ".join(names) + " |")
+    L.append("|---|" + "---|" * len(names))
+    for s in allsk:
+        L.append(f"| {s} | " + " | ".join(f"{sum(1 for r in data[n] if s in r['opened'])}/{len(data[n])}" for n in names) + " |")
+    L.append("")
+    # Does opening the login skill go with better login checks? Pooled over every setup.
+    login = dict(groups).get("Login: logged out, signup, second user, password") if groups else None
+    if login:
+        def lscore(rs):
+            return f"{pct(statistics.mean([sum(1 for c in login if r['items'].get(c)) / len(login) for r in rs]))} over {len(rs)} apps" if rs else "no apps"
+        pooled = [r for n in names for r in data[n]]
+        L.append("Login checks, by whether the student opened `jac-webapp-auth-pages` (all setups pooled): "
+                 f"opened {lscore([r for r in pooled if 'jac-webapp-auth-pages' in r['opened']])}, "
+                 f"not opened {lscore([r for r in pooled if 'jac-webapp-auth-pages' not in r['opened']])}. "
+                 "Setup C has the text preloaded, so for C 'not opened' still means it was read.")
+        L.append("")
+    L.append("Per run:")
+    L.append("")
+    L.append("| Setup | Run | Checks | Served | Timed out | Opened | Cost |")
+    L.append("|---|---|---|---|---|---|---|")
+    for n in names:
+        for r in data[n]:
+            L.append(f"| {n} | {r['run']} | {r['passed']}/{r['total']} | {r['served']} | {r['timed_out']} | {', '.join(r['opened']) or '-'} | ${r['cost']:.2f} |")
+    L.append("")
+    tot = sum(r["cost"] for n in names for r in data[n])
+    L.append(f"Total spend (students and judges): ${tot:.2f}.")
+    text = "\n".join(L) + "\n"
+    with open(os.path.join(LAB, "experiments", a.experiment, "REPORT.md"), "w") as f:
+        f.write(text)
+    print(text)
+
+
+if __name__ == "__main__":
+    main()

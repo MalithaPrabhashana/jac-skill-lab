@@ -1,0 +1,9 @@
+# Setup C of the 2026-11-25 package test: the same skills as forge-...-streaming-v2,
+# with every skill's full text also preloaded into CLAUDE.md (nothing to open)
+@preload
+areas/webapp/skills/v3/jac-webapp
+areas/webapp/skills/v3/jac-webapp-auth-pages
+areas/graph/skills/v3/jac-graph
+areas/byllm/skills/v5/jac-byllm
+areas/multifile/skills/new/jac-multifile
+areas/forge-streaming/skills/v2/jac-streaming
