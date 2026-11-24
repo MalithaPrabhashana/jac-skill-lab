@@ -1,0 +1,50 @@
+01:26:16 package test: 24 runs, setups [['A', 'new-all-v3'], ['B', 'forge-2026-11-23-forge-poc-streaming-v2'], ['C', 'forge-poc-streaming-v2-preload']], cap $60.0, model haiku
+01:26:16 start A r1 (new-all-v3), spent so far $0.00
+01:26:16 start B r1 (forge-2026-11-23-forge-poc-streaming-v2), spent so far $0.00
+01:37:29 done  A r1: 5/9 checks, served=True, opened=['jac-byllm', 'jac-webapp-auth-pages'], $1.96
+01:37:29 start C r1 (forge-poc-streaming-v2-preload), spent so far $1.96
+01:40:44 done  B r1: 2/9 checks, served=True, opened=['jac-graph', 'jac-streaming', 'jac-webapp-auth-pages'], $2.26
+01:40:44 start A r2 (new-all-v3), spent so far $4.22
+01:51:27 done  C r1: 6/9 checks, served=True, opened=[], $2.16
+01:51:27 start B r2 (forge-2026-11-23-forge-poc-streaming-v2), spent so far $6.38
+01:56:49 done  A r2: 5/9 checks, served=True, opened=['jac-byllm', 'jac-graph', 'jac-webapp-auth-pages'], $2.33
+01:56:49 start C r2 (forge-poc-streaming-v2-preload), spent so far $8.71
+02:02:31 done  B r2: 2/9 checks, served=True, opened=['jac-byllm', 'jac-streaming', 'jac-webapp-auth-pages'], $1.83
+02:02:31 start A r3 (new-all-v3), spent so far $10.53
+02:07:53 done  A r3: 0/9 checks, served=True, opened=['jac-graph', 'jac-webapp', 'jac-webapp-auth-pages', 'run'], $0.66
+02:07:54 start B r3 (forge-2026-11-23-forge-poc-streaming-v2), spent so far $11.19
+02:19:21 done  C r2: 8/9 checks, served=True, opened=[], $3.53
+02:19:21 start C r3 (forge-poc-streaming-v2-preload), spent so far $14.72
+02:19:39 done  B r3: 6/9 checks, served=True, opened=['jac-streaming', 'jac-webapp', 'jac-webapp-auth-pages'], $1.45
+02:19:39 start A r4 (new-all-v3), spent so far $16.17
+02:31:16 done  A r4: 9/9 checks, served=True, opened=['jac-byllm', 'jac-webapp', 'jac-webapp-auth-pages'], $1.84
+02:31:16 start B r4 (forge-2026-11-23-forge-poc-streaming-v2), spent so far $18.01
+02:32:46 done  C r3: 5/9 checks, served=True, opened=[], $1.78
+02:32:46 start C r4 (forge-poc-streaming-v2-preload), spent so far $19.79
+02:41:12 done  B r4: 3/9 checks, served=True, opened=['jac-byllm', 'jac-streaming', 'jac-webapp'], $1.50
+02:41:12 start A r5 (new-all-v3), spent so far $21.30
+02:44:04 done  C r4: 5/9 checks, served=True, opened=[], $2.39
+02:44:04 start B r5 (forge-2026-11-23-forge-poc-streaming-v2), spent so far $23.69
+02:52:51 done  A r5: 7/9 checks, served=True, opened=['jac-byllm', 'jac-webapp', 'jac-webapp-auth-pages'], $1.77
+02:52:51 start C r5 (forge-poc-streaming-v2-preload), spent so far $25.46
+02:56:48 done  B r5: 0/0 checks, served=False, opened=['jac-byllm', 'jac-streaming', 'jac-webapp-auth-pages'], $1.30
+02:56:48 start A r6 (new-all-v3), spent so far $26.76
+03:06:14 done  A r6: 2/9 checks, served=True, opened=['jac-byllm', 'jac-webapp-auth-pages'], $1.56
+03:06:14 start B r6 (forge-2026-11-23-forge-poc-streaming-v2), spent so far $28.32
+03:07:52 done  C r5: 9/9 checks, served=True, opened=[], $2.26
+03:07:52 start C r6 (forge-poc-streaming-v2-preload), spent so far $30.58
+03:16:55 done  C r6: 6/9 checks, served=True, opened=[], $1.48
+03:16:55 start A r7 (new-all-v3), spent so far $32.06
+03:18:44 done  B r6: 4/9 checks, served=True, opened=['jac-streaming', 'jac-webapp'], $1.63
+03:18:44 start B r7 (forge-2026-11-23-forge-poc-streaming-v2), spent so far $33.69
+03:24:53 done  B r7: 3/9 checks, served=True, opened=['jac-streaming', 'jac-webapp', 'jac-webapp-auth-pages', 'run'], $0.96
+03:24:53 start C r7 (forge-poc-streaming-v2-preload), spent so far $34.65
+03:28:44 done  A r7: 6/9 checks, served=True, opened=['jac-webapp', 'jac-webapp-auth-pages'], $1.97
+03:28:44 start A r8 (new-all-v3), spent so far $36.62
+03:39:52 done  C r7: 7/9 checks, served=True, opened=[], $2.68
+03:39:52 start B r8 (forge-2026-11-23-forge-poc-streaming-v2), spent so far $39.30
+03:40:49 done  A r8: 8/9 checks, served=True, opened=['jac-webapp', 'jac-webapp-auth-pages'], $1.77
+03:40:49 start C r8 (forge-poc-streaming-v2-preload), spent so far $41.08
+03:49:13 done  B r8: 5/9 checks, served=True, opened=['jac-streaming', 'jac-webapp', 'jac-webapp-auth-pages'], $1.24
+03:57:52 done  C r8: 8/9 checks, served=True, opened=['jac-streaming'], $2.81
+03:57:52 finished; total spend $45.13
