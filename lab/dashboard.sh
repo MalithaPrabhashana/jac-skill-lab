@@ -9,6 +9,7 @@ set -euo pipefail
 source "$(dirname "$0")/config.sh"
 NAME=jsl-dashboard
 PORT="${DASHBOARD_PORT:-8800}"
+mkdir -p "$TMP_ROOT/forge-judge"
 docker rm -f "$NAME" >/dev/null 2>&1 || true
 [ "${1:-}" = stop ] && { echo "dashboard stopped"; exit 0; }
 
@@ -20,7 +21,7 @@ D="$LAB/dashboard"
 docker run -d --name "$NAME" --network bridge --user "$(id -u):$(id -g)" --memory "$CONTAINER_MEMORY" \
   --label jac-skill-lab=dashboard -e TZ="$tz" -e JSL_LAB="$LAB" -e JSL_RUNS="$RUNS_ROOT" \
   -p "127.0.0.1:$PORT:$PORT" -p "127.0.0.1:$((PORT + 1)):$((PORT + 1))" \
-  -v "$LAB:$LAB:ro" -v "$LAB/experiments:$LAB/experiments" -v "$D:$D" -v "$RUNS_ROOT:$RUNS_ROOT:ro" \
+  -v "$LAB:$LAB:ro" -v "$LAB/experiments:$LAB/experiments" -v "$D:$D" -v "$RUNS_ROOT:$RUNS_ROOT:ro" -v "$TMP_ROOT/forge-judge:$TMP_ROOT/forge-judge:ro" \
   -w "$D" "$CONTAINER_IMAGE" bash -c "
     [ -d .jac/client ] || cp -R /opt/jsl/webapp-skel/.jac .
     exec jac run --host 0.0.0.0 --port $PORT --api-port $((PORT + 1))" >/dev/null

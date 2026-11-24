@@ -1,0 +1,9 @@
+{
+ "ok": true,
+ "lines": [
+  "reference: 9/9",
+  "quotes-in-reply: fails [5], expected 5, caught",
+  "reply-pops-in: fails [3, 5], expected 3, caught"
+ ],
+ "cost_usd": 1.0406108
+}

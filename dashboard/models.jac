@@ -60,6 +60,7 @@ obj ExpSummary {
         spend: float = 0.0,
         updated: str = "",
         summary: str = "",
+        final_note: str = "",
         final_arms: list[ArmStat] = [];
 }
 
@@ -96,14 +97,17 @@ obj TaskInfo {
     has kind: str = "",
         name: str = "",
         prompt: str = "",
-        grader: str = "";
+        grader: str = "",
+        checklist: str = "",
+        broken: list[str] = [];
 }
 
 obj SkillVersion {
     has name: str = "",
         words: int = 0,
         text: str = "",
-        same_as: str = "";
+        same_as: str = "",
+        live: bool = False;
 }
 
 obj AreaSummary {
@@ -119,4 +123,136 @@ obj AreaDetail {
         docs: list[Doc] = [],
         tasks: list[TaskInfo] = [],
         skills: list[SkillVersion] = [];
+}
+
+obj ForgeRun {
+    has id: str = "",
+        status: str = "",
+        score: str = "",
+        turns: int = 0,
+        cost: float = 0.0,
+        batch: str = "",
+        name: str = "",
+        phase: str = "",
+        checks: list[str] = [],
+        judge_cost: float = 0.0,
+        build_ok: str = "";
+}
+
+obj ForgeNow {
+    has who: str = "",
+        what: str = "",
+        started: str = "",
+        mins: int = 0,
+        last: str = "",
+        quiet: int = -1,
+        ref: str = "";
+}
+
+obj ForgeLane {
+    has area: str = "",
+        name: str = "",
+        test_status: str = "",
+        test_note: str = "",
+        runs: list[ForgeRun] = [],
+        scored: bool = False,
+        mean: float = 0.0,
+        full: int = 0,
+        picked: bool = False,
+        attempts: int = 0,
+        rejected: int = 0,
+        cost: float = 0.0,
+        ask: str = "",
+        checklist: list[str] = [],
+        gate_note: str = "",
+        infra: int = 0,
+        lost: int = 0,
+        tries_log: list[str] = [],
+        writer_cost: float = 0.0,
+        check_cost: float = 0.0;
+}
+
+obj ForgeStage {
+    has name: str = "",
+        status: str = "";
+}
+
+obj ForgeEvent {
+    has t: str = "",
+        text: str = "",
+        tone: str = "",
+        kind: str = "row",
+        area: str = "",
+        result: str = "",
+        took: str = "",
+        cost: str = "";
+}
+
+obj ForgeDecision {
+    has id: str = "",
+        title: str = "",
+        status: str = "",
+        kind: str = "",
+        t: str = "",
+        exp: str = "",
+        data_text: str = "",
+        note: str = "",
+        verdict: str = "",
+        recommend: str = "",
+        skill_link: str = "";
+}
+
+obj SkillNode {
+    has id: str = "",
+        name: str = "",
+        layer: str = "",
+        version: str = "",
+        words: int = 0,
+        path: str = "",
+        status: str = "",
+        text: str = "",
+        drafts: list[str] = [];
+}
+
+obj SkillsView {
+    has tasks: list[SkillNode] = [],
+        areas: list[SkillNode] = [],
+        links: list[str] = [];
+}
+
+obj ForgeVersion {
+    has version: str = "",
+        words: int = 0,
+        full: int = 0,
+        runs: int = 0,
+        mean: float = 0.0,
+        loaded: int = 0,
+        best: bool = False;
+}
+
+obj ForgeView {
+    has spend_parts: list[str] = [],
+        exp: str = "",
+        names: list[str] = [],
+        status: str = "",
+        stage: str = "",
+        spent: float = 0.0,
+        budget: float = 0.0,
+        student: str = "",
+        runs_per: int = 0,
+        stages: list[ForgeStage] = [],
+        lanes: list[ForgeLane] = [],
+        pick: str = "",
+        versions: list[ForgeVersion] = [],
+        fix_rows: list[ForgeLane] = [],
+        now: list[ForgeNow] = [],
+        decisions: list[ForgeDecision] = [],
+        events: list[ForgeEvent] = [],
+        report_md: str = "",
+        interventions: str = "",
+        areas_total: int = 0,
+        started: str = "",
+        restarts: int = 0,
+        rejected_total: int = 0,
+        areas_all: list[str] = [];
 }

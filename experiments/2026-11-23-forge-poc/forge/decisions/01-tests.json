@@ -1,0 +1,12 @@
+{
+ "id": "01-tests",
+ "kind": "tests",
+ "title": "practice test for sharing failed its check twice; area skipped",
+ "status": "superseded",
+ "data": {
+  "area": "sharing",
+  "gate": "reference: 10/10\nshare-silent: fails [7], expected 7, caught\nshares-all-docs: fails [], expected 9, NOT caught"
+ },
+ "t": "2026-11-23T13:30:10",
+ "note": "Not a real rejection: the broken app shares-all-docs could not start (the judge's Postgres problem), so it looked as if the judge missed it. A person reset the area during the run; the next try was accepted."
+}

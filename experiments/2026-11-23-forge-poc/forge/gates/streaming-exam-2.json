@@ -1,0 +1,9 @@
+{
+ "ok": true,
+ "lines": [
+  "reference: 9/9",
+  "list-shows-one-question: fails [6, 7, 9], expected 6, caught",
+  "no-save-on-finish: fails [5, 7], expected 5, caught"
+ ],
+ "cost_usd": 2.6784694
+}

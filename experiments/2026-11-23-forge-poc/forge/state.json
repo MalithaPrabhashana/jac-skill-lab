@@ -1,0 +1,336 @@
+{
+ "done": [
+  "discover",
+  "tests",
+  "probe",
+  "pick",
+  "tune",
+  "exam",
+  "final",
+  "report"
+ ],
+ "data": {
+  "areas": {
+   "walkers": {
+    "id": "walkers",
+    "name": "Walk a graph to compute something",
+    "jac_skills": [
+     "jac-walker-patterns"
+    ],
+    "covered_by": [
+     "jac-graph"
+    ],
+    "web_visible": true,
+    "example_request": "Compute the shortest path between two nodes in my graph and show the result on the page."
+   },
+   "graph-model": {
+    "id": "graph-model",
+    "name": "Model data as nodes and typed edges",
+    "jac_skills": [
+     "jac-node-edge-patterns",
+     "jac-has-fields"
+    ],
+    "covered_by": [
+     "jac-graph"
+    ],
+    "web_visible": true,
+    "example_request": "Model my app's data as users and posts connected by typed edges."
+   },
+   "byllm": {
+    "id": "byllm",
+    "name": "Have a model fill in a function",
+    "jac_skills": [
+     "jac-by-llm"
+    ],
+    "covered_by": [
+     "jac-byllm"
+    ],
+    "web_visible": true,
+    "example_request": "Write a function that uses an LLM to summarize the text I pass it."
+   },
+   "streaming": {
+    "id": "streaming",
+    "name": "Stream a model's answer to the page",
+    "jac_skills": [
+     "jac-sv-streaming"
+    ],
+    "covered_by": [],
+    "web_visible": true,
+    "example_request": "Stream the chatbot's answer to the page token by token, like ChatGPT does."
+   },
+   "endpoints": {
+    "id": "endpoints",
+    "name": "Call server logic from the client",
+    "jac_skills": [
+     "jac-sv-endpoints",
+     "jac-fullstack-patterns",
+     "jac-codespaces"
+    ],
+    "covered_by": [
+     "jac-webapp"
+    ],
+    "web_visible": true,
+    "example_request": "Let my client call a server function to save a new todo item."
+   },
+   "accounts": {
+    "id": "accounts",
+    "name": "Sign up, log in and log out",
+    "jac_skills": [
+     "jac-sv-auth",
+     "jac-cl-auth"
+    ],
+    "covered_by": [
+     "jac-webapp-auth-pages"
+    ],
+    "web_visible": true,
+    "example_request": "Add sign up, log in, and log out to my app."
+   },
+   "sharing": {
+    "id": "sharing",
+    "name": "Share data between users",
+    "jac_skills": [
+     "jac-sv-multi-user"
+    ],
+    "covered_by": [],
+    "web_visible": true,
+    "example_request": "Let one user share their document with another user."
+   },
+   "persistence": {
+    "id": "persistence",
+    "name": "Keep data around permanently",
+    "jac_skills": [
+     "jac-sv-persistence"
+    ],
+    "covered_by": [],
+    "web_visible": true,
+    "example_request": "Make sure the notes I create are still there after I refresh the page."
+   },
+   "components": {
+    "id": "components",
+    "name": "Build a reactive UI component",
+    "jac_skills": [
+     "jac-cl-components"
+    ],
+    "covered_by": [
+     "jac-webapp"
+    ],
+    "web_visible": true,
+    "example_request": "Build a reactive counter component with a button that updates on click."
+   },
+   "routing": {
+    "id": "routing",
+    "name": "Add pages and navigation",
+    "jac_skills": [
+     "jac-cl-routing"
+    ],
+    "covered_by": [
+     "jac-webapp-auth-pages"
+    ],
+    "web_visible": true,
+    "example_request": "Add a settings page and a profile page with a nav link between them."
+   },
+   "styling": {
+    "id": "styling",
+    "name": "Style the app and use prebuilt UI",
+    "jac_skills": [
+     "jac-cl-styling",
+     "jac-shadcn-components",
+     "jac-shadcn-blocks"
+    ],
+    "covered_by": [],
+    "web_visible": true,
+    "example_request": "Style my app with Tailwind and use a shadcn button and card."
+   },
+   "js-interop": {
+    "id": "js-interop",
+    "name": "Use a JS library or browser API",
+    "jac_skills": [
+     "jac-cl-js-interop",
+     "jac-npm-packages"
+    ],
+    "covered_by": [],
+    "web_visible": true,
+    "example_request": "Use a JavaScript charting library to draw a graph on my page."
+   },
+   "organization": {
+    "id": "organization",
+    "name": "Split code across files and components",
+    "jac_skills": [
+     "jac-cl-organization",
+     "jac-impl-files"
+    ],
+    "covered_by": [
+     "jac-multifile"
+    ],
+    "web_visible": false,
+    "example_request": "Split my big page component's event handlers into a separate implementation file."
+   },
+   "concurrency": {
+    "id": "concurrency",
+    "name": "Run several things at once",
+    "jac_skills": [
+     "jac-concurrency"
+    ],
+    "covered_by": [],
+    "web_visible": false,
+    "example_request": "Fetch data from two slow APIs at the same time instead of one after another."
+   },
+   "python-interop": {
+    "id": "python-interop",
+    "name": "Use a Python library from Jac",
+    "jac_skills": [
+     "jac-python-interop"
+    ],
+    "covered_by": [],
+    "web_visible": true,
+    "example_request": "Use the pandas library to process a CSV the user uploads and show the summary."
+   },
+   "testing": {
+    "id": "testing",
+    "name": "Write and run tests",
+    "jac_skills": [
+     "jac-testing"
+    ],
+    "covered_by": [],
+    "web_visible": false,
+    "example_request": "Write a test that checks my walker returns the right nodes."
+   },
+   "type-system": {
+    "id": "type-system",
+    "name": "Jac syntax and the type system",
+    "jac_skills": [
+     "jac-types",
+     "jac-core-cheatsheet",
+     "jac-essentials"
+    ],
+    "covered_by": [],
+    "web_visible": false,
+    "example_request": "Fix this type error on my function's return value."
+   },
+   "dev-tooling": {
+    "id": "dev-tooling",
+    "name": "Set up and configure a Jac project",
+    "jac_skills": [
+     "jac-scaffold",
+     "jac-project-kinds",
+     "jac-config",
+     "jac-apps",
+     "jac-debugging",
+     "jac-comptime",
+     "jac-arch-wiring"
+    ],
+    "covered_by": [],
+    "web_visible": false,
+    "example_request": "Create a new Jac web-app project and configure jac.toml."
+   },
+   "microservices": {
+    "id": "microservices",
+    "name": "Split an app into backend services",
+    "jac_skills": [
+     "jac-sv-microservices"
+    ],
+    "covered_by": [],
+    "web_visible": false,
+    "example_request": "Split my app into a web-app and a separate background-worker service."
+   }
+  },
+  "probe": [
+   "streaming",
+   "sharing",
+   "persistence",
+   "styling",
+   "python-interop"
+  ],
+  "practice": {
+   "streaming": "areas/forge-streaming/tuning/forge-streaming-practice",
+   "persistence": "areas/forge-persistence/tuning/forge-persistence-practice",
+   "sharing": "areas/forge-sharing/tuning/forge-sharing-practice",
+   "styling": "areas/forge-styling/tuning/forge-styling-practice",
+   "python-interop": "areas/forge-python-interop/tuning/forge-python-interop-practice"
+  },
+  "probe_scores": {
+   "streaming": {
+    "runs": 3,
+    "full": 0,
+    "mean": 0.556,
+    "loaded": null,
+    "cost": 2.4
+   },
+   "persistence": {
+    "runs": 3,
+    "full": 0,
+    "mean": 0.633,
+    "loaded": null,
+    "cost": 2.22
+   },
+   "sharing": {
+    "runs": 3,
+    "full": 0,
+    "mean": 0.667,
+    "loaded": null,
+    "cost": 2.64
+   },
+   "styling": {
+    "runs": 3,
+    "full": 1,
+    "mean": 0.667,
+    "loaded": null,
+    "cost": 1.64
+   },
+   "python-interop": {
+    "runs": 3,
+    "full": 1,
+    "mean": 0.8,
+    "loaded": null,
+    "cost": 2.99
+   }
+  },
+  "pick": "streaming",
+  "versions": {
+   "v1": {
+    "arm": "forge-2026-11-23-forge-poc-streaming-v1",
+    "skill": "areas/forge-streaming/skills/v1/jac-streaming",
+    "words": 537,
+    "score": {
+     "runs": 3,
+     "full": 0,
+     "mean": 0.037,
+     "loaded": 3,
+     "cost": 2.39
+    },
+    "tuner": "ream instead of appending it to the reply\", \"buffer partial SSE frames across reader.read() calls and clear the pending/busy indicator only once done\", \"reset pending/streaming state on new-chat and chat-switch so a stuck partial reply doesn't leak into another conversation\", \"declare the model explicitly with glob llm = Model(model_name=...) since a bare by llm() with no glob still passes jac check/build and only fails at request time\"], \"jac_bugs\": [\"`by llm()` with no `glob llm = Model(...)` declared anywhere passes `jac check` and `jac build` silently instead of erroring at compile time\"]}"
+   },
+   "v2": {
+    "arm": "forge-2026-11-23-forge-poc-streaming-v2",
+    "skill": "areas/forge-streaming/skills/v2/jac-streaming",
+    "words": 599,
+    "score": {
+     "runs": 3,
+     "full": 0,
+     "mean": 0.815,
+     "loaded": 3,
+     "cost": 1.42
+    },
+    "tuner": "{\"skill\": \"jac-streaming\", \"words\": 599, \"fixes\": [\"missing `import from jaclang.byllm.lib { Model }` crashes the whole server at startup, 500ing every endpoint, not just the LLM one\", \"import-statement semicolon confusion between plain `import x;` and `import from m { Y }` (no `;`) burned dozens of turns\", \"client must fetch `/function/<name>` POST with a JSON body for a streamed call, not a made-up GET path/query-string route\", \"app should auto-create and open one conversation on first load instead of requiring a manual 'New Chat' click first\"], \"jac_bugs\": []}"
+   }
+  },
+  "best": "v2",
+  "exam_sealed": "/Users/malithaprabhashana/.jac-skill-lab-sealed/2026-11-23-forge-poc/streaming/forge-streaming-exam",
+  "final": {
+   "base": {
+    "runs": 3,
+    "full": 0,
+    "mean": 0.407,
+    "loaded": 0,
+    "cost": 1.93
+   },
+   "best": {
+    "runs": 3,
+    "full": 0,
+    "mean": 0.407,
+    "loaded": 3,
+    "cost": 2.19
+   }
+  }
+ }
+}

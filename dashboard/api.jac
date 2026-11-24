@@ -4,14 +4,32 @@ Readers take a `tick` the client bumps when it polls: the client runtime caches 
 for 60 s, keyed by arguments, so a new tick forces fresh data.
 """
 
-import from models { ExpSummary, ExpDetail, RunDetail, AreaSummary, AreaDetail }
+import from models { ExpSummary, ExpDetail, RunDetail, AreaSummary, AreaDetail, ForgeView, ForgeDecision, SkillsView }
+import from forge_store { now_log_data, list_forge_names, get_forge_data, forge_control_data, all_decisions_data, decide_data, skills_data }
 import from store {
     list_experiments_data, get_experiment_data, get_run_data, get_run_file_data,
     list_areas_data, get_area_data, exp_dir, safe_name
 }
 
+"""Hand-run experiments only: forge runs have their own page (Live run), with judges and agents counted."""
 def:pub list_experiments(tick: int = 0) -> list[ExpSummary] {
-    return list_experiments_data();
+    forge = list_forge_names();
+    rows = [e for e in list_experiments_data() if e.name not in forge];
+    for name in forge {
+        f = get_forge_data(name);
+        n = sum([len(l.runs) for l in f.lanes]) + sum([len(x.runs) for x in f.fix_rows if x.area != "Hidden exam"]);
+        d = n if f.status == "done" else sum([len([r for r in l.runs if r.status == "done"]) for l in f.lanes]) + sum([len([r for r in x.runs if r.status == "done"]) for x in f.fix_rows if x.area != "Hidden exam"]);
+        rows.insert(0, ExpSummary(name=name, summary="Forge run: where do today's skills fall short, and can a new skill fix the weakest area?",
+                                  planned=n, done=d, live=1 if f.status == "running" else 0, spend=f.spent, updated=name[:10],
+                                  final_note=" vs ".join([f"{int(x.mean * 100 + 0.5)}%" for x in f.fix_rows if x.area.startswith("Final exam") and x.scored]) + " of checks (today vs new)" if len([x for x in f.fix_rows if x.area.startswith("Final exam") and x.scored]) == 2 else ""));
+    }
+    return rows;
+}
+
+"""The newest forge run's state (running | paused | done | stopped | none), for the sidebar badge."""
+def:pub forge_status(tick: int = 0) -> str {
+    f = get_forge_data("");
+    return f.status + "|" + f.exp;
 }
 
 def:pub get_experiment(exp: str, tick: int = 0) -> ExpDetail {
@@ -55,4 +73,31 @@ def:pub resume_batch(exp: str, batch: str) -> str {
         f.unlink();
     }
     return f"{exp}/{batch}: stop file removed (restart the batch to run what is left)";
+}
+
+"""A forge run (lab/forge.py): stages, area lanes, tuning, decisions and the event feed. exp "" = newest."""
+def:pub get_forge(exp: str = "", tick: int = 0) -> ForgeView {
+    return get_forge_data(exp);
+}
+
+"""pause | stop | resume: writes or clears experiments/<exp>/forge/PAUSE and STOP."""
+def:pub forge_control(exp: str, action: str) -> str {
+    return forge_control_data(exp, action);
+}
+
+def:pub list_decisions(tick: int = 0) -> list[ForgeDecision] {
+    return all_decisions_data();
+}
+
+def:pub decide(exp: str, did: str, status: str, note: str = "") -> str {
+    return decide_data(exp, did, status, note);
+}
+
+def:pub get_skills(tick: int = 0) -> SkillsView {
+    return skills_data();
+}
+
+"""Recent steps of one running agent, oldest first (see now_log_data for ref)."""
+def:pub get_now_log(exp: str, ref: str, tick: int = 0) -> list[str] {
+    return now_log_data(exp, ref);
 }

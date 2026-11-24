@@ -1,0 +1,9 @@
+{
+ "ok": false,
+ "lines": [
+  "reference: 0/0",
+  "active-filter-shows-done: fails [], expected 6, NOT caught",
+  "cancel-also-deletes: fails [], expected 7, NOT caught"
+ ],
+ "cost_usd": 0
+}
