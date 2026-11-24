@@ -651,3 +651,6 @@ td.wrap { white-space: normal; }
   .arealist td, .explist td, .areatable td { white-space: normal; }
   details.arealist { box-shadow: none; }
 }
+/* Use the full width on big screens; only long reading text keeps a measure. */
+.page, .story, .home { max-width: none; }
+.stepview-head .muted, .home-intro p { max-width: 900px; }
