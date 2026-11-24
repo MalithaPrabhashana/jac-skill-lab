@@ -1,0 +1,6 @@
+# new-all with web-app v2 (adds the route-param reload rule, from the combined experiment); other areas unchanged
+areas/webapp/skills/v2/jac-webapp
+areas/webapp/skills/v2/jac-webapp-auth-pages
+areas/graph/skills/v3/jac-graph
+areas/byllm/skills/v3/jac-byllm
+areas/multifile/skills/new/jac-multifile

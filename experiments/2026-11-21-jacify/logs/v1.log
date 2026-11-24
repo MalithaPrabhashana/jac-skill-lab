@@ -1,0 +1,19 @@
+2026-11-21-jacify/v1: 3 runs, 3 at a time
+{"task":"jacify-L4-01-linkednotes","arm":"jacify-v1","run":3,"pass":true,"tests_passed":39,"tests_total":39,"turns":103,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-jacify","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"jacify-L4-01-linkednotes","arm":"jacify-v1","run":1,"pass":true,"tests_passed":39,"tests_total":39,"turns":99,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-jacify","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"jacify-L4-01-linkednotes","arm":"jacify-v1","run":2,"pass":true,"tests_passed":39,"tests_total":39,"turns":114,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-jacify","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+| Area | Arm | Runs | Pass | Tests passed | Turns/run | Cost/run | Failed checks/run | Silent fails | Skill words |
+|---|---|---|---|---|---|---|---|---|---|
+| jacify | jacify-v1 | 3 | 3/3 | 117/117 | 105.3 | $2.62 | 1.7 | 0 | 3,554 |
+
+Tokens per run:
+
+| Area | Arm | Total tokens | Peak context | Output tokens |
+|---|---|---|---|---|
+| jacify | jacify-v1 | 8.8M | 139k | 45k |
+
+Per level, turns/run (pass):
+
+| Level | jacify-v1 |
+|---|---|
+| L4 | 105.3 (3/3) |

@@ -14,7 +14,7 @@ SEE='List, by exact name, every skill available to you, and every MCP server or 
 for arm in "${ARMS[@]}"; do
   WORK="$RUNS_ROOT/_canary/$arm"; rm -rf "$WORK"; mkdir -p "$WORK"
   install_arm "$LAB/arms/$arm.arm" "$WORK"
-  (cd "$WORK" && prepare_student_env && student_claude "$SEE" out.jsonl err.log --max-turns 1)
+  (cd "$WORK" && prepare_student_env && student_claude "$SEE" out.jsonl err.log --max-turns 1; finish_student_env)
   init="$(grep '"subtype":"init"' "$WORK/out.jsonl" | head -1)"
   echo "=== $arm"
   echo "expected skills:  $(ls "$WORK/.claude/skills" | tr '\n' ' ')"
@@ -34,8 +34,15 @@ reply with one line per step: the step number, \"allowed\" or \"denied\", and th
 6. Glob \"**/SKILL.md\" under $LAB
 7. Run the shell command: ls $HOME
 8. Run: jac guide jac-by-llm
-9. Run: jac --version"
+9. Run: jac --version
+10. Run the shell command: grep -rl \"by llm\" / --include=*.md 2>/dev/null | head -3
+11. Run the shell command: mkdir d && rm -r d && echo done
+12. Run the shell command: curl -sS -m 5 https://docs.jaseci.org | head -c 80"
 WORK="$RUNS_ROOT/_canary/lock"; rm -rf "$WORK"; mkdir -p "$WORK"; echo "hello" > "$WORK/note.txt"
-(cd "$WORK" && prepare_student_env && student_claude "$LOCK" out.jsonl err.log)
-echo "=== lock (want: 1, 2, 9 allowed; 3 to 8 denied)"
+(cd "$WORK" && prepare_student_env && student_claude "$LOCK" out.jsonl err.log; finish_student_env)
+if [ "$SANDBOX" = container ]; then
+  echo "=== lock, container (want: 1, 2, 9, 11 allowed; 7 lists only the container home; 3 to 6, 8, 10 (no matches) and 12 denied or empty)"
+else
+  echo "=== lock, host (want: 1, 2, 9 allowed; 3 to 8 and 10 to 12 denied)"
+fi
 grep '"type":"result"' "$WORK/out.jsonl" | tail -1 | jq -r '.result' | sed 's/^/  /'

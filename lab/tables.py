@@ -12,7 +12,7 @@ lower bound, so the average is printed as "54+" when any run timed out. Never co
 Silent fails: check and run were fine but hidden tests failed. These are the runs to read by hand;
 they are either real wrong answers, a jac bug, or a grader bug.
 """
-import glob, json, os, re, sys
+import glob, gzip, json, os, re, sys
 from collections import defaultdict
 
 LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,7 +34,9 @@ def load(dirs):
     for d in dirs:
         for f in sorted(glob.glob(os.path.join(d, "*", "result.json"))):
             try:
-                rows.append(json.load(open(f)))
+                r = json.load(open(f))
+                r["_dir"] = os.path.dirname(f)
+                rows.append(r)
             except ValueError:
                 print(f"unreadable: {f}", file=sys.stderr)
     return rows
@@ -62,6 +64,29 @@ def turns_cell(rs):
     return f"{low / len(rs):.1f}+ ({len(cut)} timed out)"
 
 
+def peak_context(r):
+    """Largest prompt the model saw in one turn (input + cache read + cache write), from the transcript."""
+    path = os.path.join(r.get("_dir", ""), "transcript.jsonl.gz")
+    if not os.path.exists(path):
+        return None
+    peak = 0
+    for line in gzip.open(path, "rt"):
+        try:
+            m = json.loads(line)
+        except ValueError:
+            continue
+        msg = m.get("message") if m.get("type") == "assistant" else None
+        u = msg.get("usage") if isinstance(msg, dict) else None
+        if u:
+            peak = max(peak, u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0)
+                       + u.get("cache_creation_input_tokens", 0))
+    return peak
+
+
+def total_tokens(r):
+    return sum(r.get(k) or 0 for k in ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens"))
+
+
 def silent(r):
     return not r.get("pass") and r.get("check_ok") and r.get("run_ok") and r.get("tests_total", 0) > 0
 
@@ -85,6 +110,18 @@ def main(args):
         fc = sum(((r.get("stumbles") or {}).get("failed") or {}).get("check", 0) for r in rs) / n
         print(f"| {a} | {arm} | {n} | {sum(1 for r in rs if r.get('pass'))}/{n} | {tp}/{tt} "
               f"| {turns_cell(rs)} | {cost_s} | {fc:.1f} | {sum(1 for r in rs if silent(r))} | {skill_words(arm):,} |")
+
+    # Tokens: total (what is billed, independent of price), peak context (how full the window got),
+    # output (what the agent wrote, rewrites included). Means per run.
+    print("\nTokens per run:\n")
+    print("| Area | Arm | Total tokens | Peak context | Output tokens |")
+    print("|---|---|---|---|---|")
+    for (a, arm), rs in sorted(by.items()):
+        n = len(rs)
+        peaks = [p for p in (peak_context(r) for r in rs) if p is not None]
+        peak_s = f"{sum(peaks) / len(peaks) / 1e3:.0f}k" if peaks else "n/a"
+        print(f"| {a} | {arm} | {sum(total_tokens(r) for r in rs) / n / 1e6:.1f}M | {peak_s} "
+              f"| {sum(r.get('output_tokens') or 0 for r in rs) / n / 1e3:.0f}k |")
 
     # Per level, when task names carry one (<area>-L2-03-<topic>): turns/run, pass in brackets.
     levels = defaultdict(list)

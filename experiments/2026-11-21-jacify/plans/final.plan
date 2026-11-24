@@ -1,0 +1,4 @@
+# Final exam on the held-out jacify task (written by a separate agent, not opened by the overseer).
+# today-all dropped for budget: baseline already compared it with new-all-v3.
+jacify/heldout/jacify-L4-02-contactweb   new-all-v3   3
+jacify/heldout/jacify-L4-02-contactweb   jacify-v1    3

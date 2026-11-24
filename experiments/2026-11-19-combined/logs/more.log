@@ -1,0 +1,27 @@
+2026-11-19-combined/more: 10 runs, 3 at a time
+{"task":"combined-L4-01-linkednotes","arm":"today-all","run":3,"pass":false,"tests_passed":32,"tests_total":34,"turns":70,"agent_timed_out":false,"skills_loaded":["jac-by-llm","jac-cl-auth","jac-cl-components","jac-cl-routing","jac-core-cheatsheet","jac-essentials","jac-fullstack-patterns","jac-impl-files","jac-node-edge-patterns","jac-sv-auth","jac-sv-endpoints","jac-sv-persistence"]}
+{"task":"combined-L4-01-linkednotes","arm":"today-all","run":1,"pass":true,"tests_passed":34,"tests_total":34,"turns":111,"agent_timed_out":false,"skills_loaded":["jac-by-llm","jac-cl-auth","jac-cl-components","jac-cl-routing","jac-core-cheatsheet","jac-essentials","jac-fullstack-patterns","jac-node-edge-patterns","jac-sv-auth","jac-sv-endpoints","jac-sv-persistence"]}
+{"task":"combined-L4-01-linkednotes","arm":"today-all","run":2,"pass":false,"tests_passed":32,"tests_total":34,"turns":125,"agent_timed_out":false,"skills_loaded":["jac-by-llm","jac-cl-auth","jac-cl-components","jac-cl-routing","jac-core-cheatsheet","jac-essentials","jac-fullstack-patterns","jac-impl-files","jac-node-edge-patterns","jac-sv-auth","jac-sv-endpoints","jac-sv-persistence","jac-walker-patterns"]}
+{"task":"combined-L4-01-linkednotes","arm":"today-all","run":4,"pass":true,"tests_passed":34,"tests_total":34,"turns":148,"agent_timed_out":false,"skills_loaded":["jac-by-llm","jac-cl-auth","jac-cl-components","jac-cl-routing","jac-core-cheatsheet","jac-essentials","jac-fullstack-patterns","jac-impl-files","jac-node-edge-patterns","jac-sv-auth","jac-sv-endpoints","jac-sv-persistence","jac-walker-patterns"]}
+{"task":"combined-L4-01-linkednotes","arm":"new-all-v2","run":1,"pass":true,"tests_passed":34,"tests_total":34,"turns":108,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"combined-L4-01-linkednotes","arm":"today-all","run":5,"pass":false,"tests_passed":32,"tests_total":34,"turns":142,"agent_timed_out":false,"skills_loaded":["jac-by-llm","jac-cl-auth","jac-cl-components","jac-cl-routing","jac-core-cheatsheet","jac-essentials","jac-fullstack-patterns","jac-node-edge-patterns","jac-sv-auth","jac-sv-endpoints","jac-sv-persistence"]}
+{"task":"combined-L4-01-linkednotes","arm":"new-all-v2","run":2,"pass":true,"tests_passed":34,"tests_total":34,"turns":73,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"combined-L4-01-linkednotes","arm":"new-all-v2","run":3,"pass":true,"tests_passed":34,"tests_total":34,"turns":127,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"combined-L4-01-linkednotes","arm":"new-all-v2","run":4,"pass":false,"tests_passed":31,"tests_total":34,"turns":75,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+{"task":"combined-L4-01-linkednotes","arm":"new-all-v2","run":5,"pass":true,"tests_passed":34,"tests_total":34,"turns":110,"agent_timed_out":false,"skills_loaded":["jac-byllm","jac-graph","jac-multifile","jac-webapp","jac-webapp-auth-pages"]}
+| Area | Arm | Runs | Pass | Tests passed | Turns/run | Cost/run | Failed checks/run | Silent fails | Skill words |
+|---|---|---|---|---|---|---|---|---|---|
+| combined | new-all-v2 | 5 | 4/5 | 167/170 | 98.6 | $2.42 | 1.4 | 1 | 2,820 |
+| combined | today-all | 5 | 2/5 | 164/170 | 119.2 | $4.14 | 0.8 | 3 | 19,344 |
+
+Per level, turns/run (pass):
+
+| Level | new-all-v2 | today-all |
+|---|---|---|
+| L4 | 98.6 (4/5) | 119.2 (2/5) |
+
+Failing runs:
+- combined-L4-01-linkednotes new-all-v2 r4 SILENT: check_ok=True run_ok=True tests 31/34 failed=['the demo models hold the demo answers', 'ui: Get insight shows the demo summary and tags: page does not show "A demo summary."', 'ui: Ask shows the demo answer: page does not show "A demo answer."']
+- combined-L4-01-linkednotes today-all r2 SILENT: check_ok=True run_ok=True tests 32/34 failed=['ui: the linked note shows the backlink and links on to Jac: page does not show "they visit nodes"', 'ui: related notes reach two links deep after a reload: no a with text "Graphs"']
+- combined-L4-01-linkednotes today-all r3 SILENT: check_ok=True run_ok=True tests 32/34 failed=['ui: the linked note shows the backlink and links on to Jac: page does not show "they visit nodes"', 'ui: related notes reach two links deep after a reload: no a with text "Graphs"']
+- combined-L4-01-linkednotes today-all r5 SILENT: check_ok=True run_ok=True tests 32/34 failed=['ui: the linked note shows the backlink and links on to Jac: page does not show "they visit nodes"', 'ui: related notes reach two links deep after a reload: no a with text "Graphs"']

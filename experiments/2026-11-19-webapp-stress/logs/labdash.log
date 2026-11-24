@@ -1,0 +1,11 @@
+2026-11-19-webapp-stress/labdash: 1 runs, 3 at a time
+{"task":"stress-webapp-L4-01-labdash","arm":"new-webapp","run":1,"pass":true,"tests_passed":32,"tests_total":32,"turns":121,"agent_timed_out":false,"skills_loaded":["jac-webapp","jac-webapp-auth-pages"]}
+| Area | Arm | Runs | Pass | Tests passed | Turns/run | Cost/run | Failed checks/run | Silent fails | Skill words |
+|---|---|---|---|---|---|---|---|---|---|
+| webapp | new-webapp | 1 | 1/1 | 32/32 | 121.0 | $4.52 | 2.0 | 0 | 1,084 |
+
+Per level, turns/run (pass):
+
+| Level | new-webapp |
+|---|---|
+| L4 | 121.0 (1/1) |

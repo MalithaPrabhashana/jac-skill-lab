@@ -1,0 +1,107 @@
+{
+  "experiment": "2026-11-19-webapp",
+  "batch": "final",
+  "area": "webapp",
+  "kind": "heldout",
+  "task": "heldout-webapp-L1-01-lunchpoll",
+  "task_path": "areas/webapp/heldout/heldout-webapp-L1-01-lunchpoll",
+  "arm": "new-webapp",
+  "run": 2,
+  "pass": true,
+  "check_ok": true,
+  "check_errors": 0,
+  "check_warnings": 0,
+  "run_ok": true,
+  "tests_passed": 11,
+  "tests_total": 11,
+  "tests_timed_out": false,
+  "failed_tests": [],
+  "agent_timed_out": false,
+  "agent_rc": 0,
+  "duration_s": 103,
+  "turns": 20,
+  "tool_calls": 18,
+  "cost_usd": 0.313648,
+  "input_tokens": 36,
+  "output_tokens": 5922,
+  "cache_read_tokens": 801420,
+  "cache_write_tokens": 23143,
+  "skills_visible": [
+    "jac-webapp",
+    "jac-webapp-auth-pages",
+    "deep-research",
+    "design",
+    "slides",
+    "design-sync",
+    "dataviz",
+    "artifact-diagramming",
+    "artifact-capabilities",
+    "update-config",
+    "verify",
+    "debug",
+    "code-review",
+    "simplify",
+    "batch",
+    "fewer-permission-prompts",
+    "doctor",
+    "loop",
+    "schedule",
+    "claude-api",
+    "workflow-authoring",
+    "run",
+    "run-skill-generator"
+  ],
+  "skills_loaded": [
+    "jac-webapp"
+  ],
+  "used_jac_guide": false,
+  "stumbles": {
+    "jac_calls": {
+      "check": 2,
+      "run": 1,
+      "test": 0,
+      "guide": 0,
+      "other": 6
+    },
+    "failed": {
+      "check": 1,
+      "run": 0,
+      "test": 0
+    },
+    "crashes": 0,
+    "checks_to_clean": 1,
+    "error_codes": {},
+    "warning_codes": {
+      "W3005": 1
+    },
+    "messages": [
+      {
+        "code": "W3005",
+        "msg": "Empty parentheses can be removed [remove-empty-parens]"
+      }
+    ],
+    "guide_attempts": 0,
+    "edits": 4,
+    "reads": 1,
+    "skills_loaded": [
+      "jac-webapp"
+    ],
+    "outside_tries": 0,
+    "denied": 0
+  },
+  "model": "claude-sonnet-5",
+  "jac": "",
+  "claude_code": "2.1.278 (Claude Code)",
+  "sandbox": "container",
+  "grade_original": {
+    "pass": false,
+    "tests_passed": 4,
+    "tests_total": 11,
+    "failed_tests": [
+      "grader_tests.jac"
+    ],
+    "check_ok": true,
+    "run_ok": true
+  },
+  "regraded": "L1 grader imported the contract names from main only; on jac 0.39.2 a client component in main.jac that uses an imported type makes that import client-placed, so the server cannot import it from main. Grader now finds the module (grader_api.jac)."
+}

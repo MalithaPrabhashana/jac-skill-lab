@@ -1,0 +1,6 @@
+2026-11-19-webapp/explore: 14 runs, 3 at a time
+{"task":"explore-L1-a-counter","arm":"none","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":38,"agent_timed_out":false,"skills_loaded":[]}
+{"task":"explore-L1-b-shopping","arm":"none","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":47,"agent_timed_out":false,"skills_loaded":[]}
+{"task":"explore-L1-c-login","arm":"none","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":124,"agent_timed_out":false,"skills_loaded":[]}
+{"task":"explore-L2-b-recipes","arm":"none","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":115,"agent_timed_out":false,"skills_loaded":["run"]}
+{"task":"explore-L2-a-todos","arm":"none","run":1,"pass":true,"tests_passed":0,"tests_total":0,"turns":110,"agent_timed_out":false,"skills_loaded":[]}

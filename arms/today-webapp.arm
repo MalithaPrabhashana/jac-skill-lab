@@ -1,0 +1,9 @@
+# jac 0.39.2 export: what an agent loads today to build a full-stack web app
+baselines/jac-0.39.2/skills/jac-essentials
+baselines/jac-0.39.2/skills/jac-fullstack-patterns
+baselines/jac-0.39.2/skills/jac-cl-components
+baselines/jac-0.39.2/skills/jac-cl-routing
+baselines/jac-0.39.2/skills/jac-cl-auth
+baselines/jac-0.39.2/skills/jac-sv-endpoints
+baselines/jac-0.39.2/skills/jac-sv-persistence
+baselines/jac-0.39.2/skills/jac-sv-auth
