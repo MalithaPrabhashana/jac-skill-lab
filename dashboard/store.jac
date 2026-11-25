@@ -85,7 +85,7 @@ def row_from_result(exp: str, batch: str, name: str, res: dict[str, any]) -> Run
         turns=int(turns), cost=float(res.get("cost_usd") or 0.0), duration=int(res.get("duration_s") or 0),
         skills=[str(x) for x in (res.get("skills_loaded") or []) if str(x).startswith("jac")],
         failed=[f"Check {it.get('id', '')}: {it.get('evidence', '')}" for it in (j.get("items") or []) if it.get("verdict") != "pass"] if j else list(res.get("failed_tests") or []),
-        sandbox=res.get("sandbox", "host")
+        sandbox=res.get("sandbox", "host"), model=str(res.get("model") or "")
     );
 }
 
@@ -344,6 +344,41 @@ def pkg_report(exp: str) -> PkgReport {
     return rep;
 }
 
+"""2026-11-19-webapp-stress as "Webapp stress"."""
+def pretty_title(exp: str) -> str {
+    t = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", exp).replace("-", " ");
+    return t[:1].upper() + t[1:];
+}
+
+"""The final exam in one sentence, from its numbers: the setup with the fewest turns against the
+skills we had (today's skills, else the package, else no skill)."""
+def auto_verdict(arms: list[ArmStat]) -> str {
+    if len(arms) < 2 {
+        return "";
+    }
+    best = arms[0];
+    for a in arms {
+        if a.turns < best.turns {
+            best = a;
+        }
+    }
+    base: ArmStat | None = None;
+    for prefix in ["today", "new-all", "none"] {
+        for a in arms {
+            if base is None and a.arm.startswith(prefix) and a.arm != best.arm {
+                base = a;
+            }
+        }
+    }
+    if base is None {
+        return "";
+    }
+    if best.arm.startswith("today") or best.arm.startswith("none") {
+        return f"No new skill beat {best.arm} on the final exam: it needed the fewest turns, {best.turns:g} per run.";
+    }
+    return f"{best.arm} needed the fewest turns on the final exam: {best.turns:g} per run, against {base.turns:g} for {base.arm}.";
+}
+
 def is_final(batch: str) -> bool {
     return batch.startswith("final");
 }
@@ -424,14 +459,21 @@ def get_experiment_data(exp: str) -> ExpDetail {
     paras = re.split(r"\n\s*\n", head);
     detail.question = paras[0].strip() if paras else "";
     detail.setup_md = "\n\n".join(paras[1:]).strip();
-    for sec in parts[1:] {
-        if sec.lower().startswith("result") {
-            cut = sec.find("\n");
-            detail.result_md = sec[cut + 1:].strip() if cut >= 0 else "";
-            break;
+    # The section that states the outcome: Result, else a summary, else the final exam.
+    for want in ["result", "one-page summary", "summary", "final exam"] {
+        for sec in parts[1:] {
+            if not detail.result_md and sec.lower().startswith(want) {
+                cut = sec.find("\n");
+                detail.result_md = sec[cut + 1:].strip() if cut >= 0 else "";
+            }
         }
     }
     detail.pkg = pkg_report(exp);
+    detail.title = pretty_title(exp);
+    detail.date = exp[:10] if re.match(r"\d{4}-\d{2}-\d{2}", exp) else "";
+    detail.done = len([r for r in detail.runs if r.status in ("pass", "fail") or r.status.startswith("checks ")]);
+    detail.models = sorted(set([r.model for r in detail.runs if r.model]));
+    detail.verdict = detail.pkg.headline if detail.pkg.present and detail.pkg.headline else auto_verdict(detail.final_arms);
     for f in ["OPERATOR.md", "REPORT.md", "notebook.md", "plan.md", "README.md", "heldout-writer-notes.md"] {
         p = exp_dir(exp) / f;
         if p.exists() and f != detail.main_doc.name {

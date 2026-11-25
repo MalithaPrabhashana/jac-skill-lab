@@ -2,7 +2,7 @@
 what we learned, and every check and app. Reads PkgReport (report.json + FINDINGS.md)."""
 
 import from models { PkgReport, PkgSetup, PkgDiff, PkgCheck, PkgApp, PkgSection }
-import from .parts { Markdown, money, startsNum }
+import from .parts { Markdown, money, modelName, Sec, Fold }
 
 """0.5833 as "58%"."""
 def:pub pct(x: float) -> str {
@@ -42,15 +42,6 @@ def:pub describe(s: PkgSetup, i: int, all: list[PkgSetup]) -> str {
         what = "Same as the first setup, " + " and ".join(bits);
     }
     return what + (". All skill text loaded before the student starts." if s.preload else ". The student opens a skill when it decides to.");
-}
-
-"""claude-haiku-4-5-20251001 as "Haiku 4.5"."""
-def:pub modelName(m: str) -> str {
-    parts = m.replace("claude-", "").split("-");
-    if len(parts) >= 3 and startsNum(parts[1]) {
-        return parts[0][:1].upper() + parts[0][1:] + " " + parts[1] + "." + parts[2][:1];
-    }
-    return m;
 }
 
 """A p-value as words a reader can act on."""
@@ -164,44 +155,29 @@ def:pub AppGrid(exp: str, r: PkgReport) -> JsxElement {
     </table></div>
 }
 
+"""Sections 1 to 4 of a package test's page; ExperimentView adds the header above and nothing below."""
 def:pub PackageReport(exp: str, r: PkgReport) -> JsxElement {
     <div className="pk">
-        <section className="card pk-hero">
-            <div className="label">Result</div>
-            <p className="pk-headline">{r.headline if r.headline else "Package test: " + " vs ".join([s.name for s in r.setups])}</p>
-            {(<p className="muted">{r.lead}</p>) if r.lead else None}
-            <div className="pk-meta small">
-                <span>{"Exam: "}<a href={"#/area/" + r.task_area + "/" + r.task_name}>{r.task_name}</a></span>
-                <span>{str(len(r.setups[0].apps) if len(r.setups) > 0 else 0) + " apps per setup"}</span>
-                <span>{"Students: " + (", ".join([modelName(m) for m in r.models]) if len(r.models) > 0 else "unknown")}</span>
-                <span>{"Spend " + money(r.total_cost) + " (students and judges)"}</span>
-            </div>
-        </section>
-
-        <h3>Score per setup</h3>
-        <p className="small muted">Each setup built the same app with a different set of skills. The bar is the share of the exam's checks an app passed, averaged over its apps.</p>
+        <Sec n={1} title="Scores" tag="higher is better" hint="Each setup built the same app with a different set of skills. The bar is the share of the exam's checks an app passed, averaged over its apps."/>
         <SetupBars r={r}/>
+        {(<div className="pk-sub-block"><div className="label">Are the gaps real?</div><Diffs r={r}/></div>) if len(r.diffs) > 0 else None}
 
-        {(<div><h3>Are the gaps real?</h3><Diffs r={r}/></div>) if len(r.diffs) > 0 else None}
+        <Sec n={2} title="What we learned"/>
+        {(<div className="pk-findings">
+            {[<div key={f.title} className="card pk-finding"><div className="pk-num">{str(i + 1)}</div><div><strong>{f.title}</strong><Markdown text={f.body}/></div></div>
+              for (i, f) in enumerate(r.findings)]}
+          </div>) if len(r.findings) > 0 else (<p className="muted">No findings written yet (FINDINGS.md).</p>)}
+        {[<Fold key={n.title} title={n.title}><Markdown text={n.body}/></Fold> for n in r.notes]}
 
-        {(<div>
-            <h3>What we learned</h3>
-            <div className="pk-findings">
-                {[<div key={f.title} className="card pk-finding"><div className="pk-num">{str(i + 1)}</div><div><strong>{f.title}</strong><Markdown text={f.body}/></div></div>
-                  for (i, f) in enumerate(r.findings)]}
-            </div>
-          </div>) if len(r.findings) > 0 else None}
-
-        {(<div><h3>By kind of check</h3><CheckTable r={r} rows={r.groups} grouped={True}/></div>) if len(r.groups) > 0 else None}
-
-        <h3>Every check</h3>
-        <p className="small muted">One square per app; filled squares passed that check.</p>
-        <CheckTable r={r} rows={r.checks} grouped={False}/>
-
-        <h3>Every app</h3>
-        <p className="small muted">Green passed, red failed, grey: the app never started. Hover a dot for what the judge saw; open an app for its full build log.</p>
-        <AppGrid exp={exp} r={r}/>
-
-        {[<div key={n.title}><h3>{n.title}</h3><div className="card"><Markdown text={n.body}/></div></div> for n in r.notes]}
+        <Sec n={3} title="Details" hint="Every check and every app, for when you want to see where a score came from."/>
+        {(<Fold title="By kind of check" open={True}><CheckTable r={r} rows={r.groups} grouped={True}/></Fold>) if len(r.groups) > 0 else None}
+        <Fold title="Every check" count={str(len(r.checks)) + " checks"} open={True}>
+            <p className="small muted">One square per app; filled squares passed that check.</p>
+            <CheckTable r={r} rows={r.checks} grouped={False}/>
+        </Fold>
+        <Fold title="Every app" count={str(sum([len(s.apps) for s in r.setups])) + " apps"} open={True}>
+            <p className="small muted">Green passed, red ring failed, grey: the app never started. Hover a dot for what the judge saw; open an app for its full build log.</p>
+            <AppGrid exp={exp} r={r}/>
+        </Fold>
     </div>
 }

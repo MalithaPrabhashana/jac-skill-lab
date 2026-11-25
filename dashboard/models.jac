@@ -17,7 +17,8 @@ obj RunRow {
         duration: int = 0,
         skills: list[str] = [],
         failed: list[str] = [],
-        sandbox: str = "";
+        sandbox: str = "",
+        model: str = "";
 }
 
 obj ArmStat {
@@ -133,7 +134,12 @@ obj PkgReport {
 }
 
 obj ExpDetail {
-    has question: str = "",
+    has title: str = "",
+        date: str = "",
+        verdict: str = "",
+        models: list[str] = [],
+        done: int = 0,
+        question: str = "",
         setup_md: str = "",
         result_md: str = "",
         pkg: PkgReport = PkgReport(),

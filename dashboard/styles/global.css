@@ -711,3 +711,48 @@ td.wrap { white-space: normal; }
 
 .exp-question .md { font-size: 14px; color: var(--ink); max-width: 1000px; }
 .result .label { margin-bottom: 4px; }
+
+/* Report pages: one template (Hero, Tiles, Sec, Fold) for every experiment and area. */
+.xp, .lib { font-size: 14px; line-height: 1.5; }
+.hero { padding: 6px 0 18px; }
+.hero-kicker { font-size: 12px; color: var(--muted); letter-spacing: .2px; }
+.hero-title { margin: 4px 0 14px; font-size: 26px; font-weight: 600; letter-spacing: -.2px; line-height: 1.2; }
+.hero-verdict { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; padding: 16px 18px; border: 1px solid var(--run-line); border-left: 3px solid var(--run); border-radius: 8px; background: linear-gradient(180deg, var(--run-bg), var(--panel)); max-width: 1100px; }
+.hero-tag { margin-top: 3px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--run-ink); white-space: nowrap; }
+.hero-verdict p { margin: 0; font-size: 18px; font-weight: 500; line-height: 1.45; color: var(--ink); }
+.hero-sub { margin: 12px 0 0; color: var(--muted); max-width: 1000px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 2px 0 8px; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.kpi-n { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; overflow-wrap: anywhere; }
+.kpi-l { margin-top: 2px; color: var(--ink2); font-size: 13px; }
+.kpi-s { color: var(--faint); font-size: 12px; }
+.sec { margin: 34px 0 12px; padding-top: 18px; border-top: 1px solid var(--line); }
+.sec-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sec-n { width: 24px; height: 24px; border-radius: 6px; background: var(--raise); color: var(--ink2); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+.sec-title { margin: 0; font-size: 18px; font-weight: 600; }
+.sec-tag { padding: 2px 9px; border-radius: 10px; border: 1px solid var(--line2); color: var(--muted); font-size: 11.5px; }
+.sec-hint { margin: 6px 0 0; color: var(--muted); font-size: 13px; max-width: 900px; }
+.fold2 { margin-top: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.fold2 > summary { display: flex; align-items: center; gap: 10px; padding: 11px 14px; cursor: pointer; list-style: none; }
+.fold2 > summary::-webkit-details-marker { display: none; }
+.fold2 > summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform .12s; flex: none; margin-right: 2px; }
+.fold2[open] > summary::before { transform: rotate(45deg); }
+.fold2 > summary:hover { background: var(--panel2); border-radius: 8px; }
+.fold2-title { font-weight: 600; font-size: 14px; }
+.fold2-count { color: var(--faint); font-size: 12px; }
+.fold2-body { padding: 2px 14px 14px; }
+.fold2-body > p:first-child { margin-top: 0; }
+.pk-sub-block { margin-top: 16px; } .pk-sub-block > .label { margin-bottom: 8px; }
+.xp .pk-setup, .xp .card { font-size: 14px; }
+.xp .pk-desc { font-size: 14px; }
+.xp .pk-val { font-size: 22px; }
+.xp .pk-track { height: 16px; }
+.xp .bar-row { height: 30px; grid-template-columns: 150px 1fr 70px; } .xp .bar-label, .xp .bar-value { font-size: 13px; }
+.xp .pk-finding strong { font-size: 15px; }
+.xp table { font-size: 13px; }
+@media (max-width: 520px) { .hero-title { font-size: 21px; } .hero-verdict { grid-template-columns: 1fr; gap: 6px; } .hero-verdict p { font-size: 16px; } .sec-title { font-size: 16px; } }
+
+.task-card > summary { flex-wrap: wrap; }
+.lib .area-card { font-size: 13.5px; }
+.lib .hero, .xp .hero { padding-bottom: 14px; }
+.hero-title + .hero-sub { margin-top: -6px; }

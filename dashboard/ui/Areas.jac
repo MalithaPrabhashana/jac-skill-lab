@@ -3,7 +3,7 @@ every skill version."""
 
 import from models { AreaSummary, AreaDetail, TaskInfo, SkillVersion, AreaUse }
 import from api { list_areas, get_area }
-import from .parts { Doc, Markdown, startsNum }
+import from .parts { Markdown, startsNum, Hero, Tiles, Sec, Fold }
 
 glob KIND_WORDS: dict[str, str] = {"tuning": "practice", "heldout": "final exam", "explore": "free-form", "stress": "stress"},
      KIND_TEXT: dict[str, str] = {
@@ -56,9 +56,8 @@ def:pub AreaList(tick: int, onOpen: any) -> JsxElement {
         shown.insert(i, a);
     }
 
-    <div>
-        <h2>Test library</h2>
-        <p className="small muted">Each area is one part of Jac. It holds the tests students are judged on and every version of the area's skill. Open an area for its tests and the experiments that used them.</p>
+    <div className="lib">
+        <Hero kicker="Lab notebook" title="Test library" verdict="" sub="Each area is one part of Jac. It holds the tests students are judged on and every version of the area's skill. Open an area for its tests and the experiments that used them."/>
         <div className="cards">
             {[
                 <a key={a.name} href={"#/area/" + a.name} className="card clickable cardlink area-card">
@@ -94,17 +93,19 @@ def:pub UseRow(u: AreaUse) -> JsxElement {
 
 def:pub TaskCard(t: TaskInfo, open: bool) -> JsxElement {
     n = checkCount(t);
-    <details className="doc task-card" open={open}>
+    <details className="fold2 task-card" open={open}>
         <summary>
             <span className="task-name mono">{t.name}</span>
             <span className="small muted task-gist">{firstSentence(t.prompt)}</span>
             {(<span className="pill">{str(n) + " checks"}</span>) if n > 0 else None}
         </summary>
-        <div className="label" style={{"marginTop": "10px"}}>What the user asks for</div>
+        <div className="fold2-body">
+        <div className="label">What the user asks for</div>
         <p className="askbox">{t.prompt.replace("\n", " ").replace("`", "")}</p>
         {(<div><div className="label" style={{"marginTop": "12px"}}>What the judge checks in the browser</div><ol className="list checklist">{[<li key={str(i)}>{c.strip().split(". ", 1)[-1].replace("`", "")}</li> for (i, c) in enumerate(t.checklist.splitlines()) if startsNum(c.strip())]}</ol></div>) if t.checklist else None}
         {(<div><div className="label" style={{"marginTop": "12px"}}>Broken apps the judge must catch</div><div className="chips">{[<span key={b} className="chip">{b.replace("-", " ")}</span> for b in t.broken]}</div></div>) if len(t.broken) > 0 else None}
         {(<details><summary className="small">Grader tests</summary><pre className="code">{t.grader}</pre></details>) if t.grader else None}
+        </div>
     </details>
 }
 
@@ -132,24 +133,26 @@ def:pub AreaView(area: str, tick: int, initTask: str = "") -> JsxElement {
     tasks = [t for t in data.tasks if t.kind == cur];
     live = [s for s in data.skills if s.live];
 
-    <div>
-        <h2>{area.replace("forge-", "")}</h2>
+    name = area.replace("forge-", "");
+    <div className="lib">
         {(<p className="muted">Loading...</p>) if not loaded else None}
-        {(<p className="area-lead">{data.about}</p>) if data.about else None}
-        <div className="area-stats small" style={{"marginBottom": "6px"}}>
-            {[<span key={k}><b>{len([t for t in data.tasks if t.kind == k])}</b>{" " + KIND_WORDS.get(k, k)}</span> for k in ["tuning", "heldout", "explore"]]}
-            <span><b>{len(data.skills)}</b>{" skill versions"}</span>
-            {(<span className="pill pill-done">{"in the package: " + ", ".join([s.name for s in live])}</span>) if len(live) > 0 else (<span className="pill">no skill in the package</span>)}
-        </div>
+        <Hero kicker={"Test library · area" + (" · written by a forge run" if area.startswith("forge-") else "")}
+            title={name[:1].upper() + name[1:]} verdict={data.about} verdictLabel="What it covers"/>
+        <Tiles items={[
+            [str(len([t for t in data.tasks if t.kind == "tuning"])), "practice tests", "the skill writer sees these"],
+            [str(len([t for t in data.tasks if t.kind == "heldout"])), "final exams", "hidden from the skill writer"],
+            [str(len(data.skills)), "skill versions", ("in the package: " + ", ".join([s.name.split("/")[0] for s in live])) if len(live) > 0 else "none in the package yet"],
+            [str(len(data.uses)), "experiments", "that ran this area's tests"]
+        ]}/>
 
-        <h3>Tested in</h3>
-        {(<p className="muted small">No experiment has run this area's tasks yet.</p>) if loaded and len(data.uses) == 0 else None}
+        <Sec n={1} title="Where it was tested" hint="Every experiment that ran this area's tests, newest first, with its result."/>
+        {(<p className="muted">No experiment has run this area's tests yet.</p>) if loaded and len(data.uses) == 0 else None}
         {(<div className="tablebox"><table>
             <thead><tr><th>Experiment</th><th>Runs</th><th>Result</th></tr></thead>
             <tbody>{[<UseRow key={u.exp} u={u}/> for u in data.uses]}</tbody>
           </table></div>) if len(data.uses) > 0 else None}
 
-        <h3>Tests</h3>
+        <Sec n={2} title="Tests" hint={KIND_TEXT.get(cur, "")}/>
         <div className="filters">
             {[
                 <button key={k} className={"tab" + (" active" if cur == k else "")} onClick={lambda { kind = k; }}>
@@ -158,22 +161,20 @@ def:pub AreaView(area: str, tick: int, initTask: str = "") -> JsxElement {
                 for k in kinds
             ]}
         </div>
-        {(<p className="small muted">{KIND_TEXT.get(cur, "")}</p>) if cur else None}
         {(<p className="muted">No tests for this area yet.</p>) if loaded and len(kinds) == 0 else None}
         {[<TaskCard key={t.name} t={t} open={t.name == initTask}/> for t in tasks]}
 
-        <h3>Skill versions</h3>
-        <p className="small muted">Newest first. The package is the set of skills students get by default.</p>
+        <Sec n={3} title="Skill versions" hint="Newest first. The package is the set of skills students get by default."/>
         {(<p className="muted">No skill written for this area yet.</p>) if loaded and len(data.skills) == 0 else None}
         {[
-            <details key={s.name} className="doc">
-                <summary>{s.name + " · " + str(s.words) + " words"}{(<span className="pill pill-done" style={{"marginLeft": "8px"}}>in the package</span>) if s.live else None}{(<span className="muted small">{"  (same text as " + s.same_as + ")"}</span>) if s.same_as else None}</summary>
-                <Markdown text={s.text}/>
+            <details key={s.name} className="fold2">
+                <summary><span className="fold2-title">{s.name}</span><span className="fold2-count">{str(s.words) + " words"}</span>{(<span className="pill pill-done">in the package</span>) if s.live else None}{(<span className="fold2-count">{"same text as " + s.same_as}</span>) if s.same_as else None}</summary>
+                <div className="fold2-body"><Markdown text={s.text}/></div>
             </details>
             for s in data.skills
         ]}
 
-        {(<h3>Notes</h3>) if len(data.docs) > 0 else None}
-        {[<Doc key={d.name} name={doc_title(d.name)} text={d.text} note={d.name}/> for d in data.docs]}
+        {(<Sec n={4} title="Notes"/>) if len(data.docs) > 0 else None}
+        {[<Fold key={d.name} title={doc_title(d.name)} count={d.name}><Markdown text={d.text}/></Fold> for d in data.docs]}
     </div>
 }
