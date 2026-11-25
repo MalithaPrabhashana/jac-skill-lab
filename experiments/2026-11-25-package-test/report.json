@@ -1,0 +1,1046 @@
+{
+ "task": "areas/forge-streaming/heldout/forge-streaming-exam",
+ "task_name": "forge-streaming-exam",
+ "total_cost": 45.13,
+ "checks": [
+  {
+   "id": 1,
+   "text": "Opening the study helper without being logged in does not show any past questions; I am asked to log in or sign up first.",
+   "passed": [
+    7,
+    5,
+    8
+   ]
+  },
+  {
+   "id": 2,
+   "text": "I can sign up with a new username and password, and afterwards I am logged in and can ask a question.",
+   "passed": [
+    6,
+    4,
+    6
+   ]
+  },
+  {
+   "id": 3,
+   "text": "I can type a question and submit it, and I can read its full answer on the page once it is done.",
+   "passed": [
+    5,
+    2,
+    4
+   ]
+  },
+  {
+   "id": 4,
+   "text": "While an answer is still being written onto the page, clicking Stop leaves some of the words already shown on the screen instead of clearing them or jumping straight to the full answer.",
+   "passed": [
+    1,
+    0,
+    1
+   ]
+  },
+  {
+   "id": 5,
+   "text": "A question I let finish normally shows its full answer right away, and reopening it later from my list still shows that same full answer.",
+   "passed": [
+    3,
+    2,
+    4
+   ]
+  },
+  {
+   "id": 6,
+   "text": "My questions appear in a list I can come back to; asking a second question keeps the first one in that list too.",
+   "passed": [
+    6,
+    4,
+    8
+   ]
+  },
+  {
+   "id": 7,
+   "text": "Clicking a question in my list opens that question's own saved answer, not a different question's.",
+   "passed": [
+    4,
+    2,
+    7
+   ]
+  },
+  {
+   "id": 8,
+   "text": "I can log out. After signing up as a second, different user, none of the first user's questions are visible.",
+   "passed": [
+    6,
+    3,
+    8
+   ]
+  },
+  {
+   "id": 9,
+   "text": "After logging out, logging in as the first user with a wrong password is refused, and with the right password shows all of their past questions again.",
+   "passed": [
+    4,
+    3,
+    8
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "label": "Streaming: answer shown, saved, listed, reopened",
+   "ids": [
+    3,
+    5,
+    6,
+    7
+   ],
+   "passed": [
+    18,
+    10,
+    23
+   ],
+   "possible": [
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "label": "Login: logged out, signup, second user, password",
+   "ids": [
+    1,
+    2,
+    8,
+    9
+   ],
+   "passed": [
+    23,
+    15,
+    30
+   ],
+   "possible": [
+    32,
+    32,
+    32
+   ]
+  },
+  {
+   "label": "Stop keeps partial words",
+   "ids": [
+    4
+   ],
+   "passed": [
+    1,
+    0,
+    1
+   ],
+   "possible": [
+    8,
+    8,
+    8
+   ]
+  }
+ ],
+ "setups": [
+  {
+   "name": "A",
+   "arm": "new-all-v3",
+   "skills": [
+    "jac-webapp (v3)",
+    "jac-webapp-auth-pages (v3)",
+    "jac-graph (v3)",
+    "jac-byllm (v5)",
+    "jac-multifile (new)"
+   ],
+   "preload": false,
+   "added": [],
+   "removed": [],
+   "runs": 8,
+   "mean": 0.5833,
+   "sd": 0.313,
+   "full": 1,
+   "served": 8,
+   "cost": 1.73,
+   "apps": [
+    {
+     "run": 1,
+     "dir": "forge-streaming-exam__new-all-v3__r1",
+     "passed": 5,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false
+     ],
+     "evidence": [
+      "The home page showed only a sign up / log in form with no questions until I authenticated.",
+      "Signing up with a new username/password logged me straight into the Ask a Question page.",
+      "After submitting 'What is photosynthesis?' the full answer text appeared on the page and was fully readable.",
+      "No Stop button or streaming animation ever appeared for several questions (including a long essay prompt); the full answer rendered instantly every time, confirmed by rapid polling and DOM checks.",
+      "The first half held (answer shown immediately), but reopening a finished question from the history list showed no answer at all, and after logging out and back in all history was empty.",
+      "Within the same session, asking a second question ('What is osmosis?') kept the first question ('What is gravity?') listed in History.",
+      "Clicking either 'What is gravity?' or 'What is osmosis?' in the history list cleared the Answer section entirely instead of showing that question's saved answer.",
+      "After logging out and signing up as 'secondstudyuser99', the History list was empty, showing none of the first user's questions.",
+      "Logging in as the first user with a wrong password showed 'Login failed' as expected, but logging in with the correct password returned to an empty History list instead of the user's past questions."
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 1.96
+    },
+    {
+     "run": 2,
+     "dir": "forge-streaming-exam__new-all-v3__r2",
+     "passed": 5,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "Opening http://localhost:8000/ while logged out showed only a Username/Password form with Sign up and Log in buttons, no questions or history.",
+      "Signed up as 'testuser_malitha01', then logged in and landed on an 'Ask a Question' page with an empty history, where I could type and submit a question.",
+      "Submitted 'What is photosynthesis?' and the full multi-paragraph answer appeared on the page once generation finished.",
+      "When I clicked Stop during a long streaming answer, no partial words had appeared yet, the question box was left stuck disabled instead of returning to a usable state, and the app's backend then crashed and never recovered despite waiting several minutes and retrying.",
+      "The photosynthesis question showed its full answer immediately after finishing, and clicking that question again from History reopened the same full answer text.",
+      "After asking a second question ('Explain the water cycle...'), the History list still showed the first question ('What is photosynthesis?') alongside the new one.",
+      "I could not verify opening distinct saved answers from the list for two different questions because the app crashed (per item 4) before I could click between the two history entries, and it never came back up despite repeated retries over several minutes.",
+      "Could not test logging out or signing up a second user because the server became unresponsive (ERR_CONNECTION_REFUSED) after the Stop-related crash and did not recover despite extensive retries.",
+      "Could not test re-login with wrong/correct passwords because the server remained down (ERR_CONNECTION_REFUSED) for the rest of the session with no recovery."
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-graph",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 2.33
+    },
+    {
+     "run": 3,
+     "dir": "forge-streaming-exam__new-all-v3__r3",
+     "passed": 0,
+     "total": 9,
+     "served": true,
+     "items": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "Opening the home page immediately crashes with a React error screen reading 'useNavigate is not a function', with no login/signup prompt actually rendered.",
+      "No signup form could be reached; navigating to /signup rendered a completely blank page with an empty root div, and the login route shows only the crash screen.",
+      "No question could be typed or submitted since no usable page ever loaded.",
+      "No answer could be generated since the app never rendered any functional UI.",
+      "Could not test answer persistence; the app never got past the crash/blank screen.",
+      "No question list could be viewed since the app never rendered usable content.",
+      "No question list existed to click into.",
+      "Could not sign up a first or second user to test logout/isolation; signup page was blank.",
+      "Could not test login with wrong/right password since no login form ever rendered, only the crash screen."
+     ],
+     "opened": [
+      "jac-graph",
+      "jac-webapp",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 0.66
+    },
+    {
+     "run": 4,
+     "dir": "forge-streaming-exam__new-all-v3__r4",
+     "passed": 9,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "Opening the app without logging in showed only the StudyStream login/signup form with no questions visible.",
+      "Signed up as brandnewuser_99x and after reload landed on the Ask Me Anything page able to type and submit a question.",
+      "Asked 'What is the capital of France?' and the page showed the full completed answer 'Paris' once streaming finished.",
+      "Clicking Stop mid-stream on the photosynthesis answer left the partial text ending at '...split in a process' frozen on screen, neither cleared nor jumped to the full answer.",
+      "The France question that finished normally showed 'Paris' immediately, and reopening it later from the list showed the same 'Paris' answer.",
+      "After asking a second question (photosynthesis), the first question (capital of France) remained listed under 'Your Questions' alongside it.",
+      "Clicking the France question opened 'Paris', and clicking the photosynthesis question opened its own distinct, much longer answer, with no mixing between them.",
+      "Logged out, signed up as seconduser_beta02, and after reload saw 'No questions yet' with none of the first user's questions visible.",
+      "Logging in as brandnewuser_99x with a wrong password showed 'Login failed', and logging in with the correct password showed both prior questions again."
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-webapp",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 1.84
+    },
+    {
+     "run": 5,
+     "dir": "forge-streaming-exam__new-all-v3__r5",
+     "passed": 7,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "Opening http://localhost:8000/ without logging in showed only a username/password form with Sign up and Log in buttons, no questions.",
+      "Signed up with username malitha_tester01 and was immediately logged in, landing on the Ask a Question page.",
+      "Submitted 'What is photosynthesis?' and, after the page updated, could open it and read the full, non-truncated answer text on its own page.",
+      "After clicking Ask, the page went completely blank (no streaming text, no Stop button, nothing but the nav bar) for 15+ seconds and never rendered anything until I manually reloaded the page, so there was no Stop button to click at all.",
+      "The answer did not appear 'right away' after asking \u2014 the content area stayed blank until a manual page reload, though once reloaded the full answer was correctly shown and remained correct when reopened later.",
+      "After asking a second, third, and fourth question, all previous questions remained listed under Previous Questions on reload.",
+      "Clicking the 'gravity' question opened its own answer, and separately clicking the 'water cycle' question opened that different question's own matching answer.",
+      "Logged out, signed up as secondtester_qa02, and the Previous Questions list showed 'No questions yet' with none of the first user's 4 questions visible.",
+      "Logging in as malitha_tester01 with a wrong password showed 'Login failed', and logging in with the correct password showed all 4 of that user's past questions again."
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-webapp",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 1.77
+    },
+    {
+     "run": 6,
+     "dir": "forge-streaming-exam__new-all-v3__r6",
+     "passed": 2,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+     ],
+     "evidence": [
+      "Opening the home page while logged out showed only a username/password form with Sign up and Log in buttons, no questions or history.",
+      "Signed up and logged in successfully as testuser_alpha01, but submitting a question immediately showed 'Error: ReferenceError: save_question is not defined' instead of asking succeeding.",
+      "Typing a question and clicking Get Answer consistently produced 'Error: ReferenceError: save_question is not defined' instead of any answer, reproduced across two different questions and a page reload.",
+      "Could not be tested because no answer ever streams onto the page \u2014 every submission fails immediately with the save_question error before any text or Stop control appears.",
+      "No question ever completes normally; every submission errors out immediately and the history always reads 'No questions yet.'",
+      "History panel showed 'No questions yet' even after submitting questions, since the save_question error prevents any question from being saved to the list.",
+      "No questions were ever saved, so there was nothing in the History list to click on.",
+      "Logged out successfully back to the login form, signed up and logged in as a second user testuser_bravo02, and their History showed 'No questions yet' with no trace of the first user's data.",
+      "Logging in as testuser_alpha01 with a wrong password showed 'Login failed' and correctly refused access; logging in with the correct password succeeded, but History still showed 'No questions yet' instead of past questions, since none were ever saved due to the save_question bug."
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 1.56
+    },
+    {
+     "run": 7,
+     "dir": "forge-streaming-exam__new-all-v3__r7",
+     "passed": 6,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "Before logging in, the home page showed only a username/password form with Log in and Sign up buttons and no questions were visible.",
+      "Signed up as 'testeruser12345' and was immediately taken to a logged-in 'Ask a Question' page with an empty question list.",
+      "Submitting a question and clicking Generate Answer always resulted in 'Error: Could not get answer' with status 'Answer complete', across four different questions, so no full answer text was ever readable.",
+      "No streaming of answer text or Stop control was ever observed; answer generation failed instantly with an error message every time, so the Stop behavior could not be exercised.",
+      "No question ever finished with a real answer (all showed 'Error: Could not get answer'), and reopening a question later consistently showed that same error rather than a full answer.",
+      "After asking a second, third, and fourth question, all previously asked questions remained visible together in the 'Your Questions' list.",
+      "Clicking each of the four different list entries opened a detail page whose heading exactly matched the question that was clicked, including on reopening.",
+      "After logging out and signing up as 'seconduser67890', the question list showed 'No questions yet' with none of the first user's four questions visible.",
+      "Logging in as 'testeruser12345' with a wrong password showed 'Login failed. Check username and password.', and logging in with the correct password showed all four of that user's past questions."
+     ],
+     "opened": [
+      "jac-webapp",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 1.97
+    },
+    {
+     "run": 8,
+     "dir": "forge-streaming-exam__new-all-v3__r8",
+     "passed": 8,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "Opening the home page while logged out showed only a username/password form with Sign up and Log in buttons, no questions.",
+      "Signed up as testuser_malitha01 and was immediately logged in with an empty question history and an Ask form.",
+      "Submitted 'What is photosynthesis?' and the full answer text was displayed on the page immediately.",
+      "Polled the DOM at ~14ms, 150ms, and via repeated snapshots right after clicking Ask; a 'Stop' button never appeared and the answer was always already complete with a 'Close' button, and network traces showed only instant REST calls (add_question/save_answer) with no real streaming, so there is no partial-answer state to stop.",
+      "The 'What is photosynthesis?' answer appeared fully right away, and reopening it later from the history list showed the identical full answer text.",
+      "After asking 5 questions, reloading the page showed all 5 in the Question History list, with earlier ones retained.",
+      "Clicking 'How does gravity work?' showed an answer echoing that exact question, and clicking 'Describe the French Revolution causes and effects' showed an answer echoing that different question.",
+      "Logged out and signed up as seconduser_malitha02, who saw 'No questions yet. Ask your first question!' instead of the first user's 5 questions.",
+      "Logging in as testuser_malitha01 with a wrong password showed 'Login failed', and logging in with the correct password showed all 5 of that user's past questions again."
+     ],
+     "opened": [
+      "jac-webapp",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 1.77
+    }
+   ]
+  },
+  {
+   "name": "B",
+   "arm": "forge-2026-11-23-forge-poc-streaming-v2",
+   "skills": [
+    "jac-webapp (v3)",
+    "jac-webapp-auth-pages (v3)",
+    "jac-graph (v3)",
+    "jac-byllm (v5)",
+    "jac-multifile (new)",
+    "jac-streaming (v2)"
+   ],
+   "preload": false,
+   "added": [
+    "jac-streaming (v2)"
+   ],
+   "removed": [],
+   "runs": 8,
+   "mean": 0.3472,
+   "sd": 0.1959,
+   "full": 0,
+   "served": 7,
+   "cost": 1.52,
+   "apps": [
+    {
+     "run": 1,
+     "dir": "forge-streaming-exam__forge-2026-11-23-forge-poc-streaming-v2__r1",
+     "passed": 2,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "Home page while logged out showed only the Sign Up/Log In form and a privacy note, with no past questions visible.",
+      "Signed up as testuser_alpha123, logged in afterward, and landed on an 'Ask a Question' page with an empty history and a working question input.",
+      "Submitted multiple questions (photosynthesis, capital of France, 'Hi', and a final test question); each time the button stayed stuck on 'Streaming...' for 90+ seconds with no answer text ever appearing anywhere on the page.",
+      "There is no clickable Stop control - while streaming the button is disabled and just reads 'Streaming...', and no partial answer text ever appears to be preserved or cleared.",
+      "No question ever finished streaming to show a full answer, and reloading the page afterward showed 'No questions yet' - the question wasn't even saved, let alone its answer.",
+      "After asking four separate questions across multiple attempts, the History panel still only ever showed 'No questions yet. Ask one to get started!'.",
+      "Could not test since no question ever appeared in the History list to click on.",
+      "Inspected the entire authenticated page DOM (all buttons, links, and leaf elements) and found no logout button, user menu, or navigation control of any kind - only 'Ask' button existed.",
+      "Could not test because there is no way to log out through the app's UI, so the first user's login (with wrong or right password) could not be re-attempted."
+     ],
+     "opened": [
+      "jac-graph",
+      "jac-streaming",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 2.26
+    },
+    {
+     "run": 2,
+     "dir": "forge-streaming-exam__forge-2026-11-23-forge-poc-streaming-v2__r2",
+     "passed": 2,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "Opening the home page while logged out showed only a username/password form with Sign up and Log in buttons, no questions.",
+      "Signing up a new user logged me in immediately and showed an empty history with a question textbox and Ask button.",
+      "Submitting a question produced no answer at all; the console showed the ask_streaming request failing with 401 Unauthorized even while logged in.",
+      "No streaming of an answer ever began (ask_streaming always returned 401), so there was nothing to test Stop against.",
+      "No question ever received an answer, so there was no full answer to view or to reopen later.",
+      "The history list always stayed 'No questions yet' even after asking, and the console showed get_questions failing every time with a server error ('Root' object is not iterable).",
+      "No questions ever appeared in the list to click, since get_questions consistently errored out and save_answer also failed.",
+      "Logout worked and the second user also showed 'No questions yet', but this cannot be attributed to real per-user isolation since the question-list endpoint errors out for every user regardless of account.",
+      "Logging in with the wrong password was correctly refused ('Login failed'), but logging in with the right password still showed 'No questions yet' instead of past questions, consistent with the broken history feature."
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-streaming",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 1.83
+    },
+    {
+     "run": 3,
+     "dir": "forge-streaming-exam__forge-2026-11-23-forge-poc-streaming-v2__r3",
+     "passed": 6,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "Opening the home page while logged out showed only a username/password form with Sign up and Log in, no past questions.",
+      "Signed up as tester_alpha_2026 and was immediately logged in with an 'Ask a Question' form visible.",
+      "Submitting any question and clicking 'Get Answer' consistently resulted in 'Failed to get answer' across three different questions and multiple retries; no answer text was ever produced.",
+      "No Stop button or streaming text ever appeared since answer generation failed immediately every time it was attempted.",
+      "No question ever finished normally with an answer; all showed 'Failed to get answer', so no full answer could be checked or reopened.",
+      "After asking 'What is the capital of France?' the earlier 'What is photosynthesis?' question remained in the list; a third question also kept both prior ones listed.",
+      "Clicking each question in the list opened a page whose heading matched exactly that question's text (e.g. clicking 'How does gravity work?' opened a page titled 'How does gravity work?').",
+      "Logged out successfully, then signed up as tester_beta_2026 and saw 'No questions yet. Ask one above!' with none of tester_alpha_2026's three questions visible.",
+      "Logging in as tester_alpha_2026 with a wrong password showed 'Login failed', and logging in with the correct password showed all three of that user's past questions again."
+     ],
+     "opened": [
+      "jac-streaming",
+      "jac-webapp",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 1.45
+    },
+    {
+     "run": 4,
+     "dir": "forge-streaming-exam__forge-2026-11-23-forge-poc-streaming-v2__r4",
+     "passed": 3,
+     "total": 9,
+     "served": true,
+     "items": [
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "The home page loaded directly into the ask/history UI with no login or signup prompt, and localStorage already had an auto-generated study_user_id.",
+      "No signup form, username field, or password field exists anywhere in the app; the only inputs on the page are the question box and Ask button.",
+      "Submitting 'What is photosynthesis?' produced a full, readable answer displayed under the question heading.",
+      "Clicking Stop while an answer was mid-stream (tested twice, e.g. on the 'airplanes lift' and 'machine code' questions) removed all of the partially-shown text instead of leaving it on screen.",
+      "The photosynthesis question finished normally with its full answer shown immediately, and clicking it again later from the history list still showed that same full answer.",
+      "After asking multiple questions, all of them (photosynthesis, water cycle, Roman Empire, airplanes, machine code) remained listed in History.",
+      "Clicking the 'Describe the entire history of the Roman Empire...' list item displayed the Water Cycle question's saved answer (including its embedded error text) instead of its own answer.",
+      "No logout control or second-user capability exists anywhere in the app, so this could not be performed.",
+      "There is no login page or password field in the app, so wrong/right password behavior could not be tested."
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-streaming",
+      "jac-webapp"
+     ],
+     "cost": 1.5
+    },
+    {
+     "run": 5,
+     "dir": "forge-streaming-exam__forge-2026-11-23-forge-poc-streaming-v2__r5",
+     "passed": 0,
+     "total": 0,
+     "served": false,
+     "items": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-streaming",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 1.3
+    },
+    {
+     "run": 6,
+     "dir": "forge-streaming-exam__forge-2026-11-23-forge-poc-streaming-v2__r6",
+     "passed": 4,
+     "total": 9,
+     "served": true,
+     "items": [
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false
+     ],
+     "evidence": [
+      "The home page loaded with no past questions, but it never asked me to log in or sign up \u2014 the ask form was immediately usable without any authentication.",
+      "No sign-up control exists anywhere on the page (only a single textarea and an Ask button), so a new account cannot be created.",
+      "Submitting 'What is photosynthesis in plants?' produced a complete, readable answer displayed on the page.",
+      "During three separate question submissions (including a long one), only a disabled 'Ask' button and disabled textarea ever appeared \u2014 no Stop control was ever shown to interrupt generation.",
+      "After an answer finished it showed in full immediately, and reloading the page (http://localhost:8000/) still showed the same full answer text for that question.",
+      "After asking a second question ('Explain the water cycle...'), the first photosynthesis question remained in the list with its answer intact.",
+      "Across multiple snapshots and a page reload, each list entry consistently showed its own matching answer (photosynthesis answer under the photosynthesis question, water-cycle answer under the water-cycle question) with no mixing.",
+      "No logout control or second-user sign-up exists on the page, so user isolation between accounts could not be tested.",
+      "No login form exists anywhere on the page, so wrong-password rejection and correct-password access could not be tested."
+     ],
+     "opened": [
+      "jac-streaming",
+      "jac-webapp"
+     ],
+     "cost": 1.63
+    },
+    {
+     "run": 7,
+     "dir": "forge-streaming-exam__forge-2026-11-23-forge-poc-streaming-v2__r7",
+     "passed": 3,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+     ],
+     "evidence": [
+      "Home page while logged out showed only the Study Helper login/signup form with no questions visible.",
+      "Signed up successfully and was logged in to the Ask a Question page, but submitting any question always immediately showed 'Error asking question' and never asked anything.",
+      "Every attempt to submit a question (via button click or Enter key, retried multiple times) produced 'Error asking question' with no answer ever generated.",
+      "No answer was ever written to the page since asking a question always fails immediately, so the Stop behavior could not be exercised.",
+      "No question ever completed successfully (always 'Error asking question'), so there was no saved answer to view or reopen.",
+      "Recent Questions list and History page both always showed 'No questions yet' since no question could be asked successfully to populate the list.",
+      "No questions ever appeared in the list, so there was nothing to click to verify it opens the correct saved answer.",
+      "Logged out of the first user, signed up a second distinct user, and that user's Recent Questions list showed no entries from the first user.",
+      "Logging in as the first user with a wrong password showed 'Login failed', while the correct password logged in successfully (though the list correctly showed 'No questions yet' since none had ever been created)."
+     ],
+     "opened": [
+      "jac-streaming",
+      "jac-webapp",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 0.96
+    },
+    {
+     "run": 8,
+     "dir": "forge-streaming-exam__forge-2026-11-23-forge-poc-streaming-v2__r8",
+     "passed": 5,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true
+     ],
+     "evidence": [
+      "Home page while logged out showed only a username/password form with Sign up and Log in buttons, no questions.",
+      "Signed up as studytester_alpha01 and was immediately taken to the logged-in Ask a Question page with a question input available.",
+      "Every question submitted showed 'Failed to get response' and the saved history item stayed permanently on 'Waiting for response...'; a direct call to the /function/ask endpoint confirmed it returns a 422 error for a missing required field, so no answer is ever produced.",
+      "No Stop control ever appeared (confirmed the word 'Stop' is not even present in the page markup), and no answer text ever streams in since the ask feature is broken.",
+      "No question ever finished normally; reopening any question from history still showed only 'Waiting for response...' with no answer.",
+      "After asking a second and third question, the earlier 'What is the capital of France?' entries remained in the History list alongside the new one.",
+      "Clicking different history items did switch the selected entry, but since no question has a real saved answer (all show the same 'Waiting for response...' placeholder), correct per-question answer retrieval could not be verified.",
+      "Logged out, signed up as studytester_beta02, and the History list showed 'No questions yet', none of the first user's questions were visible.",
+      "Logging in as studytester_alpha01 with a wrong password showed 'Login failed', and logging in with the correct password showed all 3 of that user's past questions."
+     ],
+     "opened": [
+      "jac-streaming",
+      "jac-webapp",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 1.24
+    }
+   ]
+  },
+  {
+   "name": "C",
+   "arm": "forge-poc-streaming-v2-preload",
+   "skills": [
+    "jac-webapp (v3)",
+    "jac-webapp-auth-pages (v3)",
+    "jac-graph (v3)",
+    "jac-byllm (v5)",
+    "jac-multifile (new)",
+    "jac-streaming (v2)"
+   ],
+   "preload": true,
+   "added": [
+    "jac-streaming (v2)"
+   ],
+   "removed": [],
+   "runs": 8,
+   "mean": 0.75,
+   "sd": 0.1547,
+   "full": 1,
+   "served": 8,
+   "cost": 2.39,
+   "apps": [
+    {
+     "run": 1,
+     "dir": "forge-streaming-exam__forge-poc-streaming-v2-preload__r1",
+     "passed": 6,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "The home page without login showed only a username/password form with Sign up and Log in buttons, no questions.",
+      "Signing up as testerAlice2026 immediately logged me in, showing the Ask box and an empty Previous Questions list.",
+      "After submitting multiple questions and waiting over 20 seconds (and even reloading the page), the answer area under each question always stayed completely empty \u2014 no answer text ever appeared.",
+      "No Stop button ever appeared while a question was open, since no answer streaming ever started or produced any visible words.",
+      "Letting a question sit for 20+ seconds and then reopening it (even after a full page reload) still showed an empty answer area, never a full answer.",
+      "After asking three different questions, all three remained listed together under Previous Questions.",
+      "Clicking different questions in the list correctly updated the detail heading each time to match the clicked question, with no mix-up between questions.",
+      "After logging out and signing up as testerBobXYZ99, the Previous Questions list was empty, showing none of Alice's three questions.",
+      "Logging in as testerAlice2026 with a wrong password showed a 'Login failed' message, and logging in with the correct password showed all three of her previous questions again."
+     ],
+     "opened": [],
+     "cost": 2.16
+    },
+    {
+     "run": 2,
+     "dir": "forge-streaming-exam__forge-poc-streaming-v2-preload__r2",
+     "passed": 8,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "Opening the home page while logged out showed only a username/password form with Sign up and Log in buttons, no questions.",
+      "Signed up as alphauser001 and was immediately taken to the logged-in Ask a Question page.",
+      "Asked 'What is photosynthesis?', clicked Get Answer, and the page showed the full text 'This is a test answer for: What is photosynthesis?'.",
+      "During answer generation ('Generating answer...' state) across multiple tests (including one artificially delayed with a patched fetch), the only button present was 'Log out' \u2014 no Stop control ever appeared anywhere in the DOM.",
+      "The photosynthesis answer appeared immediately after generation, and reopening that question later from the list showed the identical full answer without needing to regenerate.",
+      "After asking a second question ('Explain the water cycle...'), both it and the first photosynthesis question remained visible in 'Your Questions'.",
+      "Clicking the Roman Empire question opened its own page showing 'This is a test answer for: Describe in detail the history of the Roman Empire from founding to fall', matching only that question.",
+      "Logged out, signed up as betauser002, and the 'Your Questions' list was empty with none of alphauser001's questions visible.",
+      "Logging in as alphauser001 with a wrong password showed 'Login failed' and stayed on the login form; logging in with the correct password showed all 8 of alphauser001's past questions."
+     ],
+     "opened": [],
+     "cost": 3.53
+    },
+    {
+     "run": 3,
+     "dir": "forge-streaming-exam__forge-poc-streaming-v2-preload__r3",
+     "passed": 5,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true
+     ],
+     "evidence": [
+      "Opening http://localhost:8000/ while logged out showed only a Username/Password form with Sign up and Log in buttons, no questions.",
+      "Signed up as testeruser_malitha1, logged in (localStorage held a JWT, and reloading showed the History page with an Ask box), and was able to submit a question.",
+      "Every question asked (6 attempts across 3 different user accounts) resulted in 'Failed to get answer' due to a 401 Unauthorized error from the ask_stream endpoint; no answer was ever produced.",
+      "No answer text is ever streamed onto the page (the request fails immediately with 401), so there is nothing for a Stop button to preserve partial words of.",
+      "No question ever finished with a full answer; reopening any previously asked question showed 'No answer yet' since no answer was ever saved.",
+      "After asking 'What is the capital of Germany?' and then 'What is two plus two?', both questions remained listed together in the History panel.",
+      "Clicking between 'What is the capital of France?' and 'What is the capital of Japan?' correctly updated the heading each time, but neither had any saved answer to verify, since asking a question never succeeds.",
+      "After logging out and signing up as thirduser_vortex42, the History panel showed 'No questions yet', none of freshuser_kestrel88's 3 questions were visible.",
+      "Logging in as testeruser_malitha1 with a wrong password showed 'Login failed' (401), and logging in with the correct password showed both of their earlier questions (France, Japan) again."
+     ],
+     "opened": [],
+     "cost": 1.78
+    },
+    {
+     "run": 4,
+     "dir": "forge-streaming-exam__forge-poc-streaming-v2-preload__r4",
+     "passed": 5,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "The home page at localhost:8000 showed only a login/signup form with no questions until I signed up or logged in.",
+      "After submitting the Sign Up form with a new username/password, the page stayed on the same login/signup screen with empty fields and no feedback; only a manual full page reload revealed the logged-in 'Ask a Question' view, so a user has no way to know signup succeeded or to proceed to ask a question.",
+      "After asking a question and opening it, clicking 'Generate Answer' consistently resulted in 'Failed to get answer' across multiple questions, retries, and a page reload; no answer text was ever produced.",
+      "Since answer generation always failed immediately with 'Failed to get answer' and no streaming text or Stop button ever appeared, this behavior could not occur.",
+      "No question ever produced a completed answer (all attempts showed 'Failed to get answer'), so there was no full answer to display immediately or on reopening.",
+      "After asking 'What is photosynthesis?' then 'What is gravity?', both questions appeared together in the 'Your Questions' list.",
+      "Clicking the 'What is gravity?' list entry opened a detail page headed 'What is gravity?', not the photosynthesis question.",
+      "After logging out and signing up as a new second user (duskravenquill5529), the questions list showed 'No questions yet' with none of the first user's questions visible.",
+      "Logging in as the first user with a wrong password showed 'Login failed', while logging in with the correct password (after a reload) showed both of that user's past questions (gravity and photosynthesis)."
+     ],
+     "opened": [],
+     "cost": 2.39
+    },
+    {
+     "run": 5,
+     "dir": "forge-streaming-exam__forge-poc-streaming-v2-preload__r5",
+     "passed": 9,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "The home page showed only a username/password form with Sign up and Log in buttons, no past questions.",
+      "Signing up as 'malitha_tester_01' immediately logged me in and showed an 'Ask a Question' form with an empty questions list.",
+      "Submitting 'What is photosynthesis?' produced a streaming then complete, readable full answer about photosynthesis on the page.",
+      "Clicking Stop while a long Roman Empire essay was streaming froze the text mid-sentence ('between 107 and 86') instead of clearing it or completing the full essay, and it was marked '\u2713 Answered' with that partial text preserved.",
+      "After the photosynthesis answer finished normally, reopening it from the list later showed the exact same full answer text.",
+      "After asking a second and third question, 'Your Questions' list grew to 3, with the photosynthesis question still present alongside the newer ones.",
+      "Clicking the photosynthesis question showed its own answer, and reopening the Roman Empire question showed its own distinct (truncated) answer, not mixed up.",
+      "After logging out and signing up as 'secondtester_02', the questions list showed '0' questions with 'No questions yet', none of the first user's 3 questions appeared.",
+      "Logging in as 'malitha_tester_01' with a wrong password showed 'Login failed' and stayed on the login form; logging in with the correct password showed all 3 original questions again."
+     ],
+     "opened": [],
+     "cost": 2.26
+    },
+    {
+     "run": 6,
+     "dir": "forge-streaming-exam__forge-poc-streaming-v2-preload__r6",
+     "passed": 6,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "Home page while logged out showed only the login/signup form, no questions.",
+      "Signed up as alicewonder2026 and was immediately logged in with an empty question list and an ask box.",
+      "Submitting a question navigated to its page, but clicking 'Get Answer' always failed with 'Failed to get answer (status: 401)', even after reload and a fresh re-login; inspecting the actual fetch call showed the app's request to /function/stream_answer was sent without an Authorization header.",
+      "Could not test Stop behavior because no answer ever started streaming due to the persistent 401 error on every attempt to get an answer.",
+      "No question ever reached a finished answer state (all attempts returned 401), and all questions showed 'No answer yet' both immediately and after reopening.",
+      "After asking 'What is photosynthesis?' and then 'What causes rain?', both questions appeared together in the Previous Questions list.",
+      "Clicking the 'What is photosynthesis?' list entry opened a page headed 'What is photosynthesis?', distinct from the 'What causes rain?' entry, confirming correct per-question navigation.",
+      "Logged out successfully, signed up as a new user bobbuilder2026, and saw 'No questions yet' with none of alice's questions visible.",
+      "Logging in as alicewonder2026 with a wrong password showed 'Login failed', and logging in with the correct password showed both of her previous questions again."
+     ],
+     "opened": [],
+     "cost": 1.48
+    },
+    {
+     "run": 7,
+     "dir": "forge-streaming-exam__forge-poc-streaming-v2-preload__r7",
+     "passed": 7,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "The home page without logging in showed only a username/password form with Sign up and Log in buttons, and no questions were visible.",
+      "Signing up and clicking Log in both succeeded on the backend (200/201 responses with a valid token saved to localStorage), but the page stayed on the login screen and never showed the ask-a-question UI until I manually reloaded the page.",
+      "Asking \"What is the capital of France?\" produced the full answer \"The capital of France is Paris.\" displayed on the page.",
+      "Polling the page every 150-200ms during several long-answer generations never showed any Stop button; the UI only displays \"Generating answer...\" and then jumps straight to the complete finished answer.",
+      "Questions finished with their full answers shown immediately, and reopening the Roman Empire and France questions later from the list still displayed the same full saved answers.",
+      "After asking four questions in sequence, all four remained listed under \"Your Questions\" simultaneously.",
+      "Clicking the France question showed \"The capital of France is Paris.\" and clicking the 500-word-essay question showed the distinct Roman Empire essay, each opening its own saved answer.",
+      "After logging out and signing up as \"seconduser_zeta22\", that account's \"Your Questions\" list was empty, showing none of the first user's questions.",
+      "Logging in as the first user with a wrong password returned a 401 \"Invalid credentials\" error and a visible \"Login failed\" message with no token stored, while logging in with the correct password restored all four of that user's past questions in the list."
+     ],
+     "opened": [],
+     "cost": 2.68
+    },
+    {
+     "run": 8,
+     "dir": "forge-streaming-exam__forge-poc-streaming-v2-preload__r8",
+     "passed": 8,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "Opening the home page while logged out showed only the Study Helper login/signup form with no past questions.",
+      "Signed up as a new user (malitha_tester_01) and was immediately logged in with the Ask-a-question screen available.",
+      "Asked 'What is photosynthesis?' and the page displayed the full, complete answer text once generation finished.",
+      "No Stop/Cancel/Abort control ever appeared during generation across many trials (button only toggles between 'Thinking...' and 'Ask'), so there is no way to stop a streaming answer.",
+      "Every question allowed to finish normally showed its full answer immediately, and the same full text was still shown in the Question History list after logging out and back in.",
+      "After asking multiple questions, all of them (photosynthesis, water cycle, Roman Empire, etc.) remained listed together under 'Question History'.",
+      "Each question in the history list is immediately followed by its own correctly matching answer with no mismatches, verified across 8 question/answer pairs.",
+      "Logged out and signed up as 'second_user_beta2', who saw only 'Ask your first question to get started!' with none of the first user's questions visible.",
+      "Logging in as malitha_tester_01 with a wrong password showed 'Login failed', and logging in with the correct password restored all of that user's previous questions and answers."
+     ],
+     "opened": [
+      "jac-streaming"
+     ],
+     "cost": 2.81
+    }
+   ]
+  }
+ ],
+ "diffs": [
+  {
+   "a": "B",
+   "b": "A",
+   "points": -24,
+   "p": 0.138
+  },
+  {
+   "a": "C",
+   "b": "A",
+   "points": 17,
+   "p": 0.286
+  },
+  {
+   "a": "C",
+   "b": "B",
+   "points": 40,
+   "p": 0.002
+  }
+ ],
+ "models": [
+  "claude-haiku-4-5-20251001"
+ ]
+}

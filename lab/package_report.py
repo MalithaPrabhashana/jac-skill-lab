@@ -3,7 +3,9 @@
 and whether differences between setups are bigger than chance (permutation test).
 
 Usage: python3 lab/package_report.py <experiment> --task <task_path> --setup A=<arm> ...
-Writes experiments/<experiment>/REPORT.md and prints it.
+Writes experiments/<experiment>/REPORT.md (printed) and report.json, which the dashboard draws as
+the experiment's result page together with FINDINGS.md (first paragraph = headline, "## N. title"
+sections = what we learned).
 """
 import argparse, glob, json, os, random, re, statistics
 
@@ -24,6 +26,9 @@ def load(exp, batch):
         j = r.get("judge") or {}
         items = {int(it["id"]): it.get("verdict") == "pass" for it in j.get("items", []) if str(it.get("id", "")).isdigit()}
         out.append({"run": r.get("run"), "passed": j.get("passed") or 0, "total": j.get("total") or 0,
+                    "dir": os.path.basename(os.path.dirname(p)), "model": r.get("model") or "",
+                    "student_cost": float(r.get("cost_usd") or 0), "judge_cost": float(j.get("cost_usd") or 0),
+                    "evidence": {int(it["id"]): str(it.get("evidence") or "") for it in j.get("items", []) if str(it.get("id", "")).isdigit()},
                     "served": j.get("served"), "build_ok": j.get("build_ok"), "items": items,
                     "opened": [s for s in (r.get("skills_loaded") or []) if str(s).startswith("jac")],
                     "cost": float(r.get("cost_usd") or 0) + float(j.get("cost_usd") or 0),
@@ -143,7 +148,55 @@ def main():
     text = "\n".join(L) + "\n"
     with open(os.path.join(LAB, "experiments", a.experiment, "REPORT.md"), "w") as f:
         f.write(text)
+    write_json(a, setups, task, data, checks, groups, tot)
     print(text)
+
+
+def arm_info(arm):
+    """Skills in an arm (as 'skill (version)') and whether their text is preloaded."""
+    skills, preload = [], False
+    for line in open(os.path.join(LAB, "arms", arm + ".arm")):
+        line = line.strip()
+        if line == "@preload":
+            preload = True
+        elif line and not line.startswith("#") and not line.startswith("@"):
+            parts = line.rstrip("/").split("/")
+            skills.append(f"{parts[-1]} ({parts[-2]})" if len(parts) > 1 else parts[-1])
+    return skills, preload
+
+
+def write_json(a, setups, task, data, checks, groups, tot):
+    """The same numbers as REPORT.md, for the dashboard (experiments/<exp>/report.json)."""
+    names = [n for n, _ in setups]
+    first = arm_info(setups[0][1])[0]
+    out = {"task": a.task, "task_name": task, "total_cost": round(tot, 2), "checks": [], "groups": [], "setups": [], "diffs": [],
+           "models": sorted({r["model"] for n in names for r in data[n] if r["model"]})}
+    for name, arm in setups:
+        rs, (skills, preload) = data[name], arm_info(arm)
+        fr = [frac(r) for r in rs]
+        out["setups"].append({
+            "name": name, "arm": arm, "skills": skills, "preload": preload,
+            "added": [s for s in skills if s not in first], "removed": [s for s in first if s not in skills],
+            "runs": len(rs), "mean": round(statistics.mean(fr), 4) if fr else 0, "sd": round(statistics.pstdev(fr), 4) if len(fr) > 1 else 0,
+            "full": sum(1 for r in rs if r["total"] and r["passed"] == r["total"]), "served": sum(1 for r in rs if r["served"]),
+            "cost": round(statistics.mean([r["cost"] for r in rs]), 2) if rs else 0,
+            "apps": [{"run": r["run"], "dir": r["dir"], "passed": r["passed"], "total": r["total"], "served": bool(r["served"]),
+                      "items": [bool(r["items"].get(c)) for c in range(1, len(checks) + 1)],
+                      "evidence": [r["evidence"].get(c, "") for c in range(1, len(checks) + 1)],
+                      "opened": r["opened"], "cost": round(r["cost"], 2)} for r in rs]})
+    for i in range(len(names)):
+        for k in range(i + 1, len(names)):
+            x, y = [frac(r) for r in data[names[i]]], [frac(r) for r in data[names[k]]]
+            if x and y:
+                out["diffs"].append({"a": names[k], "b": names[i], "points": int(round((statistics.mean(y) - statistics.mean(x)) * 100)),
+                                     "p": round(perm_p(x, y), 3)})
+    for c, t in enumerate(checks, 1):
+        out["checks"].append({"id": c, "text": t, "passed": [sum(1 for r in data[n] if r["items"].get(c)) for n in names]})
+    for label, ids in groups:
+        out["groups"].append({"label": label, "ids": ids, "passed": [sum(1 for r in data[n] for c in ids if r["items"].get(c)) for n in names],
+                              "possible": [len(data[n]) * len(ids) for n in names]})
+    with open(os.path.join(LAB, "experiments", a.experiment, "report.json"), "w") as f:
+        json.dump(out, f, indent=1)
 
 
 if __name__ == "__main__":

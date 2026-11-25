@@ -64,8 +64,80 @@ obj ExpSummary {
         final_arms: list[ArmStat] = [];
 }
 
-obj ExpDetail {
+"""One app built in a package test, with the judge's verdict per check."""
+obj PkgApp {
+    has run: int = 0,
+        dir: str = "",
+        passed: int = 0,
+        total: int = 0,
+        served: bool = False,
+        items: list[bool] = [],
+        evidence: list[str] = [],
+        opened: list[str] = [],
+        cost: float = 0.0;
+}
+
+obj PkgSetup {
     has name: str = "",
+        arm: str = "",
+        skills: list[str] = [],
+        preload: bool = False,
+        added: list[str] = [],
+        removed: list[str] = [],
+        runs: int = 0,
+        mean: float = 0.0,
+        sd: float = 0.0,
+        full: int = 0,
+        served: int = 0,
+        cost: float = 0.0,
+        apps: list[PkgApp] = [];
+}
+
+obj PkgDiff {
+    has a: str = "",
+        b: str = "",
+        points: int = 0,
+        p: float = 1.0;
+}
+
+"""Per check (or group of checks): passes per setup, in setup order."""
+obj PkgCheck {
+    has id: int = 0,
+        text: str = "",
+        ids: list[int] = [],
+        passed: list[int] = [],
+        possible: list[int] = [];
+}
+
+obj PkgSection {
+    has title: str = "",
+        body: str = "";
+}
+
+"""A package test's report.json plus its FINDINGS.md, split into sections."""
+obj PkgReport {
+    has present: bool = False,
+        headline: str = "",
+        lead: str = "",
+        task: str = "",
+        task_area: str = "",
+        task_name: str = "",
+        models: list[str] = [],
+        total_cost: float = 0.0,
+        setups: list[PkgSetup] = [],
+        diffs: list[PkgDiff] = [],
+        checks: list[PkgCheck] = [],
+        groups: list[PkgCheck] = [],
+        findings: list[PkgSection] = [],
+        notes: list[PkgSection] = [];
+}
+
+obj ExpDetail {
+    has question: str = "",
+        setup_md: str = "",
+        result_md: str = "",
+        pkg: PkgReport = PkgReport(),
+        name: str = "",
         spend: float = 0.0,
         batches: list[Batch] = [],
         runs: list[RunRow] = [],
@@ -110,16 +182,29 @@ obj SkillVersion {
         live: bool = False;
 }
 
+"""An experiment that ran an area's tasks: how many runs, and its result in one line."""
+obj AreaUse {
+    has exp: str = "",
+        runs: int = 0,
+        forge: bool = False,
+        note: str = "";
+}
+
 obj AreaSummary {
     has name: str = "",
+        about: str = "",
         explore: int = 0,
         tuning: int = 0,
         heldout: int = 0,
-        versions: list[str] = [];
+        versions: list[str] = [],
+        in_package: str = "",
+        uses: int = 0;
 }
 
 obj AreaDetail {
-    has name: str = "",
+    has about: str = "",
+        uses: list[AreaUse] = [],
+        name: str = "",
         docs: list[Doc] = [],
         tasks: list[TaskInfo] = [],
         skills: list[SkillVersion] = [];

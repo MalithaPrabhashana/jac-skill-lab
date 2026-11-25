@@ -4,6 +4,7 @@ import from models { ExpSummary, ExpDetail, Batch, ArmStat, RunRow, Doc as DocDa
 import from api { list_experiments, get_experiment, stop_batch, resume_batch }
 import from .parts { StatusPill, Progress, Doc, Markdown, money }
 import from .charts { ArmBars, LevelBars, Legend }
+import from .Report { PackageReport }
 
 """One line of an experiment's question: drop the "Question:" label, keep the first sentence."""
 def:pub firstLine(text: str) -> str {
@@ -111,11 +112,12 @@ def:pub ArmTable(rows: list[ArmStat], showLevel: bool) -> JsxElement {
 }
 
 def:pub ResultBox(data: ExpDetail) -> JsxElement {
+    q = data.question.replace("Question: ", "").replace("Question:", "").strip();
     <div className="card result">
-        <h3>Summary</h3>
-        <Markdown text={data.intro}/>
+        {(<div><div className="label">What it tested</div><div className="exp-question"><Markdown text={q[:1].upper() + q[1:]}/></div></div>) if q else None}
         {(<div>
-            <p className="small muted">{"Final exam (" + ", ".join(data.final_batches) + " together). Fewer turns and lower cost are better; hover a bar for runs and passes."}</p>
+            <div className="label" style={{"marginTop": "14px"}}>Final exam</div>
+            <p className="small muted">{"Batches: " + ", ".join(data.final_batches) + ". Fewer turns and lower cost are better; hover a bar for runs and passes."}</p>
             <Legend arms={[a.arm for a in data.final_arms]}/>
             <div className="chart-grid">
                 <ArmBars title="Turns per run" stats={data.final_arms} metric="turns"/>
@@ -127,7 +129,9 @@ def:pub ResultBox(data: ExpDetail) -> JsxElement {
                 <ArmTable rows={data.final_levels} showLevel={True}/>
             </details>
           </div>) if len(data.final_arms) > 0 else None}
-        {(<Doc name="Read the full write-up" text={data.main_doc.text}/>) if data.main_doc.name and len(data.main_doc.text) > len(data.intro) + 200 else None}
+        {(<div><div className="label" style={{"marginTop": "14px"}}>Result</div><Markdown text={data.result_md}/></div>) if data.result_md else None}
+        {(<Doc name="How it was run" text={data.setup_md}/>) if data.setup_md else None}
+        {(<Doc name={"Read the full write-up (" + data.main_doc.name + ")"} text={data.main_doc.text}/>) if data.main_doc.name else None}
     </div>
 }
 
@@ -188,12 +192,16 @@ def:pub ExperimentView(exp: str, tick: int, onRun: any, onChanged: any) -> JsxEl
         {(<p className="muted">Loading...</p>) if not loaded else None}
         {(<p><a href={"#/forge/" + exp}>This is a forge run: open it under Latest run.</a></p>) if loaded and len(data.batches) == 0 and "forge" in exp else None}
         {(<div className="notfound"><p className="muted">{"There is no experiment named " + exp + "."}</p><p><a href="#/experiments">See all experiments</a></p></div>) if loaded and len(data.batches) == 0 and not data.intro and "forge" not in exp else None}
-        {(<ResultBox data={data}/>) if loaded and (len(data.batches) > 0 or data.intro) else None}
-        <h3>Batches</h3>
-        <p className="small muted">{"A batch is one group of runs started together. Student spend (judges not included): " + money(data.spend)}</p>
-        <div className="cards cards-wide">
-            {[<BatchCard key={b.name} exp={exp} b={b} onChanged={onChanged}/> for b in data.batches]}
-        </div>
+        {(<PackageReport exp={exp} r={data.pkg}/>) if loaded and data.pkg.present else None}
+        {(<ResultBox data={data}/>) if loaded and not data.pkg.present and (len(data.batches) > 0 or data.intro) else None}
+        {(<div>
+            <h3>Batches</h3>
+            <p className="small muted">{"A batch is one group of runs started together. Student spend (judges not included): " + money(data.spend)}</p>
+            <div className="cards cards-wide">
+                {[<BatchCard key={b.name} exp={exp} b={b} onChanged={onChanged}/> for b in data.batches]}
+            </div>
+          </div>) if not data.pkg.present else None}
+        {(<div>
         <h3>Runs</h3>
         <div className="filters">
             <button className={"tab" + (" active" if batchFilter == "" else "")} onClick={lambda { batchFilter = ""; }}>all</button>
@@ -228,6 +236,7 @@ def:pub ExperimentView(exp: str, tick: int, onRun: any, onChanged: any) -> JsxEl
                 ]}
             </tbody>
         </table></div>
+          </div>) if not data.pkg.present else None}
         {(<h3>Notes</h3>) if len(data.docs) > 0 else None}
         {[<Doc key={d.name} name={d.name} text={d.text}/> for d in data.docs]}
     </div>

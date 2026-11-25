@@ -1,6 +1,8 @@
 # What the package test found (2026-11-25)
 
-24 apps, 8 per setup, Haiku students, browser judge, $45.13. Full tables in REPORT.md.
+The same skills loaded together scored best (75%). The new streaming skill, read on its own, made apps worse (35%): reject jac-streaming v2.
+
+24 apps of one study-helper app, 8 per setup, Haiku 4.5 students, a Sonnet judge in a browser, $45.13. Full tables in REPORT.md.
 
 | Setup | Checks passed | Spread (sd) | Cost per app |
 |---|---|---|---|
