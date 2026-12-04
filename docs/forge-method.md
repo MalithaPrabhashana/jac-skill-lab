@@ -116,6 +116,26 @@ flowchart TD
 Why: single apps on the same setup range from 0 to 100% of checks, so three runs each decide
 nothing. The forge's final stage loops on this rule until it can call it.
 
+## Keeping the forge's own agents honest
+
+E4 (the first whole run of this version) found three ways the forge's agents or rules went wrong,
+each now handled in code and covered by `lab/test_forge.py`:
+
+| What went wrong | Fix |
+|---|---|
+| A test writer started the judge in the background, replied "I'll report back", and its one-shot run ended with no broken apps written | Every forge agent is told it is one-shot (no background work); a free completeness check sends an unfinished writer back once before any judging |
+| On a retry, a new adversary built a new fake the writer had never seen, so the retry could never converge | Fakes accumulate; a retry is judged on all of them. A fake no user could notice through links and buttons is recorded in `judge/BLIND_SPOTS.md` |
+| "A fake must fail most area items" rejected a good exam: a clever fake (a copy shared instead of a live link) honestly failed only the one item about liveness | A fake is caught when it fails at least one area item; the area score keeps the gap visible |
+| No student ever opened the tuned skill (0 of 3, twice), so its practice "jump" was noise | A version opened in under half its runs is reported "not opened", never better or worse |
+
+```mermaid
+flowchart TD
+    V[Tuned skill version] --> O{Opened in at least half its runs, or package preloaded?}
+    O -- no --> NO[Not opened: fix the description or preload; no verdict]
+    O -- yes --> F[Final exam on area items, guard on the rest]
+    F --> R[accept / reject / inconclusive]
+```
+
 ## Practice tests
 
 The tuner gets two or more practice apps for the picked area (`--practice-tests`, default 2), each
@@ -148,5 +168,6 @@ context from the start.
 | 3 | Health check before every batch | | done |
 | 4 | Package loading as a measured choice | E3: new-all-v3 with and without preload | waiting on a strict exam |
 | 5 | Several practice tests per area, to stop overfitting | offline test | built, not yet used on a run |
-| 6 | Forge runs end to end on a fresh area with no help | E4 (2026-12-04-forge-v2) | running |
+| 6 | Forge runs end to end on a fresh area with no help | E4: reached tuning after 3 method fixes; both skill versions never opened, stopped before the final ($73) | partly |
+| 6b | Preloaded final for the tuned skill | E5 (2026-12-05-sharing-final), 8+ runs each | running |
 | later | Dashboard: new stage (more practice), review events, decision verdicts | | after E4 |
