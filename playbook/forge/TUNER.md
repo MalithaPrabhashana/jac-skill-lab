@@ -24,6 +24,24 @@ Note for each failure: is it missing knowledge, a trap (reasonable code Jac reje
 differently), the student never loading a skill, or a jac bug? A jac bug gets a workaround line
 and a note in your reply, never a fix attempt.
 
+## Find the cause of each area failure, against the reference
+
+Every practice folder has `reference/`, an app that passes every item. A skill that only restates
+how the reference works is not enough: on 2026-12-04 two versions did that and sharing still failed
+in every student app. For each area item that failed in most runs:
+
+1. Pick two failing runs. Diff the student's code for that feature against the reference
+   (`diff -ru <practice>/reference <result_dir>/final`), looking for the
+   difference that matters, not the style.
+2. Write down one sentence: "students do X, the reference does Y, and X makes item N fail because ...".
+3. Prove it before writing a rule: copy the reference to a scratch folder, change it to do X, run
+   it in `lab/jacbox.sh` and show the feature break (curl the walker, or the page); then put Y back
+   and show it work. If X does not break it, your cause is wrong: look again.
+4. The rule in the skill is then "write Y, not X", with the smallest working Y.
+
+Put each proven cause in your reply (`"causes"`). An area item you could not explain goes there too,
+as "not found", so the next round knows.
+
 If students did not load the skills, that is the first thing to fix: a skill only helps when its
 `description` matches how the student sees the task. Name the situations in the user's words.
 
@@ -42,4 +60,4 @@ If students did not load the skills, that is the first thing to fix: a skill onl
 
 ## Reply
 
-One JSON line: `{"skill": "<name>", "words": <n>, "fixes": ["one short phrase per failure addressed"], "jac_bugs": ["..."]}`.
+One JSON line: `{"skill": "<name>", "words": <n>, "fixes": ["one short phrase per failure addressed"], "causes": [{"item": 6, "cause": "students do X, the reference does Y", "proven": true}], "jac_bugs": ["..."]}`.

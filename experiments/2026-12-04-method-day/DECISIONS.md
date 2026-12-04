@@ -270,3 +270,36 @@ never worked in any app.
 
 What this means for the method: a "proven" verdict needs a look at which items moved. The report
 now lists per-item pass counts by setup so a reader can see this at a glance (next change).
+
+### The practice test had the same vacuous items
+
+The sharing practice test's area items are 8 (Bob sees X under "Shared with me"), 9 and 10 (Y and a
+third user do *not* see it). Item 8 failed in every one of the 9 practice runs (probe, v1, v2), so
+v1's "67% on area items" was 9 and 10 passing for free. Added `9: 8` and `10: 8`. Across 25 student
+apps (practice and exam) sharing never worked once, though both references pass it. That is the
+real gap, and neither skill version found its cause.
+
+Two forge fixes found while setting up E6: skill folders now include the experiment
+(`areas/forge-sharing/skills/<exp>/v1`), because E6 would have overwritten the skill E5's arm points
+to; and `batch` skips runs that already have a result, so a resumed forge never pays twice.
+
+### D10 and E6, pre-registered
+
+D10: the tuner must explain each mostly-failing area item by diffing student apps against the
+practice reference, and prove the cause by breaking and fixing a copy of the reference in the
+sandbox before writing a rule (TUNER.md, "Find the cause").
+
+E6 = experiment `2026-12-05-forge-v3`, seeded from E4 through the exam stage. The tuner reads E4's
+probe runs; tuning and the final use `--base-arm new-all-v3-preload`; the final's base reuses E5's
+8 P runs (same exam, same arm). Run with `--until tune` first.
+
+- If neither version passes practice item 8 in at least 1 of its 3 runs, stop before the final:
+  the method has a tuner that cannot find this cause, and the final would only measure noise. I
+  then read the tuner's `causes` to see whether it found a cause and failed to teach it, or found
+  none.
+- Otherwise run the final. Accept (lab/decide.py on area items 6, 7, 8 with depends, guard on the
+  rest) means the method produced a skill proven on a hidden exam. Reject or inconclusive at 24 means
+  the cause was real on practice but did not carry to a new app.
+
+Cap $60 for E6. Spent before E6: about $105 (E1 about $5, E2 about $10, E4 $73.20, E5 $13.50, plus
+smaller audits).

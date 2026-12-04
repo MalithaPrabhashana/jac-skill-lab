@@ -360,6 +360,9 @@ class Forge:
             rid = f"{name}-r{i}"
             if self.stopping or os.path.exists(os.path.join(self.dir, "STOP")):
                 return {}  # 2026-12-05: a stopped forge kept starting queued runs
+            done = glob.glob(os.path.join(LAB, "experiments", self.exp, "results", name, f"*__{arm}__r{i}", "result.json"))
+            if done:
+                return json.load(open(done[0]))  # resumed: never pay twice for a finished run
             self.emit("run", id=rid, role="student", area=area, batch=name, status="running")
             subprocess.run(["bash", "lab/run_one.sh", self.exp, name, task_rel, arm, str(i)], cwd=LAB, env=env,
                            capture_output=True, text=True)
@@ -540,7 +543,7 @@ class Forge:
         prev = None
         for v in range(1, self.a.rounds + 1):
             key = f"v{v}"
-            sdir_rel = os.path.join(self.area_dir(area), "skills", key, skill)
+            sdir_rel = os.path.join(self.area_dir(area), "skills", self.exp, key, skill)  # per experiment: never overwrite a skill an older arm uses
             if key not in versions:
                 runs = sorted(sum([glob.glob(os.path.join("experiments", self.exp, "results", b, "*", "")) for b in last], []))
                 lines = [l.strip() for l in open(os.path.join(LAB, "arms", BASE_ARM + ".arm")) if l.strip() and not l.startswith("#")]
