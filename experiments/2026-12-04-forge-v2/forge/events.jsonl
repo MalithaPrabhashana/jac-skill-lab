@@ -66,3 +66,14 @@
 {"t": "2026-12-04T21:53:17", "kind": "budget", "spent": 21.57, "limit": 170.0}
 {"t": "2026-12-04T21:53:17", "kind": "budget", "spent": 21.57, "limit": 170.0}
 {"t": "2026-12-04T21:53:17", "kind": "agent", "id": "tests-sharing-2", "role": "tests", "area": "sharing", "status": "running"}
+{"t": "2026-12-04T22:02:26", "kind": "agent", "id": "tests-sharing-2", "role": "tests", "area": "sharing", "status": "done", "cost": 1.51, "turns": 73}
+{"t": "2026-12-04T22:02:26", "kind": "budget", "spent": 23.08, "limit": 170.0}
+{"t": "2026-12-04T22:02:26", "kind": "agent", "id": "adversary-sharing-2", "role": "adversary", "area": "sharing", "status": "running"}
+{"t": "2026-12-04T22:04:54", "kind": "agent", "id": "adversary-sharing-2", "role": "adversary", "area": "sharing", "status": "done", "cost": 0.41, "turns": 20}
+{"t": "2026-12-04T22:04:54", "kind": "run", "id": "sharing-practice-1-ref", "role": "judge", "status": "running"}
+{"t": "2026-12-04T22:09:17", "kind": "run", "id": "sharing-practice-1-ref", "role": "judge", "status": "done", "served": true, "score": "10/10"}
+{"t": "2026-12-04T22:09:17", "kind": "run", "id": "sharing-practice-1-fake", "role": "judge", "status": "running"}
+{"t": "2026-12-04T22:14:18", "kind": "run", "id": "sharing-practice-1-fake", "role": "judge", "status": "done", "served": true, "score": "0/10"}
+{"t": "2026-12-04T22:14:18", "kind": "gate", "id": "sharing-practice-1", "ok": false, "detail": ["reference: 10/10", "fewer than 2 known-bad apps", "fake-feature: fails [], area items [7, 8, 9, 10], NOT caught: an app without the feature fails only 0 of the 4 area items"]}
+{"t": "2026-12-04T22:14:18", "kind": "budget", "spent": 22.62, "limit": 170.0}
+{"t": "2026-12-04T22:14:18", "kind": "agent", "id": "tests-sharing-3", "role": "tests", "area": "sharing", "status": "running"}

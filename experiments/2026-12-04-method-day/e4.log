@@ -66,3 +66,14 @@
 [21:53:17] budget spent=21.57 limit=170.0
 [21:53:17] budget spent=21.57 limit=170.0
 [21:53:17] agent id=tests-sharing-2 role=tests area=sharing status=running
+[22:02:26] agent id=tests-sharing-2 role=tests area=sharing status=done cost=1.51 turns=73
+[22:02:26] budget spent=23.08 limit=170.0
+[22:02:26] agent id=adversary-sharing-2 role=adversary area=sharing status=running
+[22:04:54] agent id=adversary-sharing-2 role=adversary area=sharing status=done cost=0.41 turns=20
+[22:04:54] run id=sharing-practice-1-ref role=judge status=running
+[22:09:17] run id=sharing-practice-1-ref role=judge status=done served=True score=10/10
+[22:09:17] run id=sharing-practice-1-fake role=judge status=running
+[22:14:18] run id=sharing-practice-1-fake role=judge status=done served=True score=0/10
+[22:14:18] gate id=sharing-practice-1 ok=False
+[22:14:18] budget spent=22.62 limit=170.0
+[22:14:18] agent id=tests-sharing-3 role=tests area=sharing status=running

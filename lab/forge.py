@@ -255,9 +255,13 @@ class Forge:
                    "with a different user, so skills tuned on all of them must generalize.\n" if avoid else "")
                 + f"JAC_VERSION={JAC_VERSION}.")
         self.guard(COST["test"], f"{kind} test for {area}")
+        # Gate labels name the test: practice, practice2, ... (2026-12-04: a second practice test's
+        # gate record overwrote the first's). Still starts with "<area>-<kind>" for the dashboard.
+        tail = os.path.basename(folder.rstrip("/")).split(f"forge-{area}-{kind}", 1)[-1].replace("-", "")
+        lab = f"{area}-{kind}{tail}"
         self.agent("tests", area, base)
         self.adversary(area, folder)
-        ok, summary = self.checked(area, folder, f"{area}-{kind}-1")
+        ok, summary = self.checked(area, folder, f"{lab}-1")
         if not ok:
             fake_md = os.path.join(folder, "judge", "known-bad", FAKE, "FAKE.md")
             fake_note = open(fake_md).read() if os.path.exists(fake_md) else ""
@@ -265,7 +269,7 @@ class Forge:
                        + (f"\nThe independent fake ({FAKE}/, do not edit it) did this:\n{fake_note}\n" if fake_note else "")
                        + "Fix what is wrong (reference, checklist or your own known-bad apps) and keep the rest.")
             self.adversary(area, folder)  # the reference may have changed; fake the new one
-            ok, summary = self.checked(area, folder, f"{area}-{kind}-2")
+            ok, summary = self.checked(area, folder, f"{lab}-2")
         if not ok:
             self.decide("tests", f"{kind} test for {area} failed its check twice; area skipped",
                         {"area": area, "gate": summary}, status="auto-skipped")

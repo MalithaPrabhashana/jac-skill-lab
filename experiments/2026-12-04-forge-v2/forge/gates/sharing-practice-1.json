@@ -1,10 +1,9 @@
 {
- "ok": true,
+ "ok": false,
  "lines": [
   "reference: 10/10",
-  "share-silent: fails [7], expected 7, caught",
-  "shares-all-docs: fails [9], expected 9, caught",
-  "fake-feature: fails [9, 10], area items [8, 9, 10], caught"
+  "fewer than 2 known-bad apps",
+  "fake-feature: fails [], area items [7, 8, 9, 10], NOT caught: an app without the feature fails only 0 of the 4 area items"
  ],
- "cost_usd": 3.1466774000000006
+ "cost_usd": 2.2779783999999994
 }

@@ -4,3 +4,5 @@
 {"id": "tests-sharing-1", "role": "tests", "area": "sharing", "cost_usd": 1.1703282, "turns": 46}
 {"id": "adversary-sharing-1", "role": "adversary", "area": "sharing", "cost_usd": 0.3522048, "turns": 18}
 {"id": "reviewer-sharing-1", "role": "reviewer", "area": "sharing", "cost_usd": 0.40265259999999997, "turns": 30}
+{"id": "tests-sharing-2", "role": "tests", "area": "sharing", "cost_usd": 1.5137396000000003, "turns": 73}
+{"id": "adversary-sharing-2", "role": "adversary", "area": "sharing", "cost_usd": 0.4065140000000001, "turns": 20}

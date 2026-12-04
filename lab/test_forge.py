@@ -120,6 +120,8 @@ def main():
         dec = d["final"]["decision"]
         assert dec["verdict"] == "accept" and d["final"]["base"]["runs"] >= 8, dec
         assert os.path.exists(os.path.join(fg.dir, "REPORT.md"))
+        gates = sorted(os.path.basename(g) for g in glob.glob(os.path.join(fg.dir, "gates", "*-1.json")))
+        assert gates == [f"{AREA}-exam-1.json", f"{AREA}-practice-1.json", f"{AREA}-practice2-1.json"], gates
         print("1 good skill:", dec["verdict"], "-", dec["reason"])
 
         fg, stop = run("breaks")
@@ -136,6 +138,7 @@ def main():
         assert stop == "no area got a working test", stop
         reviews = glob.glob(os.path.join(fg.dir, "gates", "*-review.json"))
         assert len(reviews) == 2 and all(json.load(open(r))["verdict"] == "not usable" for r in reviews), reviews
+        assert os.path.exists(os.path.join(fg.dir, "gates", f"{AREA}-practice-1.json"))
         print("4 bad review: rejected -", len(reviews), "reviews, all 'not usable'")
         print("ALL PASS")
     finally:
