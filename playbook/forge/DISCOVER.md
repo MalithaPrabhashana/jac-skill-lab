@@ -18,7 +18,10 @@ You map Jac into areas and pick the ones worth probing. You write one file and r
    packaging, deployment infrastructure).
 2. For each area: which package skill already covers it (or none), and whether a working result can
    be seen by a person using a web app in a browser (`web_visible`). The probe can only grade areas
-   that are web visible.
+   that are web visible. An area whose working result shows *only* as timing (an answer arriving
+   bit by bit, something being faster) is `web_visible: false` with `"needs_env": "why"`: a judge
+   taking a browser step every few seconds cannot tell a real stream from a typewriter effect
+   unless the lab slows the model down during judging (2026-12-04).
 3. Pick the probe set: the number of areas you are told, all `web_visible`, preferring areas no
    package skill covers, then areas users ask for most often.
 

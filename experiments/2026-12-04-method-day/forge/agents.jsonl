@@ -1,1 +1,3 @@
 {"id": "adversary-streaming-2", "role": "adversary", "area": "streaming", "cost_usd": 0.3167152, "turns": 24}
+{"id": "tests-streaming-1", "role": "tests", "area": "streaming", "cost_usd": 4.279423, "turns": 120}
+{"id": "adversary-streaming-3", "role": "adversary", "area": "streaming", "cost_usd": 0.36081300000000005, "turns": 22}

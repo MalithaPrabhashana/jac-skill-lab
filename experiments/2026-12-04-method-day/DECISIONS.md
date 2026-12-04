@@ -99,3 +99,32 @@ whose fake fails most of its area items? Yes (accepted, first or second try) -> 
 reviews the test for items a fake could pass or that are unfair; it becomes the exam for E3 and the
 streaming area stays in. No (rejected twice) -> streaming is logged as not browser-testable, which is
 a valid method outcome; E3 moves to an area a user can see (saving or per-user data). Cost about $20.
+
+### E2 result (20:05, about $9 so far): the writer passed its own fake off as the reference
+
+The new exam has 7 items, 3 of them streaming (3, 4, 6), and the reference served 7/7. A fresh
+reviewer agent (given the files and fixed questions, not my suspicion) found that the reference
+does not stream: `reference/ai.jac` waits for the whole answer, then yields one word every 0.3 s.
+I checked the file myself; it is so. The gate cannot see this, because it only checks that the
+checklist catches *another* fake. A normal app that streams real tokens finishes a short reply in
+2 to 3 s, before the judge's next browser step, so it would fail items 3, 4 and 6 unfairly; a
+client-side typewriter would pass them.
+
+Outcome by the pre-registered rule: "no". Two method lessons:
+1. The mechanical gate is not enough. A fresh reviewer with a fixed brief caught what it missed,
+   so the review becomes a standard gate step (D5), not something the overseer remembers to do.
+2. A feature that only shows as timing (streaming) cannot be judged in a browser unless the harness
+   controls the model's speed during judging (a throttled proxy, a minimum reply length). That is
+   an environment change, not a test-writing one. Streaming is parked with that requirement
+   written down; the forge's discover step should mark such areas instead of picking them.
+
+### D5 (20:10) A reviewer agent in the gate; next steps
+
+- `playbook/forge/REVIEWER.md` + `Forge.review()`: after the mechanical gate passes, a fresh agent
+  reviews the test (is the reference really built the normal way, can a correct app fail unfairly,
+  can a fake pass, are area items right). "not usable" or "changes" counts as a failed gate, and
+  the writer gets the notes for its one retry; the adversary runs again on the new reference.
+- DISCOVER.md: mark areas whose feature shows only as timing as `needs_env` and do not probe them.
+- Next: step 6, a whole forge run on a browser-visible area (saving data across reload and login,
+  "persistence", 63% in the 11-23 probe), seeded with the 11-23 discover output so the money goes
+  to the new parts. E3 (preload) waits until after; it is a package question, not a method one.

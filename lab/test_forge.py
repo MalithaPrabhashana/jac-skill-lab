@@ -7,6 +7,7 @@ so every stage runs in seconds and costs nothing. Run after any change to lab/fo
 Scenario 1: the new skill lifts the area items and keeps the rest -> accept.
 Scenario 2: the new skill lifts the area items but breaks the others -> reject ("breaks other things").
 Scenario 3: the adversary's fake passes the area items -> the gate rejects the test twice, area skipped.
+Scenario 4: the mechanical gate passes but the reviewer finds the test unusable -> rejected twice.
 """
 import argparse, glob, json, os, re, shutil, sys
 
@@ -59,6 +60,9 @@ class Fake(Forge):
             d = os.path.join(folder, "judge", "known-bad", FAKE)
             os.makedirs(d, exist_ok=True)
             open(os.path.join(d, "FAKE.md"), "w").write("faked it\n")
+        elif role == "reviewer":
+            return json.dumps({"verdict": "not usable" if self.mode == "bad-review" else "usable",
+                               "problems": ["reference fakes the feature"] if self.mode == "bad-review" else []})
         elif role == "tuner":
             path = re.search(r"Write it to (\S+)/SKILL.md", prompt).group(1)
             os.makedirs(os.path.join(LAB, path), exist_ok=True)
@@ -128,6 +132,11 @@ def main():
         gate = json.load(open(os.path.join(fg.dir, "gates", f"{AREA}-practice-2.json")))
         assert not gate["ok"] and any("NOT caught" in l for l in gate["lines"]), gate
         print("3 weak test: rejected twice -", [l for l in gate["lines"] if FAKE in l][0])
+        fg, stop = run("bad-review")
+        assert stop == "no area got a working test", stop
+        reviews = glob.glob(os.path.join(fg.dir, "gates", "*-review.json"))
+        assert len(reviews) == 2 and all(json.load(open(r))["verdict"] == "not usable" for r in reviews), reviews
+        print("4 bad review: rejected -", len(reviews), "reviews, all 'not usable'")
         print("ALL PASS")
     finally:
         cleanup()

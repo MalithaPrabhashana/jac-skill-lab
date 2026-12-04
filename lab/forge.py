@@ -222,6 +222,29 @@ class Forge:
             shutil.move(hidden, cl)
             os.remove(hidden + ".where")
 
+    def review(self, area, folder, label):
+        """A fresh agent reviews a test the mechanical gate passed (2026-12-04: a reference that faked
+        streaming passed the gate). Returns (ok, notes)."""
+        reply = self.agent("reviewer", area, "Read playbook/forge/REVIEWER.md and follow it.\n\n"
+                           f"Area: {json.dumps(self.state['data']['areas'][area])}\nTest folder: {folder}")
+        try:
+            r = json.loads(reply[reply.index("{"): reply.rindex("}") + 1])
+        except ValueError:
+            r = {"verdict": "unreadable", "problems": [reply[-400:]]}
+        ok = r.get("verdict") == "usable"
+        notes = "Reviewer: " + str(r.get("verdict")) + "\n" + "\n".join("- " + p for p in (r.get("problems") or []) + (r.get("changes") or []))
+        json.dump(r, open(os.path.join(self.dir, "gates", f"{label}-review.json"), "w"), indent=1)
+        self.emit("review", folder=os.path.basename(folder.rstrip("/")), verdict=r.get("verdict"), detail=notes)
+        return ok, notes
+
+    def checked(self, area, folder, label):
+        """Mechanical gate, then (if it passed) the reviewer."""
+        ok, summary = self.gate(folder, label)
+        if ok:
+            ok, notes = self.review(area, folder, label)
+            summary += "\n" + notes
+        return ok, summary
+
     def write_test(self, area, kind, folder, avoid=()):
         """kind: practice or exam. Two attempts; returns True when the test passed its gate.
         avoid: existing tests of the area to build a different app from."""
@@ -234,14 +257,15 @@ class Forge:
         self.guard(COST["test"], f"{kind} test for {area}")
         self.agent("tests", area, base)
         self.adversary(area, folder)
-        ok, summary = self.gate(folder, f"{area}-{kind}-1")
+        ok, summary = self.checked(area, folder, f"{area}-{kind}-1")
         if not ok:
             fake_md = os.path.join(folder, "judge", "known-bad", FAKE, "FAKE.md")
             fake_note = open(fake_md).read() if os.path.exists(fake_md) else ""
             self.agent("tests", area, base + f"\n\nYour test failed its check:\n{summary}\n"
                        + (f"\nThe independent fake ({FAKE}/, do not edit it) did this:\n{fake_note}\n" if fake_note else "")
                        + "Fix what is wrong (reference, checklist or your own known-bad apps) and keep the rest.")
-            ok, summary = self.gate(folder, f"{area}-{kind}-2")
+            self.adversary(area, folder)  # the reference may have changed; fake the new one
+            ok, summary = self.checked(area, folder, f"{area}-{kind}-2")
         if not ok:
             self.decide("tests", f"{kind} test for {area} failed its check twice; area skipped",
                         {"area": area, "gate": summary}, status="auto-skipped")

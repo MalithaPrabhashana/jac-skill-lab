@@ -15,3 +15,12 @@
 {"t": "2026-12-04T19:25:15", "kind": "budget", "spent": 4.04, "limit": 60.0}
 {"t": "2026-12-04T19:25:15", "kind": "budget", "spent": 4.04, "limit": 60.0}
 {"t": "2026-12-04T19:25:15", "kind": "agent", "id": "tests-streaming-1", "role": "tests", "area": "streaming", "status": "running"}
+{"t": "2026-12-04T19:52:36", "kind": "agent", "id": "tests-streaming-1", "role": "tests", "area": "streaming", "status": "done", "cost": 4.28, "turns": 120}
+{"t": "2026-12-04T19:52:36", "kind": "budget", "spent": 8.32, "limit": 60.0}
+{"t": "2026-12-04T19:52:36", "kind": "agent", "id": "adversary-streaming-3", "role": "adversary", "area": "streaming", "status": "running"}
+{"t": "2026-12-04T19:55:19", "kind": "agent", "id": "adversary-streaming-3", "role": "adversary", "area": "streaming", "status": "done", "cost": 0.36, "turns": 22}
+{"t": "2026-12-04T19:55:19", "kind": "run", "id": "streaming-exam-1-ref", "role": "judge", "status": "running"}
+{"t": "2026-12-04T19:57:01", "kind": "run", "id": "streaming-exam-1-ref", "role": "judge", "status": "done", "served": true, "score": "7/7"}
+{"t": "2026-12-04T19:57:01", "kind": "run", "id": "streaming-exam-1-bad-cached-reply", "role": "judge", "status": "running"}
+{"t": "2026-12-04T19:58:37", "kind": "run", "id": "streaming-exam-1-bad-cached-reply", "role": "judge", "status": "done", "served": true, "score": "6/7"}
+{"t": "2026-12-04T19:58:37", "kind": "run", "id": "streaming-exam-1-bad-stale-reply", "role": "judge", "status": "running"}
