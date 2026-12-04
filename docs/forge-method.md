@@ -56,12 +56,32 @@ flowchart LR
     KB --> J
     FK --> J
     CL --> J
-    J --> OK{Reference passes all, each known-bad fails its item, fake fails at least one item?}
+    J --> OK{Reference passes all, each known-bad fails its item, fake fails most area items?}
     OK -- yes --> A[Test accepted]
     OK -- no --> RW[Writer gets the results and the fake's notes, one retry]
 ```
 
-Any existing test can be audited the same way with `lab/check_test.py`.
+The test writer also lists which checklist items need the area's feature (`judge/area_items`, three
+or more). The fake must fail more than half of them. This came from the first audit (E1): the old
+streaming exam did catch the fake, but on one item out of nine, so a non-streaming app still scored
+89%. Re-reading the 11-25 runs showed the streaming item failed in 7 of 8 apps in every setup: the
+differences between setups came from login, saving and lists, not streaming.
+
+Any existing test can be audited with `lab/check_test.py`, and one test can be written through the
+whole gate with `lab/check_test.py --write exam|practice`.
+
+## What a skill is scored on
+
+```mermaid
+flowchart LR
+    C[Checklist items] --> AI[Area items: need the feature]
+    C --> OI[Other items: login, saving, lists]
+    AI --> SC[Skill score: decides accept or reject]
+    OI --> GU[Guard: may not fall more than 10 points]
+    GU --> SC
+```
+
+A package question (how to load skills, which skills to ship together) uses the whole checklist.
 
 ## The decision rule
 
@@ -86,6 +106,20 @@ flowchart TD
 Why: single apps on the same setup range from 0 to 100% of checks, so three runs each decide
 nothing. The forge's final stage loops on this rule until it can call it.
 
+## Practice tests
+
+The tuner gets two or more practice apps for the picked area (`--practice-tests`, default 2), each
+with its own checklist, and sees the failures on all of them. The final exam is yet another app.
+On 2026-11-23 a skill tuned on one practice app went from 3% to 81% there and did nothing on the
+exam.
+
+## Testing the forge itself
+
+`python3 lab/test_forge.py` runs every stage offline with stand-ins for the paid parts: a good skill
+is accepted, a skill that breaks other items is rejected, and a test whose fake passes is rejected
+twice. A deliberately broken area-item lookup makes it fail, so it is not a green gate that checks
+nothing.
+
 ## The package
 
 Skills are always judged inside the whole package, never alone: on 2026-11-25 the same streaming
@@ -97,9 +131,10 @@ context from the start.
 
 | Step | What changed in the method | Evidence | Status |
 |---|---|---|---|
-| 1 | Adversary fake in the test gate | E1: does the new gate reject the old streaming exam? | running |
-| 2 | One decision rule, adaptive final exam | self-check on 11-25-shaped numbers | done, not yet used on a run |
+| 1 | Adversary fake in the test gate | E1: it caught the fake on only 1 of 9 items | done, led to step 1b |
+| 1b | Score the area items, guard the rest | E2: can a strict streaming exam be written? | running |
+| 2 | One decision rule, adaptive final exam | on 11-25 data: B reject, C vs A inconclusive (needs ~22 runs each) | done |
 | 3 | Health check before every batch | | done |
 | 4 | Package loading as a measured choice | E3: new-all-v3 with and without preload | waiting on a strict exam |
-| 5 | Several practice tests per area, to stop overfitting | | not started |
+| 5 | Several practice tests per area, to stop overfitting | offline test | built, not yet used on a run |
 | 6 | Forge runs end to end on a fresh area with no help | | not started |
