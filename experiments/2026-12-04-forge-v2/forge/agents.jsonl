@@ -18,3 +18,4 @@
 {"id": "adversary-sharing-7", "role": "adversary", "area": "sharing", "cost_usd": 0.8784233999999999, "turns": 30}
 {"id": "reviewer-sharing-2", "role": "reviewer", "area": "sharing", "cost_usd": 0.595236, "turns": 32}
 {"id": "tuner-sharing-1", "role": "tuner", "area": "sharing", "cost_usd": 1.4846678000000004, "turns": 60}
+{"id": "tuner-sharing-2", "role": "tuner", "area": "sharing", "cost_usd": 1.2347908, "turns": 43}

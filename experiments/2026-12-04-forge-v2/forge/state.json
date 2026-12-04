@@ -5,7 +5,8 @@
   "probe",
   "pick",
   "more_practice",
-  "exam"
+  "exam",
+  "tune"
  ],
  "data": {
   "areas": {
@@ -325,7 +326,37 @@
      "loaded": 0
     },
     "tuner": "{\"skill\": \"jac-sharing\", \"words\": 579, \"fixes\": [\"never loaded jac-sv-multi-user, invented a parallel User/Owns graph with no grants at all\", \"shared_with stored as a list field on the sharer's own document, never crosses root isolation\", \"share_doc granted every owned doc in a loop instead of the one picked (shares-all-docs)\", \"share succeeds with no confirmation shown on the page (share-silent)\", \"no \\\"Shared with me\\\" page/route ever built\", \"no way to resolve a typed username to the target user's root for allow_root\"], \"jac_bugs\": []}"
+   },
+   "v2": {
+    "arm": "forge-2026-12-04-forge-v2-sharing-v2",
+    "skill": "areas/forge-sharing/skills/v2/jac-sharing",
+    "words": 669,
+    "score": {
+     "runs": 3,
+     "full": 0,
+     "cost": 2.51,
+     "fracs": [
+      0.9,
+      0.0,
+      0.7
+     ],
+     "area_fracs": [
+      0.6666666666666666,
+      0.0,
+      0.0
+     ],
+     "other_fracs": [
+      1.0,
+      0.0,
+      1.0
+     ],
+     "mean": 0.533,
+     "area_mean": 0.222,
+     "loaded": 0
+    },
+    "tuner": "hared_with field' to any node created under your own root (a new Share/DocumentShare node, or a copy of the title/text) - actual failure in r1 was a new DocumentShare node, not a field\", \"added explicit grant() vs Jac.allow_root() distinction (grant opens to everyone, not just the named user)\", \"added explicit warning that a 'shared with me' page which only re-checks the caller's own [root -->] is always empty by design - r2 and r3 never built the cross-root listing at all\", \"added 3-user test reminder (owner, recipient, unrelated third) matching the actual judged items 8-10\"], \"jac_bugs\": []}"
    }
-  }
+  },
+  "best": "v1"
  }
 }

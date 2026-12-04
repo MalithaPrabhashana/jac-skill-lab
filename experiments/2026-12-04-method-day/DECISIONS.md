@@ -225,3 +225,18 @@ noise, and I stop E4 before it and run the final as a preloaded comparison inste
 with @preload, with and without the new skill), which removes "was it opened" from the question.
 Either way the method gets a rule: a version opened in fewer than half its runs is not scored as
 better or worse; it is reported as "not opened".
+
+### E4 stopped (03:07) by the pre-registered branch; E5 is its final, preloaded
+
+v2 (669 words): opened 0 of 3 again, practice area 22%. Neither version was ever opened by a Haiku
+student, so a final exam with normal loading would measure noise. I stopped E4 as it started the
+final (4 runs killed at once, $0). Also found: stopping the forge does not stop runs already queued
+in its thread pool; noted for a fix. E4 spent $73.20 in all.
+
+**E5, pre-registered.** Experiment `2026-12-05-sharing-final`, the sealed sharing exam (never seen
+by the tuner), package test interleaved: P = new-all-v3 preloaded, S = P + jac-sharing v1 (the
+forge's pick: equal on opening, higher practice area score). 8 Haiku runs each, judged; scored on
+area items 6, 7, 8 with the other items as a guard (lab/decide.py). If the rule says inconclusive,
+add the runs it asks for, up to 16 each. Accept -> the method produced a skill proven on a hidden
+exam. Reject -> the tuner did not produce a useful skill; the method's checks still worked and the
+next lever is the tuner (what it is told about why runs fail). Cap $80 for E5.

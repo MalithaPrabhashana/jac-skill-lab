@@ -180,3 +180,23 @@
 [02:40:20] skill area=sharing version=v1 words=579 runs=3 full=0 cost=2.19 mean=0.9 area_mean=0.667 loaded=0
 [02:40:20] budget spent=68.19 limit=170.0
 [02:40:20] agent id=tuner-sharing-2 role=tuner area=sharing status=running
+[02:46:36] agent id=tuner-sharing-2 role=tuner area=sharing status=done cost=1.23 turns=43
+[02:46:36] budget spent=69.43 limit=170.0
+[02:46:36] run id=tune-sharing-v2-r1 role=student area=forge-sharing batch=tune-sharing-v2 status=running
+[02:46:36] run id=tune-sharing-v2-r2 role=student area=forge-sharing batch=tune-sharing-v2 status=running
+[02:57:05] run id=tune-sharing-v2-r2 role=student area=forge-sharing batch=tune-sharing-v2 status=done turns=76 cost=1.11 score=0/0 loaded=['jac-graph', 'jac-webapp-auth-pages']
+[02:57:05] run id=tune-sharing-v2-r3 role=student area=forge-sharing batch=tune-sharing-v2 status=running
+[02:58:42] run id=tune-sharing-v2-r1 role=student area=forge-sharing batch=tune-sharing-v2 status=done turns=98 cost=0.86 score=9/10 loaded=['jac-webapp', 'jac-webapp-auth-pages']
+[03:07:01] run id=tune-sharing-v2-r3 role=student area=forge-sharing batch=tune-sharing-v2 status=done turns=63 cost=0.54 score=7/10 loaded=['jac-webapp', 'jac-webapp-auth-pages', 'run']
+[03:07:01] skill area=sharing version=v2 words=669 runs=3 full=0 cost=2.51 mean=0.533 area_mean=0.222 loaded=0
+[03:07:01] stage name=tune status=done
+[03:07:01] stage name=final status=running
+[03:07:01] budget spent=73.74 limit=170.0
+[03:07:01] run id=final-base-r1 role=student area=forge-sharing batch=final-base status=running
+[03:07:01] run id=final-base-r2 role=student area=forge-sharing batch=final-base status=running
+[03:07:11] run id=final-base-r1 role=student area=forge-sharing batch=final-base status=failed turns=None cost=0 score=0/0 loaded=None
+[03:07:11] run id=final-base-r3 role=student area=forge-sharing batch=final-base status=running
+[03:07:11] run id=final-base-r2 role=student area=forge-sharing batch=final-base status=failed turns=None cost=0 score=0/0 loaded=None
+[03:07:11] run id=final-base-r4 role=student area=forge-sharing batch=final-base status=running
+[03:07:24] run id=final-base-r4 role=student area=forge-sharing batch=final-base status=failed turns=None cost=0 score=0/0 loaded=None
+[03:07:24] run id=final-base-r3 role=student area=forge-sharing batch=final-base status=failed turns=None cost=0 score=0/0 loaded=None

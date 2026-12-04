@@ -87,6 +87,28 @@ def main():
                 L.append(f"- {names[k]} vs {names[i]}: {'+' if d >= 0 else ''}{int(round(d * 100))} points, p = {perm_p(x, y):.3f}; "
                          f"rule (lab/decide.py): {dv['verdict']}, {dv['reason']}")
     L.append("")
+    # A test with judge/area_items: a skill is judged on those items, the rest are a guard (forge D4).
+    try:
+        area = [int(t) for t in open(os.path.join(LAB, a.task, "judge", "area_items")).read().split()]
+    except (OSError, ValueError):
+        area = []
+    if area:
+        part = lambda r, inside: [v for c, v in r["items"].items() if (c in area) == inside]
+        fr2 = lambda vs: sum(vs) / len(vs) if vs else 0.0
+        L.append(f"Area items {area} (what a skill for this area is judged on; the other items are a guard):")
+        L.append("")
+        for n in names:
+            if data[n]:
+                L.append(f"- {n}: area items {pct(statistics.mean([fr2(part(r, True)) for r in data[n]]))}, "
+                         f"other items {pct(statistics.mean([fr2(part(r, False)) for r in data[n]]))}")
+        for k in range(1, len(names)):
+            x, y = [fr2(part(r, True)) for r in data[names[0]]], [fr2(part(r, True)) for r in data[names[k]]]
+            if x and y:
+                gx, gy = [fr2(part(r, False)) for r in data[names[0]]], [fr2(part(r, False)) for r in data[names[k]]]
+                full = lambda n: sum(1 for r in data[n] if r["total"] and r["passed"] == r["total"])
+                dv = decide(x, y, full(names[0]), full(names[k]), names=(names[0], names[k]), guard_x=gx, guard_y=gy)
+                L.append(f"- rule on area items, {names[k]} vs {names[0]}: {dv['verdict']}, {dv['reason']}")
+        L.append("")
     groups = GROUPS.get(task, [])
     if groups:
         L.append("By kind of check (passes out of possible):")
