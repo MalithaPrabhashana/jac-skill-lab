@@ -128,3 +128,19 @@ Outcome by the pre-registered rule: "no". Two method lessons:
 - Next: step 6, a whole forge run on a browser-visible area (saving data across reload and login,
   "persistence", 63% in the 11-23 probe), seeded with the 11-23 discover output so the money goes
   to the new parts. E3 (preload) waits until after; it is a package question, not a method one.
+
+### E4 (20:25), pre-registered: the revised forge end to end (step 6)
+
+Experiment `2026-12-04-forge-v2`, seeded with the 11-23 discover output (streaming marked
+needs_env), probe = persistence and sharing (both browser-visible, no package skill, 63% and 67%
+in the 11-23 probe). Haiku students, Sonnet agents, base package new-all-v3, 3 runs per practice
+batch, 2 practice tests for the picked area, 2 tuning rounds, final exam adaptive (8 to 24 each).
+Forge budget $170 (students, judges, agents).
+
+Question: does the revised method run alone and produce a decision a person could trust?
+Success, whatever the skill verdict: every test it used passed the gate and the reviewer (or the
+area was skipped with a reason); the final verdict comes from lab/decide.py with at least 8 runs
+each; I touch nothing but infrastructure. Any code fix I make mid-run is a method failure and is
+logged as one. Then I read the result for the overfitting question: does the practice gain show
+up on the exam? Accept with agreement = the method works end to end. Reject with practice up and
+exam flat = the tuner still overfits even with two practice apps; next lever is the tuner.
