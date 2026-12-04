@@ -1,0 +1,3 @@
+03:08:20 package test: 16 runs, setups [['P', 'new-all-v3-preload'], ['S', 'forge-v2-sharing-v1-preload']], cap $80.0, model haiku
+03:08:20 start P r1 (new-all-v3-preload), spent so far $0.00
+03:08:20 start S r1 (forge-v2-sharing-v1-preload), spent so far $0.00

@@ -60,7 +60,12 @@ class Forge:
         self.sealed = os.path.join(os.path.expanduser("~"), ".jac-skill-lab-sealed", self.exp)
         self.env = dict(os.environ, SANDBOX_NET="jsl-llm")
         # A kill must still run `finally` blocks (the adversary hides the checklist while it works).
-        signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+        self.stopping = False
+
+        def on_term(*_):
+            self.stopping = True  # queued student runs check this before they start
+            sys.exit(143)
+        signal.signal(signal.SIGTERM, on_term)
         self.restore_hidden()
 
     # ---------- bookkeeping ----------
@@ -353,6 +358,8 @@ class Forge:
 
         def one(i):
             rid = f"{name}-r{i}"
+            if self.stopping or os.path.exists(os.path.join(self.dir, "STOP")):
+                return {}  # 2026-12-05: a stopped forge kept starting queued runs
             self.emit("run", id=rid, role="student", area=area, batch=name, status="running")
             subprocess.run(["bash", "lab/run_one.sh", self.exp, name, task_rel, arm, str(i)], cwd=LAB, env=env,
                            capture_output=True, text=True)
