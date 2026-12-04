@@ -2,7 +2,7 @@
 """Skill Forge: the tuning loop end to end, with no human in it until the final decision.
 
   discover areas -> write a user-style test per area (gated by the judge, incl. an adversary's fake) -> probe with students
-  -> pick the biggest gap -> write a final exam (sealed) -> tune a skill (rounds) -> final exam
+  -> pick the biggest gap -> more practice tests for it -> write a final exam (sealed) -> tune a skill (rounds) -> final exam
   -> scorecard, report and an open decision for a person.
 
 Usage: python3 lab/forge.py <experiment> [--budget 150] [--probe 5] [--runs 3] [--rounds 2]
@@ -222,12 +222,15 @@ class Forge:
             shutil.move(hidden, cl)
             os.remove(hidden + ".where")
 
-    def write_test(self, area, kind, folder):
-        """kind: practice or exam. Two attempts; returns True when the test passed its gate."""
+    def write_test(self, area, kind, folder, avoid=()):
+        """kind: practice or exam. Two attempts; returns True when the test passed its gate.
+        avoid: existing tests of the area to build a different app from."""
         info = self.state["data"]["areas"][area]
         base = (f"Read playbook/forge/TEST-WRITER.md and follow it.\n\nArea: {json.dumps(info)}\n"
                 f"Folder to write: {folder}\nThis is the {'final exam' if kind == 'exam' else 'practice test'}.\n"
-                f"JAC_VERSION={JAC_VERSION}.")
+                + (f"Other practice tests of this area already exist: {json.dumps(list(avoid))}. Build a different kind of app "
+                   "with a different user, so skills tuned on all of them must generalize.\n" if avoid else "")
+                + f"JAC_VERSION={JAC_VERSION}.")
         self.guard(COST["test"], f"{kind} test for {area}")
         self.agent("tests", area, base)
         self.adversary(area, folder)
@@ -345,7 +348,7 @@ class Forge:
             if task_rel and area not in sc:
                 sc[area] = self.score(self.batch(f"probe-{area}", task_rel, BASE_ARM, self.a.runs),
                                       area=self.area_items(os.path.join(LAB, task_rel)))
-                self.emit("score", batch=f"probe-{area}", **sc[area])
+                self.emit("score", batch=f"probe-{area}", **{m: v for m, v in sc[area].items() if not m.endswith("fracs")})
                 self.save()
 
     def s_pick(self):
@@ -368,24 +371,56 @@ class Forge:
             raise Stop(f"final exam for {area} failed its check")
         self.state["data"]["exam_sealed"] = folder
 
+    def s_more_practice(self):
+        """Extra practice tests for the picked area, each probed with today's package, so the tuner
+        sees several apps and cannot fit one (2026-11-23: practice 3% -> 81%, exam 41% vs 41%)."""
+        d = self.state["data"]
+        area = d["pick"]
+        tasks = d.setdefault("practice_all", {}).setdefault(area, [d["practice"][area]])
+        for k in range(len(tasks) + 1, self.a.practice_tests + 1):
+            task_rel = os.path.join(self.area_dir(area), "tuning", f"forge-{area}-practice-{k}")
+            if self.write_test(area, "practice", os.path.join(LAB, task_rel), avoid=[os.path.join(LAB, t) for t in tasks]):
+                tasks.append(task_rel)
+                self.save()
+        for k, task_rel in enumerate(tasks[1:], 2):
+            key = f"probe-{area}-t{k}"
+            if key not in d["probe_scores"]:
+                d["probe_scores"][key] = self.score(self.batch(key, task_rel, BASE_ARM, self.a.runs),
+                                                    area=self.area_items(os.path.join(LAB, task_rel)))
+                self.emit("score", batch=key, **{m: v for m, v in d["probe_scores"][key].items() if not m.endswith("fracs")})
+                self.save()
+
+    @staticmethod
+    def merge(scores):
+        """One score from several tasks' scores (per-run lists are concatenated)."""
+        out = {"runs": sum(s["runs"] for s in scores), "full": sum(s["full"] for s in scores),
+               "cost": round(sum(s["cost"] for s in scores), 2)}
+        for f in ("fracs", "area_fracs", "other_fracs"):
+            out[f] = sum([s.get(f) or [] for s in scores], [])
+        out["mean"] = round(sum(out["fracs"]) / len(out["fracs"]), 3) if out["fracs"] else 0.0
+        out["area_mean"] = round(sum(out["area_fracs"]) / len(out["area_fracs"]), 3) if out["area_fracs"] else None
+        ld = [s.get("loaded") for s in scores if s.get("loaded") is not None]
+        out["loaded"] = sum(ld) if ld else None
+        return out
+
     def s_tune(self):
         d = self.state["data"]
         area = d["pick"]
-        task_rel = d["practice"][area]
+        tasks = d.get("practice_all", {}).get(area) or [d["practice"][area]]
         skill = f"jac-{area}"
         versions = d.setdefault("versions", {})
-        last_batch = f"probe-{area}"
+        last = [f"probe-{area}"] + [f"probe-{area}-t{k}" for k in range(2, len(tasks) + 1)]
         prev = None
         for v in range(1, self.a.rounds + 1):
             key = f"v{v}"
             sdir_rel = os.path.join(self.area_dir(area), "skills", key, skill)
             if key not in versions:
-                runs = sorted(glob.glob(os.path.join("experiments", self.exp, "results", last_batch, "*", "")))
+                runs = sorted(sum([glob.glob(os.path.join("experiments", self.exp, "results", b, "*", "")) for b in last], []))
                 lines = [l.strip() for l in open(os.path.join(LAB, "arms", BASE_ARM + ".arm")) if l.strip() and not l.startswith("#")]
                 pkg = [l for l in lines if not l.startswith("@")]
                 reply = self.agent("tuner", area, "Read playbook/forge/TUNER.md and follow it.\n\n"
-                                   f"Area: {json.dumps(d['areas'][area])}\nPractice test: {task_rel}\n"
-                                   f"Result folders of the latest batch: {json.dumps(runs)}\n"
+                                   f"Area: {json.dumps(d['areas'][area])}\nPractice tests: {json.dumps(tasks)}\n"
+                                   f"Result folders of the latest batches (all practice tests): {json.dumps(runs)}\n"
                                    f"Current package skill folders: {json.dumps(pkg)}\n"
                                    f"Version to write: {key}. Write it to {sdir_rel}/SKILL.md, with `name: {skill}` in the frontmatter.\n"
                                    f"Previous version: {prev or 'none'}\nJAC_VERSION={JAC_VERSION}.")
@@ -395,13 +430,14 @@ class Forge:
                 with open(os.path.join(LAB, "arms", arm + ".arm"), "w") as f:
                     f.write(f"# {BASE_ARM} plus the forge's {skill} {key}\n" + "\n".join(lines) + f"\n{sdir_rel}\n")
                 words = len(open(os.path.join(LAB, sdir_rel, "SKILL.md")).read().split())
-                s = self.score(self.batch(f"tune-{area}-{key}", task_rel, arm, self.a.runs), skill,
-                               self.area_items(os.path.join(LAB, task_rel)))
+                per = [self.score(self.batch(f"tune-{area}-{key}" + (f"-t{k}" if k > 1 else ""), t, arm, self.a.runs), skill,
+                                  self.area_items(os.path.join(LAB, t))) for k, t in enumerate(tasks, 1)]
+                s = self.merge(per)
                 versions[key] = {"arm": arm, "skill": sdir_rel, "words": words, "score": s, "tuner": reply[-600:]}
-                self.emit("skill", area=area, version=key, words=words, **s)
+                self.emit("skill", area=area, version=key, words=words, **{m: x for m, x in s.items() if not m.endswith("fracs")})
                 self.save()
             prev = versions[key]["skill"]
-            last_batch = f"tune-{area}-{key}"
+            last = [f"tune-{area}-{key}" + (f"-t{k}" if k > 1 else "") for k in range(1, len(tasks) + 1)]
             if versions[key]["score"]["full"] == versions[key]["score"]["runs"]:
                 break
         am = lambda sc: sc["area_mean"] if sc.get("area_mean") is not None else sc["mean"]
@@ -491,6 +527,7 @@ def main():
     p.add_argument("--probe", type=int, default=5)
     p.add_argument("--runs", type=int, default=3)
     p.add_argument("--rounds", type=int, default=2)
+    p.add_argument("--practice-tests", type=int, default=2, help="practice tests for the picked area (the tuner sees all)")
     p.add_argument("--student", default="haiku")
     p.add_argument("--agent-model", default="sonnet")
     p.add_argument("--par", type=int, default=2)
@@ -507,7 +544,7 @@ def main():
     fg.emit("forge", status="start", budget=a.budget, student=a.student, probe=a.probe, runs=a.runs)
     try:
         for name, fn in [("discover", fg.s_discover), ("tests", fg.s_tests), ("probe", fg.s_probe),
-                         ("pick", fg.s_pick), ("exam", fg.s_exam), ("tune", fg.s_tune),
+                         ("pick", fg.s_pick), ("more_practice", fg.s_more_practice), ("exam", fg.s_exam), ("tune", fg.s_tune),
                          ("final", fg.s_final), ("report", fg.s_report)]:
             fg.stage(name, fn)
             if name == a.until:

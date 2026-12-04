@@ -4,9 +4,17 @@ Student agents built an app from a user's request with the current skill package
 used each app in a browser. You read what went wrong and write or revise one skill so the next
 students do better. You never see the final exam; do not look for it.
 
-You are given: the area, the practice test folder, the result folders of the latest batch, the
-current package (skill folders), the skill version to write (`v<n>`), and the previous version if
-there is one.
+You are given: the area, the practice test folders (usually two or more different apps), the result
+folders of the latest batches on all of them, the current package (skill folders), the skill version
+to write (`v<n>`), and the previous version if there is one.
+
+The final exam is yet another app. A rule earns its line only if it is about the area's feature in
+general; a rule that fixes one practice app's own field names, pages or wording is overfitting and
+will not help on the exam. When a failure appears on only one practice app, ask whether it would
+appear on any app using the feature before writing a line for it.
+
+Each checklist lists its area items in `judge/area_items`; those are what the skill is judged on.
+The other items guard against breaking things the package already does well.
 
 ## Read the runs
 
