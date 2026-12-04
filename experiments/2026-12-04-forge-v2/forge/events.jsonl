@@ -164,3 +164,18 @@
 {"t": "2026-12-05T02:11:40", "kind": "decision", "id": "03-tests", "title": "exam test for sharing failed its check twice; area skipped", "status": "auto-skipped"}
 {"t": "2026-12-05T02:11:40", "kind": "forge", "status": "stopped", "reason": "final exam for sharing failed its check", "spent": 61.55}
 {"t": "2026-12-05T02:30:00", "kind": "gate", "id": "sharing-exam-2-d8", "ok": true, "detail": ["re-applied D8 (a fake fails at least one area item) to the recorded sharing-exam-2 results; no new judging", "fake-feature-2: fails [7], area items [6, 7, 8], caught"]}
+{"t": "2026-12-05T02:12:42", "kind": "forge", "status": "start", "budget": 170.0, "student": "haiku", "probe": 2, "runs": 3}
+{"t": "2026-12-05T02:12:42", "kind": "stage", "name": "tune", "status": "running"}
+{"t": "2026-12-05T02:12:42", "kind": "budget", "spent": 61.55, "limit": 170.0}
+{"t": "2026-12-05T02:12:42", "kind": "agent", "id": "tuner-sharing-1", "role": "tuner", "area": "sharing", "status": "running"}
+{"t": "2026-12-05T02:21:35", "kind": "agent", "id": "tuner-sharing-1", "role": "tuner", "area": "sharing", "status": "done", "cost": 1.48, "turns": 60}
+{"t": "2026-12-05T02:21:35", "kind": "budget", "spent": 63.03, "limit": 170.0}
+{"t": "2026-12-05T02:21:35", "kind": "run", "id": "tune-sharing-v1-r1", "role": "student", "area": "forge-sharing", "batch": "tune-sharing-v1", "status": "running"}
+{"t": "2026-12-05T02:21:35", "kind": "run", "id": "tune-sharing-v1-r2", "role": "student", "area": "forge-sharing", "batch": "tune-sharing-v1", "status": "running"}
+{"t": "2026-12-05T02:30:24", "kind": "run", "id": "tune-sharing-v1-r1", "role": "student", "area": "forge-sharing", "batch": "tune-sharing-v1", "status": "done", "turns": 62, "cost": 0.6, "score": "9/10", "loaded": ["jac-webapp", "jac-webapp-auth-pages", "run"]}
+{"t": "2026-12-05T02:30:24", "kind": "run", "id": "tune-sharing-v1-r3", "role": "student", "area": "forge-sharing", "batch": "tune-sharing-v1", "status": "running"}
+{"t": "2026-12-05T02:33:17", "kind": "run", "id": "tune-sharing-v1-r2", "role": "student", "area": "forge-sharing", "batch": "tune-sharing-v1", "status": "done", "turns": 93, "cost": 0.87, "score": "9/10", "loaded": ["jac-webapp", "jac-webapp-auth-pages"]}
+{"t": "2026-12-05T02:40:20", "kind": "run", "id": "tune-sharing-v1-r3", "role": "student", "area": "forge-sharing", "batch": "tune-sharing-v1", "status": "done", "turns": 83, "cost": 0.73, "score": "9/10", "loaded": ["jac-webapp", "jac-webapp-auth-pages", "run"]}
+{"t": "2026-12-05T02:40:20", "kind": "skill", "area": "sharing", "version": "v1", "words": 579, "runs": 3, "full": 0, "cost": 2.19, "mean": 0.9, "area_mean": 0.667, "loaded": 0}
+{"t": "2026-12-05T02:40:20", "kind": "budget", "spent": 68.19, "limit": 170.0}
+{"t": "2026-12-05T02:40:20", "kind": "agent", "id": "tuner-sharing-2", "role": "tuner", "area": "sharing", "status": "running"}

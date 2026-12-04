@@ -212,3 +212,16 @@ gap between a fake and a real feature. Offline test scenario 7 covers it. I acce
 exam by re-applying D8 to its recorded gate results (no new judging; reviewer had said usable) and
 marked the exam stage done by hand. That is a manual step, logged in events.jsonl as gate
 `sharing-exam-2-d8`. Resuming E4 at the tune stage.
+
+### E4 (02:45): v1 was never opened
+
+Skill v1 (jac-sharing, 579 words): practice area 67% vs 22% at probe, but 0 of 3 students opened
+it (they opened jac-webapp and jac-webapp-auth-pages). So the jump is run-to-run noise, the same
+trap as Haiku on 11-23. The tuner's playbook says to fix loading first; v2 is running.
+
+Pre-registered, before v2's numbers: if v2 is opened in at least half of its practice runs, E4
+goes on to the final exam as planned. If not, the final exam with today's loading only measures
+noise, and I stop E4 before it and run the final as a preloaded comparison instead (the package
+with @preload, with and without the new skill), which removes "was it opened" from the question.
+Either way the method gets a rule: a version opened in fewer than half its runs is not scored as
+better or worse; it is reported as "not opened".

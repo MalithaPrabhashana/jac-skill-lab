@@ -295,6 +295,37 @@
     "areas/forge-sharing/tuning/forge-sharing-practice"
    ]
   },
-  "exam_sealed": "/Users/malithaprabhashana/.jac-skill-lab-sealed/2026-12-04-forge-v2/sharing/forge-sharing-exam"
+  "exam_sealed": "/Users/malithaprabhashana/.jac-skill-lab-sealed/2026-12-04-forge-v2/sharing/forge-sharing-exam",
+  "versions": {
+   "v1": {
+    "arm": "forge-2026-12-04-forge-v2-sharing-v1",
+    "skill": "areas/forge-sharing/skills/v1/jac-sharing",
+    "words": 579,
+    "score": {
+     "runs": 3,
+     "full": 0,
+     "cost": 2.19,
+     "fracs": [
+      0.9,
+      0.9,
+      0.9
+     ],
+     "area_fracs": [
+      0.6666666666666666,
+      0.6666666666666666,
+      0.6666666666666666
+     ],
+     "other_fracs": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "mean": 0.9,
+     "area_mean": 0.667,
+     "loaded": 0
+    },
+    "tuner": "{\"skill\": \"jac-sharing\", \"words\": 579, \"fixes\": [\"never loaded jac-sv-multi-user, invented a parallel User/Owns graph with no grants at all\", \"shared_with stored as a list field on the sharer's own document, never crosses root isolation\", \"share_doc granted every owned doc in a loop instead of the one picked (shares-all-docs)\", \"share succeeds with no confirmation shown on the page (share-silent)\", \"no \\\"Shared with me\\\" page/route ever built\", \"no way to resolve a typed username to the target user's root for allow_root\"], \"jac_bugs\": []}"
+   }
+  }
  }
 }
