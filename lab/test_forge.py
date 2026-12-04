@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Offline test of the forge's control flow: agents, judge and student batches are replaced by stand-ins,
+so every stage runs in seconds and costs nothing. Run after any change to lab/forge.py or lab/decide.py:
+
+    python3 lab/test_forge.py
+
+Scenario 1: the new skill lifts the area items and keeps the rest -> accept.
+Scenario 2: the new skill lifts the area items but breaks the others -> reject ("breaks other things").
+Scenario 3: the adversary's fake passes the area items -> the gate rejects the test twice, area skipped.
+"""
+import argparse, glob, json, os, re, shutil, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import forge  # noqa: E402
+from forge import FAKE, LAB, Forge, Stop  # noqa: E402
+
+EXP, AREA = "_selftest", "selftest"
+ITEMS = 6          # checklist items
+AREA_IDS = [1, 2, 3]
+
+
+def cleanup():
+    shutil.rmtree(os.path.join(LAB, "experiments", EXP), ignore_errors=True)
+    shutil.rmtree(os.path.join(LAB, "areas", f"forge-{AREA}"), ignore_errors=True)
+    shutil.rmtree(os.path.join(os.path.expanduser("~"), ".jac-skill-lab-sealed", EXP), ignore_errors=True)
+    for f in glob.glob(os.path.join(LAB, "arms", f"forge-{EXP}-*.arm")):
+        os.remove(f)
+
+
+class Fake(Forge):
+    """The forge with its paid parts replaced. mode: 'good', 'breaks', 'weak-test'."""
+
+    def __init__(self, a, mode):
+        super().__init__(a)
+        self.mode, self.runs = mode, {}
+
+    def healthy(self):
+        pass
+
+    def agent(self, role, area, prompt, timeout=0):
+        if role == "discover":
+            json.dump({"areas": [{"id": AREA, "name": "Self test"}], "probe": [AREA]},
+                      open(os.path.join(self.dir, "areas.json"), "w"))
+        elif role == "tests":
+            folder = re.search(r"Folder to write: (\S+)", prompt).group(1)
+            os.makedirs(os.path.join(folder, "reference"), exist_ok=True)
+            os.makedirs(os.path.join(folder, "judge"), exist_ok=True)
+            open(os.path.join(folder, "prompt.md"), "w").write("make an app\n")
+            open(os.path.join(folder, "judge", "checklist.md"), "w").write(
+                "".join(f"{i}. item {i}\n" for i in range(1, ITEMS + 1)))
+            open(os.path.join(folder, "judge", "area_items"), "w").write(" ".join(map(str, AREA_IDS)))
+            for name, expect in (("bad-a", 4), ("bad-b", 5)):
+                d = os.path.join(folder, "judge", "known-bad", name)
+                os.makedirs(d, exist_ok=True)
+                open(os.path.join(d, "EXPECT"), "w").write(str(expect))
+        elif role == "adversary":
+            folder = re.search(r"Test folder: (\S+)", prompt).group(1)
+            assert not os.path.exists(os.path.join(folder, "judge", "checklist.md")), "adversary could see the checklist"
+            d = os.path.join(folder, "judge", "known-bad", FAKE)
+            os.makedirs(d, exist_ok=True)
+            open(os.path.join(d, "FAKE.md"), "w").write("faked it\n")
+        elif role == "tuner":
+            path = re.search(r"Write it to (\S+)/SKILL.md", prompt).group(1)
+            os.makedirs(os.path.join(LAB, path), exist_ok=True)
+            open(os.path.join(LAB, path, "SKILL.md"), "w").write("---\nname: jac-selftest\n---\nrule\n")
+        return "{}"
+
+    def judge(self, app, checklist, label):
+        app = app.rstrip("/")
+        if app.endswith(FAKE):
+            fail = [] if self.mode == "weak-test" else AREA_IDS[:2]
+        elif "known-bad" in app:
+            fail = [int(open(os.path.join(app, "EXPECT")).read())]
+        else:
+            fail = []
+        items = [{"id": i, "verdict": "fail" if i in fail else "pass"} for i in range(1, ITEMS + 1)]
+        return {"served": True, "passed": ITEMS - len(fail), "total": ITEMS, "items": items, "cost_usd": 0}
+
+    def batch(self, name, task_rel, arm, n, start=1):
+        new = "forge-" in arm
+        out = self.runs.setdefault(name, [])
+        for i in range(start, start + n):
+            area_pass = 3 if new else i % 2          # new skill: every area item; base: 0 or 1
+            other_pass = 0 if (new and self.mode == "breaks") else 3
+            fail = AREA_IDS[area_pass:] + [4, 5, 6][other_pass:]
+            items = [{"id": k, "verdict": "fail" if k in fail else "pass"} for k in range(1, ITEMS + 1)]
+            out.append({"cost_usd": 0, "skills_loaded": ["jac-selftest"] if new else [],
+                        "judge": {"passed": ITEMS - len(fail), "total": ITEMS, "items": items}})
+        return list(out)
+
+
+def run(mode):
+    cleanup()
+    a = argparse.Namespace(experiment=EXP, budget=1000, probe=1, runs=3, rounds=2, practice_tests=2,
+                           student="haiku", agent_model="sonnet", par=1)
+    fg = Fake(a, mode)
+    stages = [("discover", fg.s_discover), ("tests", fg.s_tests), ("probe", fg.s_probe), ("pick", fg.s_pick),
+              ("more_practice", fg.s_more_practice), ("exam", fg.s_exam), ("tune", fg.s_tune),
+              ("final", fg.s_final), ("report", fg.s_report)]
+    try:
+        for name, fn in stages:
+            fg.stage(name, fn)
+    except Stop as e:
+        return fg, str(e)
+    return fg, None
+
+
+def main():
+    os.chdir(LAB)
+    try:
+        fg, stop = run("good")
+        d = fg.state["data"]
+        assert stop is None, stop
+        assert len(d["practice_all"][AREA]) == 2, d["practice_all"]
+        assert d["versions"]["v1"]["score"]["runs"] == 6, "tuning must run on both practice tests"
+        dec = d["final"]["decision"]
+        assert dec["verdict"] == "accept" and d["final"]["base"]["runs"] >= 8, dec
+        assert os.path.exists(os.path.join(fg.dir, "REPORT.md"))
+        print("1 good skill:", dec["verdict"], "-", dec["reason"])
+
+        fg, stop = run("breaks")
+        dec = fg.state["data"]["final"]["decision"]
+        assert dec["verdict"] == "reject" and "breaks other things" in dec["reason"], dec
+        print("2 breaks others:", dec["verdict"], "-", dec["reason"])
+
+        fg, stop = run("weak-test")
+        assert stop == "no area got a working test", stop
+        gate = json.load(open(os.path.join(fg.dir, "gates", f"{AREA}-practice-2.json")))
+        assert not gate["ok"] and any("NOT caught" in l for l in gate["lines"]), gate
+        print("3 weak test: rejected twice -", [l for l in gate["lines"] if FAKE in l][0])
+        print("ALL PASS")
+    finally:
+        cleanup()
+
+
+if __name__ == "__main__":
+    main()
