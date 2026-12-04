@@ -122,3 +122,4 @@
 [00:01:30] gate id=sharing-exam-2 ok=False
 [00:01:30] decision id=02-tests title=exam test for sharing failed its check twice; area skipped status=auto-skipped
 [00:01:30] forge status=stopped reason=final exam for sharing failed its check spent=49.71
+--- resumed 00:03 with D7 code ---

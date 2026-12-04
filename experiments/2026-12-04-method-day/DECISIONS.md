@@ -192,3 +192,5 @@ testing, not a lazy checklist.
   `judge/BLIND_SPOTS.md` and the gate passes; noticeable -> the gate fails as before.
 - Then resume E4 from the exam stage (the forge is resumable) with the fixed code. This is the
   code fix mid-experiment that the pre-registration counts as a method failure; it is logged as one.
+Resumed E4 at 00:25 from the exam stage with the D7 code (failed exam folder removed so the writer
+starts clean). Offline test now has 6 scenarios, all passing.
