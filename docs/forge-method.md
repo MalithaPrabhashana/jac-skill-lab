@@ -50,6 +50,7 @@ flowchart LR
     W[Test writer] --> REF[Reference app]
     W --> CL[Checklist]
     W --> KB[Two known-bad apps, one defect each]
+    W --> AIt[Area items: which checks need the feature]
     REF --> ADV[Adversary: fake the feature, checklist hidden]
     ADV --> FK[fake-feature app]
     REF --> J[Judge in a browser]
@@ -57,7 +58,9 @@ flowchart LR
     FK --> J
     CL --> J
     J --> OK{Reference passes all, each known-bad fails its item, fake fails most area items?}
-    OK -- yes --> A[Test accepted]
+    OK -- yes --> RV[Fresh reviewer: is the reference real, can a correct app fail unfairly?]
+    RV -- usable --> A[Test accepted]
+    RV -- changes or not usable --> RW
     OK -- no --> RW[Writer gets the results and the fake's notes, one retry]
 ```
 
@@ -66,6 +69,13 @@ or more). The fake must fail more than half of them. This came from the first au
 streaming exam did catch the fake, but on one item out of nine, so a non-streaming app still scored
 89%. Re-reading the 11-25 runs showed the streaming item failed in 7 of 8 apps in every setup: the
 differences between setups came from login, saving and lists, not streaming.
+
+The mechanical gate checks the checklist against apps; it cannot tell whether the reference itself
+is honest. In E2 the writer's "working" streaming app waited for the whole answer and then revealed
+it one word every 0.3 s, so a typewriter passed and a real fast stream would have failed. A fresh
+reviewer agent with a fixed brief (`playbook/forge/REVIEWER.md`) caught it, so the review is now
+part of every gate. Features that show only as timing are marked `needs_env` at discover time: they
+need the lab to slow the model down during judging before they can be tested in a browser.
 
 Any existing test can be audited with `lab/check_test.py`, and one test can be written through the
 whole gate with `lab/check_test.py --write exam|practice`.
@@ -132,9 +142,11 @@ context from the start.
 | Step | What changed in the method | Evidence | Status |
 |---|---|---|---|
 | 1 | Adversary fake in the test gate | E1: it caught the fake on only 1 of 9 items | done, led to step 1b |
-| 1b | Score the area items, guard the rest | E2: can a strict streaming exam be written? | running |
+| 1b | Score the area items, guard the rest | E2: the writer's own reference faked streaming | done, led to 1c |
+| 1c | Reviewer agent in the gate; timing-only areas need an environment change | E4: both practice tests (persistence, sharing) passed gate and review; fakes failed 5 of 5 and 2 of 3 area items | done |
 | 2 | One decision rule, adaptive final exam | on 11-25 data: B reject, C vs A inconclusive (needs ~22 runs each) | done |
 | 3 | Health check before every batch | | done |
 | 4 | Package loading as a measured choice | E3: new-all-v3 with and without preload | waiting on a strict exam |
 | 5 | Several practice tests per area, to stop overfitting | offline test | built, not yet used on a run |
-| 6 | Forge runs end to end on a fresh area with no help | | not started |
+| 6 | Forge runs end to end on a fresh area with no help | E4 (2026-12-04-forge-v2) | running |
+| later | Dashboard: new stage (more practice), review events, decision verdicts | | after E4 |

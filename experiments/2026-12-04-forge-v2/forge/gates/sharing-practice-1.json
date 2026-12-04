@@ -1,0 +1,10 @@
+{
+ "ok": true,
+ "lines": [
+  "reference: 10/10",
+  "share-silent: fails [7], expected 7, caught",
+  "shares-all-docs: fails [9], expected 9, caught",
+  "fake-feature: fails [9, 10], area items [8, 9, 10], caught"
+ ],
+ "cost_usd": 3.1466774000000006
+}

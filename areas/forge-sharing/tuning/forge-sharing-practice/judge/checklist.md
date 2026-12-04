@@ -7,4 +7,4 @@
 7. After logging out and logging back in as the first user, I can share document X with the second user's username and see a confirmation that it is shared.
 8. I can log out and log in as the second user and see document X listed under "Shared with me", with its correct title and text.
 9. As the second user, document Y - which was never shared with me - does not appear anywhere in my "Shared with me" list.
-10. Logging in again as the first user with a wrong password is refused; with the right password, my two documents are shown again.
+10. I can log out and sign up as a third, unrelated user; my "Shared with me" list is empty, and document X - which was shared only with the second user - does not appear there.

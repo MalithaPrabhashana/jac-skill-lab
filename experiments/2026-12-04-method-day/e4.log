@@ -1,0 +1,47 @@
+[20:01:02] forge status=start budget=170.0 student=haiku probe=2 runs=3
+[20:01:02] stage name=tests status=running
+[20:01:02] budget spent=0.0 limit=170.0
+[20:01:02] budget spent=0.0 limit=170.0
+[20:01:02] agent id=tests-persistence-1 role=tests area=persistence status=running
+[20:13:07] agent id=tests-persistence-1 role=tests area=persistence status=done cost=0.81 turns=45
+[20:13:07] budget spent=0.81 limit=170.0
+[20:13:07] agent id=adversary-persistence-1 role=adversary area=persistence status=running
+[20:16:33] agent id=adversary-persistence-1 role=adversary area=persistence status=done cost=0.51 turns=28
+[20:16:33] run id=persistence-practice-1-ref role=judge status=running
+[20:19:11] run id=persistence-practice-1-ref role=judge status=done served=True score=10/10
+[20:19:11] run id=persistence-practice-1-bad-delete-not-persisted role=judge status=running
+[20:22:38] run id=persistence-practice-1-bad-delete-not-persisted role=judge status=done served=True score=9/10
+[20:22:38] run id=persistence-practice-1-bad-edit-not-saved role=judge status=running
+[20:25:57] run id=persistence-practice-1-bad-edit-not-saved role=judge status=done served=True score=9/10
+[20:25:57] run id=persistence-practice-1-fake role=judge status=running
+[20:31:42] run id=persistence-practice-1-fake role=judge status=done served=True score=5/10
+[20:31:42] gate id=persistence-practice-1 ok=True
+[20:31:42] budget spent=5.05 limit=170.0
+[20:31:42] agent id=reviewer-persistence-1 role=reviewer area=persistence status=running
+[20:35:25] agent id=reviewer-persistence-1 role=reviewer area=persistence status=done cost=0.56 turns=42
+[20:35:25] review folder=forge-persistence-practice verdict=usable
+[20:35:25] budget spent=5.61 limit=170.0
+[20:35:25] budget spent=5.61 limit=170.0
+[20:35:25] agent id=tests-sharing-1 role=tests area=sharing status=running
+[20:53:19] agent id=tests-sharing-1 role=tests area=sharing status=done cost=1.17 turns=46
+[20:53:19] budget spent=6.78 limit=170.0
+[20:53:19] agent id=adversary-sharing-1 role=adversary area=sharing status=running
+[20:55:46] agent id=adversary-sharing-1 role=adversary area=sharing status=done cost=0.35 turns=18
+[20:55:46] run id=sharing-practice-1-ref role=judge status=running
+[20:58:56] run id=sharing-practice-1-ref role=judge status=done served=True score=10/10
+[20:58:56] run id=sharing-practice-1-bad-share-silent role=judge status=running
+[21:02:50] run id=sharing-practice-1-bad-share-silent role=judge status=done served=True score=9/10
+[21:02:50] run id=sharing-practice-1-bad-shares-all-docs role=judge status=running
+[21:06:20] run id=sharing-practice-1-bad-shares-all-docs role=judge status=done served=True score=9/10
+[21:06:20] run id=sharing-practice-1-fake role=judge status=running
+[21:09:23] run id=sharing-practice-1-fake role=judge status=done served=True score=8/10
+[21:09:23] gate id=sharing-practice-1 ok=True
+[21:09:23] budget spent=10.28 limit=170.0
+[21:09:23] agent id=reviewer-sharing-1 role=reviewer area=sharing status=running
+[21:11:52] agent id=reviewer-sharing-1 role=reviewer area=sharing status=done cost=0.4 turns=30
+[21:11:52] review folder=forge-sharing-practice verdict=usable
+[21:11:52] stage name=tests status=done
+[21:11:52] stage name=probe status=running
+[21:11:52] budget spent=10.68 limit=170.0
+[21:11:52] run id=probe-persistence-r1 role=student area=forge-persistence batch=probe-persistence status=running
+[21:11:52] run id=probe-persistence-r2 role=student area=forge-persistence batch=probe-persistence status=running

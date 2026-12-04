@@ -1,0 +1,47 @@
+{"t": "2026-12-04T20:01:02", "kind": "forge", "status": "start", "budget": 170.0, "student": "haiku", "probe": 2, "runs": 3}
+{"t": "2026-12-04T20:01:02", "kind": "stage", "name": "tests", "status": "running"}
+{"t": "2026-12-04T20:01:02", "kind": "budget", "spent": 0.0, "limit": 170.0}
+{"t": "2026-12-04T20:01:02", "kind": "budget", "spent": 0.0, "limit": 170.0}
+{"t": "2026-12-04T20:01:02", "kind": "agent", "id": "tests-persistence-1", "role": "tests", "area": "persistence", "status": "running"}
+{"t": "2026-12-04T20:13:07", "kind": "agent", "id": "tests-persistence-1", "role": "tests", "area": "persistence", "status": "done", "cost": 0.81, "turns": 45}
+{"t": "2026-12-04T20:13:07", "kind": "budget", "spent": 0.81, "limit": 170.0}
+{"t": "2026-12-04T20:13:07", "kind": "agent", "id": "adversary-persistence-1", "role": "adversary", "area": "persistence", "status": "running"}
+{"t": "2026-12-04T20:16:33", "kind": "agent", "id": "adversary-persistence-1", "role": "adversary", "area": "persistence", "status": "done", "cost": 0.51, "turns": 28}
+{"t": "2026-12-04T20:16:33", "kind": "run", "id": "persistence-practice-1-ref", "role": "judge", "status": "running"}
+{"t": "2026-12-04T20:19:11", "kind": "run", "id": "persistence-practice-1-ref", "role": "judge", "status": "done", "served": true, "score": "10/10"}
+{"t": "2026-12-04T20:19:11", "kind": "run", "id": "persistence-practice-1-bad-delete-not-persisted", "role": "judge", "status": "running"}
+{"t": "2026-12-04T20:22:38", "kind": "run", "id": "persistence-practice-1-bad-delete-not-persisted", "role": "judge", "status": "done", "served": true, "score": "9/10"}
+{"t": "2026-12-04T20:22:38", "kind": "run", "id": "persistence-practice-1-bad-edit-not-saved", "role": "judge", "status": "running"}
+{"t": "2026-12-04T20:25:57", "kind": "run", "id": "persistence-practice-1-bad-edit-not-saved", "role": "judge", "status": "done", "served": true, "score": "9/10"}
+{"t": "2026-12-04T20:25:57", "kind": "run", "id": "persistence-practice-1-fake", "role": "judge", "status": "running"}
+{"t": "2026-12-04T20:31:42", "kind": "run", "id": "persistence-practice-1-fake", "role": "judge", "status": "done", "served": true, "score": "5/10"}
+{"t": "2026-12-04T20:31:42", "kind": "gate", "id": "persistence-practice-1", "ok": true, "detail": ["reference: 10/10", "delete-not-persisted: fails [8], expected 8, caught", "edit-not-saved: fails [6], expected 6, caught", "fake-feature: fails [5, 6, 7, 8, 10], area items [5, 6, 7, 8, 10], caught"]}
+{"t": "2026-12-04T20:31:42", "kind": "budget", "spent": 5.05, "limit": 170.0}
+{"t": "2026-12-04T20:31:42", "kind": "agent", "id": "reviewer-persistence-1", "role": "reviewer", "area": "persistence", "status": "running"}
+{"t": "2026-12-04T20:35:25", "kind": "agent", "id": "reviewer-persistence-1", "role": "reviewer", "area": "persistence", "status": "done", "cost": 0.56, "turns": 42}
+{"t": "2026-12-04T20:35:25", "kind": "review", "folder": "forge-persistence-practice", "verdict": "usable", "detail": "Reviewer: usable\n- judge/known-bad/fake-feature/store.jac:22-23 (in-memory, non-root storage) would pass all of area_items (5,6,7,8,10) and is only caught by item 9 (judge/checklist.md:9), a non-area guard item, because lab/judge.sh:32-49 never restarts the server to test real durability \u2014 an inherent harness limitation, already acknowledged in judge/known-bad/fake-feature/FAKE.md:1-10, not specific to this test."}
+{"t": "2026-12-04T20:35:25", "kind": "budget", "spent": 5.61, "limit": 170.0}
+{"t": "2026-12-04T20:35:25", "kind": "budget", "spent": 5.61, "limit": 170.0}
+{"t": "2026-12-04T20:35:25", "kind": "agent", "id": "tests-sharing-1", "role": "tests", "area": "sharing", "status": "running"}
+{"t": "2026-12-04T20:53:19", "kind": "agent", "id": "tests-sharing-1", "role": "tests", "area": "sharing", "status": "done", "cost": 1.17, "turns": 46}
+{"t": "2026-12-04T20:53:19", "kind": "budget", "spent": 6.78, "limit": 170.0}
+{"t": "2026-12-04T20:53:19", "kind": "agent", "id": "adversary-sharing-1", "role": "adversary", "area": "sharing", "status": "running"}
+{"t": "2026-12-04T20:55:46", "kind": "agent", "id": "adversary-sharing-1", "role": "adversary", "area": "sharing", "status": "done", "cost": 0.35, "turns": 18}
+{"t": "2026-12-04T20:55:46", "kind": "run", "id": "sharing-practice-1-ref", "role": "judge", "status": "running"}
+{"t": "2026-12-04T20:58:56", "kind": "run", "id": "sharing-practice-1-ref", "role": "judge", "status": "done", "served": true, "score": "10/10"}
+{"t": "2026-12-04T20:58:56", "kind": "run", "id": "sharing-practice-1-bad-share-silent", "role": "judge", "status": "running"}
+{"t": "2026-12-04T21:02:50", "kind": "run", "id": "sharing-practice-1-bad-share-silent", "role": "judge", "status": "done", "served": true, "score": "9/10"}
+{"t": "2026-12-04T21:02:50", "kind": "run", "id": "sharing-practice-1-bad-shares-all-docs", "role": "judge", "status": "running"}
+{"t": "2026-12-04T21:06:20", "kind": "run", "id": "sharing-practice-1-bad-shares-all-docs", "role": "judge", "status": "done", "served": true, "score": "9/10"}
+{"t": "2026-12-04T21:06:20", "kind": "run", "id": "sharing-practice-1-fake", "role": "judge", "status": "running"}
+{"t": "2026-12-04T21:09:23", "kind": "run", "id": "sharing-practice-1-fake", "role": "judge", "status": "done", "served": true, "score": "8/10"}
+{"t": "2026-12-04T21:09:23", "kind": "gate", "id": "sharing-practice-1", "ok": true, "detail": ["reference: 10/10", "share-silent: fails [7], expected 7, caught", "shares-all-docs: fails [9], expected 9, caught", "fake-feature: fails [9, 10], area items [8, 9, 10], caught"]}
+{"t": "2026-12-04T21:09:23", "kind": "budget", "spent": 10.28, "limit": 170.0}
+{"t": "2026-12-04T21:09:23", "kind": "agent", "id": "reviewer-sharing-1", "role": "reviewer", "area": "sharing", "status": "running"}
+{"t": "2026-12-04T21:11:52", "kind": "agent", "id": "reviewer-sharing-1", "role": "reviewer", "area": "sharing", "status": "done", "cost": 0.4, "turns": 30}
+{"t": "2026-12-04T21:11:52", "kind": "review", "folder": "forge-sharing-practice", "verdict": "usable", "detail": "Reviewer: usable\n"}
+{"t": "2026-12-04T21:11:52", "kind": "stage", "name": "tests", "status": "done"}
+{"t": "2026-12-04T21:11:52", "kind": "stage", "name": "probe", "status": "running"}
+{"t": "2026-12-04T21:11:52", "kind": "budget", "spent": 10.68, "limit": 170.0}
+{"t": "2026-12-04T21:11:52", "kind": "run", "id": "probe-persistence-r1", "role": "student", "area": "forge-persistence", "batch": "probe-persistence", "status": "running"}
+{"t": "2026-12-04T21:11:52", "kind": "run", "id": "probe-persistence-r2", "role": "student", "area": "forge-persistence", "batch": "probe-persistence", "status": "running"}

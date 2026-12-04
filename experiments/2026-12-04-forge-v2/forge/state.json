@@ -1,6 +1,7 @@
 {
  "done": [
-  "discover"
+  "discover",
+  "tests"
  ],
  "data": {
   "areas": {
@@ -231,6 +232,10 @@
   "probe": [
    "persistence",
    "sharing"
-  ]
+  ],
+  "practice": {
+   "persistence": "areas/forge-persistence/tuning/forge-persistence-practice",
+   "sharing": "areas/forge-sharing/tuning/forge-sharing-practice"
+  }
  }
 }
