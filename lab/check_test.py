@@ -10,7 +10,7 @@ Prints the gate lines; costs go to experiments/<experiment>/forge/ like a forge 
 """
 import argparse, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from forge import Forge, FAKE, LAB  # noqa: E402
+from forge import Forge, LAB, fakes  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("experiment")
@@ -30,7 +30,7 @@ if a.write:
     ok = fg.write_test(info["id"], a.write, folder)
     print(("ACCEPTED" if ok else "REJECTED twice") + f"\nspent so far in {a.experiment}: ${fg.spent():.2f}")
     sys.exit(0 if ok else 1)
-if not a.no_adversary and not os.path.isdir(os.path.join(folder, "judge", "known-bad", FAKE)):
+if not a.no_adversary and not fakes(folder):
     print(fg.adversary(info["id"], folder))
 ok, summary = fg.gate(folder, f"check-{os.path.basename(folder)}")
 print(("PASS" if ok else "REJECT") + "\n" + summary)

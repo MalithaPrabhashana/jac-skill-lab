@@ -31,7 +31,7 @@ whether this is the practice test or the final exam. For the final exam, do not 
   judge/known-bad/<defect>/EXPECT  the checklist item number this defect must fail, nothing else
 ```
 
-Never write or edit `judge/known-bad/fake-feature/`; it belongs to the adversary (below).
+Never write or edit `judge/known-bad/fake-feature*/`; they belong to the adversary (below).
 
 **prompt.md.** Two to four sentences in a user's words: what they want the app to do. Never name a
 Jac feature, a file, a function, a field or a step. Then a blank line and this setup note exactly:

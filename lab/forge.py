@@ -21,7 +21,17 @@ LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JAC_VERSION = os.environ.get("JAC_VERSION", "0.39.2")
 TMP = os.path.realpath("/tmp/jac-skill-lab")
 BASE_ARM = os.environ.get("FORGE_BASE_ARM", "new-all-v3")  # --base-arm sets it
-FAKE = "fake-feature"  # the adversary's app, see playbook/forge/ADVERSARY.md
+FAKE = "fake-feature"  # the adversary's apps: fake-feature, fake-feature-2, ... (playbook/forge/ADVERSARY.md)
+
+
+def is_fake(name):
+    return name == FAKE or name.startswith(FAKE + "-")
+
+
+def fakes(task):
+    """The adversary's fake apps in a test folder, oldest first."""
+    ds = [d.rstrip("/") for d in glob.glob(os.path.join(task, "judge", "known-bad", FAKE + "*", ""))]
+    return sorted((d for d in ds if is_fake(os.path.basename(d))), key=lambda d: (len(d), d))
 # Every forge agent runs once, headless: a reply ends it. On 2026-12-04 writers started the judge in
 # the background, replied "I'll report back", and so never wrote their known-bad apps (7 transcripts).
 ONE_SHOT = ("\n\nThis is a one-shot, non-interactive run: nobody will answer you and you cannot continue later. "
@@ -158,7 +168,7 @@ class Forge:
         lines = [f"reference: {ref.get('passed')}/{ref.get('total')}"]
         for bad in sorted(glob.glob(os.path.join(task, "judge", "known-bad", "*", ""))):
             name = os.path.basename(bad.rstrip("/"))
-            if name == FAKE:
+            if is_fake(name):
                 continue
             try:
                 expect = int(open(os.path.join(bad, "EXPECT")).read().strip())
@@ -181,20 +191,28 @@ class Forge:
         if len(area) < 3:
             ok = False
             lines.append(f"judge/area_items lists {len(area)} items; at least 3 are needed")
-        fake = os.path.join(task, "judge", "known-bad", FAKE)
-        if os.path.isdir(fake):
-            j = self.judge(fake, checklist, f"{label}-fake")
-            res[FAKE] = j
+        # Every fake so far must be caught, including the one the writer was shown before a retry
+        # (2026-12-04: a fresh fake on the retry meant the writer could never converge).
+        other_ok, uncaught = ok, []
+        for fk in fakes(task):
+            name = os.path.basename(fk)
+            j = self.judge(fk, checklist, f"{label}-{name}")
+            res[name] = j
             fails = [it.get("id") for it in j.get("items", []) if it.get("verdict") != "pass"]
             hit = [i for i in area if i in fails]
             caught = bool(j.get("served")) and len(hit) >= 2 and len(hit) * 2 > len(area)
+            if not caught and j.get("served"):
+                uncaught.append(name)
             ok = ok and caught
-            lines.append(f"{FAKE}: fails {fails}, area items {area}, " + ("caught" if caught else
+            lines.append(f"{name}: fails {fails}, area items {area}, " + ("caught" if caught else
                          "did not serve" if not j.get("served") else
                          f"NOT caught: an app without the feature fails only {len(hit)} of the {len(area)} area items"))
-        else:
-            ok = False
+        if not fakes(task):
+            ok = other_ok = False
             lines.append("no fake-feature app (the adversary wrote none)")
+        # When only fakes got through, the reviewer decides whether a user could ever notice them.
+        self.last_gate = {"only_fakes": bool(other_ok and uncaught and len(uncaught) == len([l for l in lines if "NOT caught: an app" in l])),
+                          "uncaught": uncaught}
         cost = sum((v.get("cost_usd") or 0) for v in res.values())
         json.dump({"ok": ok, "lines": lines, "cost_usd": cost},
                   open(os.path.join(self.dir, "gates", label + ".json"), "w"), indent=1)
@@ -218,35 +236,52 @@ class Forge:
         hidden = os.path.join(self.sealed, "_hidden", os.path.basename(folder.rstrip("/")) + "-checklist.md")
         os.makedirs(os.path.dirname(hidden), exist_ok=True)
         open(hidden + ".where", "w").write(cl)
-        shutil.rmtree(os.path.join(folder, "judge", "known-bad", FAKE), ignore_errors=True)
+        n = len(fakes(folder))
+        name = FAKE if n == 0 else f"{FAKE}-{n + 1}"
+        shutil.rmtree(os.path.join(folder, "judge", "known-bad", name), ignore_errors=True)
         shutil.move(cl, hidden)
         try:
             return self.agent("adversary", area, "Read playbook/forge/ADVERSARY.md and follow it.\n\n"
-                              f"Area: {json.dumps(info)}\nTest folder: {folder}\nJAC_VERSION={JAC_VERSION}.")
+                              f"Area: {json.dumps(info)}\nTest folder: {folder}\nWrite your fake to: judge/known-bad/{name}/\n"
+                              + (f"Earlier fakes exist in judge/known-bad/{FAKE}*/; fake the feature in a different way.\n" if n else "")
+                              + f"JAC_VERSION={JAC_VERSION}.")
         finally:
             shutil.move(hidden, cl)
             os.remove(hidden + ".where")
 
-    def review(self, area, folder, label):
+    def review(self, area, folder, label, uncaught=()):
         """A fresh agent reviews a test the mechanical gate passed (2026-12-04: a reference that faked
-        streaming passed the gate). Returns (ok, notes)."""
+        streaming passed the gate). With uncaught fakes, it also says whether a user could notice each;
+        if none could, they are recorded as the test's blind spots and the test passes. Returns (ok, notes)."""
         reply = self.agent("reviewer", area, "Read playbook/forge/REVIEWER.md and follow it.\n\n"
-                           f"Area: {json.dumps(self.state['data']['areas'][area])}\nTest folder: {folder}")
+                           f"Area: {json.dumps(self.state['data']['areas'][area])}\nTest folder: {folder}"
+                           + (f"\nUncaught fakes (answer question 5 for each): {json.dumps(list(uncaught))}" if uncaught else ""))
         try:
             r = json.loads(reply[reply.index("{"): reply.rindex("}") + 1])
         except ValueError:
             r = {"verdict": "unreadable", "problems": [reply[-400:]]}
         ok = r.get("verdict") == "usable"
+        if uncaught:
+            seen = {f.get("name"): f for f in (r.get("fakes") or [])}
+            visible = [n for n in uncaught if (seen.get(n) or {"visible": True}).get("visible", True)]
+            ok = ok and not visible
+            if ok:
+                with open(os.path.join(folder, "judge", "BLIND_SPOTS.md"), "w") as f:
+                    f.write("# What this test cannot catch\n\nFakes the judge passed that a user using links and buttons "
+                            "could not notice (forge reviewer):\n\n" + "".join(f"- {n}: {seen[n].get('why', '')}\n" for n in uncaught))
+            r["visible_uncaught"] = visible
         notes = "Reviewer: " + str(r.get("verdict")) + "\n" + "\n".join("- " + p for p in (r.get("problems") or []) + (r.get("changes") or []))
         json.dump(r, open(os.path.join(self.dir, "gates", f"{label}-review.json"), "w"), indent=1)
         self.emit("review", folder=os.path.basename(folder.rstrip("/")), verdict=r.get("verdict"), detail=notes)
         return ok, notes
 
     def checked(self, area, folder, label):
-        """Mechanical gate, then (if it passed) the reviewer."""
+        """Mechanical gate, then the reviewer: always when the gate passed, and also when the only
+        failures were fakes, so it can tell a lazy checklist from a browser blind spot."""
         ok, summary = self.gate(folder, label)
-        if ok:
-            ok, notes = self.review(area, folder, label)
+        lg = getattr(self, "last_gate", {})
+        if ok or lg.get("only_fakes"):
+            ok, notes = self.review(area, folder, label, uncaught=() if ok else lg["uncaught"])
             summary += "\n" + notes
         return ok, summary
 
@@ -257,7 +292,7 @@ class Forge:
         for f in ("prompt.md", "judge/checklist.md", "judge/area_items", "reference/main.jac"):
             if not os.path.exists(os.path.join(folder, f)):
                 need.append(f)
-        bad = [d for d in glob.glob(os.path.join(folder, "judge", "known-bad", "*", "")) if os.path.basename(d.rstrip("/")) != FAKE]
+        bad = [d for d in glob.glob(os.path.join(folder, "judge", "known-bad", "*", "")) if not is_fake(os.path.basename(d.rstrip("/")))]
         if len(bad) < 2:
             need.append(f"two judge/known-bad/<defect>/ apps (found {len(bad)})")
         need += [f"{os.path.relpath(d, folder)}EXPECT" for d in bad if not os.path.exists(os.path.join(d, "EXPECT"))]
@@ -290,10 +325,11 @@ class Forge:
         self.adversary(area, folder)
         ok, summary = self.checked(area, folder, f"{lab}-1")
         if not ok:
-            fake_md = os.path.join(folder, "judge", "known-bad", FAKE, "FAKE.md")
-            fake_note = open(fake_md).read() if os.path.exists(fake_md) else ""
+            fake_note = "".join(f"\n[{os.path.basename(fk)}]\n" + open(os.path.join(fk, "FAKE.md")).read()
+                                for fk in fakes(folder) if os.path.exists(os.path.join(fk, "FAKE.md")))
             self.agent("tests", area, base + f"\n\nYour test failed its check:\n{summary}\n"
-                       + (f"\nThe independent fake ({FAKE}/, do not edit it) did this:\n{fake_note}\n" if fake_note else "")
+                       + (f"\nThe independent fakes ({FAKE}*/, do not edit them) did this:\n{fake_note}\n"
+                          "Your test will be judged on these fakes and on a new one.\n" if fake_note else "")
                        + "Fix what is wrong (reference, checklist or your own known-bad apps) and keep the rest.")
             self.finish(area, folder, base)
             self.adversary(area, folder)  # the reference may have changed; fake the new one

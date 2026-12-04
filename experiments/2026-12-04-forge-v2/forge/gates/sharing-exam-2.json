@@ -1,0 +1,10 @@
+{
+ "ok": false,
+ "lines": [
+  "reference: 10/10",
+  "delete-noop: fails [10], expected 10, caught",
+  "no-revoke: fails [9], expected 9, caught",
+  "fake-feature: fails [7], area items [6, 7, 9], NOT caught: an app without the feature fails only 1 of the 3 area items"
+ ],
+ "cost_usd": 7.0043429999999995
+}

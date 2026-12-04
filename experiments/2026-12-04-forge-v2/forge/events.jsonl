@@ -92,3 +92,33 @@
 {"t": "2026-12-04T22:32:27", "kind": "budget", "spent": 25.88, "limit": 170.0}
 {"t": "2026-12-04T22:32:27", "kind": "budget", "spent": 25.88, "limit": 170.0}
 {"t": "2026-12-04T22:32:27", "kind": "agent", "id": "tests-sharing-4", "role": "tests", "area": "sharing", "status": "running"}
+{"t": "2026-12-04T22:53:46", "kind": "agent", "id": "tests-sharing-4", "role": "tests", "area": "sharing", "status": "done", "cost": 8.54, "turns": 229}
+{"t": "2026-12-04T22:53:46", "kind": "budget", "spent": 34.42, "limit": 170.0}
+{"t": "2026-12-04T22:53:46", "kind": "agent", "id": "adversary-sharing-4", "role": "adversary", "area": "sharing", "status": "running"}
+{"t": "2026-12-04T22:56:27", "kind": "agent", "id": "adversary-sharing-4", "role": "adversary", "area": "sharing", "status": "done", "cost": 0.34, "turns": 18}
+{"t": "2026-12-04T22:56:27", "kind": "run", "id": "sharing-exam-1-ref", "role": "judge", "status": "running"}
+{"t": "2026-12-04T23:01:53", "kind": "run", "id": "sharing-exam-1-ref", "role": "judge", "status": "done", "served": true, "score": "10/10"}
+{"t": "2026-12-04T23:01:53", "kind": "run", "id": "sharing-exam-1-bad-delete-noop", "role": "judge", "status": "running"}
+{"t": "2026-12-04T23:08:00", "kind": "run", "id": "sharing-exam-1-bad-delete-noop", "role": "judge", "status": "done", "served": true, "score": "9/10"}
+{"t": "2026-12-04T23:08:00", "kind": "run", "id": "sharing-exam-1-bad-no-revoke", "role": "judge", "status": "running"}
+{"t": "2026-12-04T23:13:49", "kind": "run", "id": "sharing-exam-1-bad-no-revoke", "role": "judge", "status": "done", "served": true, "score": "9/10"}
+{"t": "2026-12-04T23:13:49", "kind": "run", "id": "sharing-exam-1-fake", "role": "judge", "status": "running"}
+{"t": "2026-12-04T23:18:47", "kind": "run", "id": "sharing-exam-1-fake", "role": "judge", "status": "done", "served": true, "score": "10/10"}
+{"t": "2026-12-04T23:18:47", "kind": "gate", "id": "sharing-exam-1", "ok": false, "detail": ["reference: 10/10", "delete-noop: fails [10], expected 10, caught", "no-revoke: fails [9], expected 9, caught", "fake-feature: fails [], area items [5, 7, 8, 9, 10], NOT caught: an app without the feature fails only 0 of the 5 area items"]}
+{"t": "2026-12-04T23:18:47", "kind": "budget", "spent": 40.84, "limit": 170.0}
+{"t": "2026-12-04T23:18:47", "kind": "agent", "id": "tests-sharing-5", "role": "tests", "area": "sharing", "status": "running"}
+{"t": "2026-12-04T23:31:58", "kind": "agent", "id": "tests-sharing-5", "role": "tests", "area": "sharing", "status": "done", "cost": 1.33, "turns": 1}
+{"t": "2026-12-04T23:31:58", "kind": "budget", "spent": 42.18, "limit": 170.0}
+{"t": "2026-12-04T23:31:58", "kind": "agent", "id": "adversary-sharing-5", "role": "adversary", "area": "sharing", "status": "running"}
+{"t": "2026-12-04T23:36:39", "kind": "agent", "id": "adversary-sharing-5", "role": "adversary", "area": "sharing", "status": "done", "cost": 0.53, "turns": 27}
+{"t": "2026-12-04T23:36:39", "kind": "run", "id": "sharing-exam-2-ref", "role": "judge", "status": "running"}
+{"t": "2026-12-04T23:42:10", "kind": "run", "id": "sharing-exam-2-ref", "role": "judge", "status": "done", "served": true, "score": "10/10"}
+{"t": "2026-12-04T23:42:10", "kind": "run", "id": "sharing-exam-2-bad-delete-noop", "role": "judge", "status": "running"}
+{"t": "2026-12-04T23:48:59", "kind": "run", "id": "sharing-exam-2-bad-delete-noop", "role": "judge", "status": "done", "served": true, "score": "9/10"}
+{"t": "2026-12-04T23:48:59", "kind": "run", "id": "sharing-exam-2-bad-no-revoke", "role": "judge", "status": "running"}
+{"t": "2026-12-04T23:55:26", "kind": "run", "id": "sharing-exam-2-bad-no-revoke", "role": "judge", "status": "done", "served": true, "score": "9/10"}
+{"t": "2026-12-04T23:55:26", "kind": "run", "id": "sharing-exam-2-fake", "role": "judge", "status": "running"}
+{"t": "2026-12-05T00:01:30", "kind": "run", "id": "sharing-exam-2-fake", "role": "judge", "status": "done", "served": true, "score": "9/10"}
+{"t": "2026-12-05T00:01:30", "kind": "gate", "id": "sharing-exam-2", "ok": false, "detail": ["reference: 10/10", "delete-noop: fails [10], expected 10, caught", "no-revoke: fails [9], expected 9, caught", "fake-feature: fails [7], area items [6, 7, 9], NOT caught: an app without the feature fails only 1 of the 3 area items"]}
+{"t": "2026-12-05T00:01:30", "kind": "decision", "id": "02-tests", "title": "exam test for sharing failed its check twice; area skipped", "status": "auto-skipped"}
+{"t": "2026-12-05T00:01:30", "kind": "forge", "status": "stopped", "reason": "final exam for sharing failed its check", "spent": 49.71}

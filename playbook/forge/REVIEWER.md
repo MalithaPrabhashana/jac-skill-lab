@@ -25,5 +25,12 @@ Answer, each with file and line as evidence:
 3. Could an app without the feature pass an area item?
 4. Are the area items the right ones, and are the other items fair?
 
+5. Only if you are given uncaught fakes: the judge passed these fakes on most area items. For each,
+   read its `FAKE.md` and code: could an ordinary user, using only the app's links and buttons
+   (no typing addresses, no developer tools), ever notice the feature is missing? If yes, the
+   checklist should have caught it (`"visible": true`, and say which item to add). If no, it is a
+   blind spot of browser testing (`"visible": false`), recorded with the test.
+
 Reply with one JSON line, nothing else:
-`{"verdict": "usable" | "changes" | "not usable", "problems": ["one sentence each, with file:line"], "changes": ["what the writer must change"]}`
+`{"verdict": "usable" | "changes" | "not usable", "problems": ["one sentence each, with file:line"], "changes": ["what the writer must change"], "fakes": [{"name": "fake-feature-2", "visible": false, "why": "one sentence"}]}`
+(`fakes` only when you were given uncaught fakes.)

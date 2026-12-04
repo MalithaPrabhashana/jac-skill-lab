@@ -92,3 +92,33 @@
 [22:32:27] budget spent=25.88 limit=170.0
 [22:32:27] budget spent=25.88 limit=170.0
 [22:32:27] agent id=tests-sharing-4 role=tests area=sharing status=running
+[22:53:46] agent id=tests-sharing-4 role=tests area=sharing status=done cost=8.54 turns=229
+[22:53:46] budget spent=34.42 limit=170.0
+[22:53:46] agent id=adversary-sharing-4 role=adversary area=sharing status=running
+[22:56:27] agent id=adversary-sharing-4 role=adversary area=sharing status=done cost=0.34 turns=18
+[22:56:27] run id=sharing-exam-1-ref role=judge status=running
+[23:01:53] run id=sharing-exam-1-ref role=judge status=done served=True score=10/10
+[23:01:53] run id=sharing-exam-1-bad-delete-noop role=judge status=running
+[23:08:00] run id=sharing-exam-1-bad-delete-noop role=judge status=done served=True score=9/10
+[23:08:00] run id=sharing-exam-1-bad-no-revoke role=judge status=running
+[23:13:49] run id=sharing-exam-1-bad-no-revoke role=judge status=done served=True score=9/10
+[23:13:49] run id=sharing-exam-1-fake role=judge status=running
+[23:18:47] run id=sharing-exam-1-fake role=judge status=done served=True score=10/10
+[23:18:47] gate id=sharing-exam-1 ok=False
+[23:18:47] budget spent=40.84 limit=170.0
+[23:18:47] agent id=tests-sharing-5 role=tests area=sharing status=running
+[23:31:58] agent id=tests-sharing-5 role=tests area=sharing status=done cost=1.33 turns=1
+[23:31:58] budget spent=42.18 limit=170.0
+[23:31:58] agent id=adversary-sharing-5 role=adversary area=sharing status=running
+[23:36:39] agent id=adversary-sharing-5 role=adversary area=sharing status=done cost=0.53 turns=27
+[23:36:39] run id=sharing-exam-2-ref role=judge status=running
+[23:42:10] run id=sharing-exam-2-ref role=judge status=done served=True score=10/10
+[23:42:10] run id=sharing-exam-2-bad-delete-noop role=judge status=running
+[23:48:59] run id=sharing-exam-2-bad-delete-noop role=judge status=done served=True score=9/10
+[23:48:59] run id=sharing-exam-2-bad-no-revoke role=judge status=running
+[23:55:26] run id=sharing-exam-2-bad-no-revoke role=judge status=done served=True score=9/10
+[23:55:26] run id=sharing-exam-2-fake role=judge status=running
+[00:01:30] run id=sharing-exam-2-fake role=judge status=done served=True score=9/10
+[00:01:30] gate id=sharing-exam-2 ok=False
+[00:01:30] decision id=02-tests title=exam test for sharing failed its check twice; area skipped status=auto-skipped
+[00:01:30] forge status=stopped reason=final exam for sharing failed its check spent=49.71

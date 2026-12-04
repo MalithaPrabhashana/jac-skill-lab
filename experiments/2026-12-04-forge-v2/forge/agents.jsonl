@@ -8,3 +8,7 @@
 {"id": "adversary-sharing-2", "role": "adversary", "area": "sharing", "cost_usd": 0.4065140000000001, "turns": 20}
 {"id": "tests-sharing-3", "role": "tests", "area": "sharing", "cost_usd": 0.6453107999999999, "turns": 22}
 {"id": "adversary-sharing-3", "role": "adversary", "area": "sharing", "cost_usd": 0.5264658, "turns": 26}
+{"id": "tests-sharing-4", "role": "tests", "area": "sharing", "cost_usd": 8.541799799999996, "turns": 229}
+{"id": "adversary-sharing-4", "role": "adversary", "area": "sharing", "cost_usd": 0.33978739999999996, "turns": 18}
+{"id": "tests-sharing-5", "role": "tests", "area": "sharing", "cost_usd": 1.3312148000000001, "turns": 1}
+{"id": "adversary-sharing-5", "role": "adversary", "area": "sharing", "cost_usd": 0.5338138, "turns": 27}

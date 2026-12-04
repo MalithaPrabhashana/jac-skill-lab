@@ -168,3 +168,27 @@ D6 (fixed in code for the next run; the running forge keeps its loaded code, as 
 - `Forge.missing()` / `finish()`: before any judging money, check the test folder is complete
   (prompt, checklist, area_items, reference, two known-bad apps with EXPECT) and nudge once;
 - offline test scenario 5 (writer stops early -> one nudge -> run completes).
+
+### E4 result (00:01, $49.71): stopped, the sharing exam failed its gate twice
+
+Not a step-6 pass: the run never reached tuning. It did meet the other success criterion (every
+test it used passed gate and review; the failing ones were rejected with reasons, no help from me).
+
+What happened on the exam: the first fake shared the document with every account that existed at
+share time; the checklist's "uninvolved third user" signed up after the share, so it passed. The
+writer's retry reordered the checklist and judged it itself against that fake: caught (items 7, 9).
+Then my retry step ran a *new* adversary on the new reference, which built a different fake (a
+global grant that shows in nobody's lists; only typing the document's URL reveals it). The writer
+never saw that fake, so a single retry can never converge. And the second fake is only visible by
+URL guessing, which the judge is forbidden and a normal user would not do: a blind spot of browser
+testing, not a lazy checklist.
+
+### D7 (00:15) Keep every fake; a fake no user could see is a recorded blind spot
+
+- Fakes accumulate (`fake-feature`, `fake-feature-2`, ...). The retry is judged on all of them,
+  including the one the writer was shown.
+- If the only gate failures are uncaught fakes, the reviewer is asked, per fake, whether an
+  ordinary user using links and buttons could notice it. Not noticeable -> written to
+  `judge/BLIND_SPOTS.md` and the gate passes; noticeable -> the gate fails as before.
+- Then resume E4 from the exam stage (the forge is resumable) with the fixed code. This is the
+  code fix mid-experiment that the pre-registration counts as a method failure; it is logged as one.

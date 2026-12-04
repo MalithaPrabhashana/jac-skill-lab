@@ -9,12 +9,13 @@ Scenario 2: the new skill lifts the area items but breaks the others -> reject (
 Scenario 3: the adversary's fake passes the area items -> the gate rejects the test twice, area skipped.
 Scenario 4: the mechanical gate passes but the reviewer finds the test unusable -> rejected twice.
 Scenario 5: the writer stops before writing its known-bad apps -> one nudge, then the test passes.
+Scenario 6: a fake gets through but the reviewer says no user could notice it -> blind spot, test passes.
 """
 import argparse, glob, json, os, re, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import forge  # noqa: E402
-from forge import FAKE, LAB, Forge, Stop  # noqa: E402
+from forge import FAKE, LAB, Forge, Stop, is_fake  # noqa: E402
 
 EXP, AREA = "_selftest", "selftest"
 ITEMS = 6          # checklist items
@@ -62,12 +63,15 @@ class Fake(Forge):
         elif role == "adversary":
             folder = re.search(r"Test folder: (\S+)", prompt).group(1)
             assert not os.path.exists(os.path.join(folder, "judge", "checklist.md")), "adversary could see the checklist"
-            d = os.path.join(folder, "judge", "known-bad", FAKE)
+            d = os.path.join(folder, re.search(r"Write your fake to: (\S+)", prompt).group(1))
             os.makedirs(d, exist_ok=True)
             open(os.path.join(d, "FAKE.md"), "w").write("faked it\n")
         elif role == "reviewer":
+            names = json.loads(m.group(1)) if (m := re.search(r"Uncaught fakes .*?: (\[.*\])", prompt)) else []
             return json.dumps({"verdict": "not usable" if self.mode == "bad-review" else "usable",
-                               "problems": ["reference fakes the feature"] if self.mode == "bad-review" else []})
+                               "problems": ["reference fakes the feature"] if self.mode == "bad-review" else [],
+                               "fakes": [{"name": n, "visible": False, "why": "only by typing a URL"} for n in names]
+                               if self.mode == "blind-spot" else []})
         elif role == "tuner":
             path = re.search(r"Write it to (\S+)/SKILL.md", prompt).group(1)
             os.makedirs(os.path.join(LAB, path), exist_ok=True)
@@ -76,8 +80,8 @@ class Fake(Forge):
 
     def judge(self, app, checklist, label):
         app = app.rstrip("/")
-        if app.endswith(FAKE):
-            fail = [] if self.mode == "weak-test" else AREA_IDS[:2]
+        if is_fake(os.path.basename(app)):
+            fail = [] if self.mode in ("weak-test", "blind-spot") else AREA_IDS[:2]
         elif "known-bad" in app:
             fail = [int(open(os.path.join(app, "EXPECT")).read())]
         else:
@@ -138,6 +142,7 @@ def main():
         assert stop == "no area got a working test", stop
         gate = json.load(open(os.path.join(fg.dir, "gates", f"{AREA}-practice-2.json")))
         assert not gate["ok"] and any("NOT caught" in l for l in gate["lines"]), gate
+        assert [l.split(":")[0] for l in gate["lines"] if is_fake(l.split(":")[0])] == [FAKE, FAKE + "-2"], gate["lines"]
         print("3 weak test: rejected twice -", [l for l in gate["lines"] if FAKE in l][0])
         fg, stop = run("bad-review")
         assert stop == "no area got a working test", stop
@@ -150,6 +155,12 @@ def main():
         nudges = [l for l in open(os.path.join(fg.dir, "events.jsonl")) if '"incomplete"' in l]
         assert nudges and "known-bad" in nudges[0], nudges
         print("5 lazy writer:", len(nudges), "nudges, run finished")
+        fg, stop = run("blind-spot")
+        assert stop is None, stop
+        exam = fg.state["data"]["exam_sealed"]
+        assert os.path.exists(os.path.join(exam, "judge", "BLIND_SPOTS.md")), "blind spot not recorded"
+        assert [os.path.basename(f) for f in forge.fakes(exam)] == [FAKE], forge.fakes(exam)
+        print("6 blind spot: test passed, BLIND_SPOTS.md written")
         print("ALL PASS")
     finally:
         cleanup()
