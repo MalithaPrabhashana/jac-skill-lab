@@ -2,3 +2,7 @@
 {"t": "2026-12-04T18:56:31", "kind": "agent", "id": "adversary-streaming-1", "role": "adversary", "area": "streaming", "status": "running"}
 {"t": "2026-12-04T19:01:22", "kind": "budget", "spent": 0.0, "limit": 30}
 {"t": "2026-12-04T19:01:22", "kind": "agent", "id": "adversary-streaming-2", "role": "adversary", "area": "streaming", "status": "running"}
+{"t": "2026-12-04T19:03:52", "kind": "agent", "id": "adversary-streaming-2", "role": "adversary", "area": "streaming", "status": "done", "cost": 0.32, "turns": 24}
+{"t": "2026-12-04T19:03:52", "kind": "run", "id": "check-poc-streaming-exam-ref", "role": "judge", "status": "running"}
+{"t": "2026-12-04T19:07:37", "kind": "run", "id": "check-poc-streaming-exam-ref", "role": "judge", "status": "done", "served": true, "score": "9/9"}
+{"t": "2026-12-04T19:07:37", "kind": "run", "id": "check-poc-streaming-exam-bad-list-shows-one-question", "role": "judge", "status": "running"}
