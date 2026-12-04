@@ -10,9 +10,9 @@ Task: `areas/forge-streaming/heldout/forge-streaming-exam`. Each run is one stud
 
 Differences (permutation test on checks passed per app; p below 0.05 is unlikely to be chance):
 
-- B vs A: -24 points, p = 0.138
-- C vs A: +17 points, p = 0.286
-- C vs B: +40 points, p = 0.002
+- B vs A: -24 points, p = 0.138; rule (lab/decide.py): reject, B is not better than A (-24 points)
+- C vs A: +17 points, p = 0.286; rule (lab/decide.py): inconclusive, C is +17 points with p = 0.145 on 8 runs each; about 22 runs each would settle it
+- C vs B: +40 points, p = 0.002; rule (lab/decide.py): accept, C beats B by +40 points, p = 0.001
 
 By kind of check (passes out of possible):
 

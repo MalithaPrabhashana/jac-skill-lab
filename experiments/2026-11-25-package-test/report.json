@@ -1025,19 +1025,25 @@
    "a": "B",
    "b": "A",
    "points": -24,
-   "p": 0.138
+   "p": 0.138,
+   "verdict": "reject",
+   "rule": "B is not better than A (-24 points)"
   },
   {
    "a": "C",
    "b": "A",
    "points": 17,
-   "p": 0.286
+   "p": 0.286,
+   "verdict": "inconclusive",
+   "rule": "C is +17 points with p = 0.145 on 8 runs each; about 22 runs each would settle it"
   },
   {
    "a": "C",
    "b": "B",
    "points": 40,
-   "p": 0.002
+   "p": 0.002,
+   "verdict": "accept",
+   "rule": "C beats B by +40 points, p = 0.001"
   }
  ],
  "models": [

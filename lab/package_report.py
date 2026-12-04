@@ -10,7 +10,7 @@ sections = what we learned).
 import argparse, glob, json, os, re, statistics, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from decide import perm_p  # noqa: E402
+from decide import decide, perm_p  # noqa: E402
 
 LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -82,7 +82,10 @@ def main():
             x, y = [frac(r) for r in data[names[i]]], [frac(r) for r in data[names[k]]]
             if x and y:
                 d = statistics.mean(y) - statistics.mean(x)
-                L.append(f"- {names[k]} vs {names[i]}: {'+' if d >= 0 else ''}{int(round(d * 100))} points, p = {perm_p(x, y):.3f}")
+                full = lambda n: sum(1 for r in data[n] if r["total"] and r["passed"] == r["total"])
+                dv = decide(x, y, full(names[i]), full(names[k]), names=(names[i], names[k]))
+                L.append(f"- {names[k]} vs {names[i]}: {'+' if d >= 0 else ''}{int(round(d * 100))} points, p = {perm_p(x, y):.3f}; "
+                         f"rule (lab/decide.py): {dv['verdict']}, {dv['reason']}")
     L.append("")
     groups = GROUPS.get(task, [])
     if groups:
@@ -177,8 +180,10 @@ def write_json(a, setups, task, data, checks, groups, tot):
         for k in range(i + 1, len(names)):
             x, y = [frac(r) for r in data[names[i]]], [frac(r) for r in data[names[k]]]
             if x and y:
+                full = lambda n: sum(1 for r in data[n] if r["total"] and r["passed"] == r["total"])
+                dv = decide(x, y, full(names[i]), full(names[k]), names=(names[i], names[k]))
                 out["diffs"].append({"a": names[k], "b": names[i], "points": int(round((statistics.mean(y) - statistics.mean(x)) * 100)),
-                                     "p": round(perm_p(x, y), 3)})
+                                     "p": round(perm_p(x, y), 3), "verdict": dv["verdict"], "rule": dv["reason"]})
     for c, t in enumerate(checks, 1):
         out["checks"].append({"id": c, "text": t, "passed": [sum(1 for r in data[n] if r["items"].get(c)) for n in names]})
     for label, ids in groups:

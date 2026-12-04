@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Package test: one hidden-exam app, several skill setups, n runs each, interleaved (A1 B1 C1 A2 ...)
 so time-of-night effects hit every setup equally. Every run is judged by run_one.sh.
+Resumable: runs that already have a result are skipped, so a larger --runs adds runs (lab/decide.py
+says how many when a comparison is inconclusive).
 
 Before each run: Docker and the model proxy must answer (one restart is tried), and the
 experiment's total spend (students + judges) must be under the cap. Progress goes to
@@ -63,6 +65,8 @@ def main():
 
     def one(job):
         name, arm, i = job
+        if glob.glob(os.path.join(LAB, "experiments", a.experiment, "results", name, f"*__{arm}__r{i}", "result.json")):
+            return  # already done: rerunning with a larger --runs only adds the missing runs
         with lock:
             if stop["why"]:
                 return
