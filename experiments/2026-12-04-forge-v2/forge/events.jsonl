@@ -45,3 +45,24 @@
 {"t": "2026-12-04T21:11:52", "kind": "budget", "spent": 10.68, "limit": 170.0}
 {"t": "2026-12-04T21:11:52", "kind": "run", "id": "probe-persistence-r1", "role": "student", "area": "forge-persistence", "batch": "probe-persistence", "status": "running"}
 {"t": "2026-12-04T21:11:52", "kind": "run", "id": "probe-persistence-r2", "role": "student", "area": "forge-persistence", "batch": "probe-persistence", "status": "running"}
+{"t": "2026-12-04T21:21:22", "kind": "run", "id": "probe-persistence-r2", "role": "student", "area": "forge-persistence", "batch": "probe-persistence", "status": "done", "turns": 49, "cost": 0.45, "score": "10/10", "loaded": ["jac-webapp", "jac-webapp-auth-pages", "run"]}
+{"t": "2026-12-04T21:21:22", "kind": "run", "id": "probe-persistence-r3", "role": "student", "area": "forge-persistence", "batch": "probe-persistence", "status": "running"}
+{"t": "2026-12-04T21:23:14", "kind": "run", "id": "probe-persistence-r1", "role": "student", "area": "forge-persistence", "batch": "probe-persistence", "status": "done", "turns": 68, "cost": 0.66, "score": "2/10", "loaded": ["jac-graph", "jac-webapp-auth-pages", "run"]}
+{"t": "2026-12-04T21:31:47", "kind": "run", "id": "probe-persistence-r3", "role": "student", "area": "forge-persistence", "batch": "probe-persistence", "status": "done", "turns": 83, "cost": 0.73, "score": "3/10", "loaded": ["jac-webapp", "jac-webapp-auth-pages"]}
+{"t": "2026-12-04T21:31:47", "kind": "score", "batch": "probe-persistence", "runs": 3, "full": 1, "mean": 0.5, "area_mean": 0.333, "loaded": null, "cost": 1.85}
+{"t": "2026-12-04T21:31:47", "kind": "budget", "spent": 16.28, "limit": 170.0}
+{"t": "2026-12-04T21:31:47", "kind": "run", "id": "probe-sharing-r1", "role": "student", "area": "forge-sharing", "batch": "probe-sharing", "status": "running"}
+{"t": "2026-12-04T21:31:47", "kind": "run", "id": "probe-sharing-r2", "role": "student", "area": "forge-sharing", "batch": "probe-sharing", "status": "running"}
+{"t": "2026-12-04T21:42:03", "kind": "run", "id": "probe-sharing-r1", "role": "student", "area": "forge-sharing", "batch": "probe-sharing", "status": "done", "turns": 83, "cost": 0.93, "score": "3/10", "loaded": ["jac-graph", "jac-webapp-auth-pages"]}
+{"t": "2026-12-04T21:42:03", "kind": "run", "id": "probe-sharing-r3", "role": "student", "area": "forge-sharing", "batch": "probe-sharing", "status": "running"}
+{"t": "2026-12-04T21:42:13", "kind": "run", "id": "probe-sharing-r2", "role": "student", "area": "forge-sharing", "batch": "probe-sharing", "status": "done", "turns": 56, "cost": 0.55, "score": "9/10", "loaded": ["jac-graph", "jac-webapp", "jac-webapp-auth-pages"]}
+{"t": "2026-12-04T21:53:17", "kind": "run", "id": "probe-sharing-r3", "role": "student", "area": "forge-sharing", "batch": "probe-sharing", "status": "done", "turns": 81, "cost": 1.0, "score": "1/10", "loaded": ["jac-graph", "jac-webapp-auth-pages"]}
+{"t": "2026-12-04T21:53:17", "kind": "score", "batch": "probe-sharing", "runs": 3, "full": 0, "mean": 0.433, "area_mean": 0.222, "loaded": null, "cost": 2.48}
+{"t": "2026-12-04T21:53:17", "kind": "stage", "name": "probe", "status": "done"}
+{"t": "2026-12-04T21:53:17", "kind": "stage", "name": "pick", "status": "running"}
+{"t": "2026-12-04T21:53:17", "kind": "pick", "area": "sharing", "scores": {"persistence": {"runs": 3, "full": 1, "mean": 0.5, "fracs": [0.2, 1.0, 0.3], "area_mean": 0.333, "area_fracs": [0.0, 1.0, 0.0], "other_fracs": [0.4, 1.0, 0.6], "loaded": null, "cost": 1.85}, "sharing": {"runs": 3, "full": 0, "mean": 0.433, "fracs": [0.3, 0.9, 0.1], "area_mean": 0.222, "area_fracs": [0.0, 0.6666666666666666, 0.0], "other_fracs": [0.42857142857142855, 1.0, 0.14285714285714285], "loaded": null, "cost": 2.48}}}
+{"t": "2026-12-04T21:53:17", "kind": "stage", "name": "pick", "status": "done"}
+{"t": "2026-12-04T21:53:17", "kind": "stage", "name": "more_practice", "status": "running"}
+{"t": "2026-12-04T21:53:17", "kind": "budget", "spent": 21.57, "limit": 170.0}
+{"t": "2026-12-04T21:53:17", "kind": "budget", "spent": 21.57, "limit": 170.0}
+{"t": "2026-12-04T21:53:17", "kind": "agent", "id": "tests-sharing-2", "role": "tests", "area": "sharing", "status": "running"}

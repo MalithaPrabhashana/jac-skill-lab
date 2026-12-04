@@ -1,7 +1,9 @@
 {
  "done": [
   "discover",
-  "tests"
+  "tests",
+  "probe",
+  "pick"
  ],
  "data": {
   "areas": {
@@ -236,6 +238,55 @@
   "practice": {
    "persistence": "areas/forge-persistence/tuning/forge-persistence-practice",
    "sharing": "areas/forge-sharing/tuning/forge-sharing-practice"
-  }
+  },
+  "probe_scores": {
+   "persistence": {
+    "runs": 3,
+    "full": 1,
+    "mean": 0.5,
+    "fracs": [
+     0.2,
+     1.0,
+     0.3
+    ],
+    "area_mean": 0.333,
+    "area_fracs": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "other_fracs": [
+     0.4,
+     1.0,
+     0.6
+    ],
+    "loaded": null,
+    "cost": 1.85
+   },
+   "sharing": {
+    "runs": 3,
+    "full": 0,
+    "mean": 0.433,
+    "fracs": [
+     0.3,
+     0.9,
+     0.1
+    ],
+    "area_mean": 0.222,
+    "area_fracs": [
+     0.0,
+     0.6666666666666666,
+     0.0
+    ],
+    "other_fracs": [
+     0.42857142857142855,
+     1.0,
+     0.14285714285714285
+    ],
+    "loaded": null,
+    "cost": 2.48
+   }
+  },
+  "pick": "sharing"
  }
 }

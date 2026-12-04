@@ -144,3 +144,12 @@ each; I touch nothing but infrastructure. Any code fix I make mid-run is a metho
 logged as one. Then I read the result for the overfitting question: does the practice gain show
 up on the exam? Accept with agreement = the method works end to end. Reject with practice up and
 exam flat = the tuner still overfits even with two practice apps; next lever is the tuner.
+
+### E4 progress (21:53)
+
+Both practice tests passed the gate and the reviewer on the first try (persistence: fake failed
+5 of 5 area items; sharing: 2 of 3). Probe, 3 Haiku runs each: persistence area 33% (runs 0, 100,
+0), sharing area 22% (0, 67, 0). The forge picked sharing. Noted, not acted on mid-run: the pick
+compares two means of three bimodal runs, so it is close to a coin toss between two real gaps.
+Candidate method change after E4: pick by area score only when the gap is clear, else prefer the
+area with fewer fully working apps or probe more.
