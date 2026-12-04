@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Skill Forge: the tuning loop end to end, with no human in it until the final decision.
 
-  discover areas -> write a user-style test per area (gated by the judge) -> probe with students
+  discover areas -> write a user-style test per area (gated by the judge, incl. an adversary's fake) -> probe with students
   -> pick the biggest gap -> write a final exam (sealed) -> tune a skill (rounds) -> final exam
   -> scorecard, report and an open decision for a person.
 
@@ -12,12 +12,16 @@ Control: touch experiments/<exp>/forge/PAUSE (waits) or STOP (ends after the cur
 Everything the dashboard shows is in experiments/<exp>/forge/events.jsonl, one JSON object a line.
 Budget counts students, judges, gates and the forge's own agents.
 """
-import argparse, concurrent.futures as cf, glob, json, os, shutil, subprocess, sys, threading, time
+import argparse, concurrent.futures as cf, glob, json, os, shutil, signal, subprocess, sys, threading, time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from decide import MAX_RUNS, MIN_RUNS, decide  # noqa: E402
 
 LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JAC_VERSION = os.environ.get("JAC_VERSION", "0.39.2")
 TMP = os.path.realpath("/tmp/jac-skill-lab")
-BASE_ARM = "new-all-v3"
+BASE_ARM = os.environ.get("FORGE_BASE_ARM", "new-all-v3")  # --base-arm sets it
+FAKE = "fake-feature"  # the adversary's app, see playbook/forge/ADVERSARY.md
 # Rough costs for the budget check before each step (from the 2026-11-22 runs).
 COST = {"test": 9.0, "run": 2.0, "agent": 3.0}
 
@@ -40,6 +44,9 @@ class Forge:
         # Outside the lab (the tuner works there) and outside /tmp (macOS empties it on restart).
         self.sealed = os.path.join(os.path.expanduser("~"), ".jac-skill-lab-sealed", self.exp)
         self.env = dict(os.environ, SANDBOX_NET="jsl-llm")
+        # A kill must still run `finally` blocks (the adversary hides the checklist while it works).
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+        self.restore_hidden()
 
     # ---------- bookkeeping ----------
     def emit(self, kind, **kw):
@@ -146,6 +153,8 @@ class Forge:
         lines = [f"reference: {ref.get('passed')}/{ref.get('total')}"]
         for bad in sorted(glob.glob(os.path.join(task, "judge", "known-bad", "*", ""))):
             name = os.path.basename(bad.rstrip("/"))
+            if name == FAKE:
+                continue
             try:
                 expect = int(open(os.path.join(bad, "EXPECT")).read().strip())
             except (OSError, ValueError):
@@ -159,11 +168,51 @@ class Forge:
         if len(res) < 3:
             ok = False
             lines.append("fewer than 2 known-bad apps")
+        # The adversary's fake has the feature replaced by the cheapest look-alike. A test it passes
+        # cannot tell whether a student built the feature at all (2026-11-25: 0 of 8 caught).
+        fake = os.path.join(task, "judge", "known-bad", FAKE)
+        if os.path.isdir(fake):
+            j = self.judge(fake, checklist, f"{label}-fake")
+            res[FAKE] = j
+            fails = [it.get("id") for it in j.get("items", []) if it.get("verdict") != "pass"]
+            caught = bool(j.get("served")) and bool(fails)
+            ok = ok and caught
+            lines.append(f"{FAKE}: fails {fails}, " + ("caught" if caught else
+                         "did not serve" if not j.get("served") else "NOT caught: the test passes an app without the feature"))
+        else:
+            ok = False
+            lines.append("no fake-feature app (the adversary wrote none)")
         cost = sum((v.get("cost_usd") or 0) for v in res.values())
         json.dump({"ok": ok, "lines": lines, "cost_usd": cost},
                   open(os.path.join(self.dir, "gates", label + ".json"), "w"), indent=1)
         self.emit("gate", id=label, ok=ok, detail=lines)
         return ok, "\n".join(lines)
+
+    def restore_hidden(self):
+        """Put back any checklist an interrupted adversary step left hidden (path recorded in .where)."""
+        for w in glob.glob(os.path.join(self.sealed, "_hidden", "*.where")):
+            hidden = w[: -len(".where")]
+            dest = open(w).read().strip()
+            if os.path.exists(hidden) and not os.path.exists(dest):
+                shutil.move(hidden, dest)
+            os.remove(w)
+
+    def adversary(self, area, folder):
+        """A separate agent fakes the area's feature in a copy of the reference, without the checklist.
+        The checklist is moved out of the folder while it works, so it cannot read it."""
+        info = self.state["data"]["areas"][area]
+        cl = os.path.join(folder, "judge", "checklist.md")
+        hidden = os.path.join(self.sealed, "_hidden", os.path.basename(folder.rstrip("/")) + "-checklist.md")
+        os.makedirs(os.path.dirname(hidden), exist_ok=True)
+        open(hidden + ".where", "w").write(cl)
+        shutil.rmtree(os.path.join(folder, "judge", "known-bad", FAKE), ignore_errors=True)
+        shutil.move(cl, hidden)
+        try:
+            return self.agent("adversary", area, "Read playbook/forge/ADVERSARY.md and follow it.\n\n"
+                              f"Area: {json.dumps(info)}\nTest folder: {folder}\nJAC_VERSION={JAC_VERSION}.")
+        finally:
+            shutil.move(hidden, cl)
+            os.remove(hidden + ".where")
 
     def write_test(self, area, kind, folder):
         """kind: practice or exam. Two attempts; returns True when the test passed its gate."""
@@ -173,19 +222,25 @@ class Forge:
                 f"JAC_VERSION={JAC_VERSION}.")
         self.guard(COST["test"], f"{kind} test for {area}")
         self.agent("tests", area, base)
+        self.adversary(area, folder)
         ok, summary = self.gate(folder, f"{area}-{kind}-1")
         if not ok:
+            fake_md = os.path.join(folder, "judge", "known-bad", FAKE, "FAKE.md")
+            fake_note = open(fake_md).read() if os.path.exists(fake_md) else ""
             self.agent("tests", area, base + f"\n\nYour test failed its check:\n{summary}\n"
-                       "Fix what is wrong (reference, checklist or a known-bad app) and keep the rest.")
+                       + (f"\nThe independent fake ({FAKE}/, do not edit it) did this:\n{fake_note}\n" if fake_note else "")
+                       + "Fix what is wrong (reference, checklist or your own known-bad apps) and keep the rest.")
             ok, summary = self.gate(folder, f"{area}-{kind}-2")
         if not ok:
             self.decide("tests", f"{kind} test for {area} failed its check twice; area skipped",
                         {"area": area, "gate": summary}, status="auto-skipped")
         return ok
 
-    def batch(self, name, task_rel, arm, n):
-        """n student runs (each judged by run_one.sh), par at a time. Returns their result.json dicts."""
+    def batch(self, name, task_rel, arm, n, start=1):
+        """n student runs (each judged by run_one.sh), par at a time, numbered from start.
+        Returns the result.json dicts of every run in the batch so far (earlier calls included)."""
         self.guard(COST["run"] * n, f"batch {name}")
+        self.healthy()
         env = dict(self.env, MODEL=self.a.student, BUDGET_USD=str(self.a.budget))
         area = task_rel.split("/")[1]
 
@@ -203,7 +258,22 @@ class Forge:
             return r
 
         with cf.ThreadPoolExecutor(self.a.par) as ex:
-            return [r for r in ex.map(one, range(1, n + 1)) if r]
+            list(ex.map(one, range(start, start + n)))
+        hits = glob.glob(os.path.join(LAB, "experiments", self.exp, "results", name, f"*__{arm}__r*", "result.json"))
+        return [json.load(open(h)) for h in sorted(hits)]
+
+    def healthy(self):
+        """Docker and the model proxy must answer before money is spent; one restart is tried."""
+        ok = lambda: (subprocess.run(["docker", "info"], capture_output=True).returncode == 0 and
+                      bool(subprocess.run(["bash", "lab/llm_proxy.sh", "status"], cwd=LAB, capture_output=True, text=True).stdout.strip()))
+        if ok():
+            return
+        self.emit("health", status="down", action="colima start + proxy start")
+        subprocess.run(["colima", "start"], capture_output=True)
+        subprocess.run(["bash", "lab/llm_proxy.sh", "start"], cwd=LAB, capture_output=True)
+        time.sleep(10)
+        if not ok():
+            raise Stop("infrastructure down: docker or the model proxy does not answer after a restart")
 
     @staticmethod
     def score(results, skill=None):
@@ -215,7 +285,7 @@ class Forge:
             fr.append((j.get("passed", 0) / t) if t else 0.0)
             full += 1 if t and j.get("passed") == t else 0
             loaded += 1 if skill and skill in (r.get("skills_loaded") or []) else 0
-        return {"runs": n, "full": full, "mean": round(sum(fr) / n, 3) if n else 0.0,
+        return {"runs": n, "full": full, "mean": round(sum(fr) / n, 3) if n else 0.0, "fracs": fr,
                 "loaded": loaded if skill else None,
                 "cost": round(sum((r.get("cost_usd") or 0) for r in results), 2)}
 
@@ -287,7 +357,8 @@ class Forge:
             sdir_rel = os.path.join(self.area_dir(area), "skills", key, skill)
             if key not in versions:
                 runs = sorted(glob.glob(os.path.join("experiments", self.exp, "results", last_batch, "*", "")))
-                pkg = [l.strip() for l in open(os.path.join(LAB, "arms", BASE_ARM + ".arm")) if l.strip() and not l.startswith("#")]
+                lines = [l.strip() for l in open(os.path.join(LAB, "arms", BASE_ARM + ".arm")) if l.strip() and not l.startswith("#")]
+                pkg = [l for l in lines if not l.startswith("@")]
                 reply = self.agent("tuner", area, "Read playbook/forge/TUNER.md and follow it.\n\n"
                                    f"Area: {json.dumps(d['areas'][area])}\nPractice test: {task_rel}\n"
                                    f"Result folders of the latest batch: {json.dumps(runs)}\n"
@@ -298,7 +369,7 @@ class Forge:
                     raise Stop(f"tuner wrote no skill for {key}")
                 arm = f"forge-{self.exp}-{area}-{key}"
                 with open(os.path.join(LAB, "arms", arm + ".arm"), "w") as f:
-                    f.write(f"# {BASE_ARM} plus the forge's {skill} {key}\n" + "\n".join(pkg) + f"\n{sdir_rel}\n")
+                    f.write(f"# {BASE_ARM} plus the forge's {skill} {key}\n" + "\n".join(lines) + f"\n{sdir_rel}\n")
                 words = len(open(os.path.join(LAB, sdir_rel, "SKILL.md")).read().split())
                 s = self.score(self.batch(f"tune-{area}-{key}", task_rel, arm, self.a.runs), skill)
                 versions[key] = {"arm": arm, "skill": sdir_rel, "words": words, "score": s, "tuner": reply[-600:]}
@@ -318,11 +389,18 @@ class Forge:
         if not os.path.exists(os.path.join(LAB, dest_rel)):
             shutil.copytree(d["exam_sealed"], os.path.join(LAB, dest_rel))
         best = d["versions"][d["best"]]
-        d["final"] = {
-            "base": self.score(self.batch("final-base", dest_rel, BASE_ARM, self.a.runs), f"jac-{area}"),
-            "best": self.score(self.batch("final-best", dest_rel, best["arm"], self.a.runs), f"jac-{area}"),
-        }
-        self.emit("score", batch="final", **{k + "_" + m: v for k, s in d["final"].items() for m, v in s.items()})
+        # Both setups are the whole package (same loading); only the new skill differs. Runs grow
+        # until lab/decide.py can call it (MIN_RUNS first, then what it asks for, up to MAX_RUNS).
+        n, more = 0, max(self.a.runs, MIN_RUNS)
+        while more > 0 and n < MAX_RUNS:
+            base = self.batch("final-base", dest_rel, BASE_ARM, more, start=n + 1)
+            new = self.batch("final-best", dest_rel, best["arm"], more, start=n + 1)
+            n += more
+            sb, sn = self.score(base, f"jac-{area}"), self.score(new, f"jac-{area}")
+            dec = decide(sb["fracs"], sn["fracs"], sb["full"], sn["full"], names=("today's package", "package + new skill"))
+            self.emit("score", batch="final", runs=n, base=sb["mean"], best=sn["mean"], verdict=dec["verdict"], reason=dec["reason"])
+            more = min(dec["more"], MAX_RUNS - n) if dec["verdict"] == "inconclusive" else 0
+        d["final"] = {"base": sb, "best": sn, "decision": dec}
 
     def s_report(self):
         d = self.state["data"]
@@ -330,11 +408,12 @@ class Forge:
         best = d["versions"][d["best"]]
         pct = lambda m: f"{int(m * 100 + 0.5)}%"
         # A skill earns its place only by doing better on the hidden exam; "no worse" is not enough.
-        improved = f["best"]["mean"] > f["base"]["mean"] and f["best"]["full"] >= f["base"]["full"]
+        improved = f["decision"]["verdict"] == "accept"
         base_practice = d["probe_scores"][area]["mean"]
-        verdict = (f"The new skill helps: {pct(f['best']['mean'])} of checks with it vs {pct(f['base']['mean'])} without, on a test it never saw."
+        dv = f["decision"]
+        verdict = (f"The new skill helps: {pct(f['best']['mean'])} of checks with it vs {pct(f['base']['mean'])} without, on a test it never saw ({dv['reason']})."
                    if improved else
-                   f"No improvement on the hidden exam ({pct(f['base']['mean'])} with today's skills, {pct(f['best']['mean'])} with the new skill), "
+                   f"Not proven on the hidden exam ({pct(f['base']['mean'])} with today's package, {pct(f['best']['mean'])} with the new skill; {dv['reason']}), "
                    f"although it scored {pct(best['score']['mean'])} vs {pct(base_practice)} on the practice test. Recommended: reject.")
         card = {"area": area, "skill": best["skill"], "version": d["best"], "words": best["words"],
                 "final": f, "probe": d["probe_scores"], "tuning": {k: v["score"] for k, v in d["versions"].items()},
@@ -370,7 +449,7 @@ Picked: **{area}** (lowest score).
 | today's skills | {f['base']['full']} of {f['base']['runs']} | {pct(f['base']['mean'])} | - | ${f['base']['cost']:.2f} |
 | + {best['skill'].split('/')[-1]} {d['best']} | {f['best']['full']} of {f['best']['runs']} | {pct(f['best']['mean'])} | {f['best']['loaded']} of {f['best']['runs']} | ${f['best']['cost']:.2f} |
 
-Rule for adding a skill (better on the final exam): {'met' if improved else 'not met'}.
+Rule for adding a skill (lab/decide.py: at least {MIN_RUNS} runs each, +10 points, one-sided p below 0.05, no fewer fully working apps): {'met' if improved else 'not met'} ({f['decision']['verdict']}: {f['decision']['reason']}).
 """
         open(os.path.join(self.dir, "REPORT.md"), "w").write(rep)
         self.decide("skill", f"Add {best['skill'].split('/')[-1]} {d['best']} to the package?", card)
@@ -387,7 +466,11 @@ def main():
     p.add_argument("--agent-model", default="sonnet")
     p.add_argument("--par", type=int, default=2)
     p.add_argument("--until", default=None, help="stop after this stage (for smoke tests)")
+    p.add_argument("--base-arm", default=None, help="the package every setup starts from (default new-all-v3); an arm with @preload preloads it")
     a = p.parse_args()
+    if a.base_arm:
+        global BASE_ARM
+        BASE_ARM = a.base_arm
     os.chdir(LAB)
     fg = Forge(a)
     if not subprocess.run(["bash", "lab/llm_proxy.sh", "status"], capture_output=True, text=True).stdout.strip():

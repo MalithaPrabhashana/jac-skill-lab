@@ -7,7 +7,10 @@ Writes experiments/<experiment>/REPORT.md (printed) and report.json, which the d
 the experiment's result page together with FINDINGS.md (first paragraph = headline, "## N. title"
 sections = what we learned).
 """
-import argparse, glob, json, os, random, re, statistics
+import argparse, glob, json, os, re, statistics, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from decide import perm_p  # noqa: E402
 
 LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -38,20 +41,6 @@ def load(exp, batch):
 
 def frac(r):
     return r["passed"] / r["total"] if r["total"] else 0.0
-
-
-def perm_p(x, y, n=20000):
-    """Two-sided permutation p-value for a difference in means."""
-    if not x or not y:
-        return None
-    obs = abs(statistics.mean(x) - statistics.mean(y))
-    pool, k, hit = x + y, len(x), 0
-    rng = random.Random(7)
-    for _ in range(n):
-        rng.shuffle(pool)
-        if abs(statistics.mean(pool[:k]) - statistics.mean(pool[k:])) >= obs - 1e-12:
-            hit += 1
-    return hit / n
 
 
 def pct(v):

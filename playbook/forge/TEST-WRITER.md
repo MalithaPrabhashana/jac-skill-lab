@@ -30,6 +30,8 @@ whether this is the practice test or the final exam. For the final exam, do not 
   judge/known-bad/<defect>/EXPECT  the checklist item number this defect must fail, nothing else
 ```
 
+Never write or edit `judge/known-bad/fake-feature/`; it belongs to the adversary (below).
+
 **prompt.md.** Two to four sentences in a user's words: what they want the app to do. Never name a
 Jac feature, a file, a function, a field or a step. Then a blank line and this setup note exactly:
 
@@ -55,6 +57,23 @@ It must serve. You may run the judge on it yourself:
 **known-bad.** Copy the reference and make one change a real developer could make, which breaks
 exactly the item in EXPECT and nothing else (a list in the wrong order, data shared between
 users, a page that shows stale data, a feature that silently does nothing).
+
+## Your test must catch a fake
+
+After you finish, a separate agent that never sees your checklist copies your reference and swaps
+the area's feature for the cheapest look-alike (for streaming: the whole answer appears at once;
+for AI: canned text; for saving: data kept only in the page). The judge then runs your checklist
+on that fake, and your test is rejected if the fake passes every item.
+
+So for each item that needs the area, ask: "would an app without the feature fail this, in a way a
+user sees in the browser?" Write the item around what the user does that only the real feature
+survives: reload the page, log out and back in, open it as a second user, ask something whose
+answer must come from the model and cannot be guessed, watch the page while it is still working.
+An item like "I can read the answer" is passed by every fake; it can stay, but it does not count
+toward the three.
+
+If a feature cannot be told apart in a browser at all, say so in your reply (`"untestable": "why"`)
+instead of writing items that pretend to.
 
 ## Reply
 

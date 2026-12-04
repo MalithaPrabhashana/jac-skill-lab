@@ -1,0 +1,4 @@
+{"t": "2026-12-04T18:56:31", "kind": "budget", "spent": 0.0, "limit": 30}
+{"t": "2026-12-04T18:56:31", "kind": "agent", "id": "adversary-streaming-1", "role": "adversary", "area": "streaming", "status": "running"}
+{"t": "2026-12-04T19:01:22", "kind": "budget", "spent": 0.0, "limit": 30}
+{"t": "2026-12-04T19:01:22", "kind": "agent", "id": "adversary-streaming-2", "role": "adversary", "area": "streaming", "status": "running"}
