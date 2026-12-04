@@ -4,7 +4,8 @@
   "tests",
   "probe",
   "pick",
-  "more_practice"
+  "more_practice",
+  "exam"
  ],
  "data": {
   "areas": {
@@ -293,6 +294,7 @@
    "sharing": [
     "areas/forge-sharing/tuning/forge-sharing-practice"
    ]
-  }
+  },
+  "exam_sealed": "/Users/malithaprabhashana/.jac-skill-lab-sealed/2026-12-04-forge-v2/sharing/forge-sharing-exam"
  }
 }

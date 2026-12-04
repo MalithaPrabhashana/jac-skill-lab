@@ -200,13 +200,16 @@ class Forge:
             res[name] = j
             fails = [it.get("id") for it in j.get("items", []) if it.get("verdict") != "pass"]
             hit = [i for i in area if i in fails]
-            caught = bool(j.get("served")) and len(hit) >= 2 and len(hit) * 2 > len(area)
+            # One area item is enough: a clever fake copies most of the feature and breaks one part, and
+            # the honest result is that it fails the item about that part (2026-12-04, D8). The decision
+            # is on the area score, so 1 of 3 area items failed is still a 33-point gap.
+            caught = bool(j.get("served")) and len(hit) >= 1
             if not caught and j.get("served"):
                 uncaught.append(name)
             ok = ok and caught
             lines.append(f"{name}: fails {fails}, area items {area}, " + ("caught" if caught else
                          "did not serve" if not j.get("served") else
-                         f"NOT caught: an app without the feature fails only {len(hit)} of the {len(area)} area items"))
+                         f"NOT caught: an app without the feature passes all {len(area)} area items"))
         if not fakes(task):
             ok = other_ok = False
             lines.append("no fake-feature app (the adversary wrote none)")

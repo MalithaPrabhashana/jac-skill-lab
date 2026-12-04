@@ -194,3 +194,21 @@ testing, not a lazy checklist.
   code fix mid-experiment that the pre-registration counts as a method failure; it is logged as one.
 Resumed E4 at 00:25 from the exam stage with the D7 code (failed exam folder removed so the writer
 starts clean). Offline test now has 6 scenarios, all passing.
+
+### E4 (02:11): stopped again, and this time the rule was wrong, not the test
+
+The rewritten sharing exam caught both known-bad apps and the first fake (all 3 area items). The
+second fake (a frozen copy shared instead of a live link) failed only item 7, the one item about
+"is it live", with exactly the right evidence (Bob still saw "Pancakes" after Alice renamed it).
+My rule "a fake must fail more than half of the area items" rejected that. The rule fit a fake that
+removes the whole feature; a clever fake copies most of it and breaks one part, and the honest
+result is one failed area item. The reviewer also misread the judge here ("visible, the judge
+missed it"); the judge had caught it. Two agents and a rule, and the rule was the weak link.
+
+### D8 (02:30) A fake is caught when it fails at least one area item
+
+The decision is made on the area score, so one failed area item out of three is still a 33-point
+gap between a fake and a real feature. Offline test scenario 7 covers it. I accepted the sharing
+exam by re-applying D8 to its recorded gate results (no new judging; reviewer had said usable) and
+marked the exam stage done by hand. That is a manual step, logged in events.jsonl as gate
+`sharing-exam-2-d8`. Resuming E4 at the tune stage.

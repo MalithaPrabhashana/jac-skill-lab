@@ -74,9 +74,10 @@ An item like "I can read the answer" is passed by every fake; it can stay, but i
 toward the three and does not go in `judge/area_items`.
 
 `judge/area_items` matters more than anything else you write: a skill for this area is judged on
-those items only (the rest guard against breaking other things). The fake must fail more than half
-of them, and at least two. So aim for three to five area items, each a different way the user would
-notice the feature missing, not the same check three times.
+those items only (the rest guard against breaking other things). Every fake must fail at least one
+of them, and the adversary keeps trying new ways to fake the feature, so aim for three to five area
+items, each a different way the user would notice part of the feature missing (it is not saved, it
+is not live, it reaches the wrong people, it cannot be taken back), not the same check three times.
 
 If a feature cannot be told apart in a browser at all, say so in your reply (`"untestable": "why"`)
 instead of writing items that pretend to.

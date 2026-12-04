@@ -1,0 +1,11 @@
+{
+ "id": "03-tests",
+ "kind": "tests",
+ "title": "exam test for sharing failed its check twice; area skipped",
+ "status": "auto-skipped",
+ "data": {
+  "area": "sharing",
+  "gate": "reference: 9/9\nshares-with-everyone: fails [6, 7], expected 6, caught\nunshare-does-not-revoke: fails [8], expected 8, caught\nfake-feature: fails [6, 7, 8], area items [6, 7, 8], caught\nfake-feature-2: fails [7], area items [6, 7, 8], NOT caught: an app without the feature fails only 1 of the 3 area items\nReviewer: usable\n"
+ },
+ "t": "2026-12-05T02:11:40"
+}

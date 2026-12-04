@@ -10,6 +10,7 @@ Scenario 3: the adversary's fake passes the area items -> the gate rejects the t
 Scenario 4: the mechanical gate passes but the reviewer finds the test unusable -> rejected twice.
 Scenario 5: the writer stops before writing its known-bad apps -> one nudge, then the test passes.
 Scenario 6: a fake gets through but the reviewer says no user could notice it -> blind spot, test passes.
+Scenario 7: a subtle fake fails only one area item -> caught, test passes (D8).
 """
 import argparse, glob, json, os, re, shutil, sys
 
@@ -81,7 +82,8 @@ class Fake(Forge):
     def judge(self, app, checklist, label):
         app = app.rstrip("/")
         if is_fake(os.path.basename(app)):
-            fail = [] if self.mode in ("weak-test", "blind-spot") else AREA_IDS[:2]
+            fail = ([] if self.mode in ("weak-test", "blind-spot") else
+                    AREA_IDS[:1] if self.mode == "subtle-fake" else AREA_IDS[:2])
         elif "known-bad" in app:
             fail = [int(open(os.path.join(app, "EXPECT")).read())]
         else:
@@ -161,6 +163,9 @@ def main():
         assert os.path.exists(os.path.join(exam, "judge", "BLIND_SPOTS.md")), "blind spot not recorded"
         assert [os.path.basename(f) for f in forge.fakes(exam)] == [FAKE], forge.fakes(exam)
         print("6 blind spot: test passed, BLIND_SPOTS.md written")
+        fg, stop = run("subtle-fake")
+        assert stop is None, stop
+        print("7 subtle fake: caught on one area item, run finished")
         print("ALL PASS")
     finally:
         cleanup()

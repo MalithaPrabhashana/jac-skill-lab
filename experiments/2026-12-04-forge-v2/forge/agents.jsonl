@@ -12,3 +12,8 @@
 {"id": "adversary-sharing-4", "role": "adversary", "area": "sharing", "cost_usd": 0.33978739999999996, "turns": 18}
 {"id": "tests-sharing-5", "role": "tests", "area": "sharing", "cost_usd": 1.3312148000000001, "turns": 1}
 {"id": "adversary-sharing-5", "role": "adversary", "area": "sharing", "cost_usd": 0.5338138, "turns": 27}
+{"id": "tests-sharing-6", "role": "tests", "area": "sharing", "cost_usd": 5.2141694, "turns": 119}
+{"id": "adversary-sharing-6", "role": "adversary", "area": "sharing", "cost_usd": 1.4121404, "turns": 44}
+{"id": "tests-sharing-7", "role": "tests", "area": "sharing", "cost_usd": 1.0849112, "turns": 4}
+{"id": "adversary-sharing-7", "role": "adversary", "area": "sharing", "cost_usd": 0.8784233999999999, "turns": 30}
+{"id": "reviewer-sharing-2", "role": "reviewer", "area": "sharing", "cost_usd": 0.595236, "turns": 32}

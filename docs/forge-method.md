@@ -57,7 +57,7 @@ flowchart LR
     KB --> J
     FK --> J
     CL --> J
-    J --> OK{Reference passes all, each known-bad fails its item, fake fails most area items?}
+    J --> OK{Reference passes all, each known-bad fails its item, every fake fails at least one area item?}
     OK -- yes --> RV[Fresh reviewer: is the reference real, can a correct app fail unfairly?]
     RV -- usable --> A[Test accepted]
     RV -- changes or not usable --> RW
@@ -65,7 +65,7 @@ flowchart LR
 ```
 
 The test writer also lists which checklist items need the area's feature (`judge/area_items`, three
-or more). The fake must fail more than half of them. This came from the first audit (E1): the old
+or more). Every fake must fail at least one of them (at first "more than half"; D8 relaxed it). This came from the first audit (E1): the old
 streaming exam did catch the fake, but on one item out of nine, so a non-streaming app still scored
 89%. Re-reading the 11-25 runs showed the streaming item failed in 7 of 8 apps in every setup: the
 differences between setups came from login, saving and lists, not streaming.

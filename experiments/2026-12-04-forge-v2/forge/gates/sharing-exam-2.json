@@ -1,10 +1,11 @@
 {
  "ok": false,
  "lines": [
-  "reference: 10/10",
-  "delete-noop: fails [10], expected 10, caught",
-  "no-revoke: fails [9], expected 9, caught",
-  "fake-feature: fails [7], area items [6, 7, 9], NOT caught: an app without the feature fails only 1 of the 3 area items"
+  "reference: 9/9",
+  "shares-with-everyone: fails [6, 7], expected 6, caught",
+  "unshare-does-not-revoke: fails [8], expected 8, caught",
+  "fake-feature: fails [6, 7, 8], area items [6, 7, 8], caught",
+  "fake-feature-2: fails [7], area items [6, 7, 8], NOT caught: an app without the feature fails only 1 of the 3 area items"
  ],
- "cost_usd": 7.0043429999999995
+ "cost_usd": 9.419533999999999
 }
