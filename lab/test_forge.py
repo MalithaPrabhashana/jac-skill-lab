@@ -8,6 +8,7 @@ Scenario 1: the new skill lifts the area items and keeps the rest -> accept.
 Scenario 2: the new skill lifts the area items but breaks the others -> reject ("breaks other things").
 Scenario 3: the adversary's fake passes the area items -> the gate rejects the test twice, area skipped.
 Scenario 4: the mechanical gate passes but the reviewer finds the test unusable -> rejected twice.
+Scenario 5: the writer stops before writing its known-bad apps -> one nudge, then the test passes.
 """
 import argparse, glob, json, os, re, shutil, sys
 
@@ -50,6 +51,10 @@ class Fake(Forge):
             open(os.path.join(folder, "judge", "checklist.md"), "w").write(
                 "".join(f"{i}. item {i}\n" for i in range(1, ITEMS + 1)))
             open(os.path.join(folder, "judge", "area_items"), "w").write(" ".join(map(str, AREA_IDS)))
+            os.makedirs(os.path.join(folder, "reference"), exist_ok=True)
+            open(os.path.join(folder, "reference", "main.jac"), "w").write("")
+            if self.mode == "lazy-writer" and "not finished" not in prompt:
+                return "I'll report back once the judge finishes."
             for name, expect in (("bad-a", 4), ("bad-b", 5)):
                 d = os.path.join(folder, "judge", "known-bad", name)
                 os.makedirs(d, exist_ok=True)
@@ -140,6 +145,11 @@ def main():
         assert len(reviews) == 2 and all(json.load(open(r))["verdict"] == "not usable" for r in reviews), reviews
         assert os.path.exists(os.path.join(fg.dir, "gates", f"{AREA}-practice-1.json"))
         print("4 bad review: rejected -", len(reviews), "reviews, all 'not usable'")
+        fg, stop = run("lazy-writer")
+        assert stop is None, stop
+        nudges = [l for l in open(os.path.join(fg.dir, "events.jsonl")) if '"incomplete"' in l]
+        assert nudges and "known-bad" in nudges[0], nudges
+        print("5 lazy writer:", len(nudges), "nudges, run finished")
         print("ALL PASS")
     finally:
         cleanup()

@@ -22,6 +22,11 @@ JAC_VERSION = os.environ.get("JAC_VERSION", "0.39.2")
 TMP = os.path.realpath("/tmp/jac-skill-lab")
 BASE_ARM = os.environ.get("FORGE_BASE_ARM", "new-all-v3")  # --base-arm sets it
 FAKE = "fake-feature"  # the adversary's app, see playbook/forge/ADVERSARY.md
+# Every forge agent runs once, headless: a reply ends it. On 2026-12-04 writers started the judge in
+# the background, replied "I'll report back", and so never wrote their known-bad apps (7 transcripts).
+ONE_SHOT = ("\n\nThis is a one-shot, non-interactive run: nobody will answer you and you cannot continue later. "
+            "Never run a command in the background; wait for every command to finish. When you reply, you are finished, "
+            "so reply only after everything you were asked to write exists.")
 # Rough costs for the budget check before each step (from the 2026-11-22 runs).
 COST = {"test": 9.0, "run": 2.0, "agent": 3.0}
 
@@ -107,7 +112,7 @@ class Forge:
         aid = f"{role}-{area}-{n}"
         out = os.path.join(self.dir, "agents", aid + ".jsonl")
         self.emit("agent", id=aid, role=role, area=area, status="running")
-        cmd = ["claude", "-p", prompt, "--model", self.a.agent_model, "--output-format", "stream-json",
+        cmd = ["claude", "-p", prompt + ONE_SHOT, "--model", self.a.agent_model, "--output-format", "stream-json",
                "--verbose", "--no-session-persistence", "--setting-sources", "project",
                "--allowedTools", "Bash", "Read", "Write", "Edit", "Glob", "Grep",
                "--disallowedTools", "WebFetch", "WebSearch", "Agent"]
@@ -245,6 +250,27 @@ class Forge:
             summary += "\n" + notes
         return ok, summary
 
+    @staticmethod
+    def missing(folder):
+        """What a finished test folder lacks (checked before any judging money is spent)."""
+        need = []
+        for f in ("prompt.md", "judge/checklist.md", "judge/area_items", "reference/main.jac"):
+            if not os.path.exists(os.path.join(folder, f)):
+                need.append(f)
+        bad = [d for d in glob.glob(os.path.join(folder, "judge", "known-bad", "*", "")) if os.path.basename(d.rstrip("/")) != FAKE]
+        if len(bad) < 2:
+            need.append(f"two judge/known-bad/<defect>/ apps (found {len(bad)})")
+        need += [f"{os.path.relpath(d, folder)}EXPECT" for d in bad if not os.path.exists(os.path.join(d, "EXPECT"))]
+        return need
+
+    def finish(self, area, folder, base):
+        """One nudge for an unfinished test folder; free compared with a gate attempt."""
+        need = self.missing(folder)
+        if need:
+            self.emit("incomplete", folder=os.path.basename(folder.rstrip("/")), missing=need)
+            self.agent("tests", area, base + "\n\nThe folder is not finished. Still missing:\n- " + "\n- ".join(need)
+                       + "\nWrite what is missing; keep everything else.")
+
     def write_test(self, area, kind, folder, avoid=()):
         """kind: practice or exam. Two attempts; returns True when the test passed its gate.
         avoid: existing tests of the area to build a different app from."""
@@ -260,6 +286,7 @@ class Forge:
         tail = os.path.basename(folder.rstrip("/")).split(f"forge-{area}-{kind}", 1)[-1].replace("-", "")
         lab = f"{area}-{kind}{tail}"
         self.agent("tests", area, base)
+        self.finish(area, folder, base)
         self.adversary(area, folder)
         ok, summary = self.checked(area, folder, f"{lab}-1")
         if not ok:
@@ -268,10 +295,12 @@ class Forge:
             self.agent("tests", area, base + f"\n\nYour test failed its check:\n{summary}\n"
                        + (f"\nThe independent fake ({FAKE}/, do not edit it) did this:\n{fake_note}\n" if fake_note else "")
                        + "Fix what is wrong (reference, checklist or your own known-bad apps) and keep the rest.")
+            self.finish(area, folder, base)
             self.adversary(area, folder)  # the reference may have changed; fake the new one
             ok, summary = self.checked(area, folder, f"{lab}-2")
         if not ok:
-            self.decide("tests", f"{kind} test for {area} failed its check twice; area skipped",
+            self.decide("tests", f"{kind} test for {area} failed its check twice; "
+                        + ("this extra practice test is dropped" if avoid else "area skipped"),
                         {"area": area, "gate": summary}, status="auto-skipped")
         return ok
 

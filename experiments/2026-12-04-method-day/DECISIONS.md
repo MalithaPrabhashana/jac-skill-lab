@@ -153,3 +153,18 @@ Both practice tests passed the gate and the reviewer on the first try (persisten
 compares two means of three bimodal runs, so it is close to a coin toss between two real gaps.
 Candidate method change after E4: pick by area score only when the gap is clear, else prefer the
 area with fewer fully working apps or probe more.
+
+### E4 (22:32): second sharing practice test dropped; a new failure mode found
+
+The extra practice test failed its gate twice, both times with no known-bad apps. Its transcripts
+show why: the writer started the judge in the background, replied "I'll report back once that
+finishes", and the headless run ended there. 7 forge-agent transcripts (11-23 and today) use
+background commands. A one-shot agent that replies is finished, so any background work is lost.
+The forge correctly dropped the test and is tuning on one practice test, which weakens step 5 for
+this run.
+
+D6 (fixed in code for the next run; the running forge keeps its loaded code, as pre-registered):
+- every forge agent prompt ends with a one-shot rule: no background commands, reply only when done;
+- `Forge.missing()` / `finish()`: before any judging money, check the test folder is complete
+  (prompt, checklist, area_items, reference, two known-bad apps with EXPECT) and nudge once;
+- offline test scenario 5 (writer stops early -> one nudge -> run completes).

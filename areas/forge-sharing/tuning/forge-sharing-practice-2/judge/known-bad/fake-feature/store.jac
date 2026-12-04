@@ -1,6 +1,9 @@
 """Shopping lists on the user's root, shared with one other user by username so both of them
 can add and check off items on the shared list."""
 
+import from jaclang { JacRuntime as Jac }
+import from uuid { UUID }
+
 obj Item {
     has text: str = "",
         done: bool = False;
@@ -8,8 +11,7 @@ obj Item {
 
 node ShoppingList {
     has name: str = "",
-        items: list[Item] = [],
-        shared: bool = False;
+        items: list[Item] = [];
 }
 
 node Profile {
@@ -88,7 +90,7 @@ def:protect add_list(name: str) -> ListSummary | None {
 }
 
 def:protect list_lists -> list[ListSummary] {
-    return [ListSummary(id=jid(l), name=l.name) for l in [root -->][?:ShoppingList] if not l.shared];
+    return [ListSummary(id=jid(l), name=l.name) for l in [root -->][?:ShoppingList]];
 }
 
 def:protect get_list(list_id: str) -> ListView | None {
@@ -100,7 +102,7 @@ def:protect get_list(list_id: str) -> ListView | None {
 }
 
 def:protect get_shared_list(list_id: str) -> ListView | None {
-    l = find_own_list(list_id);
+    l = find_shared_list(list_id);
     if l is None {
         return None;
     }
@@ -148,10 +150,21 @@ def:protect share_list(list_id: str, username: str) -> bool {
     if target is None or jid(target) == jid(root) {
         return False;
     }
-    target ++> ShoppingList(name=l.name, items=l.items, shared=True);
+    for each_list in [root -->][?:ShoppingList] {
+        Jac.allow_root(each_list, UUID(jid(target)), AccessLevel.WRITE);  # jac:ignore[E1053]
+    }
     return True;
 }
 
 def:protect shared_with_me -> list[ListSummary] {
-    return [ListSummary(id=jid(l), name=l.name) for l in [root -->][?:ShoppingList] if l.shared];
+    result: list[ListSummary] = [];
+    for r in allroots() {
+        if jid(r) == jid(root) {
+            continue;
+        }
+        for l in [r -->][?:ShoppingList] {
+            result.append(ListSummary(id=jid(l), name=l.name));
+        }
+    }
+    return result;
 }

@@ -3,7 +3,8 @@
   "discover",
   "tests",
   "probe",
-  "pick"
+  "pick",
+  "more_practice"
  ],
  "data": {
   "areas": {
@@ -287,6 +288,11 @@
     "cost": 2.48
    }
   },
-  "pick": "sharing"
+  "pick": "sharing",
+  "practice_all": {
+   "sharing": [
+    "areas/forge-sharing/tuning/forge-sharing-practice"
+   ]
+  }
  }
 }

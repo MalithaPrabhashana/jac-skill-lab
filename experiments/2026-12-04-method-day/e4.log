@@ -77,3 +77,18 @@
 [22:14:18] gate id=sharing-practice-1 ok=False
 [22:14:18] budget spent=22.62 limit=170.0
 [22:14:18] agent id=tests-sharing-3 role=tests area=sharing status=running
+[22:20:34] agent id=tests-sharing-3 role=tests area=sharing status=done cost=0.65 turns=22
+[22:20:34] budget spent=23.26 limit=170.0
+[22:20:34] agent id=adversary-sharing-3 role=adversary area=sharing status=running
+[22:23:56] agent id=adversary-sharing-3 role=adversary area=sharing status=done cost=0.53 turns=26
+[22:23:56] run id=sharing-practice-2-ref role=judge status=running
+[22:27:55] run id=sharing-practice-2-ref role=judge status=done served=True score=10/10
+[22:27:55] run id=sharing-practice-2-fake role=judge status=running
+[22:32:27] run id=sharing-practice-2-fake role=judge status=done served=True score=9/10
+[22:32:27] gate id=sharing-practice-2 ok=False
+[22:32:27] decision id=01-tests title=practice test for sharing failed its check twice; area skipped status=auto-skipped
+[22:32:27] stage name=more_practice status=done
+[22:32:27] stage name=exam status=running
+[22:32:27] budget spent=25.88 limit=170.0
+[22:32:27] budget spent=25.88 limit=170.0
+[22:32:27] agent id=tests-sharing-4 role=tests area=sharing status=running

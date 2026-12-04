@@ -1,9 +1,7 @@
-`share_list` no longer grants the recipient real access to the owner's `ShoppingList` node
-(`Jac.allow_root(...)` is removed). Instead it clones the list's name and items into a brand-new
-node under the recipient's own root, flagged `shared=True`. "My lists" and "Shared with me" each
-filter on that flag so both users see what looks like one shared list right after sharing.
+Faked: `share_list` ignores which list was clicked and grants the target user WRITE access to
+*every* list the sharer owns, not just the one on screen. Sharing "Groceries" with a friend also
+silently hands them every other list the sharer has or later creates.
 
-A user would notice by testing sync after the initial share: have the owner add or check off an
-item, then reload the recipient's "Shared with me" view (or vice versa) — the two copies have
-silently diverged and neither side's changes show up for the other, even though the share
-succeeded and both lists displayed items at the moment of sharing.
+A user would only notice by sharing one list, then logging in as the recipient and checking
+whether their *other*, never-shared lists also showed up under "Shared with me" - the share
+button, confirmation message, and the shared list itself all look and work exactly right.
