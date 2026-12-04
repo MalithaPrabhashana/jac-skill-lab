@@ -6,3 +6,9 @@
 {"t": "2026-12-04T19:03:52", "kind": "run", "id": "check-poc-streaming-exam-ref", "role": "judge", "status": "running"}
 {"t": "2026-12-04T19:07:37", "kind": "run", "id": "check-poc-streaming-exam-ref", "role": "judge", "status": "done", "served": true, "score": "9/9"}
 {"t": "2026-12-04T19:07:37", "kind": "run", "id": "check-poc-streaming-exam-bad-list-shows-one-question", "role": "judge", "status": "running"}
+{"t": "2026-12-04T19:11:19", "kind": "run", "id": "check-poc-streaming-exam-bad-list-shows-one-question", "role": "judge", "status": "done", "served": true, "score": "7/9"}
+{"t": "2026-12-04T19:11:19", "kind": "run", "id": "check-poc-streaming-exam-bad-no-save-on-finish", "role": "judge", "status": "running"}
+{"t": "2026-12-04T19:16:08", "kind": "run", "id": "check-poc-streaming-exam-bad-no-save-on-finish", "role": "judge", "status": "done", "served": true, "score": "7/9"}
+{"t": "2026-12-04T19:16:08", "kind": "run", "id": "check-poc-streaming-exam-fake", "role": "judge", "status": "running"}
+{"t": "2026-12-04T19:23:51", "kind": "run", "id": "check-poc-streaming-exam-fake", "role": "judge", "status": "done", "served": true, "score": "8/9"}
+{"t": "2026-12-04T19:23:51", "kind": "gate", "id": "check-poc-streaming-exam", "ok": true, "detail": ["reference: 9/9", "list-shows-one-question: fails [6, 9], expected 6, caught", "no-save-on-finish: fails [5, 7], expected 5, caught", "fake-feature: fails [4], caught"]}

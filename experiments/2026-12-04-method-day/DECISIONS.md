@@ -70,3 +70,32 @@ Setup C differed from A in two ways (preloaded *and* streaming v2), so "preloadi
 shown; "v2 hurts when it must be opened, but not when preloaded" is what the data says. The
 question that matters for the method is "should the package be preloaded?", which needs
 new-all-v3 vs new-all-v3 + @preload. That becomes E3 once there is a strict exam to run it on.
+
+### E1 result (19:24, $4.04): the gate passed the old exam, and that exposed a different flaw
+
+The adversary's fake (whole answer sent as one chunk) was caught, but only on item 4, the one
+streaming item: 8 of 9 = 89%, above the real apps' 58% average. Re-reading 2026-11-25 per item:
+item 4 failed in 7 of 8 apps in every setup (A, B and C alike). So the A/B/C differences came
+entirely from the other eight items (login, saving, lists). The exam measured general app quality,
+not streaming; one feature item out of nine cannot move a mean the skill is judged on.
+
+By my pre-registered rule this is the "no" branch: my diagnosis ("tests are passed by a fake") was
+wrong in its exact form. The real flaw is that the score is not focused on the area being tuned.
+What 11-25 does still show: how the package is loaded changes general app quality by a lot.
+
+### D4 (19:35) Score the area, guard the rest
+
+- The test writer lists the items that need the feature in `judge/area_items` (3 or more).
+- Gate: the fake must fail more than half of the area items, and at least 2. (The old exam has one
+  area item, so it is now rejected, for the right reason.)
+- Decisions about a skill use the area items' score; the other items are a guard: a skill that
+  drops them by more than 10 points is rejected even if its area score rises.
+- Package questions (how to load skills) still use the whole checklist.
+Implemented: `judge/area_items`, gate check, `Forge.score(..., area)` (area and other-item scores per
+run), `decide(..., guard_x, guard_y)`; probe, pick, tune and the final stage use the area score.
+
+**E2, pre-registered.** Question: can the test writer, under the new gate, write a streaming exam
+whose fake fails most of its area items? Yes (accepted, first or second try) -> a fresh agent
+reviews the test for items a fake could pass or that are unfair; it becomes the exam for E3 and the
+streaming area stays in. No (rejected twice) -> streaming is logged as not browser-testable, which is
+a valid method outcome; E3 moves to an area a user can see (saving or per-user data). Cost about $20.

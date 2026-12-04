@@ -26,6 +26,7 @@ whether this is the practice test or the final exam. For the final exam, do not 
   starter/jac.toml     the web-app jac.toml (copy areas/intent/tuning/intent-L4-01-linkednotes/starter/jac.toml, change name)
   reference/           a complete, working app
   judge/checklist.md   6 to 10 numbered items
+  judge/area_items     the numbers of the items that need the area's feature, e.g. `3 4 6` (3 or more)
   judge/known-bad/<defect>/        2 folders: the reference with one realistic defect each
   judge/known-bad/<defect>/EXPECT  the checklist item number this defect must fail, nothing else
 ```
@@ -70,7 +71,12 @@ user sees in the browser?" Write the item around what the user does that only th
 survives: reload the page, log out and back in, open it as a second user, ask something whose
 answer must come from the model and cannot be guessed, watch the page while it is still working.
 An item like "I can read the answer" is passed by every fake; it can stay, but it does not count
-toward the three.
+toward the three and does not go in `judge/area_items`.
+
+`judge/area_items` matters more than anything else you write: a skill for this area is judged on
+those items only (the rest guard against breaking other things). The fake must fail more than half
+of them, and at least two. So aim for three to five area items, each a different way the user would
+notice the feature missing, not the same check three times.
 
 If a feature cannot be told apart in a browser at all, say so in your reply (`"untestable": "why"`)
 instead of writing items that pretend to.

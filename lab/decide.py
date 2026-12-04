@@ -8,7 +8,8 @@ more runs per setup would likely settle it.
 The rule, fixed before any data (2026-12-04):
   accept        B is at least MIN_GAIN points better and the one-sided p is below ALPHA, with at
                 least MIN_RUNS runs each, and B has no fewer fully working apps than A.
-  reject        B is not better (gain <= 0), or the gain is below MIN_GAIN with MAX_RUNS runs each.
+  reject        B is not better (gain <= 0), or the gain is below MIN_GAIN with MAX_RUNS runs each,
+                or (with a guard) B drops the other checklist items by more than MAX_DROP.
   inconclusive  anything else: run more (up to MAX_RUNS per setup) and decide again.
 Single apps range from 0 to 100% on the same setup (2026-11-25), so 3 runs decide nothing.
 """
@@ -17,6 +18,7 @@ import math, random, statistics
 MIN_RUNS, MAX_RUNS = 8, 24
 MIN_GAIN = 0.10   # 10 points of checks passed
 ALPHA = 0.05      # one-sided
+MAX_DROP = 0.10   # guard: the items outside the area may not fall by more than 10 points
 
 
 def perm_p(x, y, n=20000, one_sided=False):
@@ -42,9 +44,16 @@ def runs_needed(x, y):
     return math.ceil(2 * ((1.28 + 0.84) * sd / g) ** 2)
 
 
-def decide(x, y, full_x=None, full_y=None, names=("A", "B")):
-    """x = base setup, y = candidate. Returns {verdict, gain, p, runs, reason, more}."""
+def decide(x, y, full_x=None, full_y=None, names=("A", "B"), guard_x=None, guard_y=None):
+    """x = base setup, y = candidate (per-run scores on the area's items, or the whole checklist).
+    guard_x/guard_y: per-run scores on the other items, when x/y are area scores.
+    Returns {verdict, gain, p, runs, reason, more}."""
     a, b = names
+    if guard_x and guard_y and len(guard_x) >= MIN_RUNS and len(guard_y) >= MIN_RUNS:
+        drop = statistics.mean(guard_x) - statistics.mean(guard_y)
+        if drop > MAX_DROP:
+            return {"gain": round(statistics.mean(y) - statistics.mean(x), 3), "p": None, "runs": min(len(x), len(y)), "more": 0,
+                    "verdict": "reject", "reason": f"{b} breaks other things: the items outside the area fall by {round(drop * 100)} points"}
     n = min(len(x), len(y))
     gain = statistics.mean(y) - statistics.mean(x) if x and y else 0.0
     p = perm_p(x, y, one_sided=True)

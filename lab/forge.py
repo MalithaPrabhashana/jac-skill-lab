@@ -170,15 +170,23 @@ class Forge:
             lines.append("fewer than 2 known-bad apps")
         # The adversary's fake has the feature replaced by the cheapest look-alike. A test it passes
         # cannot tell whether a student built the feature at all (2026-11-25: 0 of 8 caught).
+        # The area's items: the ones only the real feature passes. A skill is judged on these
+        # (2026-12-04: one streaming item in nine let the other eight decide a streaming skill).
+        area = self.area_items(task)
+        if len(area) < 3:
+            ok = False
+            lines.append(f"judge/area_items lists {len(area)} items; at least 3 are needed")
         fake = os.path.join(task, "judge", "known-bad", FAKE)
         if os.path.isdir(fake):
             j = self.judge(fake, checklist, f"{label}-fake")
             res[FAKE] = j
             fails = [it.get("id") for it in j.get("items", []) if it.get("verdict") != "pass"]
-            caught = bool(j.get("served")) and bool(fails)
+            hit = [i for i in area if i in fails]
+            caught = bool(j.get("served")) and len(hit) >= 2 and len(hit) * 2 > len(area)
             ok = ok and caught
-            lines.append(f"{FAKE}: fails {fails}, " + ("caught" if caught else
-                         "did not serve" if not j.get("served") else "NOT caught: the test passes an app without the feature"))
+            lines.append(f"{FAKE}: fails {fails}, area items {area}, " + ("caught" if caught else
+                         "did not serve" if not j.get("served") else
+                         f"NOT caught: an app without the feature fails only {len(hit)} of the {len(area)} area items"))
         else:
             ok = False
             lines.append("no fake-feature app (the adversary wrote none)")
@@ -276,7 +284,15 @@ class Forge:
             raise Stop("infrastructure down: docker or the model proxy does not answer after a restart")
 
     @staticmethod
-    def score(results, skill=None):
+    def area_items(task):
+        try:
+            return [int(t) for t in open(os.path.join(task, "judge", "area_items")).read().replace(",", " ").split()]
+        except (OSError, ValueError):
+            return []
+
+    @staticmethod
+    def score(results, skill=None, area=None):
+        """area: the task's area item ids; then also per-run scores on those items and on the rest."""
         n = len(results)
         fr, full, loaded = [], 0, 0
         for r in results:
@@ -285,7 +301,13 @@ class Forge:
             fr.append((j.get("passed", 0) / t) if t else 0.0)
             full += 1 if t and j.get("passed") == t else 0
             loaded += 1 if skill and skill in (r.get("skills_loaded") or []) else 0
+        part = lambda r, inside: [it for it in ((r.get("judge") or {}).get("items") or []) if (it.get("id") in area) == inside]
+        frac = lambda its: sum(it.get("verdict") == "pass" for it in its) / len(its) if its else 0.0
+        if area:
+            af, of = [frac(part(r, True)) for r in results], [frac(part(r, False)) for r in results]
         return {"runs": n, "full": full, "mean": round(sum(fr) / n, 3) if n else 0.0, "fracs": fr,
+                "area_mean": round(sum(af) / n, 3) if area and n else None, "area_fracs": af if area else None,
+                "other_fracs": of if area else None,
                 "loaded": loaded if skill else None,
                 "cost": round(sum((r.get("cost_usd") or 0) for r in results), 2)}
 
@@ -321,7 +343,8 @@ class Forge:
         sc = self.state["data"].setdefault("probe_scores", {})
         for area, task_rel in self.state["data"]["practice"].items():
             if task_rel and area not in sc:
-                sc[area] = self.score(self.batch(f"probe-{area}", task_rel, BASE_ARM, self.a.runs))
+                sc[area] = self.score(self.batch(f"probe-{area}", task_rel, BASE_ARM, self.a.runs),
+                                      area=self.area_items(os.path.join(LAB, task_rel)))
                 self.emit("score", batch=f"probe-{area}", **sc[area])
                 self.save()
 
@@ -329,8 +352,9 @@ class Forge:
         sc = self.state["data"]["probe_scores"]
         if not sc:
             raise Stop("no area got a working test")
-        area = min(sc, key=lambda k: (sc[k]["mean"], sc[k]["full"]))
-        self.state["data"]["pick"] = area if sc[area]["mean"] < 0.95 else None
+        m = lambda k: sc[k]["area_mean"] if sc[k].get("area_mean") is not None else sc[k]["mean"]
+        area = min(sc, key=lambda k: (m(k), sc[k]["full"]))
+        self.state["data"]["pick"] = area if m(area) < 0.95 else None
         self.emit("pick", area=self.state["data"]["pick"], scores=sc)
         if not self.state["data"]["pick"]:
             self.decide("no-gap", "Every probed area already works with the current package", {"scores": sc}, "info")
@@ -371,7 +395,8 @@ class Forge:
                 with open(os.path.join(LAB, "arms", arm + ".arm"), "w") as f:
                     f.write(f"# {BASE_ARM} plus the forge's {skill} {key}\n" + "\n".join(lines) + f"\n{sdir_rel}\n")
                 words = len(open(os.path.join(LAB, sdir_rel, "SKILL.md")).read().split())
-                s = self.score(self.batch(f"tune-{area}-{key}", task_rel, arm, self.a.runs), skill)
+                s = self.score(self.batch(f"tune-{area}-{key}", task_rel, arm, self.a.runs), skill,
+                               self.area_items(os.path.join(LAB, task_rel)))
                 versions[key] = {"arm": arm, "skill": sdir_rel, "words": words, "score": s, "tuner": reply[-600:]}
                 self.emit("skill", area=area, version=key, words=words, **s)
                 self.save()
@@ -379,7 +404,8 @@ class Forge:
             last_batch = f"tune-{area}-{key}"
             if versions[key]["score"]["full"] == versions[key]["score"]["runs"]:
                 break
-        best = max(versions, key=lambda k: (versions[k]["score"]["mean"], -versions[k]["words"]))
+        am = lambda sc: sc["area_mean"] if sc.get("area_mean") is not None else sc["mean"]
+        best = max(versions, key=lambda k: (am(versions[k]["score"]), -versions[k]["words"]))
         d["best"] = best
 
     def s_final(self):
@@ -396,9 +422,11 @@ class Forge:
             base = self.batch("final-base", dest_rel, BASE_ARM, more, start=n + 1)
             new = self.batch("final-best", dest_rel, best["arm"], more, start=n + 1)
             n += more
-            sb, sn = self.score(base, f"jac-{area}"), self.score(new, f"jac-{area}")
-            dec = decide(sb["fracs"], sn["fracs"], sb["full"], sn["full"], names=("today's package", "package + new skill"))
-            self.emit("score", batch="final", runs=n, base=sb["mean"], best=sn["mean"], verdict=dec["verdict"], reason=dec["reason"])
+            ids = self.area_items(os.path.join(LAB, dest_rel))
+            sb, sn = self.score(base, f"jac-{area}", ids), self.score(new, f"jac-{area}", ids)
+            dec = decide(sb["area_fracs"], sn["area_fracs"], sb["full"], sn["full"], names=("today's package", "package + new skill"),
+                         guard_x=sb["other_fracs"], guard_y=sn["other_fracs"])
+            self.emit("score", batch="final", runs=n, base=sb["area_mean"], best=sn["area_mean"], verdict=dec["verdict"], reason=dec["reason"])
             more = min(dec["more"], MAX_RUNS - n) if dec["verdict"] == "inconclusive" else 0
         d["final"] = {"base": sb, "best": sn, "decision": dec}
 
@@ -409,19 +437,20 @@ class Forge:
         pct = lambda m: f"{int(m * 100 + 0.5)}%"
         # A skill earns its place only by doing better on the hidden exam; "no worse" is not enough.
         improved = f["decision"]["verdict"] == "accept"
-        base_practice = d["probe_scores"][area]["mean"]
+        am = lambda sc: sc["area_mean"] if sc.get("area_mean") is not None else sc["mean"]
+        base_practice = am(d["probe_scores"][area])
         dv = f["decision"]
-        verdict = (f"The new skill helps: {pct(f['best']['mean'])} of checks with it vs {pct(f['base']['mean'])} without, on a test it never saw ({dv['reason']})."
+        verdict = (f"The new skill helps: {pct(f['best']['area_mean'])} of checks with it vs {pct(f['base']['area_mean'])} without, on a test it never saw ({dv['reason']})."
                    if improved else
-                   f"Not proven on the hidden exam ({pct(f['base']['mean'])} with today's package, {pct(f['best']['mean'])} with the new skill; {dv['reason']}), "
-                   f"although it scored {pct(best['score']['mean'])} vs {pct(base_practice)} on the practice test. Recommended: reject.")
+                   f"Not proven on the hidden exam ({pct(f['base']['area_mean'])} with today's package, {pct(f['best']['area_mean'])} with the new skill; {dv['reason']}), "
+                   f"although it scored {pct(am(best['score']))} vs {pct(base_practice)} on the practice test. Recommended: reject.")
         card = {"area": area, "skill": best["skill"], "version": d["best"], "words": best["words"],
                 "final": f, "probe": d["probe_scores"], "tuning": {k: v["score"] for k, v in d["versions"].items()},
                 "merge_rule_met": improved, "improved": improved, "verdict": verdict,
-                "practice_before": base_practice, "practice_after": best["score"]["mean"], "spent": self.spent()}
+                "practice_before": base_practice, "practice_after": am(best["score"]), "spent": self.spent()}
         json.dump(card, open(os.path.join(self.dir, "scorecard.json"), "w"), indent=1)
-        rows = "\n".join(f"| {a} | {s['full']} of {s['runs']} | {pct(s['mean'])} | ${s['cost']:.2f} |" for a, s in d["probe_scores"].items())
-        tune = "\n".join(f"| {k} | {v['words']} | {v['score']['full']} of {v['score']['runs']} | {pct(v['score']['mean'])} | {v['score']['loaded']} of {v['score']['runs']} |"
+        rows = "\n".join(f"| {a} | {s['full']} of {s['runs']} | {pct(am(s))} | ${s['cost']:.2f} |" for a, s in d["probe_scores"].items())
+        tune = "\n".join(f"| {k} | {v['words']} | {v['score']['full']} of {v['score']['runs']} | {pct(am(v['score']))} | {v['score']['loaded']} of {v['score']['runs']} |"
                          for k, v in d["versions"].items())
         rep = f"""**{verdict}**
 
@@ -429,7 +458,7 @@ Spent ${card['spent']:.2f} of ${self.a.budget:.2f} (students, judges and the run
 
 ### Try today's skills
 
-| Area | Apps that fully work | Checks passed | Students' cost (judges not included) |
+| Area | Apps that fully work | Area checks passed | Students' cost (judges not included) |
 |---|---|---|---|
 {rows}
 
@@ -437,17 +466,17 @@ Picked: **{area}** (lowest score).
 
 ### Write the skill (practice test)
 
-| Version | Words | Apps that fully work | Checks passed | Skill loaded |
+| Version | Words | Apps that fully work | Area checks passed | Skill loaded |
 |---|---|---|---|---|
 | today's skills | - | {d['probe_scores'][area]['full']} of {d['probe_scores'][area]['runs']} | {pct(base_practice)} | - |
 {tune}
 
 ### Final exam (hidden test, never seen while the skill was written)
 
-| Skills | Apps that fully work | Checks passed | Skill loaded | Students' cost (judges not included) |
+| Skills | Apps that fully work | Area checks passed | Skill loaded | Students' cost (judges not included) |
 |---|---|---|---|---|
-| today's skills | {f['base']['full']} of {f['base']['runs']} | {pct(f['base']['mean'])} | - | ${f['base']['cost']:.2f} |
-| + {best['skill'].split('/')[-1]} {d['best']} | {f['best']['full']} of {f['best']['runs']} | {pct(f['best']['mean'])} | {f['best']['loaded']} of {f['best']['runs']} | ${f['best']['cost']:.2f} |
+| today's skills | {f['base']['full']} of {f['base']['runs']} | {pct(f['base']['area_mean'])} | - | ${f['base']['cost']:.2f} |
+| + {best['skill'].split('/')[-1]} {d['best']} | {f['best']['full']} of {f['best']['runs']} | {pct(f['best']['area_mean'])} | {f['best']['loaded']} of {f['best']['runs']} | ${f['best']['cost']:.2f} |
 
 Rule for adding a skill (lab/decide.py: at least {MIN_RUNS} runs each, +10 points, one-sided p below 0.05, no fewer fully working apps): {'met' if improved else 'not met'} ({f['decision']['verdict']}: {f['decision']['reason']}).
 """
