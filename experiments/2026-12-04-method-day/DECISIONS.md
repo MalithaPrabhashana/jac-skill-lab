@@ -240,3 +240,33 @@ area items 6, 7, 8 with the other items as a guard (lab/decide.py). If the rule 
 add the runs it asks for, up to 16 each. Accept -> the method produced a skill proven on a hidden
 exam. Reject -> the tuner did not produce a useful skill; the method's checks still worked and the
 next lever is the tuner (what it is told about why runs fail). Cap $80 for E5.
+
+### E5 result (2026-12-05): a false accept, caught by reading the runs
+
+Sharing (item 6: Bob sees what Alice shared) failed in all 16 apps, with and without the skill.
+Even so, the rule as it stood said accept: S +17 points on area items, p = 0.041. All of it came
+from item 8 ("after Alice removes the share, Bob no longer sees it"), which passed in 4 of 8 S
+apps where nothing had ever been shared. The guard items were fine (P 85%, S 96%).
+
+| | item 6 | item 7 | item 8 | area score | rule |
+|---|---|---|---|---|---|
+| P (package, preloaded) | 0 of 8 | 0 of 8 | 0 of 8 | 0% | |
+| S (package + jac-sharing v1) | 0 of 8 | 0 of 8 | 4 of 8 | 17% | accept (wrong) |
+| S with `judge/depends` 7: 6, 8: 6 | | | 0 of 8 | 0% | reject |
+
+E5 cost $13.50 recorded (16 runs plus judges). Verdict: reject. The tuned skill did not make
+sharing work. The test and the judge were right about each item; the scoring was wrong to count
+an item whose premise never happened.
+
+### D9: items can depend on other items
+
+A test may declare `judge/depends` (`8: 6` means item 8 counts as failed whenever item 6 failed).
+Scoring applies it everywhere (forge practice and final, package_report). The test writer is told
+to write it and the reviewer asks for it (REVIEWER question 4b). Offline scenario 9 covers it, and
+with the rule switched off that scenario wrongly accepts at +50 points, so it is not a test that
+checks nothing. The E5 exam now has `7: 6` and `8: 6`, added after the fact; I applied it to both
+setups blind to which was which, and the conclusion (no gain) matches the plain fact that sharing
+never worked in any app.
+
+What this means for the method: a "proven" verdict needs a look at which items moved. The report
+now lists per-item pass counts by setup so a reader can see this at a glance (next change).

@@ -15,7 +15,7 @@ Budget counts students, judges, gates and the forge's own agents.
 import argparse, concurrent.futures as cf, glob, json, os, shutil, signal, subprocess, sys, threading, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from decide import MAX_RUNS, MIN_RUNS, decide  # noqa: E402
+from decide import MAX_RUNS, MIN_RUNS, apply_depends, decide, read_depends  # noqa: E402
 
 LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JAC_VERSION = os.environ.get("JAC_VERSION", "0.39.2")
@@ -410,8 +410,18 @@ class Forge:
             return []
 
     @staticmethod
-    def score(results, skill=None, area=None):
-        """area: the task's area item ids; then also per-run scores on those items and on the rest."""
+    def score(results, skill=None, area=None, deps=None):
+        """area: the task's area item ids; then also per-run scores on those items and on the rest.
+        deps: judge/depends of the task; an item counts only if the items it depends on passed."""
+        if deps:
+            results = [dict(r, judge=dict(r.get("judge") or {}, items=[
+                dict(it, verdict="pass" if ok else "fail") for it, ok in zip(
+                    (r.get("judge") or {}).get("items") or [],
+                    apply_depends({it.get("id"): it.get("verdict") == "pass" for it in (r.get("judge") or {}).get("items") or []}, deps).values())]))
+                for r in results]
+            for r in results:
+                its = r["judge"]["items"]
+                r["judge"]["passed"] = sum(it["verdict"] == "pass" for it in its)
         n = len(results)
         fr, full, loaded = [], 0, 0
         for r in results:
@@ -463,7 +473,7 @@ class Forge:
         for area, task_rel in self.state["data"]["practice"].items():
             if task_rel and area not in sc:
                 sc[area] = self.score(self.batch(f"probe-{area}", task_rel, BASE_ARM, self.a.runs),
-                                      area=self.area_items(os.path.join(LAB, task_rel)))
+                                      area=self.area_items(os.path.join(LAB, task_rel)), deps=read_depends(os.path.join(LAB, task_rel)))
                 self.emit("score", batch=f"probe-{area}", **{m: v for m, v in sc[area].items() if not m.endswith("fracs")})
                 self.save()
 
@@ -502,7 +512,8 @@ class Forge:
             key = f"probe-{area}-t{k}"
             if key not in d["probe_scores"]:
                 d["probe_scores"][key] = self.score(self.batch(key, task_rel, BASE_ARM, self.a.runs),
-                                                    area=self.area_items(os.path.join(LAB, task_rel)))
+                                                    area=self.area_items(os.path.join(LAB, task_rel)),
+                                                    deps=read_depends(os.path.join(LAB, task_rel)))
                 self.emit("score", batch=key, **{m: v for m, v in d["probe_scores"][key].items() if not m.endswith("fracs")})
                 self.save()
 
@@ -547,7 +558,7 @@ class Forge:
                     f.write(f"# {BASE_ARM} plus the forge's {skill} {key}\n" + "\n".join(lines) + f"\n{sdir_rel}\n")
                 words = len(open(os.path.join(LAB, sdir_rel, "SKILL.md")).read().split())
                 per = [self.score(self.batch(f"tune-{area}-{key}" + (f"-t{k}" if k > 1 else ""), t, arm, self.a.runs), skill,
-                                  self.area_items(os.path.join(LAB, t))) for k, t in enumerate(tasks, 1)]
+                                  self.area_items(os.path.join(LAB, t)), read_depends(os.path.join(LAB, t))) for k, t in enumerate(tasks, 1)]
                 s = self.merge(per)
                 versions[key] = {"arm": arm, "skill": sdir_rel, "words": words, "score": s, "tuner": reply[-600:]}
                 self.emit("skill", area=area, version=key, words=words, **{m: x for m, x in s.items() if not m.endswith("fracs")})
@@ -577,7 +588,8 @@ class Forge:
             new = self.batch("final-best", dest_rel, best["arm"], more, start=n + 1)
             n += more
             ids = self.area_items(os.path.join(LAB, dest_rel))
-            sb, sn = self.score(base, f"jac-{area}", ids), self.score(new, f"jac-{area}", ids)
+            dp = read_depends(os.path.join(LAB, dest_rel))
+            sb, sn = self.score(base, f"jac-{area}", ids, dp), self.score(new, f"jac-{area}", ids, dp)
             dec = decide(sb["area_fracs"], sn["area_fracs"], sb["full"], sn["full"], names=("today's package", "package + new skill"),
                          guard_x=sb["other_fracs"], guard_y=sn["other_fracs"])
             if not self.opened_enough(sn, best["arm"]):

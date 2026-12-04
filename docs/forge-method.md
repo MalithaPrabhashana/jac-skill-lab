@@ -93,6 +93,21 @@ flowchart LR
 
 A package question (how to load skills, which skills to ship together) uses the whole checklist.
 
+Some items only mean something after an earlier one worked. "After Alice removes the share, Bob no
+longer sees it" passes for free when Bob never saw it. A test lists those in `judge/depends`
+(`8: 6`), and scoring fails item 8 whenever item 6 failed. E5 needed this: sharing worked in none of
+16 apps, yet the tuned skill scored +17 points on area items (p = 0.041, which the rule called an
+accept), all from item 8 passing in apps where nothing had been shared. With the dependency the
+gain is zero.
+
+```mermaid
+flowchart LR
+    I6[Item 6: Bob sees the shared recipe] -->|failed| X[Item 8 counts as failed]
+    I6 -->|passed| I8{Item 8: after un-share Bob no longer sees it}
+    I8 -->|pass| P[counts]
+    I8 -->|fail| F[fails]
+```
+
 ## The decision rule
 
 One rule for every "is B better than A" in the lab, fixed before any data: [lab/decide.py](../lab/decide.py).
@@ -169,5 +184,7 @@ context from the start.
 | 4 | Package loading as a measured choice | E3: new-all-v3 with and without preload | waiting on a strict exam |
 | 5 | Several practice tests per area, to stop overfitting | offline test | built, not yet used on a run |
 | 6 | Forge runs end to end on a fresh area with no help | E4: reached tuning after 3 method fixes; both skill versions never opened, stopped before the final ($73) | partly |
-| 6b | Preloaded final for the tuned skill | E5 (2026-12-05-sharing-final), 8+ runs each | running |
+| 6b | Preloaded final for the tuned skill | E5: sharing worked in 0 of 16 apps; rule first said accept (+17, p = 0.041) | reject, after step 7 |
+| 7 | Item dependencies (`judge/depends`), area and depends marked in the report | E5's accept came from a vacuous item; offline scenario 9 | done |
+| 8 | Tuner must explain failures against the working reference and verify by running both | E4/E5: two skill versions that matched the reference still did not make sharing work | next (E6) |
 | later | Dashboard: new stage (more practice), review events, decision verdicts | | after E4 |

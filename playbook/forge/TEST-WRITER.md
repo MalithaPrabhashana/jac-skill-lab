@@ -27,6 +27,7 @@ whether this is the practice test or the final exam. For the final exam, do not 
   reference/           a complete, working app
   judge/checklist.md   6 to 10 numbered items
   judge/area_items     the numbers of the items that need the area's feature, e.g. `3 4 6` (3 or more)
+  judge/depends        optional, one line per item that only means something after another passed, e.g. `8: 6`
   judge/known-bad/<defect>/        2 folders: the reference with one realistic defect each
   judge/known-bad/<defect>/EXPECT  the checklist item number this defect must fail, nothing else
 ```
@@ -78,6 +79,12 @@ those items only (the rest guard against breaking other things). Every fake must
 of them, and the adversary keeps trying new ways to fake the feature, so aim for three to five area
 items, each a different way the user would notice part of the feature missing (it is not saved, it
 is not live, it reaches the wrong people, it cannot be taken back), not the same check three times.
+
+Some items only mean something once an earlier one worked: "after Bob removes the share, Alice no
+longer sees the recipe" passes for free if Alice never saw it. Write those in `judge/depends`
+(`8: 6` means item 8 counts as failed whenever item 6 failed). On 2026-12-05 a sharing skill looked
+like +17 points on area items (p = 0.041, an accept) because a "not visible any more" item passed in apps where nothing
+was ever shared; with `7: 6` and `8: 6` the gain was zero.
 
 If a feature cannot be told apart in a browser at all, say so in your reply (`"untestable": "why"`)
 instead of writing items that pretend to.

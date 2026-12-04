@@ -24,6 +24,8 @@ Answer, each with file and line as evidence:
    not its fault (timing, wording the prompt does not fix, layout, the judge's step speed)?
 3. Could an app without the feature pass an area item?
 4. Are the area items the right ones, and are the other items fair?
+4b. Could an area item pass because an earlier step never happened (something "is no longer
+   shown" when it was never shown)? Each such item needs a line in `judge/depends`.
 
 5. Only if you are given uncaught fakes: the judge passed these fakes on most area items. For each,
    read its `FAKE.md` and code: could an ordinary user, using only the app's links and buttons

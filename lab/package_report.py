@@ -10,7 +10,7 @@ sections = what we learned).
 import argparse, glob, json, os, re, statistics, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from decide import decide, perm_p  # noqa: E402
+from decide import apply_depends, decide, perm_p, read_depends  # noqa: E402
 
 LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -22,12 +22,16 @@ GROUPS = {
 }
 
 
-def load(exp, batch):
+def load(exp, batch, deps=None):
+    """deps: the task's judge/depends; an item counts only if the items it depends on passed."""
     out = []
     for p in sorted(glob.glob(os.path.join(LAB, "experiments", exp, "results", batch, "*", "result.json"))):
         r = json.load(open(p))
         j = r.get("judge") or {}
         items = {int(it["id"]): it.get("verdict") == "pass" for it in j.get("items", []) if str(it.get("id", "")).isdigit()}
+        if deps:
+            items = apply_depends(items, deps)
+            j = dict(j, passed=sum(items.values()))
         out.append({"run": r.get("run"), "passed": j.get("passed") or 0, "total": j.get("total") or 0,
                     "dir": os.path.basename(os.path.dirname(p)), "model": r.get("model") or "",
                     "student_cost": float(r.get("cost_usd") or 0), "judge_cost": float(j.get("cost_usd") or 0),
@@ -55,7 +59,8 @@ def main():
     a = ap.parse_args()
     setups = [s.split("=", 1) for s in a.setup]
     task = os.path.basename(a.task.rstrip("/"))
-    data = {name: load(a.experiment, name) for name, _ in setups}
+    deps = read_depends(os.path.join(LAB, a.task))
+    data = {name: load(a.experiment, name, deps) for name, _ in setups}
     checks = [re.sub(r"^\d+\.\s*", "", c.strip()) for c in open(os.path.join(LAB, a.task, "judge", "checklist.md"))
               if re.match(r"\s*\d+\.\s", c)]
     L = [f"# Package test {a.experiment}", ""]
@@ -123,12 +128,13 @@ def main():
                 row.append(f"{got} of {len(rs) * len(ids)}")
             L.append("| " + " | ".join(row) + " |")
         L.append("")
-    L.append("Every check (apps that passed it):")
+    L.append("Every check (apps that passed it; A = area item, 'needs' = counts only if those items passed):")
     L.append("")
     L.append("| # | Check | " + " | ".join(names) + " |")
     L.append("|---|---|" + "---|" * len(names))
     for c, text in enumerate(checks, 1):
-        L.append(f"| {c} | {text[:90]} | " + " | ".join(f"{sum(1 for r in data[n] if r['items'].get(c))}/{len(data[n])}" for n in names) + " |")
+        tag = ("A " if c in area else "") + (f"(needs {' '.join(map(str, deps[c]))}) " if c in deps else "")
+        L.append(f"| {c} | {tag}{text[:90]} | " + " | ".join(f"{sum(1 for r in data[n] if r['items'].get(c))}/{len(data[n])}" for n in names) + " |")
     L.append("")
     L.append("Skills opened (apps that opened each skill):")
     L.append("")

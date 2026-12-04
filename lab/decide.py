@@ -21,6 +21,30 @@ ALPHA = 0.05      # one-sided
 MAX_DROP = 0.10   # guard: the items outside the area may not fall by more than 10 points
 
 
+def read_depends(task):
+    """judge/depends: lines like "8: 6 7" = item 8 only counts if items 6 and 7 passed (2026-12-05: an
+    un-share check passed in apps where sharing never worked, because the list was empty anyway)."""
+    deps = {}
+    try:
+        for line in open(f"{task}/judge/depends"):
+            if ":" in line:
+                k, v = line.split(":", 1)
+                deps[int(k)] = [int(t) for t in v.replace(",", " ").split()]
+    except (OSError, ValueError):
+        pass
+    return deps
+
+
+def apply_depends(passed, deps):
+    """passed: {item: bool}. An item passes only if every item it depends on passes (transitively)."""
+    out = dict(passed)
+    for _ in range(len(out)):
+        for k, need in deps.items():
+            if out.get(k) and not all(out.get(i) for i in need):
+                out[k] = False
+    return out
+
+
 def perm_p(x, y, n=20000, one_sided=False):
     """Permutation p-value for mean(y) - mean(x). Two-sided unless one_sided (then: y > x)."""
     if not x or not y:

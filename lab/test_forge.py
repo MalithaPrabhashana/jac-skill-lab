@@ -12,6 +12,7 @@ Scenario 5: the writer stops before writing its known-bad apps -> one nudge, the
 Scenario 6: a fake gets through but the reviewer says no user could notice it -> blind spot, test passes.
 Scenario 7: a subtle fake fails only one area item -> caught, test passes (D8).
 Scenario 8: students never open the new skill -> final verdict "not opened", no extra runs.
+Scenario 9: the new skill passes items 2 and 3 only vacuously (item 1, which they depend on, fails) -> reject (D9).
 """
 import argparse, glob, json, os, re, shutil, sys
 
@@ -54,6 +55,8 @@ class Fake(Forge):
             open(os.path.join(folder, "judge", "checklist.md"), "w").write(
                 "".join(f"{i}. item {i}\n" for i in range(1, ITEMS + 1)))
             open(os.path.join(folder, "judge", "area_items"), "w").write(" ".join(map(str, AREA_IDS)))
+            if self.mode == "vacuous":
+                open(os.path.join(folder, "judge", "depends"), "w").write("2: 1\n3: 1\n")
             os.makedirs(os.path.join(folder, "reference"), exist_ok=True)
             open(os.path.join(folder, "reference", "main.jac"), "w").write("")
             if self.mode == "lazy-writer" and "not finished" not in prompt:
@@ -99,6 +102,8 @@ class Fake(Forge):
             area_pass = 3 if new else i % 2          # new skill: every area item; base: 0 or 1
             other_pass = 0 if (new and self.mode == "breaks") else 3
             fail = AREA_IDS[area_pass:] + [4, 5, 6][other_pass:]
+            if new and self.mode == "vacuous":
+                fail = [1]                           # 2 and 3 "pass" only because nothing was there to check
             items = [{"id": k, "verdict": "fail" if k in fail else "pass"} for k in range(1, ITEMS + 1)]
             out.append({"cost_usd": 0, "skills_loaded": ["jac-selftest"] if new and self.mode != "unopened" else [],
                         "judge": {"passed": ITEMS - len(fail), "total": ITEMS, "items": items}})
@@ -171,6 +176,10 @@ def main():
         f = fg.state["data"]["final"]
         assert f["decision"]["verdict"] == "not opened" and f["best"]["runs"] == 8, f["decision"]
         print("8 unopened:", f["decision"]["verdict"], "after", f["best"]["runs"], "runs")
+        fg, stop = run("vacuous")
+        dec = fg.state["data"]["final"]["decision"]
+        assert dec["verdict"] == "reject", dec
+        print("9 vacuous passes:", dec["verdict"], "-", dec["reason"])
         print("ALL PASS")
     finally:
         cleanup()
