@@ -11,6 +11,7 @@ Scenario 4: the mechanical gate passes but the reviewer finds the test unusable 
 Scenario 5: the writer stops before writing its known-bad apps -> one nudge, then the test passes.
 Scenario 6: a fake gets through but the reviewer says no user could notice it -> blind spot, test passes.
 Scenario 7: a subtle fake fails only one area item -> caught, test passes (D8).
+Scenario 8: students never open the new skill -> final verdict "not opened", no extra runs.
 """
 import argparse, glob, json, os, re, shutil, sys
 
@@ -99,7 +100,7 @@ class Fake(Forge):
             other_pass = 0 if (new and self.mode == "breaks") else 3
             fail = AREA_IDS[area_pass:] + [4, 5, 6][other_pass:]
             items = [{"id": k, "verdict": "fail" if k in fail else "pass"} for k in range(1, ITEMS + 1)]
-            out.append({"cost_usd": 0, "skills_loaded": ["jac-selftest"] if new else [],
+            out.append({"cost_usd": 0, "skills_loaded": ["jac-selftest"] if new and self.mode != "unopened" else [],
                         "judge": {"passed": ITEMS - len(fail), "total": ITEMS, "items": items}})
         return list(out)
 
@@ -166,6 +167,10 @@ def main():
         fg, stop = run("subtle-fake")
         assert stop is None, stop
         print("7 subtle fake: caught on one area item, run finished")
+        fg, stop = run("unopened")
+        f = fg.state["data"]["final"]
+        assert f["decision"]["verdict"] == "not opened" and f["best"]["runs"] == 8, f["decision"]
+        print("8 unopened:", f["decision"]["verdict"], "after", f["best"]["runs"], "runs")
         print("ALL PASS")
     finally:
         cleanup()

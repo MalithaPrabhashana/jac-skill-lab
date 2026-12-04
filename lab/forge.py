@@ -383,6 +383,19 @@ class Forge:
             raise Stop("infrastructure down: docker or the model proxy does not answer after a restart")
 
     @staticmethod
+    def preloaded(arm):
+        """An @preload arm puts every skill's text in the student's context, so 'opened' does not apply."""
+        try:
+            return any(l.strip() == "@preload" for l in open(os.path.join(LAB, "arms", arm + ".arm")))
+        except OSError:
+            return False
+
+    @staticmethod
+    def opened_enough(score, arm):
+        """A skill opened in fewer than half its runs cannot be judged (2026-12-04: v1 opened 0 of 3)."""
+        return Forge.preloaded(arm) or score.get("loaded") is None or score["loaded"] * 2 >= score["runs"]
+
+    @staticmethod
     def area_items(task):
         try:
             return [int(t) for t in open(os.path.join(task, "judge", "area_items")).read().replace(",", " ").split()]
@@ -537,7 +550,9 @@ class Forge:
             if versions[key]["score"]["full"] == versions[key]["score"]["runs"]:
                 break
         am = lambda sc: sc["area_mean"] if sc.get("area_mean") is not None else sc["mean"]
-        best = max(versions, key=lambda k: (am(versions[k]["score"]), -versions[k]["words"]))
+        # A version nobody opened scored by luck; prefer versions that were opened.
+        best = max(versions, key=lambda k: (self.opened_enough(versions[k]["score"], versions[k]["arm"]),
+                                            am(versions[k]["score"]), -versions[k]["words"]))
         d["best"] = best
 
     def s_final(self):
@@ -558,6 +573,10 @@ class Forge:
             sb, sn = self.score(base, f"jac-{area}", ids), self.score(new, f"jac-{area}", ids)
             dec = decide(sb["area_fracs"], sn["area_fracs"], sb["full"], sn["full"], names=("today's package", "package + new skill"),
                          guard_x=sb["other_fracs"], guard_y=sn["other_fracs"])
+            if not self.opened_enough(sn, best["arm"]):
+                dec = {**dec, "verdict": "not opened", "more": 0,
+                       "reason": f"students opened the new skill in {sn['loaded']} of {sn['runs']} runs, so the exam cannot judge it; "
+                                 "fix its description or preload the package"}
             self.emit("score", batch="final", runs=n, base=sb["area_mean"], best=sn["area_mean"], verdict=dec["verdict"], reason=dec["reason"])
             more = min(dec["more"], MAX_RUNS - n) if dec["verdict"] == "inconclusive" else 0
         d["final"] = {"base": sb, "best": sn, "decision": dec}
