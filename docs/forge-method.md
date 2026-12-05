@@ -175,9 +175,9 @@ In E6 this found one cause per round, each proven, and each one I had not fed it
 |---|---|---|
 | v1 | sharing stored as a username list on the node; the other user's root never reaches it | 0 of 3 |
 | v2 | students `allow_root` their own Profile to themselves (does nothing); the reference uses `grant` | 1 of 3 |
-| (exam) | detail page loads the recipe from the viewer's own root, so "Recipe not found" | not yet tuned |
+| (exam) | shared recipe is listed but opening it says "Recipe not found" (my guess: the detail page reads only the viewer's own root; not checked) | not yet tuned |
 
-The exam then showed a third cause the practice app never hit. Two rounds were not enough for an
+The exam then showed what looks like a third cause the practice app never hit. Two rounds were not enough for an
 area with three separate traps, which is a reason to let the tuner keep going while each round
 proves a new cause.
 
