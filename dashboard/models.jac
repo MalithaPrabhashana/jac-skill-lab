@@ -345,5 +345,8 @@ obj ForgeView {
         started: str = "",
         restarts: int = 0,
         rejected_total: int = 0,
-        areas_all: list[str] = [];
+        areas_all: list[str] = [],
+        verdict: str = "",
+        verdict_reason: str = "",
+        final_runs: int = 0;
 }

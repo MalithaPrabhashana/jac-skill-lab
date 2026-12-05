@@ -691,7 +691,7 @@ def main():
     fg = Forge(a)
     if not subprocess.run(["bash", "lab/llm_proxy.sh", "status"], capture_output=True, text=True).stdout.strip():
         subprocess.run(["bash", "lab/llm_proxy.sh", "start"])
-    fg.emit("forge", status="start", budget=a.budget, student=a.student, probe=a.probe, runs=a.runs)
+    fg.emit("forge", status="start", budget=a.budget, student=a.student, probe=a.probe, runs=a.runs, base_arm=BASE_ARM)
     try:
         for name, fn in [("discover", fg.s_discover), ("tests", fg.s_tests), ("probe", fg.s_probe),
                          ("pick", fg.s_pick), ("more_practice", fg.s_more_practice), ("exam", fg.s_exam), ("tune", fg.s_tune),
