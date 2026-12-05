@@ -409,3 +409,19 @@ budget $170. Goal criteria 1 to 3 are judged on it. If it stops on its own (gate
 no gap, infrastructure), I read why, fix the method if it is the method's fault, and rerun; that is
 the point of the exercise, not a failure of it. If I have to step in by hand, criterion 1 is not met
 and the next run has to try again.
+
+### Dashboard and release sweep (day 2, while E7 runs)
+
+The dashboard's run page still described the day-0 forge: whole-checklist averages, 3 runs a side in
+the final, fixed folder names, no verdict. For E6 it showed "70%" for the new skill and "running"
+for a finished baseline. Now it reads the run's own folders and base package, counts the runs the
+final really made, scores on area items where the forge did, and shows the decision rule's verdict
+and reason on the final step ("Inconclusive, +6 points, p = 0.243, 16 runs each"). Colours follow
+the verdict, not the sign of the gain. Checked with `jac check` and by reading and screenshotting the
+E6 page in the dashboard container. The forge now records its base package in the start event.
+
+`lab/sweep.py`: builds every listed test a few times with one package, scores it like the forge
+(area items after depends), and flags a fall of 20 points or more against an earlier sweep. It is a
+screen; a flagged area gets an 8-a-side package test under the decision rule. `lab/test_sweep.py`
+checks it offline on E6's real runs, and fails with drop detection switched off. The first real
+sweep (the baseline for jac 0.39.2) runs after E7, so the two do not compete for the machine.
