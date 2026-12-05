@@ -303,3 +303,16 @@ probe runs; tuning and the final use `--base-arm new-all-v3-preload`; the final'
 
 Cap $60 for E6. Spent before E6: about $105 (E1 about $5, E2 about $10, E4 $73.20, E5 $13.50, plus
 smaller audits).
+
+### E6 tune (06:08): the tuner found two causes in two rounds
+
+| Version | Cause the tuner proved (against the reference, by breaking and fixing it) | Practice item 8 | Area score |
+|---|---|---|---|
+| v1 | students store a username list on the node; the recipient's root can never reach it | 0 of 3 | 0% |
+| v2 | students `Jac.allow_root` their own Profile to themselves (a no-op); the reference uses `grant` | 1 of 3 (one app 10/10) | 33% |
+
+The first app in 28 where sharing worked. I had seen v2's cause myself after v1 and deliberately
+did not feed it in; the tuner found the same thing from the runs. One v2 run did not serve (0/10).
+Tune cost about $16. The pre-registered condition holds (item 8 passed at least once), so the
+final runs. I raised E6's cap from $60 to $100 (copied runs count $24 of it) so an inconclusive
+result can get its extra runs; total for the day stays under $200.
