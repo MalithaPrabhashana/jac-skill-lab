@@ -425,3 +425,9 @@ E6 page in the dashboard container. The forge now records its base package in th
 screen; a flagged area gets an 8-a-side package test under the decision rule. `lab/test_sweep.py`
 checks it offline on E6's real runs, and fails with drop detection switched off. The first real
 sweep (the baseline for jac 0.39.2) runs after E7, so the two do not compete for the machine.
+
+### Merged to main (PR #4, 46ff4c90e)
+
+Malitha gave me open/approve/merge rights in this repo only (2026-12-06). I merged method-day to main
+at this milestone: test_forge and test_sweep pass, the repo has no CI. method-day stays open for E7
+and what follows; the next merge comes when E7 ends.
