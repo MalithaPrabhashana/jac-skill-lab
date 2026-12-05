@@ -151,6 +151,36 @@ flowchart TD
     F --> R[accept / reject / inconclusive]
 ```
 
+## The tuner proves causes, it does not restate the reference
+
+In E4 two skill versions described the reference's sharing code correctly and sharing still failed
+in every student app. Describing the right code is not enough: the tuner has to find what students
+actually write instead and show that this is what breaks. `playbook/forge/TUNER.md` now makes it
+diff failing apps against the reference and prove each cause by breaking and fixing a copy of the
+reference in the sandbox before it writes a rule.
+
+```mermaid
+flowchart TD
+    F[Area item fails in most runs] --> D[Diff two failing student apps against the reference]
+    D --> C[One sentence: students do X, the reference does Y]
+    C --> B[Copy reference, change Y to X, run it]
+    B -- feature breaks --> R[Rule: write Y, not X]
+    B -- still works --> D
+    R --> N[Next round reads the new failures]
+```
+
+In E6 this found one cause per round, each proven, and each one I had not fed it:
+
+| Round | Cause found | Practice apps where sharing worked |
+|---|---|---|
+| v1 | sharing stored as a username list on the node; the other user's root never reaches it | 0 of 3 |
+| v2 | students `allow_root` their own Profile to themselves (does nothing); the reference uses `grant` | 1 of 3 |
+| (exam) | detail page loads the recipe from the viewer's own root, so "Recipe not found" | not yet tuned |
+
+The exam then showed a third cause the practice app never hit. Two rounds were not enough for an
+area with three separate traps, which is a reason to let the tuner keep going while each round
+proves a new cause.
+
 ## Practice tests
 
 The tuner gets two or more practice apps for the picked area (`--practice-tests`, default 2), each
@@ -186,5 +216,5 @@ context from the start.
 | 6 | Forge runs end to end on a fresh area with no help | E4: reached tuning after 3 method fixes; both skill versions never opened, stopped before the final ($73) | partly |
 | 6b | Preloaded final for the tuned skill | E5: sharing worked in 0 of 16 apps; rule first said accept (+17, p = 0.041) | reject, after step 7 |
 | 7 | Item dependencies (`judge/depends`), area and depends marked in the report | E5's accept came from a vacuous item; offline scenario 9 | done |
-| 8 | Tuner must explain failures against the working reference and verify by running both | E4/E5: two skill versions that matched the reference still did not make sharing work | next (E6) |
+| 8 | Tuner must explain failures against the working reference and verify by running both | E6: two proven causes in two rounds, first working sharing app in 28 | done; final running |
 | later | Dashboard: new stage (more practice), review events, decision verdicts | | after E4 |
