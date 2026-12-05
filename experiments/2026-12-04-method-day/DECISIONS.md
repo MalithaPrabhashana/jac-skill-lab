@@ -431,3 +431,22 @@ sweep (the baseline for jac 0.39.2) runs after E7, so the two do not compete for
 Malitha gave me open/approve/merge rights in this repo only (2026-12-06). I merged method-day to main
 at this milestone: test_forge and test_sweep pass, the repo has no CI. method-day stays open for E7
 and what follows; the next merge comes when E7 ends.
+
+### E7 tests stage: js-interop accepted, endpoints skipped over two lines (D11)
+
+js-interop: gate passed first try (reference 9/9, each known-bad failed its item, the fake caught),
+reviewer "usable". About $9.
+
+endpoints: the first review caught a real hole. The judge's one browser keeps localStorage across
+"log out, sign up as a second user", so an app that stores tickets in the browser could pass; the
+first fake only kept them in page memory. The retry fixed that (a localStorage fake, caught on 8 of
+10 items). The second review's only remaining problems were two missing `judge/depends` lines
+(items 7 and 8 pass trivially if the earlier create/delete never happened), so the forge skipped
+the area by its two-strikes rule. A good test lost over two lines.
+
+D11: the reviewer gives missing dependencies itself (`"depends"` in its reply) and does not send a
+test back for that alone; the forge merges them into `judge/depends`. Safe because dependencies only
+change scoring and can only make passing harder. Offline scenario 10 covers it and fails with the
+write switched off. The REVIEWER.md text is held back (saved in the scratchpad) until E7's last
+review is done: E7 runs the old forge code, so a reviewer following the new text there would have
+its depends ignored. I am not putting endpoints back into E7 by hand.
