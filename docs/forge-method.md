@@ -202,11 +202,37 @@ skill scored 35% when the agent had to open it and 75% when every skill was prel
 `--base-arm` sets the package, and an arm with `@preload` puts every skill's text in the agent's
 context from the start.
 
+## After a Jac release: the sweep
+
+The forge fixes one gap at a time. After a release we also want to know, quickly, whether anything
+that used to work broke. `lab/sweep.py` builds every listed test a few times with today's package,
+scores each like the forge (area items after depends), and flags a fall of 20 points or more against
+the previous sweep. Three runs prove nothing, so a flagged area then gets an 8-a-side package test
+judged by the decision rule.
+
+```mermaid
+flowchart LR
+    R[Jac release] --> SW[Sweep: every test, 3 runs]
+    SW --> C{Fell 20 points or more vs last sweep?}
+    C -- no --> OK[Nothing to do]
+    C -- yes --> PT[Package test, 8 a side, decision rule]
+    PT --> F[Forge the area if the rule confirms the drop]
+```
+
+## Reading a run
+
+The dashboard (`lab/dashboard.sh`, http://localhost:8800) shows each run step by step. The final
+exam step shows both setups' scores on the area checks and the decision rule's verdict and reason,
+for example "Inconclusive: +6 points with p = 0.243 on 16 runs each". Colours follow the verdict, so
+a gain the rule does not accept is not shown as a win.
+
 ## Rerunning it
 
 ```
 python3 lab/forge.py <experiment> --budget 150 --practice-tests 2 --rounds 3 --base-arm new-all-v3-preload
 python3 lab/test_forge.py      # after any change to lab/forge.py or lab/decide.py
+python3 lab/test_sweep.py      # after any change to lab/sweep.py
+python3 lab/sweep.py <experiment> --arm new-all-v3-preload --baseline <last sweep>
 python3 lab/check_test.py ...  # audit one test through the gate
 ```
 
