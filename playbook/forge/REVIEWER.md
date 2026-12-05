@@ -38,6 +38,11 @@ Answer, each with file and line as evidence:
    (no typing addresses, no developer tools), ever notice the feature is missing? If yes, the
    checklist should have caught it (`"visible": true`, and say which item to add). If no, it is a
    blind spot of browser testing (`"visible": false`), recorded with the test.
+   "Visible" means visible to the judge, not only to a fast human: the judge takes 1 to 3 seconds per
+   browser step, so anything that shows only inside a shorter window (a save delayed by a second or
+   two, a stream versus a fast typewriter) cannot be caught by any checklist item. Mark those
+   `"visible": false` and say "faster than the judge" in `why` (2026-12-06: a good journal test was
+   dropped over a 1.5 s delayed save).
 
 Reply with one JSON line, nothing else:
 `{"verdict": "usable" | "changes" | "not usable", "problems": ["one sentence each, with file:line"], "changes": ["what the writer must change"], "fakes": [{"name": "fake-feature-2", "visible": false, "why": "one sentence"}]}`

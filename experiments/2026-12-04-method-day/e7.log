@@ -120,3 +120,57 @@
 [02:44:26] run id=probe-js-interop-r1 role=student area=forge-js-interop batch=probe-js-interop status=done turns=92 cost=1.06 score=0/9 loaded=['jac-webapp-auth-pages']
 [02:44:26] run id=probe-js-interop-r3 role=student area=forge-js-interop batch=probe-js-interop status=running
 [02:44:31] run id=probe-js-interop-r2 role=student area=forge-js-interop batch=probe-js-interop status=done turns=71 cost=0.76 score=3/9 loaded=['jac-webapp-auth-pages']
+[02:56:37] run id=probe-js-interop-r3 role=student area=forge-js-interop batch=probe-js-interop status=done turns=67 cost=0.74 score=8/9 loaded=['jac-webapp', 'jac-webapp-auth-pages']
+[02:56:37] score batch=probe-js-interop runs=3 full=0 mean=0.407 area_mean=0.222 loaded=None cost=2.56
+[02:56:37] stage name=probe status=done
+[02:56:37] stage name=pick status=running
+[02:56:37] pick area=js-interop scores={'js-interop': {'runs': 3, 'full': 0, 'mean': 0.407, 'fracs': [0.0, 0.3333333333333333, 0.8888888888888888], 'area_mean': 0.222, 'area_fracs': [0.0, 0.0, 0.6666666666666666], 'other_fracs': [0.0, 0.5, 1.0], 'loaded': None, 'cost': 2.56}}
+[02:56:37] stage name=pick status=done
+[02:56:37] stage name=more_practice status=running
+[02:56:37] budget spent=33.66 limit=170.0
+[02:56:37] budget spent=33.66 limit=170.0
+[02:56:37] agent id=tests-js-interop-3 role=tests area=js-interop status=running
+[03:18:51] agent id=tests-js-interop-3 role=tests area=js-interop status=done cost=3.14 turns=104
+[03:18:51] budget spent=36.79 limit=170.0
+[03:18:51] agent id=adversary-js-interop-2 role=adversary area=js-interop status=running
+[03:20:42] agent id=adversary-js-interop-2 role=adversary area=js-interop status=done cost=0.28 turns=17
+[03:20:42] run id=js-interop-practice2-1-ref role=judge status=running
+[03:22:48] run id=js-interop-practice2-1-ref role=judge status=done served=True score=9/9
+[03:22:48] run id=js-interop-practice2-1-bad-draft-not-cleared role=judge status=running
+[03:24:41] run id=js-interop-practice2-1-bad-draft-not-cleared role=judge status=done served=True score=8/9
+[03:24:41] run id=js-interop-practice2-1-bad-shared-draft-key role=judge status=running
+[03:26:36] run id=js-interop-practice2-1-bad-shared-draft-key role=judge status=done served=True score=8/9
+[03:26:36] run id=js-interop-practice2-1-fake-feature role=judge status=running
+[03:28:40] run id=js-interop-practice2-1-fake-feature role=judge status=done served=True score=9/9
+[03:28:40] gate id=js-interop-practice2-1 ok=False
+[03:28:40] budget spent=39.01 limit=170.0
+[03:28:40] agent id=reviewer-js-interop-2 role=reviewer area=js-interop status=running
+[03:34:12] agent id=reviewer-js-interop-2 role=reviewer area=js-interop status=done cost=0.73 turns=35
+[03:34:12] review folder=forge-js-interop-practice-2 verdict=changes
+[03:34:12] budget spent=39.74 limit=170.0
+[03:34:12] agent id=tests-js-interop-4 role=tests area=js-interop status=running
+[04:04:32] agent id=tests-js-interop-4 role=tests area=js-interop status=done cost=3.65 turns=1
+[04:04:32] budget spent=43.39 limit=170.0
+[04:04:32] agent id=adversary-js-interop-3 role=adversary area=js-interop status=running
+[04:06:44] agent id=adversary-js-interop-3 role=adversary area=js-interop status=done cost=0.38 turns=24
+[04:06:44] run id=js-interop-practice2-2-ref role=judge status=running
+[04:09:22] run id=js-interop-practice2-2-ref role=judge status=done served=True score=10/10
+[04:09:22] run id=js-interop-practice2-2-bad-draft-not-cleared role=judge status=running
+[04:12:06] run id=js-interop-practice2-2-bad-draft-not-cleared role=judge status=done served=True score=9/10
+[04:12:06] run id=js-interop-practice2-2-bad-shared-draft-key role=judge status=running
+[04:15:59] run id=js-interop-practice2-2-bad-shared-draft-key role=judge status=done served=True score=8/10
+[04:15:59] run id=js-interop-practice2-2-fake-feature role=judge status=running
+[04:19:20] run id=js-interop-practice2-2-fake-feature role=judge status=done served=True score=9/10
+[04:19:20] run id=js-interop-practice2-2-fake-feature-2 role=judge status=running
+[04:21:57] run id=js-interop-practice2-2-fake-feature-2 role=judge status=done served=True score=10/10
+[04:21:57] gate id=js-interop-practice2-2 ok=False
+[04:21:57] budget spent=47.11 limit=170.0
+[04:21:57] agent id=reviewer-js-interop-3 role=reviewer area=js-interop status=running
+[04:27:11] agent id=reviewer-js-interop-3 role=reviewer area=js-interop status=done cost=0.73 turns=40
+[04:27:12] review folder=forge-js-interop-practice-2 verdict=changes
+[04:27:12] decision id=03-tests title=practice test for js-interop failed its check twice; this extra practice test is dropped status=auto-skipped
+[04:27:12] stage name=more_practice status=done
+[04:27:12] stage name=exam status=running
+[04:27:12] budget spent=47.84 limit=170.0
+[04:27:12] budget spent=47.84 limit=170.0
+[04:27:12] agent id=tests-js-interop-5 role=tests area=js-interop status=running

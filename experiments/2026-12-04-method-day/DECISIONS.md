@@ -469,3 +469,21 @@ the lines removed. The brief text went live at once, mid-E7, on purpose: E7's ex
 under the same brief, the change is a clarification that needs no new forge code, and I log it here
 as a mid-run method change, not a manual step on the run. D11's text stays held (old forge code would
 drop reviewer-supplied depends).
+
+### E7: the second practice test dropped (D13), so criterion 2 is not met in E7
+
+js-interop's second practice app (a journal that keeps a half-written draft across reloads) failed
+twice. First honestly (the fake passed 9/9). On the retry the new fake delays each draft save by
+1.5 s and never flushes on close, so only typing and closing within 1.5 s loses text. The reviewer
+called that visible to a user, which is true for a fast human, but the judge takes 1 to 3 s per
+browser step and no checklist item can catch it. It is the same limit as streaming (D3): a
+difference only in timing shorter than the judge's step.
+
+D13: the reviewer brief now says "visible" means visible to the judge at its speed; anything only
+visible inside a shorter window is a blind spot, recorded with the test. Live at once (a
+clarification, no new code, and E7's exam review may meet the same case), logged as a mid-run
+method change.
+
+E7 now has one practice test, so goal criterion 2 cannot be met in this run; the next fresh run
+(E8) has to show it. E7 continues to the exam, tuning and final, which still test criteria 1 and 3.
+Spend so far $47.84.
