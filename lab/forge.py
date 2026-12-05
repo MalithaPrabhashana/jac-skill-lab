@@ -273,6 +273,18 @@ class Forge:
         except ValueError:
             r = {"verdict": "unreadable", "problems": [reply[-400:]]}
         ok = r.get("verdict") == "usable"
+        add = {}
+        for k, v in (r.get("depends") or {}).items():  # reviewer-supplied item dependencies (2026-12-06)
+            try:
+                add[int(k)] = sorted({int(x) for x in (v if isinstance(v, list) else [v])})
+            except (TypeError, ValueError):
+                pass
+        if add:
+            have = read_depends(folder)
+            for k, v in add.items():
+                have[k] = sorted(set(have.get(k, [])) | set(v))
+            with open(os.path.join(folder, "judge", "depends"), "w") as f:
+                f.write("".join(f"{k}: {' '.join(map(str, v))}\n" for k, v in sorted(have.items())))
         if uncaught:
             seen = {f.get("name"): f for f in (r.get("fakes") or [])}
             visible = [n for n in uncaught if (seen.get(n) or {"visible": True}).get("visible", True)]

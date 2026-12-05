@@ -13,6 +13,7 @@ Scenario 6: a fake gets through but the reviewer says no user could notice it ->
 Scenario 7: a subtle fake fails only one area item -> caught, test passes (D8).
 Scenario 8: students never open the new skill -> final verdict "not opened", no extra runs.
 Scenario 9: the new skill passes items 2 and 3 only vacuously (item 1, which they depend on, fails) -> reject (D9).
+Scenario 10: the reviewer's only note is a missing dependency -> it supplies it, the test passes, judge/depends is written.
 """
 import argparse, glob, json, os, re, shutil, sys
 
@@ -76,7 +77,8 @@ class Fake(Forge):
             return json.dumps({"verdict": "not usable" if self.mode == "bad-review" else "usable",
                                "problems": ["reference fakes the feature"] if self.mode == "bad-review" else [],
                                "fakes": [{"name": n, "visible": False, "why": "only by typing a URL"} for n in names]
-                               if self.mode == "blind-spot" else []})
+                               if self.mode == "blind-spot" else [],
+                               **({"depends": {"3": [2]}} if self.mode == "review-depends" else {})})
         elif role == "tuner":
             path = re.search(r"Write it to (\S+)/SKILL.md", prompt).group(1)
             os.makedirs(os.path.join(LAB, path), exist_ok=True)
@@ -180,6 +182,11 @@ def main():
         dec = fg.state["data"]["final"]["decision"]
         assert dec["verdict"] == "reject", dec
         print("9 vacuous passes:", dec["verdict"], "-", dec["reason"])
+        fg, stop = run("review-depends")
+        assert stop is None, stop
+        exam = fg.state["data"]["exam_sealed"]
+        assert forge.read_depends(exam) == {3: [2]}, forge.read_depends(exam)
+        print("10 reviewer-supplied depends: test passed, judge/depends =", forge.read_depends(exam))
         print("ALL PASS")
     finally:
         cleanup()
