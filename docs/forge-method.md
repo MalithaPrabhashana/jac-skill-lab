@@ -202,6 +202,17 @@ skill scored 35% when the agent had to open it and 75% when every skill was prel
 `--base-arm` sets the package, and an arm with `@preload` puts every skill's text in the agent's
 context from the start.
 
+## Rerunning it
+
+```
+python3 lab/forge.py <experiment> --budget 150 --practice-tests 2 --rounds 3 --base-arm new-all-v3-preload
+python3 lab/test_forge.py      # after any change to lab/forge.py or lab/decide.py
+python3 lab/check_test.py ...  # audit one test through the gate
+```
+
+A stopped forge resumes from `experiments/<experiment>/forge/state.json` with the same command and
+never re-runs a finished student run. Day one (2026-12-04 to 05) spent about $185.
+
 ## Journey so far
 
 | Step | What changed in the method | Evidence | Status |
@@ -216,5 +227,7 @@ context from the start.
 | 6 | Forge runs end to end on a fresh area with no help | E4: reached tuning after 3 method fixes; both skill versions never opened, stopped before the final ($73) | partly |
 | 6b | Preloaded final for the tuned skill | E5: sharing worked in 0 of 16 apps; rule first said accept (+17, p = 0.041) | reject, after step 7 |
 | 7 | Item dependencies (`judge/depends`), area and depends marked in the report | E5's accept came from a vacuous item; offline scenario 9 | done |
-| 8 | Tuner must explain failures against the working reference and verify by running both | E6: two proven causes in two rounds, first working sharing app in 28 | done; final running |
+| 8 | Tuner must explain failures against the working reference and verify by running both | E6: two proven causes in two rounds, first working sharing app in 28 | done |
+| 9 | E6 final: package vs package + v2 on the hidden exam | 16 runs each: +6 points on area items, p = 0.24; other items 76% to 94% | inconclusive, stopped at cap |
+| next | Fresh area end to end with two practice tests and three rounds | several practice tests never ran live | not started |
 | later | Dashboard: new stage (more practice), review events, decision verdicts | | after E4 |

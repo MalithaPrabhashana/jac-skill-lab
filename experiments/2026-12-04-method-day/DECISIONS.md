@@ -339,3 +339,46 @@ The SIGTERM "ignored" in the morning was the handler's `sys.exit` waiting inside
 in-flight runs. Now it restores any hidden checklist and exits at once (`os._exit`); a run already
 started finishes as its own process and a resume skips it. Checked live: SIGTERM during a pool wait
 exits in under a second with the hidden checklist put back.
+
+### E6 result (21:45): inconclusive, stopped at its cap
+
+| | runs | item 6 (Bob sees the share) | item 7 (live edit) | area score (with depends) | other items |
+|---|---|---|---|---|---|
+| package, preloaded | 16 | 0 | 0 | 0% | 76% |
+| package + jac-sharing v2 | 16 | 2 | 0 | 6% | 94% |
+
+Rule: inconclusive, +6 points, p = 0.243, asks for about 20 runs each. The gain fell from +12 at 8
+runs to +6 at 16, both item-6 passes came in the first 8. I stopped at the $100 cap instead of
+buying 4 more runs each. I checked whether a futility stop would be justified: the chance that the
+true gain is still 10 points or more is about 0.25, so the data cannot rule it out and I did not add
+a futility rule. This is a budget call, logged as such.
+
+What the runs say is more useful than the verdict. The exam has a cause the practice app never hit:
+in the 2 apps where sharing reached the list, opening the shared recipe said "Recipe not found".
+E6's only practice app was E4's (one practice test, made before `--practice-tests`), so the forge's
+several-practice-tests feature has never run for real. More runs of v2 cannot fix that; a third
+round, or a second practice app, could.
+
+### Where the day ends (22:00)
+
+Spend: about $185 of the $200 budget (runs and judges $158 less about $14 of copied runs counted
+twice, forge agents $39). The $400 ceiling was never near.
+
+The method now has, each with an offline test or a live check:
+1. An adversary that fakes the feature with the checklist hidden; every fake must fail an area item (D1, D8).
+2. A reviewer agent in every test gate (D3), with blind spots recorded instead of looping (D7).
+3. Area items scored, other items as a guard (D4), and item dependencies so an item whose premise
+   never happened cannot pass (D9).
+4. One decision rule with adaptive run counts (D2), "not opened" when students never read the skill (D6).
+5. A tuner that proves each cause against the reference before writing a rule (D10).
+6. Resumable runs that never pay twice, a stop that exits at once, per-experiment skill folders.
+
+What it has not done yet: produced an accepted skill. Sharing went from 0 working apps in 28 to
+some, which no earlier version managed, but not enough to pass the rule.
+
+Next, in order:
+1. Rerun the forge on a fresh area end to end with `--practice-tests 2` and `--rounds 3`, from
+   discover, so the several-practice-tests path finally runs live.
+2. For sharing: a v3 round fed the exam-like "Recipe not found" failure through a second practice
+   app (never the exam's own runs).
+3. Show depends, area items and decision verdicts on the dashboard.

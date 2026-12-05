@@ -63,3 +63,32 @@
 [20:10:13] budget spent=67.22 limit=100.0
 [20:10:13] run id=final-base-r12 role=student area=forge-sharing batch=final-base status=running
 [20:10:13] run id=final-base-r13 role=student area=forge-sharing batch=final-base status=running
+[20:20:18] run id=final-base-r13 role=student area=forge-sharing batch=final-base status=done turns=50 cost=0.72 score=6/9 loaded=[]
+[20:20:18] run id=final-base-r14 role=student area=forge-sharing batch=final-base status=running
+[20:20:56] run id=final-base-r12 role=student area=forge-sharing batch=final-base status=done turns=91 cost=1.01 score=0/9 loaded=[]
+[20:20:56] run id=final-base-r15 role=student area=forge-sharing batch=final-base status=running
+[20:30:00] run id=final-base-r15 role=student area=forge-sharing batch=final-base status=done turns=47 cost=0.57 score=6/9 loaded=['jac-graph', 'jac-webapp-auth-pages']
+[20:30:00] run id=final-base-r16 role=student area=forge-sharing batch=final-base status=running
+[20:34:32] run id=final-base-r14 role=student area=forge-sharing batch=final-base status=done turns=64 cost=0.73 score=7/9 loaded=['jac-webapp-auth-pages']
+[20:44:39] run id=final-base-r16 role=student area=forge-sharing batch=final-base status=done turns=88 cost=0.99 score=2/9 loaded=[]
+[20:44:39] budget spent=77.65 limit=100.0
+[20:44:39] run id=final-best-r9 role=student area=forge-sharing batch=final-best status=running
+[20:44:39] run id=final-best-r10 role=student area=forge-sharing batch=final-best status=running
+[20:57:42] run id=final-best-r10 role=student area=forge-sharing batch=final-best status=done turns=62 cost=0.53 score=7/9 loaded=[]
+[20:57:42] run id=final-best-r11 role=student area=forge-sharing batch=final-best status=running
+[21:01:49] run id=final-best-r9 role=student area=forge-sharing batch=final-best status=done turns=69 cost=0.6 score=6/9 loaded=[]
+[21:01:49] run id=final-best-r12 role=student area=forge-sharing batch=final-best status=running
+[21:13:01] run id=final-best-r11 role=student area=forge-sharing batch=final-best status=done turns=85 cost=0.79 score=6/9 loaded=['jac-webapp', 'jac-webapp-auth-pages']
+[21:13:01] run id=final-best-r13 role=student area=forge-sharing batch=final-best status=running
+[21:17:05] run id=final-best-r12 role=student area=forge-sharing batch=final-best status=done turns=77 cost=0.62 score=6/9 loaded=[]
+[21:17:05] run id=final-best-r14 role=student area=forge-sharing batch=final-best status=running
+[21:26:05] run id=final-best-r13 role=student area=forge-sharing batch=final-best status=done turns=64 cost=0.61 score=6/9 loaded=['jac-webapp-auth-pages']
+[21:26:05] run id=final-best-r15 role=student area=forge-sharing batch=final-best status=running
+[21:29:34] run id=final-best-r14 role=student area=forge-sharing batch=final-best status=done turns=64 cost=0.61 score=6/9 loaded=[]
+[21:29:34] run id=final-best-r16 role=student area=forge-sharing batch=final-best status=running
+[21:43:44] run id=final-best-r15 role=student area=forge-sharing batch=final-best status=done turns=71 cost=0.59 score=7/9 loaded=['jac-webapp', 'jac-webapp-auth-pages']
+[21:45:08] run id=final-best-r16 role=student area=forge-sharing batch=final-best status=done turns=85 cost=0.95 score=6/9 loaded=[]
+[21:45:09] score batch=final runs=16 base=0.0 best=0.062 verdict=inconclusive reason=package + new skill is +6 points with p = 0.243 on 16 runs each; about 20 runs each would settle it
+[21:45:09] budget spent=99.83 limit=100.0
+[21:45:09] decision id=01-budget title=Budget reached before: batch final-base status=open
+[21:45:09] forge status=stopped reason=budget: spent 99.83, batch final-base needs about 8.0, limit 100.0 spent=99.83
