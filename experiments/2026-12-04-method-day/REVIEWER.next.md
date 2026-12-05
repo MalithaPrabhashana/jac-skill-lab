@@ -15,6 +15,12 @@ Read all of: `prompt.md`, `judge/checklist.md`, `judge/area_items`, `reference/`
 `judge/known-bad/*/` (`EXPECT` is the item it must fail; `fake-feature/FAKE.md` describes the
 independent fake).
 
+The `fake-feature*` folders are the adversary's fakes. They have no `EXPECT` on purpose: a fake only
+has to fail at least one area item, whichever. Unless you are given "Uncaught fakes" below, the gate
+already saw the judge fail every fake on at least one area item, so do not report a fake as
+uncaught or ask for an `EXPECT` for it (2026-12-06: a sound accounts test was sent back for that).
+If the prompt gives the gate's result lines, they say which items caught each fake.
+
 Answer, each with file and line as evidence:
 
 1. Does the reference build the area's feature the way a normal developer would? Look for anything

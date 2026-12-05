@@ -77,3 +77,46 @@
 [01:31:38] budget spent=20.42 limit=170.0
 [01:31:38] budget spent=20.42 limit=170.0
 [01:31:38] agent id=tests-accounts-1 role=tests area=accounts status=running
+[01:51:09] agent id=tests-accounts-1 role=tests area=accounts status=done cost=2.45 turns=84
+[01:51:09] budget spent=22.86 limit=170.0
+[01:51:09] agent id=adversary-accounts-1 role=adversary area=accounts status=running
+[01:53:38] agent id=adversary-accounts-1 role=adversary area=accounts status=done cost=0.35 turns=23
+[01:53:38] run id=accounts-practice-1-ref role=judge status=running
+[01:55:13] run id=accounts-practice-1-ref role=judge status=done served=True score=8/8
+[01:55:13] run id=accounts-practice-1-bad-logout-does-not-clear-session role=judge status=running
+[01:56:54] run id=accounts-practice-1-bad-logout-does-not-clear-session role=judge status=done served=True score=8/8
+[01:56:54] run id=accounts-practice-1-bad-shared-book-cache role=judge status=running
+[01:59:08] run id=accounts-practice-1-bad-shared-book-cache role=judge status=done served=True score=7/8
+[01:59:08] run id=accounts-practice-1-fake-feature role=judge status=running
+[02:01:22] run id=accounts-practice-1-fake-feature role=judge status=done served=True score=7/8
+[02:01:22] gate id=accounts-practice-1 ok=False
+[02:01:22] budget spent=24.97 limit=170.0
+[02:01:22] agent id=tests-accounts-2 role=tests area=accounts status=running
+[02:15:29] agent id=tests-accounts-2 role=tests area=accounts status=done cost=0.76 turns=31
+[02:15:29] budget spent=25.72 limit=170.0
+[02:15:29] agent id=adversary-accounts-2 role=adversary area=accounts status=running
+[02:20:17] agent id=adversary-accounts-2 role=adversary area=accounts status=done cost=0.62 turns=22
+[02:20:17] run id=accounts-practice-2-ref role=judge status=running
+[02:21:54] run id=accounts-practice-2-ref role=judge status=done served=True score=8/8
+[02:21:54] run id=accounts-practice-2-bad-logout-does-not-clear-session role=judge status=running
+[02:24:12] run id=accounts-practice-2-bad-logout-does-not-clear-session role=judge status=done served=True score=7/8
+[02:24:12] run id=accounts-practice-2-bad-shared-book-cache role=judge status=running
+[02:26:15] run id=accounts-practice-2-bad-shared-book-cache role=judge status=done served=True score=7/8
+[02:26:15] run id=accounts-practice-2-fake-feature role=judge status=running
+[02:28:30] run id=accounts-practice-2-fake-feature role=judge status=done served=True score=7/8
+[02:28:30] run id=accounts-practice-2-fake-feature-2 role=judge status=running
+[02:30:47] run id=accounts-practice-2-fake-feature-2 role=judge status=done served=True score=6/8
+[02:30:47] gate id=accounts-practice-2 ok=True
+[02:30:47] budget spent=28.69 limit=170.0
+[02:30:47] agent id=reviewer-accounts-1 role=reviewer area=accounts status=running
+[02:35:52] agent id=reviewer-accounts-1 role=reviewer area=accounts status=done cost=0.67 turns=33
+[02:35:52] review folder=forge-accounts-practice verdict=changes
+[02:35:52] decision id=02-tests title=practice test for accounts failed its check twice; area skipped status=auto-skipped
+[02:35:52] stage name=tests status=done
+[02:35:52] stage name=probe status=running
+[02:35:52] budget spent=29.36 limit=170.0
+[02:35:52] run id=probe-js-interop-r1 role=student area=forge-js-interop batch=probe-js-interop status=running
+[02:35:52] run id=probe-js-interop-r2 role=student area=forge-js-interop batch=probe-js-interop status=running
+[02:44:26] run id=probe-js-interop-r1 role=student area=forge-js-interop batch=probe-js-interop status=done turns=92 cost=1.06 score=0/9 loaded=['jac-webapp-auth-pages']
+[02:44:26] run id=probe-js-interop-r3 role=student area=forge-js-interop batch=probe-js-interop status=running
+[02:44:31] run id=probe-js-interop-r2 role=student area=forge-js-interop batch=probe-js-interop status=done turns=71 cost=0.76 score=3/9 loaded=['jac-webapp-auth-pages']

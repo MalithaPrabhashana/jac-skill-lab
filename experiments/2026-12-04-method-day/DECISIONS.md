@@ -450,3 +450,22 @@ change scoring and can only make passing harder. Offline scenario 10 covers it a
 write switched off. The REVIEWER.md text is held back (saved as experiments/2026-12-04-method-day/REVIEWER.next.md) until E7's last
 review is done: E7 runs the old forge code, so a reviewer following the new text there would have
 its depends ignored. I am not putting endpoints back into E7 by hand.
+
+### E7: accounts skipped too, and D12
+
+accounts: the first gate failed honestly (a known-bad where logout keeps the session passed 8/8). The
+retry passed the gate, fakes caught on 1 and 2 items. The reviewer then asked for changes: the same
+missing depends (D11 would have fixed it) and, wrongly, that both fakes were "uncaught" because they
+have no EXPECT. Fakes never have EXPECT; the gate had already seen the judge catch both. The
+reviewer's brief never said so.
+
+Both skipped areas were lost to the method, not to bad tests. E7 goes on with js-interop alone
+(probe so far 0/9 and 3/9).
+
+D12: the reviewer brief now says fake-feature folders have no EXPECT by design and that, unless it is
+given uncaught fakes, the gate already saw every fake caught; the forge also passes the gate's result
+lines to the reviewer. Offline: the stand-in reviewer asserts it sees them, and the check fails with
+the lines removed. The brief text went live at once, mid-E7, on purpose: E7's exam will be reviewed
+under the same brief, the change is a clarification that needs no new forge code, and I log it here
+as a mid-run method change, not a manual step on the run. D11's text stays held (old forge code would
+drop reviewer-supplied depends).

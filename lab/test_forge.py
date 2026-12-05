@@ -73,6 +73,7 @@ class Fake(Forge):
             os.makedirs(d, exist_ok=True)
             open(os.path.join(d, "FAKE.md"), "w").write("faked it\n")
         elif role == "reviewer":
+            assert "gate's result lines" in prompt, "the reviewer must see the gate's results (D12)"
             names = json.loads(m.group(1)) if (m := re.search(r"Uncaught fakes .*?: (\[.*\])", prompt)) else []
             return json.dumps({"verdict": "not usable" if self.mode == "bad-review" else "usable",
                                "problems": ["reference fakes the feature"] if self.mode == "bad-review" else [],

@@ -224,7 +224,7 @@ class Forge:
             lines.append("no fake-feature app (the adversary wrote none)")
         # When only fakes got through, the reviewer decides whether a user could ever notice them.
         self.last_gate = {"only_fakes": bool(other_ok and uncaught and len(uncaught) == len([l for l in lines if "NOT caught: an app" in l])),
-                          "uncaught": uncaught}
+                          "uncaught": uncaught, "lines": lines}
         cost = sum((v.get("cost_usd") or 0) for v in res.values())
         json.dump({"ok": ok, "lines": lines, "cost_usd": cost},
                   open(os.path.join(self.dir, "gates", label + ".json"), "w"), indent=1)
@@ -261,13 +261,14 @@ class Forge:
             shutil.move(hidden, cl)
             os.remove(hidden + ".where")
 
-    def review(self, area, folder, label, uncaught=()):
+    def review(self, area, folder, label, uncaught=(), gate_lines=()):
         """A fresh agent reviews a test the mechanical gate passed (2026-12-04: a reference that faked
         streaming passed the gate). With uncaught fakes, it also says whether a user could notice each;
         if none could, they are recorded as the test's blind spots and the test passes. Returns (ok, notes)."""
         reply = self.agent("reviewer", area, "Read playbook/forge/REVIEWER.md and follow it.\n\n"
                            f"Area: {json.dumps(self.state['data']['areas'][area])}\nTest folder: {folder}"
-                           + (f"\nUncaught fakes (answer question 5 for each): {json.dumps(list(uncaught))}" if uncaught else ""))
+                           + (f"\nUncaught fakes (answer question 5 for each): {json.dumps(list(uncaught))}" if uncaught else "")
+                           + ("\nThe gate's result lines (2026-12-06: give the reviewer what the judge saw):\n" + "\n".join(gate_lines) if gate_lines else ""))
         try:
             r = json.loads(reply[reply.index("{"): reply.rindex("}") + 1])
         except ValueError:
@@ -305,7 +306,7 @@ class Forge:
         ok, summary = self.gate(folder, label)
         lg = getattr(self, "last_gate", {})
         if ok or lg.get("only_fakes"):
-            ok, notes = self.review(area, folder, label, uncaught=() if ok else lg["uncaught"])
+            ok, notes = self.review(area, folder, label, uncaught=() if ok else lg["uncaught"], gate_lines=lg.get("lines", []))
             summary += "\n" + notes
         return ok, summary
 
