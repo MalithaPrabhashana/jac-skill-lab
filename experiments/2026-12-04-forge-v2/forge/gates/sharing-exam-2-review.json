@@ -1,0 +1,15 @@
+{
+ "verdict": "usable",
+ "problems": [],
+ "changes": [],
+ "fakes": [
+  {
+   "name": "fake-feature-2",
+   "visible": true,
+   "why": "checklist.md:7 (item 7, an area item) already requires editing the shared recipe's title/instructions as user 1 then reopening it from user 2's 'Shared with me' and checking the text updated; fake-feature-2/store.jac:174-178 shares a frozen one-time copy that update_recipe (store.jac:106-119) never touches, so an ordinary user doing exactly that with only links and buttons would see the recipient stuck on stale text forever, per FAKE.md:8-10 itself -- the checklist item is correct and sufficient, the mechanical judge simply failed to catch it on this run."
+  }
+ ],
+ "visible_uncaught": [
+  "fake-feature-2"
+ ]
+}

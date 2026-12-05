@@ -1,0 +1,94 @@
+{"t": "2026-12-05T05:06:13", "kind": "forge", "status": "start", "budget": 60.0, "student": "haiku", "probe": 5, "runs": 3}
+{"t": "2026-12-05T05:06:13", "kind": "stage", "name": "tune", "status": "running"}
+{"t": "2026-12-05T05:06:13", "kind": "budget", "spent": 24.48, "limit": 60.0}
+{"t": "2026-12-05T05:06:13", "kind": "agent", "id": "tuner-sharing-1", "role": "tuner", "area": "sharing", "status": "running"}
+{"t": "2026-12-05T05:14:35", "kind": "agent", "id": "tuner-sharing-1", "role": "tuner", "area": "sharing", "status": "done", "cost": 1.8, "turns": 65}
+{"t": "2026-12-05T05:14:35", "kind": "budget", "spent": 26.28, "limit": 60.0}
+{"t": "2026-12-05T05:14:36", "kind": "run", "id": "tune-sharing-v1-r1", "role": "student", "area": "forge-sharing", "batch": "tune-sharing-v1", "status": "running"}
+{"t": "2026-12-05T05:14:36", "kind": "run", "id": "tune-sharing-v1-r2", "role": "student", "area": "forge-sharing", "batch": "tune-sharing-v1", "status": "running"}
+{"t": "2026-12-05T05:25:30", "kind": "run", "id": "tune-sharing-v1-r1", "role": "student", "area": "forge-sharing", "batch": "tune-sharing-v1", "status": "done", "turns": 92, "cost": 0.95, "score": "8/10", "loaded": []}
+{"t": "2026-12-05T05:25:30", "kind": "run", "id": "tune-sharing-v1-r3", "role": "student", "area": "forge-sharing", "batch": "tune-sharing-v1", "status": "running"}
+{"t": "2026-12-05T05:26:24", "kind": "run", "id": "tune-sharing-v1-r2", "role": "student", "area": "forge-sharing", "batch": "tune-sharing-v1", "status": "done", "turns": 60, "cost": 0.63, "score": "8/10", "loaded": ["jac-webapp-auth-pages"]}
+{"t": "2026-12-05T05:38:19", "kind": "run", "id": "tune-sharing-v1-r3", "role": "student", "area": "forge-sharing", "batch": "tune-sharing-v1", "status": "done", "turns": 70, "cost": 0.76, "score": "8/10", "loaded": ["jac-graph", "jac-webapp-auth-pages"]}
+{"t": "2026-12-05T05:38:19", "kind": "skill", "area": "sharing", "version": "v1", "words": 557, "runs": 3, "full": 0, "cost": 2.34, "mean": 0.6, "area_mean": 0.0, "loaded": 0}
+{"t": "2026-12-05T05:38:19", "kind": "budget", "spent": 33.02, "limit": 60.0}
+{"t": "2026-12-05T05:38:19", "kind": "agent", "id": "tuner-sharing-2", "role": "tuner", "area": "sharing", "status": "running"}
+{"t": "2026-12-05T05:52:39", "kind": "agent", "id": "tuner-sharing-2", "role": "tuner", "area": "sharing", "status": "done", "cost": 2.74, "turns": 94}
+{"t": "2026-12-05T05:52:39", "kind": "budget", "spent": 35.76, "limit": 60.0}
+{"t": "2026-12-05T05:52:39", "kind": "run", "id": "tune-sharing-v2-r1", "role": "student", "area": "forge-sharing", "batch": "tune-sharing-v2", "status": "running"}
+{"t": "2026-12-05T05:52:39", "kind": "run", "id": "tune-sharing-v2-r2", "role": "student", "area": "forge-sharing", "batch": "tune-sharing-v2", "status": "running"}
+{"t": "2026-12-05T06:02:51", "kind": "run", "id": "tune-sharing-v2-r2", "role": "student", "area": "forge-sharing", "batch": "tune-sharing-v2", "status": "done", "turns": 91, "cost": 0.81, "score": "10/10", "loaded": []}
+{"t": "2026-12-05T06:02:51", "kind": "run", "id": "tune-sharing-v2-r3", "role": "student", "area": "forge-sharing", "batch": "tune-sharing-v2", "status": "running"}
+{"t": "2026-12-05T06:08:11", "kind": "run", "id": "tune-sharing-v2-r1", "role": "student", "area": "forge-sharing", "batch": "tune-sharing-v2", "status": "done", "turns": 75, "cost": 0.7, "score": "9/10", "loaded": []}
+{"t": "2026-12-05T06:08:31", "kind": "run", "id": "tune-sharing-v2-r3", "role": "student", "area": "forge-sharing", "batch": "tune-sharing-v2", "status": "done", "turns": 65, "cost": 0.68, "score": "0/10", "loaded": []}
+{"t": "2026-12-05T06:08:31", "kind": "skill", "area": "sharing", "version": "v2", "words": 600, "runs": 3, "full": 1, "cost": 2.19, "mean": 0.567, "area_mean": 0.333, "loaded": 0}
+{"t": "2026-12-05T06:08:31", "kind": "stage", "name": "tune", "status": "done"}
+{"t": "2026-12-05T06:08:31", "kind": "forge", "status": "paused", "reason": "--until tune", "spent": 40.73}
+{"t": "2026-12-05T06:08:52", "kind": "forge", "status": "start", "budget": 100.0, "student": "haiku", "probe": 5, "runs": 3}
+{"t": "2026-12-05T06:08:52", "kind": "stage", "name": "final", "status": "running"}
+{"t": "2026-12-05T06:08:52", "kind": "budget", "spent": 40.73, "limit": 100.0}
+{"t": "2026-12-05T06:08:52", "kind": "budget", "spent": 40.73, "limit": 100.0}
+{"t": "2026-12-05T06:08:53", "kind": "run", "id": "final-best-r1", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "running"}
+{"t": "2026-12-05T06:08:53", "kind": "run", "id": "final-best-r2", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "running"}
+{"t": "2026-12-05T06:20:04", "kind": "run", "id": "final-best-r1", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "done", "turns": 85, "cost": 0.79, "score": "6/9", "loaded": ["jac-webapp", "jac-webapp-auth-pages"]}
+{"t": "2026-12-05T06:20:04", "kind": "run", "id": "final-best-r3", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "running"}
+{"t": "2026-12-05T06:25:57", "kind": "run", "id": "final-best-r2", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "done", "turns": 46, "cost": 0.55, "score": "6/9", "loaded": []}
+{"t": "2026-12-05T06:25:57", "kind": "run", "id": "final-best-r4", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "running"}
+{"t": "2026-12-05T06:32:19", "kind": "run", "id": "final-best-r3", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "done", "turns": 61, "cost": 0.61, "score": "7/9", "loaded": []}
+{"t": "2026-12-05T06:32:19", "kind": "run", "id": "final-best-r5", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "running"}
+{"t": "2026-12-05T06:38:51", "kind": "run", "id": "final-best-r4", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "done", "turns": 104, "cost": 1.06, "score": "2/9", "loaded": ["jac-webapp", "jac-webapp-auth-pages"]}
+{"t": "2026-12-05T06:38:51", "kind": "run", "id": "final-best-r6", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "running"}
+{"t": "2026-12-05T06:45:16", "kind": "run", "id": "final-best-r5", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "done", "turns": 77, "cost": 0.94, "score": "6/9", "loaded": []}
+{"t": "2026-12-05T06:45:16", "kind": "run", "id": "final-best-r7", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "running"}
+{"t": "2026-12-05T06:52:35", "kind": "run", "id": "final-best-r6", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "done", "turns": 74, "cost": 0.62, "score": "7/9", "loaded": []}
+{"t": "2026-12-05T06:52:35", "kind": "run", "id": "final-best-r8", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "running"}
+{"t": "2026-12-05T06:54:09", "kind": "run", "id": "final-best-r7", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "done", "turns": 62, "cost": 0.58, "score": "4/9", "loaded": []}
+{"t": "2026-12-05T07:05:31", "kind": "run", "id": "final-best-r8", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "done", "turns": 67, "cost": 0.66, "score": "8/9", "loaded": []}
+{"t": "2026-12-05T07:05:31", "kind": "score", "batch": "final", "runs": 8, "base": 0.0, "best": 0.125, "verdict": "inconclusive", "reason": "package + new skill is +12 points with p = 0.230 on 8 runs each; about 18 runs each would settle it"}
+{"t": "2026-12-05T07:05:31", "kind": "budget", "spent": 61.31, "limit": 100.0}
+{"t": "2026-12-05T07:05:31", "kind": "run", "id": "final-base-r9", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "running"}
+{"t": "2026-12-05T07:05:31", "kind": "run", "id": "final-base-r10", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "running"}
+{"t": "2026-12-05T07:15:06", "kind": "run", "id": "final-base-r10", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "done", "turns": 98, "cost": 1.13, "score": "0/9", "loaded": []}
+{"t": "2026-12-05T07:15:06", "kind": "run", "id": "final-base-r11", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "running"}
+{"t": "2026-12-05T07:19:46", "kind": "run", "id": "final-base-r9", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "done", "turns": 81, "cost": 0.79, "score": "6/9", "loaded": ["jac-graph", "jac-webapp-auth-pages"]}
+{"t": "2026-12-05T07:19:46", "kind": "run", "id": "final-base-r12", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "running"}
+{"t": "2026-12-05T07:27:19", "kind": "run", "id": "final-base-r11", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "done", "turns": 46, "cost": 0.51, "score": "7/9", "loaded": []}
+{"t": "2026-12-05T07:27:19", "kind": "run", "id": "final-base-r13", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "running"}
+{"t": "2026-12-05T07:28:18", "kind": "run", "id": "final-base-r13", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "failed", "turns": null, "cost": 0, "score": "0/0", "loaded": null}
+{"t": "2026-12-05T20:10:13", "kind": "forge", "status": "start", "budget": 100.0, "student": "haiku", "probe": 5, "runs": 3}
+{"t": "2026-12-05T20:10:13", "kind": "stage", "name": "final", "status": "running"}
+{"t": "2026-12-05T20:10:13", "kind": "budget", "spent": 67.22, "limit": 100.0}
+{"t": "2026-12-05T20:10:13", "kind": "budget", "spent": 67.22, "limit": 100.0}
+{"t": "2026-12-05T20:10:13", "kind": "score", "batch": "final", "runs": 8, "base": 0.0, "best": 0.125, "verdict": "inconclusive", "reason": "package + new skill is +12 points with p = 0.161 on 8 runs each; about 16 runs each would settle it"}
+{"t": "2026-12-05T20:10:13", "kind": "budget", "spent": 67.22, "limit": 100.0}
+{"t": "2026-12-05T20:10:13", "kind": "run", "id": "final-base-r12", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "running"}
+{"t": "2026-12-05T20:10:13", "kind": "run", "id": "final-base-r13", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "running"}
+{"t": "2026-12-05T20:20:18", "kind": "run", "id": "final-base-r13", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "done", "turns": 50, "cost": 0.72, "score": "6/9", "loaded": []}
+{"t": "2026-12-05T20:20:18", "kind": "run", "id": "final-base-r14", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "running"}
+{"t": "2026-12-05T20:20:56", "kind": "run", "id": "final-base-r12", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "done", "turns": 91, "cost": 1.01, "score": "0/9", "loaded": []}
+{"t": "2026-12-05T20:20:56", "kind": "run", "id": "final-base-r15", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "running"}
+{"t": "2026-12-05T20:30:00", "kind": "run", "id": "final-base-r15", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "done", "turns": 47, "cost": 0.57, "score": "6/9", "loaded": ["jac-graph", "jac-webapp-auth-pages"]}
+{"t": "2026-12-05T20:30:00", "kind": "run", "id": "final-base-r16", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "running"}
+{"t": "2026-12-05T20:34:32", "kind": "run", "id": "final-base-r14", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "done", "turns": 64, "cost": 0.73, "score": "7/9", "loaded": ["jac-webapp-auth-pages"]}
+{"t": "2026-12-05T20:44:39", "kind": "run", "id": "final-base-r16", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "done", "turns": 88, "cost": 0.99, "score": "2/9", "loaded": []}
+{"t": "2026-12-05T20:44:39", "kind": "budget", "spent": 77.65, "limit": 100.0}
+{"t": "2026-12-05T20:44:39", "kind": "run", "id": "final-best-r9", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "running"}
+{"t": "2026-12-05T20:44:39", "kind": "run", "id": "final-best-r10", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "running"}
+{"t": "2026-12-05T20:57:42", "kind": "run", "id": "final-best-r10", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "done", "turns": 62, "cost": 0.53, "score": "7/9", "loaded": []}
+{"t": "2026-12-05T20:57:42", "kind": "run", "id": "final-best-r11", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "running"}
+{"t": "2026-12-05T21:01:49", "kind": "run", "id": "final-best-r9", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "done", "turns": 69, "cost": 0.6, "score": "6/9", "loaded": []}
+{"t": "2026-12-05T21:01:49", "kind": "run", "id": "final-best-r12", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "running"}
+{"t": "2026-12-05T21:13:01", "kind": "run", "id": "final-best-r11", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "done", "turns": 85, "cost": 0.79, "score": "6/9", "loaded": ["jac-webapp", "jac-webapp-auth-pages"]}
+{"t": "2026-12-05T21:13:01", "kind": "run", "id": "final-best-r13", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "running"}
+{"t": "2026-12-05T21:17:05", "kind": "run", "id": "final-best-r12", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "done", "turns": 77, "cost": 0.62, "score": "6/9", "loaded": []}
+{"t": "2026-12-05T21:17:05", "kind": "run", "id": "final-best-r14", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "running"}
+{"t": "2026-12-05T21:26:05", "kind": "run", "id": "final-best-r13", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "done", "turns": 64, "cost": 0.61, "score": "6/9", "loaded": ["jac-webapp-auth-pages"]}
+{"t": "2026-12-05T21:26:05", "kind": "run", "id": "final-best-r15", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "running"}
+{"t": "2026-12-05T21:29:34", "kind": "run", "id": "final-best-r14", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "done", "turns": 64, "cost": 0.61, "score": "6/9", "loaded": []}
+{"t": "2026-12-05T21:29:34", "kind": "run", "id": "final-best-r16", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "running"}
+{"t": "2026-12-05T21:43:44", "kind": "run", "id": "final-best-r15", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "done", "turns": 71, "cost": 0.59, "score": "7/9", "loaded": ["jac-webapp", "jac-webapp-auth-pages"]}
+{"t": "2026-12-05T21:45:08", "kind": "run", "id": "final-best-r16", "role": "student", "area": "forge-sharing", "batch": "final-best", "status": "done", "turns": 85, "cost": 0.95, "score": "6/9", "loaded": []}
+{"t": "2026-12-05T21:45:09", "kind": "score", "batch": "final", "runs": 16, "base": 0.0, "best": 0.062, "verdict": "inconclusive", "reason": "package + new skill is +6 points with p = 0.243 on 16 runs each; about 20 runs each would settle it"}
+{"t": "2026-12-05T21:45:09", "kind": "budget", "spent": 99.83, "limit": 100.0}
+{"t": "2026-12-05T21:45:09", "kind": "decision", "id": "01-budget", "title": "Budget reached before: batch final-base", "status": "open"}
+{"t": "2026-12-05T21:45:09", "kind": "forge", "status": "stopped", "reason": "budget: spent 99.83, batch final-base needs about 8.0, limit 100.0", "spent": 99.83}

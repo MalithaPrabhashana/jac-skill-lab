@@ -96,3 +96,57 @@ def:pub fmtInt(n: int) -> str {
 def:pub startsNum(s: str) -> bool {
     return len(s) > 0 and s[:1] >= "0" and s[:1] <= "9";
 }
+
+"""claude-haiku-4-5-20251001 as "Haiku 4.5"."""
+def:pub modelName(m: str) -> str {
+    parts = m.replace("claude-", "").split("-");
+    if len(parts) >= 2 and startsNum(parts[1]) {
+        minor = ("." + parts[2]) if len(parts) > 2 and len(parts[2]) == 1 else "";
+        return parts[0][:1].upper() + parts[0][1:] + " " + parts[1] + minor;
+    }
+    return m;
+}
+
+"""2026-11-25 as "25 Nov 2026"."""
+def:pub niceDate(d: str) -> str {
+    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    p = d.split("-");
+    if len(p) != 3 {
+        return d;
+    }
+    m = int(p[1]);
+    return str(int(p[2])) + " " + (months[m - 1] if m >= 1 and m <= 12 else p[1]) + " " + p[0];
+}
+
+"""The top of every report page: a title, where it came from, and one sentence of verdict."""
+def:pub Hero(kicker: str, title: str, verdict: str, sub: str = "", verdictLabel: str = "Verdict") -> JsxElement {
+    <header className="hero">
+        <div className="hero-kicker">{kicker}</div>
+        <h1 className="hero-title">{title}</h1>
+        {(<div className="hero-verdict"><span className="hero-tag">{verdictLabel}</span><p>{verdict}</p></div>) if verdict else None}
+        {(<p className="hero-sub">{sub}</p>) if sub else None}
+    </header>
+}
+
+"""Key numbers in a row: each item is [value, label, note]."""
+def:pub Tiles(items: list[list[str]]) -> JsxElement {
+    <div className="kpis">
+        {[<div key={it[1]} className="kpi"><div className="kpi-n">{it[0]}</div><div className="kpi-l">{it[1]}</div>{(<div className="kpi-s">{it[2]}</div>) if len(it) > 2 and it[2] else None}</div> for it in items]}
+    </div>
+}
+
+"""A numbered section heading with an optional tag (e.g. "higher is better") and a hint line."""
+def:pub Sec(n: int, title: str, hint: str = "", tag: str = "") -> JsxElement {
+    <div className="sec">
+        <div className="sec-row"><span className="sec-n">{str(n)}</span><h2 className="sec-title">{title}</h2>{(<span className="sec-tag">{tag}</span>) if tag else None}</div>
+        {(<p className="sec-hint">{hint}</p>) if hint else None}
+    </div>
+}
+
+"""A panel that folds away; closed unless `open`."""
+def:pub Fold(title: str, count: str = "", open: bool = False, children: any = None) -> JsxElement {
+    <details className="fold2" open={open}>
+        <summary><span className="fold2-title">{title}</span>{(<span className="fold2-count">{count}</span>) if count else None}</summary>
+        <div className="fold2-body">{children}</div>
+    </details>
+}

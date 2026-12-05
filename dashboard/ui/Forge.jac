@@ -310,7 +310,7 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
         "pick": v.pick,
         "exam": examWords.replace("hidden exam, ", "").replace("test writer is ", "").replace("a judge is ", ""),
         "tune": ((bestRows[0].area.replace("Skill ", "") + ": " + str(int(bestRows[0].mean * 100 + 0.5)) + "% practice") if len(bestRows) > 0 and bestRows[0].scored else (str(len(skillRows)) + " version" + ("" if len(skillRows) == 1 else "s"))) if len(skillRows) > 0 else "",
-        "final": (("no gain: " + str(int(finalRows[1].mean * 100 + 0.5)) + "%") if abs(finalRows[1].mean - finalRows[0].mean) <= 0.005 else (str(int(finalRows[0].mean * 100 + 0.5)) + "% vs " + str(int(finalRows[1].mean * 100 + 0.5)) + "%")) if len(finalRows) == 2 and finalRows[0].scored and finalRows[1].scored else ("running" if statusOf.get("final", "") == "running" else ""),
+        "final": ({"accept": "accept", "reject": "reject", "inconclusive": "inconclusive", "not opened": "not opened"}.get(v.verdict, v.verdict) + ((", " + str(v.final_runs) + " runs each") if v.final_runs else "")) if v.verdict else (("no gain: " + str(int(finalRows[1].mean * 100 + 0.5)) + "%") if abs(finalRows[1].mean - finalRows[0].mean) <= 0.005 else (str(int(finalRows[0].mean * 100 + 0.5)) + "% vs " + str(int(finalRows[1].mean * 100 + 0.5)) + "%")) if len(finalRows) == 2 and finalRows[0].scored and finalRows[1].scored else ("running" if statusOf.get("final", "") == "running" else ""),
         "report": "decision waiting" if statusOf.get("report", "") == "done" else ""
     };
 
@@ -514,10 +514,15 @@ def:pub ForgePage(exp: str, tick: int, onRun: any, onPick: any, initStep: str = 
                               </div> for x in finalRows]}
                             {(<div className="cmp cmp-verdict">
                                 <div className="label">Result</div>
-                                <div className={"cmp-n " + ("good" if finalRows[1].mean > finalRows[0].mean + 0.005 else "bad")}>{"No change" if abs(finalRows[1].mean - finalRows[0].mean) <= 0.005 else (("+" if finalRows[1].mean >= finalRows[0].mean else "") + str(int((finalRows[1].mean - finalRows[0].mean) * 100 + (0.5 if finalRows[1].mean >= finalRows[0].mean else -0.5))) + " points")}</div>
-                                <div className="small muted">{"the new skill helped on the hidden exam" if finalRows[1].mean > finalRows[0].mean + 0.005 else ("same score on the hidden exam" if abs(finalRows[1].mean - finalRows[0].mean) <= 0.005 else "the new skill made it worse")}</div>
+                                <div className={"cmp-n " + ({"accept": "good", "reject": "bad"}.get(v.verdict, "") if v.verdict else ("good" if finalRows[1].mean > finalRows[0].mean + 0.005 else "bad"))}>{"No change" if abs(finalRows[1].mean - finalRows[0].mean) <= 0.005 else (("+" if finalRows[1].mean >= finalRows[0].mean else "") + str(int((finalRows[1].mean - finalRows[0].mean) * 100 + (0.5 if finalRows[1].mean >= finalRows[0].mean else -0.5))) + " points")}</div>
+                                <div className="small muted">{"on the area checks; the decision rule below says whether it counts" if v.verdict else "the new skill helped on the hidden exam" if finalRows[1].mean > finalRows[0].mean + 0.005 else ("same score on the hidden exam" if abs(finalRows[1].mean - finalRows[0].mean) <= 0.005 else "the new skill made it worse")}</div>
                               </div>) if len(finalRows) == 2 and finalRows[0].scored and finalRows[1].scored else None}
                           </div>) if len(finalRows) > 0 else None}
+                        {(<div className={"verdict " + {"accept": "v-good", "reject": "v-bad"}.get(v.verdict, "")} style={{"marginTop": "12px"}}>
+                            <div className="label">{"Decision rule (lab/decide.py), area checks only" + ((", " + str(v.final_runs) + " runs each") if v.final_runs else "")}</div>
+                            <div className="cmp-n">{{"accept": "Accept", "reject": "Reject", "inconclusive": "Inconclusive", "not opened": "Not opened"}.get(v.verdict, v.verdict)}</div>
+                            <p className="small">{v.verdict_reason}</p>
+                          </div>) if v.verdict else None}
                         {(<div className="tabrow"><div className="seg viewtabs" role="tablist">
                             {[<button key={k} className={"on" if k == curFinal else ""} onClick={lambda { selView = k; sel = ""; }}>{k.replace("Final exam: ", "").replace("today's skills", "Today's skills").replace("new skill", "New skill") + ((": " + str(int(rowsByKey[k].mean * 100 + 0.5)) + "%") if rowsByKey[k].scored else "")}</button> for k in finalKeys]}
                           </div><div className="seg seg-sm" role="group" aria-label="View"><button className={"on" if viewMode == "graph" else ""} onClick={lambda { mode = "graph"; }}>Graph</button><button className={"on" if viewMode == "table" else ""} onClick={lambda { mode = "table"; }}>Table</button></div></div>) if len(finalKeys) > 0 else None}

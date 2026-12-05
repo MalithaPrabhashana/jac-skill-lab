@@ -48,8 +48,25 @@ def:pub list_areas(tick: int = 0) -> list[AreaSummary] {
     return list_areas_data();
 }
 
+"""An area, with each forge run's result for it filled in from the forge's own state."""
 def:pub get_area(area: str, tick: int = 0) -> AreaDetail {
-    return get_area_data(area);
+    d = get_area_data(area);
+    short = area.replace("forge-", "");
+    for u in d.uses {
+        if not u.forge {
+            continue;
+        }
+        f = get_forge_data(u.exp);
+        lane = [l for l in f.lanes if l.area == short and l.scored];
+        finals = [x for x in f.fix_rows if x.area.startswith("Final exam") and x.scored];
+        probe = ("Today's skills passed " + str(int(lane[0].mean * 100 + 0.5)) + "% of checks on the practice test. ") if len(lane) > 0 else "";
+        if f.pick == short {
+            u.note = probe + "Picked as the biggest gap" + ((". Final exam: " + " vs ".join([str(int(x.mean * 100 + 0.5)) + "%" for x in finals]) + " (today's skills vs the new skill), 3 apps each.") if len(finals) == 2 else ".");
+        } else {
+            u.note = probe + "Not picked.";
+        }
+    }
+    return d;
 }
 
 """Ask a batch to stop: lab/run_one.sh starts no new run while logs/<batch>.stop exists.

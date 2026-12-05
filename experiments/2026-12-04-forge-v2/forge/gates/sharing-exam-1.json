@@ -1,0 +1,10 @@
+{
+ "ok": false,
+ "lines": [
+  "reference: 9/9",
+  "shares-with-everyone: fails [], expected 7, NOT caught",
+  "unshare-does-not-revoke: fails [8], expected 8, caught",
+  "fake-feature: fails [6], area items [6, 7, 8], NOT caught: an app without the feature fails only 1 of the 3 area items"
+ ],
+ "cost_usd": 6.317611599999999
+}

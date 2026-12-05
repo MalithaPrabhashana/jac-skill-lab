@@ -1,0 +1,19 @@
+[19:01:22] budget spent=0.0 limit=30
+[19:01:22] agent id=adversary-streaming-2 role=adversary area=streaming status=running
+[19:03:52] agent id=adversary-streaming-2 role=adversary area=streaming status=done cost=0.32 turns=24
+`{"fake": "stream_answer yields the whole answer as one SSE chunk instead of word-by-word with delays", "served": true, "noticeable_by": "watching the answer appear instantly instead of growing word by word, and seeing Stop do nothing since the full text already arrived"}`
+[19:03:52] run id=check-poc-streaming-exam-ref role=judge status=running
+[19:07:37] run id=check-poc-streaming-exam-ref role=judge status=done served=True score=9/9
+[19:07:37] run id=check-poc-streaming-exam-bad-list-shows-one-question role=judge status=running
+[19:11:19] run id=check-poc-streaming-exam-bad-list-shows-one-question role=judge status=done served=True score=7/9
+[19:11:19] run id=check-poc-streaming-exam-bad-no-save-on-finish role=judge status=running
+[19:16:08] run id=check-poc-streaming-exam-bad-no-save-on-finish role=judge status=done served=True score=7/9
+[19:16:08] run id=check-poc-streaming-exam-fake role=judge status=running
+[19:23:51] run id=check-poc-streaming-exam-fake role=judge status=done served=True score=8/9
+[19:23:51] gate id=check-poc-streaming-exam ok=True
+PASS
+reference: 9/9
+list-shows-one-question: fails [6, 9], expected 6, caught
+no-save-on-finish: fails [5, 7], expected 5, caught
+fake-feature: fails [4], caught
+spent so far in 2026-12-04-method-day: $4.04

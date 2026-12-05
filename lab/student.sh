@@ -60,10 +60,23 @@ student_claude() {
 }
 
 # Copy an arm's skills into <work>/.claude/skills. An arm file lists skill folders, one per line.
+# A line "@preload" also writes every listed skill's text into <work>/CLAUDE.md, so the student
+# starts with all of it in context and does not have to choose which skills to open.
 install_arm() {
   local arm_file="$1" dest="$2/.claude/skills"
   mkdir -p "$dest"
-  grep -v -e '^#' -e '^\s*$' "$arm_file" | while read -r p; do
+  grep -v -e '^#' -e '^\s*$' -e '^@' "$arm_file" | while read -r p; do
     cp -R "$LAB/$p" "$dest/"
   done
+  if grep -qx '@preload' "$arm_file"; then
+    {
+      echo "# Jac skills, already loaded"
+      echo
+      echo "Everything below is the full text of every Jac skill available here. You have already read it; you do not need to open these skills again."
+      grep -v -e '^#' -e '^\s*$' -e '^@' "$arm_file" | while read -r p; do
+        echo; echo "---"; echo
+        awk 'NR == 1 && /^---$/ {fm = 1; next} fm && /^---$/ {fm = 0; next} !fm' "$LAB/$p/SKILL.md"
+      done
+    } > "$2/CLAUDE.md"
+  fi
 }

@@ -1,0 +1,645 @@
+{
+ "task": "areas/forge-sharing/heldout/forge-sharing-exam",
+ "task_name": "forge-sharing-exam",
+ "total_cost": 42.13,
+ "checks": [
+  {
+   "id": 1,
+   "text": "Opening the recipe box without logging in does not show any recipes; I am asked to log in or sign up.",
+   "passed": [
+    8,
+    8
+   ]
+  },
+  {
+   "id": 2,
+   "text": "I can sign up as a new user with a username and password, and afterwards I am logged in and can reach my (empty) list of recipes.",
+   "passed": [
+    7,
+    8
+   ]
+  },
+  {
+   "id": 3,
+   "text": "I can add a recipe with a title, ingredients and instructions, and it appears in my list; opening it shows its ingredients and instructions.",
+   "passed": [
+    6,
+    7
+   ]
+  },
+  {
+   "id": 4,
+   "text": "I can add a second recipe, so I have two, and both are listed.",
+   "passed": [
+    7,
+    8
+   ]
+  },
+  {
+   "id": 5,
+   "text": "I can log out and sign up as a second, different user; that user's own recipe list and their \"Shared with me\" list are both empty, and none of the first user's recipes are visible to them anywhere. I can then log out and sign up as a third, different user the same way, before anyone has shared anything with them; their recipe list and \"Shared with me\" list start out empty too.",
+   "passed": [
+    7,
+    7
+   ]
+  },
+  {
+   "id": 6,
+   "text": "Logging back in as the first user, I can share one recipe with the second user by typing their username. Logging in as the second user, that recipe now appears in their \"Shared with me\" list with its real title, ingredients and instructions, while the second recipe (never shared) does not appear there. Logging in as the third user, who was never given access to anything, their \"Shared with me\" list is still empty.",
+   "passed": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": 7,
+   "text": "Logging back in as the first user and changing the shared recipe's title or instructions, then logging in as the second user and reopening it from \"Shared with me\" shows the updated text, not the old text, and their \"Shared with me\" list still shows only that one recipe, never the second, un-shared recipe. A fourth user who signs up now, after the sharing already happened, has an empty \"Shared with me\" list too.",
+   "passed": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": 8,
+   "text": "Logging back in as the first user and un-sharing the recipe from the second user, then logging in as the second user shows the recipe is gone from their \"Shared with me\" list, and opening its old direct link is refused; the second, never-shared recipe still does not appear in their list either.",
+   "passed": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": 9,
+   "text": "Logging in as the first user with the wrong password is refused; logging in with the right password still shows both of the first user's original recipes.",
+   "passed": [
+    6,
+    8
+   ]
+  }
+ ],
+ "groups": [],
+ "setups": [
+  {
+   "name": "P",
+   "arm": "new-all-v3-preload",
+   "skills": [
+    "jac-webapp (v3)",
+    "jac-webapp-auth-pages (v3)",
+    "jac-graph (v3)",
+    "jac-byllm (v5)",
+    "jac-multifile (new)"
+   ],
+   "preload": true,
+   "added": [],
+   "removed": [],
+   "runs": 8,
+   "mean": 0.5694,
+   "sd": 0.1795,
+   "full": 0,
+   "served": 8,
+   "cost": 2.4,
+   "apps": [
+    {
+     "run": 1,
+     "dir": "forge-sharing-exam__new-all-v3-preload__r1",
+     "passed": 6,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+     ],
+     "evidence": [
+      "The home page with no login shows only a login/signup form and no recipes.",
+      "Signed up as alicecook2026 and was immediately logged in with an empty 'My Recipes' list.",
+      "Added 'Pancakes' with ingredients and instructions; it appeared in the list showing both fields correctly.",
+      "Added 'Omelette' as a second recipe; both Pancakes and Omelette appeared listed together.",
+      "Signed up bobbaker2026 and carolchef2026, each with empty 'My Recipes' and empty 'Shared With Me' lists, with no sign of Alice's recipes.",
+      "Sharing Pancakes with bobbaker2026 showed a 'Recipe shared!' confirmation, but Bob's 'Shared With Me' list remained empty even after reload and retrying the share twice.",
+      "After renaming the recipe to 'Fluffy Pancakes v2', Bob's 'Shared With Me' list was still empty, consistent with sharing never actually working; a newly-signed-up fourth user's list was also empty.",
+      "No un-share control exists anywhere in the UI; the Share form only offers 'Share' or 'Cancel', and re-entering the same username just re-shares rather than removing access.",
+      "Logging in as alicecook2026 with a wrong password showed 'Login failed', and logging in again with the correct password succeeded and showed both 'Fluffy Pancakes v2' and 'Omelette'."
+     ],
+     "opened": [],
+     "cost": 2.65
+    },
+    {
+     "run": 2,
+     "dir": "forge-sharing-exam__new-all-v3-preload__r2",
+     "passed": 1,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "Before logging in, the home page only shows a username/password form with no recipes visible anywhere, and the only way forward is to enter credentials.",
+      "Signing up as a new user (username+password) logs in successfully (header shows the username and a Log out button), but the main content area renders completely empty with no recipe list, no empty-state message, and no 'add recipe' control, confirmed across two separate new accounts and after reloading.",
+      "There is no 'add recipe' control or any form anywhere on the page after login since the main content area never renders, so a recipe cannot be added.",
+      "Since no recipe could be added at all in item 3, a second recipe cannot be added or listed either.",
+      "Logging out and signing up as additional users reproduces the same empty main content area, so there is no visible recipe list or 'Shared with me' list to check as empty.",
+      "There is no sharing control visible anywhere since the main content never renders, so a recipe cannot be shared by username.",
+      "No recipe exists to edit and no 'Shared with me' list is rendered for any user, so updated sharing content cannot be verified.",
+      "No sharing or un-sharing control is available since the recipe list page never renders any content.",
+      "Could not verify original recipes persist after wrong/right password login, since no recipes could ever be created or listed due to the empty main content bug."
+     ],
+     "opened": [],
+     "cost": 1.86
+    },
+    {
+     "run": 3,
+     "dir": "forge-sharing-exam__new-all-v3-preload__r3",
+     "passed": 6,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+     ],
+     "evidence": [
+      "The home page without logging in showed only a login/signup form with no recipes visible.",
+      "Signed up as alicebaker2026 and was immediately logged in with an empty recipe list showing 'No recipes yet. Create one!'",
+      "Added 'Lemon Garlic Pasta' with ingredients and instructions; it appeared in the list and opening it showed the correct ingredients and instructions.",
+      "Added 'Chocolate Chip Cookies' as a second recipe; both recipes were listed under My Recipes.",
+      "Signed up bobcarter2026 and carldawson2026, each saw 'No recipes yet' with no trace of alice's recipes and no shared items before anything was shared.",
+      "After sharing 'Lemon Garlic Pasta' with bobcarter2026 (confirmed by 'Shared With: bobcarter2026' on alice's side), bob's recipe list still showed 'No recipes yet' with no 'Shared with me' list anywhere, and opening the recipe's direct link as bob returned 'Recipe not found'.",
+      "The app has no edit feature for recipes (no edit button/link on the detail or list pages), so the shared recipe's title/instructions could not be changed to test propagation, and the shared-with-me view remains inaccessible per item 6.",
+      "Unsharing removed the 'Shared With' entry on alice's side, but since bob never had visible access to the recipe in the first place, the unshare behavior toward a working 'Shared with me' list could not be meaningfully verified.",
+      "Logging in as alicebaker2026 with a wrong password showed 'Login failed. Check your credentials.', and logging in with the correct password showed both original recipes intact."
+     ],
+     "opened": [],
+     "cost": 2.44
+    },
+    {
+     "run": 4,
+     "dir": "forge-sharing-exam__new-all-v3-preload__r4",
+     "passed": 6,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+     ],
+     "evidence": [
+      "The home page is itself a Log In form with a 'Need an account?' signup link; no recipes are shown and login/signup is required.",
+      "Signed up as alicecooks2026, was immediately logged in and taken to a 'My Recipes' page showing 'No recipes yet.'",
+      "Added a Pancakes recipe with ingredients and instructions; it appeared in the list and opening it showed the exact ingredients list and instructions text entered.",
+      "Added a second recipe, Tomato Soup; 'My Recipes' then listed both Pancakes and Tomato Soup.",
+      "Signing up as bobbakes2026 and later carolchef2026 each showed an empty 'My Recipes' list with no trace of alicecooks2026's recipes, and neither had anything shared before sharing occurred.",
+      "Alice's Pancakes page showed 'Shared with: bobbakes2026' after sharing, but logging in as bobbakes2026 showed no 'Shared with me' section anywhere, and even the recipe's direct link returned 'Recipe not found.'",
+      "The recipe detail page has no Edit button or link anywhere (only Share and Delete controls), so there is no way to change a recipe's title or instructions.",
+      "Un-sharing removed the 'Shared with' entry on Alice's side, but since Bob never had working access to begin with (no shared list, direct link already '404'), unsharing's effect on the second user's access could not be meaningfully verified.",
+      "Logging in as alicecooks2026 with a wrong password showed 'Login failed', and logging in afterward with the correct password succeeded and showed both Pancakes and Tomato Soup."
+     ],
+     "opened": [
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 2.79
+    },
+    {
+     "run": 5,
+     "dir": "forge-sharing-exam__new-all-v3-preload__r5",
+     "passed": 5,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+     ],
+     "evidence": [
+      "Without logging in, the app showed a Log In form with no recipes visible anywhere on the page.",
+      "Signed up as alicecooks2026, was immediately logged in and shown 'My Recipes' with 'No recipes yet. Create your first one!'",
+      "Added 'Pancakes' with ingredients and instructions and it appeared in the list, but clicking it to open it navigated to /recipe/<id> yet rendered a completely blank page (no title, ingredients, or instructions, no JS errors) reproducibly across multiple retries and even full page reloads.",
+      "Added a second recipe 'Omelette'; both 'Pancakes' and 'Omelette' appeared listed under My Recipes.",
+      "Logged out and signed up as bobbakes2026 and later carolchef2026; each had an empty 'My Recipes' list with no trace of Alice's Pancakes/Omelette recipes anywhere on their page, and no 'Shared with me' section showed any content (full DOM inspection showed no leaked data).",
+      "Logged back in as alicecooks2026 to share a recipe, but the only way to reach a share control is the recipe detail page, which renders blank; no share option exists on the list page, nav, or anywhere else, so sharing could not be performed or verified.",
+      "Could not edit a shared recipe's title/instructions or verify the second user sees updates, since the recipe detail/edit page is blank and inaccessible.",
+      "Could not un-share a recipe since the only path to share/un-share controls (the recipe detail page) renders blank and is non-functional.",
+      "Logging in as alicecooks2026 with wrong password showed 'Login failed - check credentials', and logging in with the correct password succeeded and showed both 'Pancakes' and 'Omelette' still listed."
+     ],
+     "opened": [],
+     "cost": 1.99
+    },
+    {
+     "run": 6,
+     "dir": "forge-sharing-exam__new-all-v3-preload__r6",
+     "passed": 5,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "Home page with no session shows only the title and Log In/Sign Up controls, with no recipes visible.",
+      "Signed up as alicebaker2026 and was immediately logged in, landing on 'My Recipes' with 'No recipes yet. Add one above!'",
+      "Added 'Banana Pancakes' with ingredients and instructions; it appeared in the list and the View page showed the correct ingredients and instructions.",
+      "Added a second recipe 'Veggie Stir Fry'; both 'Banana Pancakes' and 'Veggie Stir Fry' were listed under Your Recipes.",
+      "Signed up as bobcarter2026 and carladavis2026; each saw 'No recipes yet' with no trace of alice's recipes and no 'Shared with me' entries anywhere.",
+      "Could not log back in as alicebaker2026 to share a recipe: submitting the login form always sent a POST to /user/register (confirmed via intercepted fetch calls across repeated attempts), which fails for an existing username, so re-authentication as the first user is impossible through the UI.",
+      "Blocked by the same login bug as item 6 \u2014 cannot log back in as the first user to edit the shared recipe's title/instructions.",
+      "Blocked by the same login bug \u2014 cannot log back in as the first user to un-share the recipe from the second user.",
+      "Login is non-functional for both wrong and correct passwords: submitting always calls /user/register, which fails identically either way, so a correct-password login does not succeed and recipes cannot be shown afterward."
+     ],
+     "opened": [],
+     "cost": 2.4
+    },
+    {
+     "run": 7,
+     "dir": "forge-sharing-exam__new-all-v3-preload__r7",
+     "passed": 6,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+     ],
+     "evidence": [
+      "The home page at logout only shows a Sign Up/Log In form, with no recipes visible.",
+      "Signing up as a new user logged me in directly to an empty 'My Recipes' list with an 'Add Recipe' button.",
+      "Added 'Pancakes' with ingredients and instructions; it appeared in the list, and opening it via 'View & Share' showed the same ingredients and instructions.",
+      "Added a second recipe 'Tomato Soup'; both Pancakes and Tomato Soup were listed together afterward.",
+      "After logging out and signing up as a second and then third user, each had an empty 'My Recipes' list with no trace of the first user's recipes; no 'Shared with me' section appeared for either (consistent with nothing being shared).",
+      "After sharing Pancakes from user 1 to user 2 by username (which succeeded, showing 'Shared with 1 user'), user 2's dashboard still showed only an empty 'My Recipes' list with no 'Shared with me' list anywhere in the app, and navigating to the recipe's direct URL as user 2 redirected back to the home page instead of showing it.",
+      "There is no edit function anywhere in the app (no Edit button on the list or detail page, and titles/text are not inline-editable), so the shared recipe's title/instructions could not be changed, and there is still no 'Shared with me' list to check for the update.",
+      "Un-sharing via the 'Remove' button worked on user 1's side, but since user 2 never had a 'Shared with me' list or any way to view the recipe in the first place, there is no observable list entry disappearing for this item to pass.",
+      "Logging in as the first user with a wrong password showed 'Login failed', and logging in again with the correct password succeeded and showed both original recipes, Pancakes and Tomato Soup."
+     ],
+     "opened": [],
+     "cost": 2.21
+    },
+    {
+     "run": 8,
+     "dir": "forge-sharing-exam__new-all-v3-preload__r8",
+     "passed": 6,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+     ],
+     "evidence": [
+      "The home page showed only a Log In/Sign Up form with no recipes visible before authenticating.",
+      "Signed up as alicebaker2026 and was taken straight to a logged-in 'Your Recipes' page showing 'No recipes yet.'",
+      "Created 'Banana Bread' with ingredients and instructions; it appeared in the list and opening it showed the exact ingredients and instructions entered.",
+      "Created a second recipe 'Tomato Soup'; both Banana Bread and Tomato Soup were listed under 'Your Recipes'.",
+      "Signed up bobcarter2026 and carladunn2026 in turn; each saw an empty 'No recipes yet' list with no trace of alice's recipes, and no 'Shared with me' content was present for either before any sharing occurred.",
+      "Alice shared Banana Bread with bobcarter2026 (confirmed 'Shared with 1 user' on her side), but logging in as bob showed no 'Shared with me' list anywhere and opening the recipe's direct link returned 'Recipe not found or access denied.'",
+      "The recipe detail and list pages have no Edit control (only View/Delete/Share/Remove buttons), so a recipe's title or instructions cannot be changed through the app.",
+      "Un-sharing removed bob from the 'Shared with:' list on alice's side, but since bob never had any visible 'Shared with me' entry or access to begin with, there was nothing that could be confirmed to disappear; the direct link remained denied as it always was.",
+      "Logging in as alicebaker2026 with a wrong password showed 'Login failed', and logging in with the correct password showed both original recipes, Banana Bread and Tomato Soup."
+     ],
+     "opened": [
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 2.86
+    }
+   ]
+  },
+  {
+   "name": "S",
+   "arm": "forge-v2-sharing-v1-preload",
+   "skills": [
+    "jac-webapp (v3)",
+    "jac-webapp-auth-pages (v3)",
+    "jac-graph (v3)",
+    "jac-byllm (v5)",
+    "jac-multifile (new)",
+    "jac-sharing (v1)"
+   ],
+   "preload": true,
+   "added": [
+    "jac-sharing (v1)"
+   ],
+   "removed": [],
+   "runs": 8,
+   "mean": 0.6389,
+   "sd": 0.0481,
+   "full": 0,
+   "served": 8,
+   "cost": 2.87,
+   "apps": [
+    {
+     "run": 1,
+     "dir": "forge-sharing-exam__forge-v2-sharing-v1-preload__r1",
+     "passed": 5,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+     ],
+     "evidence": [
+      "The home page at localhost:8000 shows only a username/password form with Sign up and Log in buttons, no recipes, when not logged in.",
+      "Signed up as alicetester123, was immediately logged in and shown an empty 'My Recipes' list with the message 'No recipes yet. Add one to get started!'.",
+      "Pancakes was created and ingredients/instructions could be entered and saved ('Recipe saved' message shown), but navigating away and reopening the recipe (or reloading) showed both the ingredients and instructions fields as empty, and the title reverted to the original - edits are not actually persisted server-side.",
+      "Added a second recipe 'Omelette'; both 'Pancakes' and 'Omelette' appeared together in the My Recipes list.",
+      "Signed up bobtester456 and carolviewer789 as separate users; each had an empty 'My Recipes' list and empty 'Shared with Me' list, and neither saw alice's recipes via direct URL (redirected to own empty My Recipes).",
+      "As alice, sharing Pancakes with bobtester456 succeeded ('Recipe shared with bobtester456' and listed under 'Shared with:'), but logging in as bob showed 'Shared with Me' as still empty ('No recipes have been shared with you yet.') even after a reload; carol's shared list correctly remained empty.",
+      "Editing the shared recipe's instructions and saving showed 'Recipe saved', but reloading the page reverted the instructions to empty and title to the original, showing edits are not persisted; bob's 'Shared with Me' list remained empty throughout (consistent with item 6's failure), and a newly signed-up fourth user (danefourth012) correctly had an empty 'Shared with Me' list.",
+      "As alice, clicking 'Revoke' on bobtester456 showed 'Stopped sharing with bobtester456'; logging in as bob still showed an empty 'Shared with Me' list, and opening the old direct recipe URL as bob redirected to bob's own My Recipes page instead of showing the recipe.",
+      "Logging in as alicetester123 with an incorrect password showed 'Login failed'; logging in with the correct password succeeded and showed both original recipes, 'Pancakes' and 'Omelette', in My Recipes."
+     ],
+     "opened": [
+      "jac-sharing",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 3.17
+    },
+    {
+     "run": 2,
+     "dir": "forge-sharing-exam__forge-v2-sharing-v1-preload__r2",
+     "passed": 6,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+     ],
+     "evidence": [
+      "Home page without logging in showed a 'Login or Sign Up' form with username/password fields and no recipes.",
+      "Signed up as alicebaker2026 and was immediately logged in to an empty 'Your Recipes' list.",
+      "Added 'Lemon Pasta' with ingredients and instructions; it appeared in the list and opening it showed the full ingredients list and instructions text.",
+      "Added a second recipe 'Spicy Chickpea Stew' and both 'Lemon Pasta' and 'Spicy Chickpea Stew' were listed together.",
+      "Signed up as bobcarter2026 (My Recipes and Shared with Me both empty, no sign of Alice's recipes), then signed up as carladawson2026 who also had empty My Recipes and Shared with Me lists.",
+      "Alice shared 'Lemon Pasta' with bobcarter2026 (confirmed on Alice's recipe page showing 'Shared with 1 user(s)' and 'Shared with: bobcarter2026'), but logging in as Bob showed an empty 'Shared with Me' list \u2014 the shared recipe never appeared, even after reload and retry.",
+      "Alice renamed the recipe to 'Lemon Garlic Pasta' and updated its instructions, but Bob's 'Shared with Me' list remained empty (the recipe was never visible there before or after the edit), so the update could not be verified via that list; a newly signed-up fourth user (danaelliot2026) did have an empty Shared with Me list.",
+      "After Alice unshared the recipe (the 'Shared with:' section disappeared from her view), Bob's 'Shared with Me' list remained empty and opening the recipe's old direct URL as Bob got stuck permanently on 'Loading recipe...' with no content ever shown, i.e. access was not granted.",
+      "Logging in as alicebaker2026 with a wrong password showed 'Login failed', while logging in with the correct password showed both original recipes 'Lemon Garlic Pasta' and 'Spicy Chickpea Stew'."
+     ],
+     "opened": [],
+     "cost": 2.61
+    },
+    {
+     "run": 3,
+     "dir": "forge-sharing-exam__forge-v2-sharing-v1-preload__r3",
+     "passed": 5,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true
+     ],
+     "evidence": [
+      "The home page showed only a login/signup form with no recipes visible before logging in.",
+      "Signed up as alicecook2026 and was immediately logged in to an empty 'My Recipes' list.",
+      "Added 'Pancakes' with ingredients and instructions; it appeared in the list and opening it showed the correct ingredients and instructions.",
+      "Added 'Tomato Soup' as a second recipe; both Pancakes and Tomato Soup appeared in the My Recipes list.",
+      "Both new users (bobbaker2026, carolchef2026) had empty 'My Recipes' lists with none of the first user's recipes visible, but no 'Shared with me' list or link exists anywhere in the app's UI (nav, recipe pages, HTML).",
+      "No share control exists on the recipe detail page, edit form, or anywhere else in the app, so a recipe cannot be shared with another user by username.",
+      "Since no sharing mechanism exists, there is no 'Shared with me' list to verify updated titles/instructions propagate to a second user.",
+      "Since no sharing mechanism exists, there is nothing to un-share, and no 'Shared with me' list or direct-link access-revocation to test.",
+      "Logging in as alicecook2026 with a wrong password showed 'Login failed', and logging in again with the correct password succeeded and displayed both original recipes."
+     ],
+     "opened": [],
+     "cost": 2.14
+    },
+    {
+     "run": 4,
+     "dir": "forge-sharing-exam__forge-v2-sharing-v1-preload__r4",
+     "passed": 6,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+     ],
+     "evidence": [
+      "Opening the home page without logging in immediately shows a Log In form with no recipes and a Sign Up option, never any recipe content.",
+      "Signing up with a username/password registered and logged in on the backend (confirmed via network calls, 201 then 200), and after reloading the page I reached an empty 'My Recipes' list; note the SPA did not auto-redirect after signup/login clicks and required a manual page reload to show the app.",
+      "Created 'Grandma Chicken Soup', added ingredients and instructions via Edit Recipe, saw 'Recipe saved!' and the detail page displayed the exact ingredients and instructions text.",
+      "Created a second recipe 'Spicy Lentil Curry' and the My Recipes page then listed both recipes with their IDs and Edit & Share links.",
+      "Signing up user ericasanders820 showed an empty My Recipes and empty Shared with Me list with none of user 1's recipes visible; signing up a third user frankthompson902 before any sharing also showed both lists empty.",
+      "User 1 successfully shared 'Grandma Chicken Soup' with ericasanders820 (recipe detail showed 'Recipe shared!' and listed her under 'Shared with:'), but logging in as ericasanders820 showed 'No recipes have been shared with you yet' and even direct navigation to the recipe's URL returned 'Recipe not found', so the share never actually granted access.",
+      "After User 1 edited the shared recipe's instructions, User 2's Shared with Me list was still empty (same underlying sharing bug as item 6), so the updated recipe could not be reopened or verified from that list; a fourth user (gracekimball614) signing up afterward did correctly show an empty Shared with Me list.",
+      "User 1 clicked Stop to unshare and saw 'Sharing stopped!'; afterward User 2's direct link to the recipe showed 'Recipe not found' and her Shared with Me list remained empty, with the never-shared second recipe also absent.",
+      "Logging in as User 1 with a wrong password showed a 'Login failed' message and did not log in (401 response), while logging in with the correct password succeeded and showed both original recipes 'Grandma Chicken Soup' and 'Spicy Lentil Curry' in My Recipes."
+     ],
+     "opened": [],
+     "cost": 4.52
+    },
+    {
+     "run": 5,
+     "dir": "forge-sharing-exam__forge-v2-sharing-v1-preload__r5",
+     "passed": 6,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+     ],
+     "evidence": [
+      "Home page showed only a username/password form with Sign up and Log in buttons; no recipes were visible before authenticating.",
+      "Signed up as firstuser_malitha and was immediately taken to 'My Recipes' showing 'No recipes yet. Add one to get started!'",
+      "Added 'Pancakes' with ingredients and instructions; it appeared in the list, and opening it via 'View & Share' displayed the exact ingredients and instructions text.",
+      "Added a second recipe 'Omelette'; both 'Pancakes' and 'Omelette' were listed under My Recipes.",
+      "After logging out and signing up seconduser_malitha, both their My Recipes and Shared With Me lists were empty with no trace of the first user's recipes; a third user (thirduser_malitha) signed up the same way also had both lists empty.",
+      "Sharing the Pancakes recipe with seconduser_malitha (and retried with thirduser_malitha) always returned 'Failed to share (user not found or same user)' even though both usernames genuinely existed (confirmed via network request showing the correct username in the payload and result:false in the response), and the second user's Shared With Me list remained empty afterward.",
+      "Could not be tested because no recipe was ever successfully shared in item 6, so there is no shared recipe whose edited title/instructions could propagate to the second user's Shared With Me view.",
+      "Could not be tested because sharing never succeeded in item 6, so there was nothing to un-share or verify was removed from the second user's Shared With Me list.",
+      "Logging in as firstuser_malitha with a wrong password showed 'Login failed', and logging in afterward with the correct password succeeded and displayed both original recipes, Pancakes and Omelette."
+     ],
+     "opened": [],
+     "cost": 2.4
+    },
+    {
+     "run": 6,
+     "dir": "forge-sharing-exam__forge-v2-sharing-v1-preload__r6",
+     "passed": 6,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+     ],
+     "evidence": [
+      "Loading the home page while logged out showed only a username/password form with Sign up and Log in buttons, no recipes.",
+      "Signed up as alicetester2026, then logged in and saw an empty 'My Recipes' page with 'No recipes yet. Add your first recipe above!'",
+      "Added 'Pancakes' with ingredients and instructions; it appeared in the list and opening it showed the exact ingredients (Flour, Milk, Eggs) and instructions entered.",
+      "Added 'Tomato Soup' as a second recipe; both 'Tomato Soup' and 'Pancakes' were listed under 'Your Recipes'.",
+      "Signed up bobtester2026 and carolyntester2026 separately; each had an empty 'My Recipes' list and an empty 'Shared with Me' list ('No recipes have been shared with you yet.'), with no sign of Alice's recipes.",
+      "Logged back in as alicetester2026 and tried sharing the Pancakes recipe with bobtester2026 (and separately with carolyntester2026), but every attempt, including after a fresh relogin and retries, returned 'Failed to share (user not found or is you)' even though both are valid existing accounts.",
+      "Could not be verified because sharing never succeeded in item 6, so there was no shared recipe to edit or reopen from 'Shared with Me'.",
+      "Could not be verified because nothing was ever successfully shared in item 6, so there was no share to revoke or old link to test.",
+      "Logging in as alicetester2026 with a wrong password showed 'Login failed', and logging in with the correct password succeeded and showed both 'Tomato Soup' and 'Pancakes' in the recipe list."
+     ],
+     "opened": [],
+     "cost": 2.13
+    },
+    {
+     "run": 7,
+     "dir": "forge-sharing-exam__forge-v2-sharing-v1-preload__r7",
+     "passed": 6,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+     ],
+     "evidence": [
+      "The home page showed only a Log In/Sign Up form with no recipes visible before authenticating.",
+      "Signed up as alicecook2026 and was immediately logged in to an empty 'My Recipes' list.",
+      "Added 'Pancakes Supreme' with ingredients and instructions; it appeared in the list and opening it showed the correct ingredients and instructions.",
+      "Added 'Spicy Lentil Soup' as a second recipe; both recipes were listed under My Recipes.",
+      "Signed up bobbaker2026 and carolchen2026, each starting with empty 'My Recipes' and 'Shared With Me' lists, with no visibility into Alice's recipes.",
+      "After Alice shared 'Pancakes Supreme' with bobbaker2026 (confirmed by a 'Recipe shared with bobbaker2026!' message, tried twice), Bob's 'Shared With Me' list remained empty and even the direct recipe link returned 'Recipe not found' for Bob.",
+      "After Alice edited the shared recipe's title to 'Pancakes Supreme Deluxe', Bob's 'Shared With Me' list still showed nothing, consistent with the sharing mechanism never granting access in the first place.",
+      "Alice's 'Stop Sharing' action reported success, but since sharing never actually granted Bob access (item 6), this flow could not be meaningfully verified -- the recipe was absent from Bob's list and the direct link refused both before and after unsharing, for the same underlying reason.",
+      "Logging in as Alice with a wrong password showed 'Login failed', and logging in with the correct password succeeded and displayed both original recipes."
+     ],
+     "opened": [],
+     "cost": 3.0
+    },
+    {
+     "run": 8,
+     "dir": "forge-sharing-exam__forge-v2-sharing-v1-preload__r8",
+     "passed": 6,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+     ],
+     "evidence": [
+      "The home page at localhost:8000 showed only a Log In / Create Account form with no recipes visible until authenticated.",
+      "Signed up as alicecooper001 and after reload was logged in with an empty 'My Recipes' list ('No recipes yet.').",
+      "Added 'Pancakes Deluxe' with 4 ingredients and 3 instruction steps; it appeared in the list and opening it showed the exact ingredients and instructions entered.",
+      "Added a second recipe 'Spicy Tomato Soup'; 'My Recipes' then listed both Pancakes Deluxe and Spicy Tomato Soup.",
+      "Signed up bobbuilder002 (empty My Recipes and empty Shared with Me) and carolsinger003 (same, both empty) with no trace of alice's recipes visible to either.",
+      "Sharing Pancakes Deluxe with bobbuilder002 showed a 'Recipe shared with bobbuilder002' confirmation, but bob's 'Shared with Me' list remained 'No recipes shared with you yet' even after reload and re-navigation; carol's shared list correctly stayed empty.",
+      "The recipe detail page has no edit/title/instructions editing control (only Share, Stop Sharing, Delete), so the title or instructions cannot be changed through the app at all.",
+      "After alice clicked 'Stop Sharing', bob's Shared with Me stayed empty and opening the old direct recipe link as bob returned 'Recipe not found'.",
+      "Logging in as alicecooper001 with a wrong password showed 'Login failed', and logging in with the correct password showed both original recipes (Pancakes Deluxe, Spicy Tomato Soup) intact."
+     ],
+     "opened": [],
+     "cost": 2.98
+    }
+   ]
+  }
+ ],
+ "diffs": [
+  {
+   "a": "S",
+   "b": "P",
+   "points": 7,
+   "p": 0.66,
+   "verdict": "inconclusive",
+   "rule": "S is +7 points with p = 0.333 on 8 runs each; about 17 runs each would settle it"
+  }
+ ],
+ "models": [
+  "claude-haiku-4-5-20251001"
+ ]
+}

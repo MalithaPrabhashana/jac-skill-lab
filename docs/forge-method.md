@@ -1,0 +1,233 @@
+# The Skill Forge method
+
+A method for keeping Jac's skill package proven good, rerun every time skills are improved or Jac
+releases. It finds where agents fail, writes tests only a real feature can pass, writes or improves
+a skill, proves it inside the whole package with a fixed statistical rule, and hands a person a
+short decision.
+
+This is a living document. It started on 2026-12-04, when the lab ran alone for a day to make the
+method itself reliable. The step-by-step reasoning, with every question asked before money was
+spent, is in [experiments/2026-12-04-method-day/DECISIONS.md](../experiments/2026-12-04-method-day/DECISIONS.md).
+The older contract-test method is in [method.md](method.md).
+
+## The loop
+
+```mermaid
+flowchart TD
+    R[Jac release or skill change] --> D[Discover: list areas, probe each with today's package]
+    D --> T[Write a practice test per area]
+    T --> G{Test gate}
+    G -- rejected twice --> S[Area skipped, logged as untestable]
+    G -- accepted --> P[Probe: students build the practice app with today's package]
+    P --> K[Pick the biggest gap]
+    K --> E[Write the hidden final exam, sealed away from the tuner]
+    E --> G2{Test gate}
+    G2 -- accepted --> U[Tune: write or revise one skill from the failed runs]
+    U --> V[Practice batch with the package plus the new skill]
+    V -- not fully working, rounds left --> U
+    V --> F[Final exam: package vs package plus skill]
+    F --> DR{Decision rule}
+    DR -- inconclusive --> F
+    DR -- accept or reject --> H[Person approves or rejects on the dashboard]
+```
+
+Every student run happens in a no-network container. A judge agent uses each built app in a
+browser against the test's checklist and never sees the code.
+
+## The test gate
+
+A test is trusted only if the judge can tell a working app from a broken one. Until 2026-12-04 the
+test writer also chose the broken apps, and it chose generic defects (a list in the wrong order,
+nothing saved). So nothing checked that an app *without the feature* fails, and on 2026-11-25 eight
+apps that did not stream passed a streaming exam.
+
+Now a separate adversary agent, which never sees the checklist (the forge moves it out of the folder
+while the adversary works), builds the cheapest believable fake of the feature. The test must catch
+it.
+
+```mermaid
+flowchart LR
+    W[Test writer] --> REF[Reference app]
+    W --> CL[Checklist]
+    W --> KB[Two known-bad apps, one defect each]
+    W --> AIt[Area items: which checks need the feature]
+    REF --> ADV[Adversary: fake the feature, checklist hidden]
+    ADV --> FK[fake-feature app]
+    REF --> J[Judge in a browser]
+    KB --> J
+    FK --> J
+    CL --> J
+    J --> OK{Reference passes all, each known-bad fails its item, every fake fails at least one area item?}
+    OK -- yes --> RV[Fresh reviewer: is the reference real, can a correct app fail unfairly?]
+    RV -- usable --> A[Test accepted]
+    RV -- changes or not usable --> RW
+    OK -- no --> RW[Writer gets the results and the fake's notes, one retry]
+```
+
+The test writer also lists which checklist items need the area's feature (`judge/area_items`, three
+or more). Every fake must fail at least one of them (at first "more than half"; D8 relaxed it). This came from the first audit (E1): the old
+streaming exam did catch the fake, but on one item out of nine, so a non-streaming app still scored
+89%. Re-reading the 11-25 runs showed the streaming item failed in 7 of 8 apps in every setup: the
+differences between setups came from login, saving and lists, not streaming.
+
+The mechanical gate checks the checklist against apps; it cannot tell whether the reference itself
+is honest. In E2 the writer's "working" streaming app waited for the whole answer and then revealed
+it one word every 0.3 s, so a typewriter passed and a real fast stream would have failed. A fresh
+reviewer agent with a fixed brief (`playbook/forge/REVIEWER.md`) caught it, so the review is now
+part of every gate. Features that show only as timing are marked `needs_env` at discover time: they
+need the lab to slow the model down during judging before they can be tested in a browser.
+
+Any existing test can be audited with `lab/check_test.py`, and one test can be written through the
+whole gate with `lab/check_test.py --write exam|practice`.
+
+## What a skill is scored on
+
+```mermaid
+flowchart LR
+    C[Checklist items] --> AI[Area items: need the feature]
+    C --> OI[Other items: login, saving, lists]
+    AI --> SC[Skill score: decides accept or reject]
+    OI --> GU[Guard: may not fall more than 10 points]
+    GU --> SC
+```
+
+A package question (how to load skills, which skills to ship together) uses the whole checklist.
+
+Some items only mean something after an earlier one worked. "After Alice removes the share, Bob no
+longer sees it" passes for free when Bob never saw it. A test lists those in `judge/depends`
+(`8: 6`), and scoring fails item 8 whenever item 6 failed. E5 needed this: sharing worked in none of
+16 apps, yet the tuned skill scored +17 points on area items (p = 0.041, which the rule called an
+accept), all from item 8 passing in apps where nothing had been shared. With the dependency the
+gain is zero.
+
+```mermaid
+flowchart LR
+    I6[Item 6: Bob sees the shared recipe] -->|failed| X[Item 8 counts as failed]
+    I6 -->|passed| I8{Item 8: after un-share Bob no longer sees it}
+    I8 -->|pass| P[counts]
+    I8 -->|fail| F[fails]
+```
+
+## The decision rule
+
+One rule for every "is B better than A" in the lab, fixed before any data: [lab/decide.py](../lab/decide.py).
+The score of a run is the fraction of checklist items its app passed.
+
+```mermaid
+flowchart TD
+    S[Runs of A and B] --> N{At least 8 each?}
+    N -- no --> M[Inconclusive: run more]
+    N -- yes --> G{B better at all?}
+    G -- no --> RJ[Reject]
+    G -- yes --> Q{At least +10 points, one-sided p below 0.05, no fewer fully working apps?}
+    Q -- yes --> AC[Accept]
+    Q -- no --> C{24 runs each already?}
+    C -- yes --> RJ
+    C -- no --> M2[Inconclusive: run as many more as a power estimate asks]
+    M --> S
+    M2 --> S
+```
+
+Why: single apps on the same setup range from 0 to 100% of checks, so three runs each decide
+nothing. The forge's final stage loops on this rule until it can call it.
+
+## Keeping the forge's own agents honest
+
+E4 (the first whole run of this version) found three ways the forge's agents or rules went wrong,
+each now handled in code and covered by `lab/test_forge.py`:
+
+| What went wrong | Fix |
+|---|---|
+| A test writer started the judge in the background, replied "I'll report back", and its one-shot run ended with no broken apps written | Every forge agent is told it is one-shot (no background work); a free completeness check sends an unfinished writer back once before any judging |
+| On a retry, a new adversary built a new fake the writer had never seen, so the retry could never converge | Fakes accumulate; a retry is judged on all of them. A fake no user could notice through links and buttons is recorded in `judge/BLIND_SPOTS.md` |
+| "A fake must fail most area items" rejected a good exam: a clever fake (a copy shared instead of a live link) honestly failed only the one item about liveness | A fake is caught when it fails at least one area item; the area score keeps the gap visible |
+| No student ever opened the tuned skill (0 of 3, twice), so its practice "jump" was noise | A version opened in under half its runs is reported "not opened", never better or worse |
+
+```mermaid
+flowchart TD
+    V[Tuned skill version] --> O{Opened in at least half its runs, or package preloaded?}
+    O -- no --> NO[Not opened: fix the description or preload; no verdict]
+    O -- yes --> F[Final exam on area items, guard on the rest]
+    F --> R[accept / reject / inconclusive]
+```
+
+## The tuner proves causes, it does not restate the reference
+
+In E4 two skill versions described the reference's sharing code correctly and sharing still failed
+in every student app. Describing the right code is not enough: the tuner has to find what students
+actually write instead and show that this is what breaks. `playbook/forge/TUNER.md` now makes it
+diff failing apps against the reference and prove each cause by breaking and fixing a copy of the
+reference in the sandbox before it writes a rule.
+
+```mermaid
+flowchart TD
+    F[Area item fails in most runs] --> D[Diff two failing student apps against the reference]
+    D --> C[One sentence: students do X, the reference does Y]
+    C --> B[Copy reference, change Y to X, run it]
+    B -- feature breaks --> R[Rule: write Y, not X]
+    B -- still works --> D
+    R --> N[Next round reads the new failures]
+```
+
+In E6 this found one cause per round, each proven, and each one I had not fed it:
+
+| Round | Cause found | Practice apps where sharing worked |
+|---|---|---|
+| v1 | sharing stored as a username list on the node; the other user's root never reaches it | 0 of 3 |
+| v2 | students `allow_root` their own Profile to themselves (does nothing); the reference uses `grant` | 1 of 3 |
+| (exam) | shared recipe is listed but opening it says "Recipe not found" (my guess: the detail page reads only the viewer's own root; not checked) | not yet tuned |
+
+The exam then showed what looks like a third cause the practice app never hit. Two rounds were not enough for an
+area with three separate traps, which is a reason to let the tuner keep going while each round
+proves a new cause.
+
+## Practice tests
+
+The tuner gets two or more practice apps for the picked area (`--practice-tests`, default 2), each
+with its own checklist, and sees the failures on all of them. The final exam is yet another app.
+On 2026-11-23 a skill tuned on one practice app went from 3% to 81% there and did nothing on the
+exam.
+
+## Testing the forge itself
+
+`python3 lab/test_forge.py` runs every stage offline with stand-ins for the paid parts: a good skill
+is accepted, a skill that breaks other items is rejected, and a test whose fake passes is rejected
+twice. A deliberately broken area-item lookup makes it fail, so it is not a green gate that checks
+nothing.
+
+## The package
+
+Skills are always judged inside the whole package, never alone: on 2026-11-25 the same streaming
+skill scored 35% when the agent had to open it and 75% when every skill was preloaded. The forge's
+`--base-arm` sets the package, and an arm with `@preload` puts every skill's text in the agent's
+context from the start.
+
+## Rerunning it
+
+```
+python3 lab/forge.py <experiment> --budget 150 --practice-tests 2 --rounds 3 --base-arm new-all-v3-preload
+python3 lab/test_forge.py      # after any change to lab/forge.py or lab/decide.py
+python3 lab/check_test.py ...  # audit one test through the gate
+```
+
+A stopped forge resumes from `experiments/<experiment>/forge/state.json` with the same command and
+never re-runs a finished student run. Day one (2026-12-04 to 05) spent about $185.
+
+## Journey so far
+
+| Step | What changed in the method | Evidence | Status |
+|---|---|---|---|
+| 1 | Adversary fake in the test gate | E1: it caught the fake on only 1 of 9 items | done, led to step 1b |
+| 1b | Score the area items, guard the rest | E2: the writer's own reference faked streaming | done, led to 1c |
+| 1c | Reviewer agent in the gate; timing-only areas need an environment change | E4: both practice tests (persistence, sharing) passed gate and review; fakes failed 5 of 5 and 2 of 3 area items | done |
+| 2 | One decision rule, adaptive final exam | on 11-25 data: B reject, C vs A inconclusive (needs ~22 runs each) | done |
+| 3 | Health check before every batch | | done |
+| 4 | Package loading as a measured choice | E3: new-all-v3 with and without preload | waiting on a strict exam |
+| 5 | Several practice tests per area, to stop overfitting | offline test | built, not yet used on a run |
+| 6 | Forge runs end to end on a fresh area with no help | E4: reached tuning after 3 method fixes; both skill versions never opened, stopped before the final ($73) | partly |
+| 6b | Preloaded final for the tuned skill | E5: sharing worked in 0 of 16 apps; rule first said accept (+17, p = 0.041) | reject, after step 7 |
+| 7 | Item dependencies (`judge/depends`), area and depends marked in the report | E5's accept came from a vacuous item; offline scenario 9 | done |
+| 8 | Tuner must explain failures against the working reference and verify by running both | E6: two proven causes in two rounds, first working sharing app in 28 | done |
+| 9 | E6 final: package vs package + v2 on the hidden exam | 16 runs each: +6 points on area items, p = 0.24; other items 76% to 94% | inconclusive, stopped at cap |
+| next | Fresh area end to end with two practice tests and three rounds | several practice tests never ran live | not started |
+| later | Dashboard: new stage (more practice), review events, decision verdicts | | after E4 |

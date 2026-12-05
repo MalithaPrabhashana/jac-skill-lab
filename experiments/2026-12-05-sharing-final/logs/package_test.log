@@ -1,0 +1,34 @@
+03:08:20 package test: 16 runs, setups [['P', 'new-all-v3-preload'], ['S', 'forge-v2-sharing-v1-preload']], cap $80.0, model haiku
+03:08:20 start P r1 (new-all-v3-preload), spent so far $0.00
+03:08:20 start S r1 (forge-v2-sharing-v1-preload), spent so far $0.00
+03:19:30 done  P r1: 6/9 checks, served=True, opened=[], $2.65
+03:19:30 start P r2 (new-all-v3-preload), spent so far $2.65
+03:23:45 done  S r1: 6/9 checks, served=True, opened=['jac-sharing', 'jac-webapp-auth-pages'], $3.17
+03:23:45 start S r2 (forge-v2-sharing-v1-preload), spent so far $5.81
+03:32:06 done  P r2: 1/9 checks, served=True, opened=[], $1.86
+03:32:06 start P r3 (new-all-v3-preload), spent so far $7.68
+03:36:26 done  S r2: 7/9 checks, served=True, opened=[], $2.61
+03:36:26 start S r3 (forge-v2-sharing-v1-preload), spent so far $10.28
+03:45:08 done  P r3: 6/9 checks, served=True, opened=[], $2.44
+03:45:08 start P r4 (new-all-v3-preload), spent so far $12.72
+03:47:53 done  S r3: 5/9 checks, served=True, opened=[], $2.14
+03:47:53 start S r4 (forge-v2-sharing-v1-preload), spent so far $14.86
+03:59:44 done  P r4: 6/9 checks, served=True, opened=['jac-webapp-auth-pages'], $2.79
+03:59:44 start P r5 (new-all-v3-preload), spent so far $17.65
+04:05:09 done  S r4: 7/9 checks, served=True, opened=[], $4.52
+04:05:09 start S r5 (forge-v2-sharing-v1-preload), spent so far $22.17
+04:11:08 done  P r5: 5/9 checks, served=True, opened=[], $1.99
+04:11:08 start P r6 (new-all-v3-preload), spent so far $24.15
+04:19:00 done  S r5: 6/9 checks, served=True, opened=[], $2.40
+04:19:00 start S r6 (forge-v2-sharing-v1-preload), spent so far $26.55
+04:25:12 done  P r6: 5/9 checks, served=True, opened=[], $2.40
+04:25:12 start P r7 (new-all-v3-preload), spent so far $28.95
+04:30:28 done  S r6: 6/9 checks, served=True, opened=[], $2.13
+04:30:28 start S r7 (forge-v2-sharing-v1-preload), spent so far $31.08
+04:38:53 done  P r7: 6/9 checks, served=True, opened=[], $2.21
+04:38:53 start P r8 (new-all-v3-preload), spent so far $33.29
+04:43:50 done  S r7: 6/9 checks, served=True, opened=[], $3.00
+04:43:50 start S r8 (forge-v2-sharing-v1-preload), spent so far $36.29
+04:55:22 done  P r8: 6/9 checks, served=True, opened=['jac-webapp-auth-pages'], $2.86
+04:59:49 done  S r8: 7/9 checks, served=True, opened=[], $2.98
+04:59:49 finished; total spend $42.13

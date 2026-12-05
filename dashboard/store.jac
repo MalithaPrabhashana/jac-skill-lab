@@ -10,7 +10,8 @@ import gzip;
 import re;
 import time;
 import from pathlib { Path }
-import from models { RunRow, ArmStat, Batch, Doc, ExpSummary, ExpDetail, Step, RunDetail, TaskInfo, SkillVersion, AreaSummary, AreaDetail }
+import from models { RunRow, ArmStat, Batch, Doc, ExpSummary, ExpDetail, Step, RunDetail, TaskInfo, SkillVersion, AreaSummary, AreaDetail,
+                     PkgApp, PkgSetup, PkgDiff, PkgCheck, PkgSection, PkgReport, AreaUse }
 
 glob LAB: str = os.environ.get("JSL_LAB", "/lab"),
      RUNS: str = os.environ.get("JSL_RUNS", "/runs"),
@@ -84,7 +85,7 @@ def row_from_result(exp: str, batch: str, name: str, res: dict[str, any]) -> Run
         turns=int(turns), cost=float(res.get("cost_usd") or 0.0), duration=int(res.get("duration_s") or 0),
         skills=[str(x) for x in (res.get("skills_loaded") or []) if str(x).startswith("jac")],
         failed=[f"Check {it.get('id', '')}: {it.get('evidence', '')}" for it in (j.get("items") or []) if it.get("verdict") != "pass"] if j else list(res.get("failed_tests") or []),
-        sandbox=res.get("sandbox", "host")
+        sandbox=res.get("sandbox", "host"), model=str(res.get("model") or "")
     );
 }
 
@@ -281,6 +282,103 @@ def intro_of(text: str) -> str {
     return head;
 }
 
+"""A package test's report.json (lab/package_report.py) and FINDINGS.md; present=False when none."""
+def pkg_report(exp: str) -> PkgReport {
+    rep = PkgReport();
+    p = exp_dir(exp) / "report.json";
+    if not p.exists() {
+        return rep;
+    }
+    try {
+        d = json.loads(p.read_text());
+    } except Exception {
+        return rep;
+    }
+    rep.present = True;
+    rep.task = str(d.get("task", ""));
+    parts = rep.task.strip("/").split("/");
+    rep.task_area = parts[1] if len(parts) > 1 else "";
+    rep.task_name = str(d.get("task_name", ""));
+    rep.models = [str(m) for m in (d.get("models") or [])];
+    rep.total_cost = float(d.get("total_cost") or 0);
+    for s in (d.get("setups") or []) {
+        apps = [PkgApp(run=int(x.get("run") or 0), dir=str(x.get("dir", "")), passed=int(x.get("passed") or 0),
+                       total=int(x.get("total") or 0), served=bool(x.get("served")), items=[bool(i) for i in (x.get("items") or [])],
+                       evidence=[str(e) for e in (x.get("evidence") or [])], opened=[str(o) for o in (x.get("opened") or [])],
+                       cost=float(x.get("cost") or 0)) for x in (s.get("apps") or [])];
+        rep.setups.append(PkgSetup(name=str(s.get("name", "")), arm=str(s.get("arm", "")), skills=[str(k) for k in (s.get("skills") or [])],
+                                   preload=bool(s.get("preload")), added=[str(k) for k in (s.get("added") or [])],
+                                   removed=[str(k) for k in (s.get("removed") or [])], runs=int(s.get("runs") or 0),
+                                   mean=float(s.get("mean") or 0), sd=float(s.get("sd") or 0), full=int(s.get("full") or 0),
+                                   served=int(s.get("served") or 0), cost=float(s.get("cost") or 0), apps=apps));
+    }
+    for x in (d.get("diffs") or []) {
+        rep.diffs.append(PkgDiff(a=str(x.get("a", "")), b=str(x.get("b", "")), points=int(x.get("points") or 0), p=float(x.get("p") if x.get("p") is not None else 1)));
+    }
+    for x in (d.get("checks") or []) {
+        rep.checks.append(PkgCheck(id=int(x.get("id") or 0), text=str(x.get("text", "")), passed=[int(v) for v in (x.get("passed") or [])],
+                                   possible=[len(s.apps) for s in rep.setups]));
+    }
+    for x in (d.get("groups") or []) {
+        rep.groups.append(PkgCheck(text=str(x.get("label", "")), ids=[int(v) for v in (x.get("ids") or [])],
+                                   passed=[int(v) for v in (x.get("passed") or [])], possible=[int(v) for v in (x.get("possible") or [])]));
+    }
+    # FINDINGS.md: the first paragraph is the headline, the next (if not a table) the setup line;
+    # "## N. title" sections are findings, other sections are notes.
+    text = read_text(exp_dir(exp) / "FINDINGS.md");
+    secs = re.split(r"(?m)^## ", text);
+    paras = [x.strip() for x in re.split(r"\n\s*\n", secs[0]) if x.strip() and not x.strip().startswith("# ") and not x.strip().startswith("|")];
+    rep.headline = paras[0] if paras else "";
+    rep.lead = paras[1] if len(paras) > 1 else "";
+    for sec in secs[1:] {
+        cut = sec.find("\n");
+        title = sec[:cut] if cut >= 0 else sec;
+        body = sec[cut + 1:] if cut >= 0 else "";
+        m = re.match(r"(\d+)\.\s*(.*)", title.strip());
+        if m {
+            rep.findings.append(PkgSection(title=m.group(2), body=body.strip()));
+        } else {
+            rep.notes.append(PkgSection(title=title.strip(), body=body.strip()));
+        }
+    }
+    return rep;
+}
+
+"""2026-11-19-webapp-stress as "Webapp stress"."""
+def pretty_title(exp: str) -> str {
+    t = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", exp).replace("-", " ");
+    return t[:1].upper() + t[1:];
+}
+
+"""The final exam in one sentence, from its numbers: the setup with the fewest turns against the
+skills we had (today's skills, else the package, else no skill)."""
+def auto_verdict(arms: list[ArmStat]) -> str {
+    if len(arms) < 2 {
+        return "";
+    }
+    best = arms[0];
+    for a in arms {
+        if a.turns < best.turns {
+            best = a;
+        }
+    }
+    base: ArmStat | None = None;
+    for prefix in ["today", "new-all", "none"] {
+        for a in arms {
+            if base is None and a.arm.startswith(prefix) and a.arm != best.arm {
+                base = a;
+            }
+        }
+    }
+    if base is None {
+        return "";
+    }
+    if best.arm.startswith("today") or best.arm.startswith("none") {
+        return f"No new skill beat {best.arm} on the final exam: it needed the fewest turns, {best.turns:g} per run.";
+    }
+    return f"{best.arm} needed the fewest turns on the final exam: {best.turns:g} per run, against {base.turns:g} for {base.arm}.";
+}
+
 def is_final(batch: str) -> bool {
     return batch.startswith("final");
 }
@@ -321,6 +419,13 @@ def list_experiments_data -> list[ExpSummary] {
         first = intro_of(main_doc(d.name).text).split("\n\n")[0];
         # Plain text on the card: drop quote markers and code ticks.
         s.summary = one_line(re.sub(r"(?m)^>\s?", "", first).replace("`", ""), 260);
+        pkg = pkg_report(d.name);
+        if pkg.present {
+            # Package tests: say what was compared, and the score per setup (students and judges).
+            s.summary = one_line(pkg.headline, 260) if pkg.headline else s.summary;
+            s.final_note = " · ".join([f"{x.name} {int(x.mean * 100 + 0.5)}%" for x in pkg.setups]) + " of checks";
+            s.spend = pkg.total_cost;
+        }
         out.append(s);
     }
     return out;
@@ -347,6 +452,28 @@ def get_experiment_data(exp: str) -> ExpDetail {
     detail.final_levels = stats(finals, True);
     detail.main_doc = main_doc(exp);
     detail.intro = intro_of(detail.main_doc.text);
+    # The same text split for reading: the question (first paragraph), how it was run (the rest
+    # of the head), and the Result section when the write-up has one.
+    parts = re.split(r"(?m)^## ", detail.main_doc.text);
+    head = "\n".join([l for l in parts[0].splitlines() if not l.startswith("# ")]).strip();
+    paras = re.split(r"\n\s*\n", head);
+    detail.question = paras[0].strip() if paras else "";
+    detail.setup_md = "\n\n".join(paras[1:]).strip();
+    # The section that states the outcome: Result, else a summary, else the final exam.
+    for want in ["result", "one-page summary", "summary", "final exam"] {
+        for sec in parts[1:] {
+            if not detail.result_md and sec.lower().startswith(want) {
+                cut = sec.find("\n");
+                detail.result_md = sec[cut + 1:].strip() if cut >= 0 else "";
+            }
+        }
+    }
+    detail.pkg = pkg_report(exp);
+    detail.title = pretty_title(exp);
+    detail.date = exp[:10] if re.match(r"\d{4}-\d{2}-\d{2}", exp) else "";
+    detail.done = len([r for r in detail.runs if r.status in ("pass", "fail") or r.status.startswith("checks ")]);
+    detail.models = sorted(set([r.model for r in detail.runs if r.model]));
+    detail.verdict = detail.pkg.headline if detail.pkg.present and detail.pkg.headline else auto_verdict(detail.final_arms);
     for f in ["OPERATOR.md", "REPORT.md", "notebook.md", "plan.md", "README.md", "heldout-writer-notes.md"] {
         p = exp_dir(exp) / f;
         if p.exists() and f != detail.main_doc.name {
@@ -540,13 +667,80 @@ def get_run_file_data(exp: str, batch: str, name: str, rel: str) -> str {
     return read_text(f);
 }
 
+"""What an area covers: the first paragraph of its AREA.md, without the title or the forge's note."""
+def area_about(d: Path) -> str {
+    text = read_text(d / "AREA.md");
+    for para in re.split(r"\n\s*\n", text) {
+        p = para.strip();
+        if p and not p.startswith("#") and not p.startswith("Written by the forge") {
+            return one_line(p.replace("`", ""), 400);
+        }
+    }
+    # No AREA.md: the newest skill's own description (its front matter).
+    skills = sorted([str(p) for p in d.glob("skills/*/*/SKILL.md")]);
+    if skills {
+        m = re.search(r"(?m)^description:\s*(.+)$", read_text(Path(skills[-1]), 4000));
+        if m {
+            return one_line(m.group(1).replace("`", ""), 400);
+        }
+    }
+    return "";
+}
+
+"""Runs per area per experiment, from every kept result.json: {area: {exp: runs}}."""
+def area_runs -> dict[str, dict[str, int]] {
+    out: dict[str, dict[str, int]] = {};
+    for rj in (Path(LAB) / "experiments").glob("*/results/*/*/result.json") {
+        exp = rj.parts[-5];
+        try {
+            area = str(json.loads(rj.read_text()).get("area") or "");
+        } except Exception {
+            continue;
+        }
+        if area {
+            per = out.setdefault(area, {});
+            per[exp] = per.get(exp, 0) + 1;
+        }
+    }
+    return out;
+}
+
+"""The skill folder of this area that the package (new-all-v3) uses, e.g. "v3"."""
+def package_version(area: str) -> str {
+    for line in read_text(Path(LAB) / "arms" / "new-all-v3.arm").splitlines() {
+        parts = line.strip().split("/");
+        if len(parts) >= 4 and parts[0] == "areas" and parts[1] == area {
+            return parts[3];
+        }
+    }
+    return "";
+}
+
+def area_uses(area: str, per: dict[str, int]) -> list[AreaUse] {
+    out: list[AreaUse] = [];
+    for exp in sorted(per.keys(), reverse=True) {
+        u = AreaUse(exp=exp, runs=per[exp], forge=(exp_dir(exp) / "forge").is_dir());
+        pkg = pkg_report(exp);
+        if pkg.present and pkg.task_area == area {
+            u.note = " · ".join([f"{x.name} {int(x.mean * 100 + 0.5)}%" for x in pkg.setups]) + " of checks. " + one_line(pkg.headline, 160);
+        } else {
+            first = intro_of(main_doc(exp).text).split("\n\n")[0];
+            t = re.sub(r"(?m)^>\s?", "", first).replace("`", "").replace("Forge run: ", "").replace("Question: ", "").strip();
+            u.note = one_line(t[:1].upper() + t[1:], 200);
+        }
+        out.append(u);
+    }
+    return out;
+}
+
 def list_areas_data -> list[AreaSummary] {
     out: list[AreaSummary] = [];
+    runs = area_runs();
     for d in sorted(Path(LAB, "areas").iterdir()) {
         if not d.is_dir() {
             continue;
         }
-        a = AreaSummary(name=d.name);
+        a = AreaSummary(name=d.name, about=area_about(d), in_package=package_version(d.name), uses=len(runs.get(d.name, {})));
         for kind in ["explore", "tuning", "heldout"] {
             k = d / kind;
             count = len([t for t in k.iterdir() if t.is_dir() and not t.name.startswith("_")]) if k.is_dir() else 0;
@@ -573,6 +767,8 @@ def get_area_data(area: str) -> AreaDetail {
     if not safe_name(area) or not d.is_dir() {
         return detail;
     }
+    detail.about = area_about(d);
+    detail.uses = area_uses(area, area_runs().get(area, {}));
     for f in ["AREA.md", "findings.md", "skills/HISTORY.md"] {
         if (d / f).exists() {
             detail.docs.append(Doc(name=f, text=read_text(d / f)));
