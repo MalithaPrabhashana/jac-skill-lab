@@ -63,8 +63,12 @@ class Forge:
         self.stopping = False
 
         def on_term(*_):
-            self.stopping = True  # queued student runs check this before they start
-            sys.exit(143)
+            # sys.exit here waited for in-flight runs inside the thread pool (2026-12-05: a kill
+            # seemed ignored). Put any hidden checklist back and leave now; a run already started
+            # finishes on its own and a resume skips it.
+            self.stopping = True
+            self.restore_hidden()
+            os._exit(143)
         signal.signal(signal.SIGTERM, on_term)
         self.restore_hidden()
 

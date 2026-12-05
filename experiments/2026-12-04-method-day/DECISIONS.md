@@ -329,3 +329,13 @@ $2 lost) and checked that no run folder is left without a result.json. state.jso
 Found while stopping: the forge ignores SIGTERM (the handler installed for the adversary's hide
 step catches it and does not exit), so it needed SIGKILL. To fix: the handler should restore and
 then exit.
+
+### Resumed (20:10)
+
+Colima was down after the restart; started it, the model proxy came back by itself. The forge
+resumed at final-base r12 with spend 67.22 and skipped the 11 + 8 finished runs, as designed.
+
+The SIGTERM "ignored" in the morning was the handler's `sys.exit` waiting inside the thread pool for
+in-flight runs. Now it restores any hidden checklist and exits at once (`os._exit`); a run already
+started finishes as its own process and a resume skips it. Checked live: SIGTERM during a pool wait
+exits in under a second with the hidden checklist put back.
