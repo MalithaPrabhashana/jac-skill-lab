@@ -1,0 +1,79 @@
+[23:14:11] forge status=start budget=170.0 student=haiku probe=3 runs=3
+[23:14:11] stage name=discover status=running
+[23:14:11] budget spent=0.0 limit=170.0
+[23:14:11] agent id=discover-all-1 role=discover area=all status=running
+[23:15:23] agent id=discover-all-1 role=discover area=all status=done cost=0.4 turns=12
+[23:15:23] discover areas=19 probe=['js-interop', 'endpoints', 'accounts']
+[23:15:23] stage name=discover status=done
+[23:15:23] stage name=tests status=running
+[23:15:23] budget spent=0.4 limit=170.0
+[23:15:23] budget spent=0.4 limit=170.0
+[23:15:23] agent id=tests-js-interop-1 role=tests area=js-interop status=running
+[23:54:12] agent id=tests-js-interop-1 role=tests area=js-interop status=done cost=3.84 turns=105
+[23:54:12] incomplete folder=forge-js-interop-practice missing=['judge/known-bad/chart-no-tooltipEXPECT']
+[23:54:12] budget spent=4.25 limit=170.0
+[23:54:12] agent id=tests-js-interop-2 role=tests area=js-interop status=running
+[23:56:30] agent id=tests-js-interop-2 role=tests area=js-interop status=done cost=0.4 turns=25
+[23:56:30] budget spent=4.65 limit=170.0
+[23:56:30] agent id=adversary-js-interop-1 role=adversary area=js-interop status=running
+[23:58:38] agent id=adversary-js-interop-1 role=adversary area=js-interop status=done cost=0.39 turns=19
+[23:58:38] run id=js-interop-practice-1-ref role=judge status=running
+[00:00:23] run id=js-interop-practice-1-ref role=judge status=done served=True score=9/9
+[00:00:23] run id=js-interop-practice-1-bad-chart-no-tooltip role=judge status=running
+[00:03:35] run id=js-interop-practice-1-bad-chart-no-tooltip role=judge status=done served=True score=8/9
+[00:03:35] run id=js-interop-practice-1-bad-single-shared-timer role=judge status=running
+[00:07:03] run id=js-interop-practice-1-bad-single-shared-timer role=judge status=done served=True score=8/9
+[00:07:03] run id=js-interop-practice-1-bad-stuck-after-done role=judge status=running
+[00:09:12] run id=js-interop-practice-1-bad-stuck-after-done role=judge status=done served=True score=8/9
+[00:09:12] run id=js-interop-practice-1-fake-feature role=judge status=running
+[00:13:17] run id=js-interop-practice-1-fake-feature role=judge status=done served=True score=8/9
+[00:13:17] gate id=js-interop-practice-1 ok=True
+[00:13:17] budget spent=8.92 limit=170.0
+[00:13:17] agent id=reviewer-js-interop-1 role=reviewer area=js-interop status=running
+[00:17:16] agent id=reviewer-js-interop-1 role=reviewer area=js-interop status=done cost=0.74 turns=40
+[00:17:16] review folder=forge-js-interop-practice verdict=usable
+[00:17:16] budget spent=9.65 limit=170.0
+[00:17:16] budget spent=9.65 limit=170.0
+[00:17:16] agent id=tests-endpoints-1 role=tests area=endpoints status=running
+[00:32:17] agent id=tests-endpoints-1 role=tests area=endpoints status=done cost=1.85 turns=75
+[00:32:17] budget spent=11.5 limit=170.0
+[00:32:17] agent id=adversary-endpoints-1 role=adversary area=endpoints status=running
+[00:36:30] agent id=adversary-endpoints-1 role=adversary area=endpoints status=done cost=0.68 turns=32
+[00:36:30] run id=endpoints-practice-1-ref role=judge status=running
+[00:38:28] run id=endpoints-practice-1-ref role=judge status=done served=True score=10/10
+[00:38:28] run id=endpoints-practice-1-bad-resolved-not-saved role=judge status=running
+[00:41:28] run id=endpoints-practice-1-bad-resolved-not-saved role=judge status=done served=True score=9/10
+[00:41:28] run id=endpoints-practice-1-bad-ticket-number-not-shared role=judge status=running
+[00:43:39] run id=endpoints-practice-1-bad-ticket-number-not-shared role=judge status=done served=True score=9/10
+[00:43:39] run id=endpoints-practice-1-fake-feature role=judge status=running
+[00:46:54] run id=endpoints-practice-1-fake-feature role=judge status=done served=True score=7/10
+[00:46:54] gate id=endpoints-practice-1 ok=True
+[00:46:54] budget spent=14.49 limit=170.0
+[00:46:54] agent id=reviewer-endpoints-1 role=reviewer area=endpoints status=running
+[00:54:59] agent id=reviewer-endpoints-1 role=reviewer area=endpoints status=done cost=1.05 turns=44
+[00:54:59] review folder=forge-endpoints-practice verdict=changes
+[00:54:59] budget spent=15.54 limit=170.0
+[00:54:59] agent id=tests-endpoints-2 role=tests area=endpoints status=running
+[01:11:50] agent id=tests-endpoints-2 role=tests area=endpoints status=done cost=0.86 turns=31
+[01:11:50] budget spent=16.41 limit=170.0
+[01:11:50] agent id=adversary-endpoints-2 role=adversary area=endpoints status=running
+[01:14:54] agent id=adversary-endpoints-2 role=adversary area=endpoints status=done cost=0.5 turns=31
+[01:14:54] run id=endpoints-practice-2-ref role=judge status=running
+[01:16:50] run id=endpoints-practice-2-ref role=judge status=done served=True score=10/10
+[01:16:50] run id=endpoints-practice-2-bad-resolved-not-saved role=judge status=running
+[01:19:23] run id=endpoints-practice-2-bad-resolved-not-saved role=judge status=done served=True score=9/10
+[01:19:23] run id=endpoints-practice-2-bad-ticket-number-not-shared role=judge status=running
+[01:21:24] run id=endpoints-practice-2-bad-ticket-number-not-shared role=judge status=done served=True score=9/10
+[01:21:24] run id=endpoints-practice-2-fake-feature role=judge status=running
+[01:24:06] run id=endpoints-practice-2-fake-feature role=judge status=done served=True score=6/10
+[01:24:06] run id=endpoints-practice-2-fake-feature-2 role=judge status=running
+[01:27:24] run id=endpoints-practice-2-fake-feature-2 role=judge status=done served=True score=8/10
+[01:27:24] gate id=endpoints-practice-2 ok=True
+[01:27:24] budget spent=19.73 limit=170.0
+[01:27:24] agent id=reviewer-endpoints-2 role=reviewer area=endpoints status=running
+[01:31:38] agent id=reviewer-endpoints-2 role=reviewer area=endpoints status=done cost=0.69 turns=34
+[01:31:38] review folder=forge-endpoints-practice verdict=changes
+[01:31:38] decision id=01-tests title=practice test for endpoints failed its check twice; area skipped status=auto-skipped
+[01:31:38] budget spent=20.42 limit=170.0
+[01:31:38] budget spent=20.42 limit=170.0
+[01:31:38] agent id=tests-accounts-1 role=tests area=accounts status=running

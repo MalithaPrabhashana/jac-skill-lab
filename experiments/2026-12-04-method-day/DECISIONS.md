@@ -447,6 +447,6 @@ the area by its two-strikes rule. A good test lost over two lines.
 D11: the reviewer gives missing dependencies itself (`"depends"` in its reply) and does not send a
 test back for that alone; the forge merges them into `judge/depends`. Safe because dependencies only
 change scoring and can only make passing harder. Offline scenario 10 covers it and fails with the
-write switched off. The REVIEWER.md text is held back (saved in the scratchpad) until E7's last
+write switched off. The REVIEWER.md text is held back (saved as experiments/2026-12-04-method-day/REVIEWER.next.md) until E7's last
 review is done: E7 runs the old forge code, so a reviewer following the new text there would have
 its depends ignored. I am not putting endpoints back into E7 by hand.
