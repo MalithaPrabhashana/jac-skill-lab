@@ -316,3 +316,16 @@ did not feed it in; the tuner found the same thing from the runs. One v2 run did
 Tune cost about $16. The pre-registered condition holds (item 8 passed at least once), so the
 final runs. I raised E6's cap from $60 to $100 (copied runs count $24 of it) so an inconclusive
 result can get its extra runs; total for the day stays under $200.
+
+### Paused (07:30) for a machine shutdown
+
+Malitha had to switch the machine off. E6's final was mid-way: final-base has 11 runs (8 from E5
+plus 3 new), final-best has 8. I killed the forge and its two in-flight runs (base r12, r13, about
+$2 lost) and checked that no run folder is left without a result.json. state.json still lists
+`final` as not done, and `batch` skips finished runs, so resuming re-runs only what is missing:
+
+    python3 lab/forge.py 2026-12-05-forge-v3 --budget 100 --runs 3 --rounds 2 --base-arm new-all-v3-preload >> experiments/2026-12-04-method-day/e6.log 2>&1
+
+Found while stopping: the forge ignores SIGTERM (the handler installed for the adversary's hide
+step catches it and does not exit), so it needed SIGKILL. To fix: the handler should restore and
+then exit.

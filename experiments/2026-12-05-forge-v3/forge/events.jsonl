@@ -48,3 +48,10 @@
 {"t": "2026-12-05T07:05:31", "kind": "budget", "spent": 61.31, "limit": 100.0}
 {"t": "2026-12-05T07:05:31", "kind": "run", "id": "final-base-r9", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "running"}
 {"t": "2026-12-05T07:05:31", "kind": "run", "id": "final-base-r10", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "running"}
+{"t": "2026-12-05T07:15:06", "kind": "run", "id": "final-base-r10", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "done", "turns": 98, "cost": 1.13, "score": "0/9", "loaded": []}
+{"t": "2026-12-05T07:15:06", "kind": "run", "id": "final-base-r11", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "running"}
+{"t": "2026-12-05T07:19:46", "kind": "run", "id": "final-base-r9", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "done", "turns": 81, "cost": 0.79, "score": "6/9", "loaded": ["jac-graph", "jac-webapp-auth-pages"]}
+{"t": "2026-12-05T07:19:46", "kind": "run", "id": "final-base-r12", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "running"}
+{"t": "2026-12-05T07:27:19", "kind": "run", "id": "final-base-r11", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "done", "turns": 46, "cost": 0.51, "score": "7/9", "loaded": []}
+{"t": "2026-12-05T07:27:19", "kind": "run", "id": "final-base-r13", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "running"}
+{"t": "2026-12-05T07:28:18", "kind": "run", "id": "final-base-r13", "role": "student", "area": "forge-sharing", "batch": "final-base", "status": "failed", "turns": null, "cost": 0, "score": "0/0", "loaded": null}
