@@ -113,7 +113,7 @@ class Fake(Forge):
 def run(mode):
     cleanup()
     a = argparse.Namespace(experiment=EXP, budget=1000, probe=1, runs=3, rounds=2, practice_tests=2,
-                           student="haiku", agent_model="sonnet", par=1)
+                           student="haiku", agent_model="sonnet", par=1, skip_areas="")
     fg = Fake(a, mode)
     stages = [("discover", fg.s_discover), ("tests", fg.s_tests), ("probe", fg.s_probe), ("pick", fg.s_pick),
               ("more_practice", fg.s_more_practice), ("exam", fg.s_exam), ("tune", fg.s_tune),

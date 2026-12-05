@@ -452,14 +452,22 @@ class Forge:
         out = self.dir
         reply = self.agent("discover", "all", f"Read playbook/forge/DISCOVER.md and follow it.\n\n"
                            f"JAC_VERSION={JAC_VERSION}, platform macos-aarch64. Package arm file: arms/{BASE_ARM}.arm.\n"
-                           f"Probe set size: {self.a.probe}. out_dir: {out}")
+                           f"Probe set size: {self.a.probe}. out_dir: {out}"
+                           + (f"\nAreas already worked on, leave them out of the probe set: {self.a.skip_areas}." if self.a.skip_areas else ""))
         d = json.load(open(os.path.join(out, "areas.json")))
         self.state["data"]["areas"] = {x["id"]: x for x in d["areas"]}
         self.state["data"]["probe"] = d["probe"][: self.a.probe]
         self.emit("discover", areas=len(d["areas"]), probe=self.state["data"]["probe"], detail=reply)
 
     def area_dir(self, area):
-        return os.path.join("areas", f"forge-{area}")
+        """Fixed per run in state. A run that started before this (2026-12-06) keeps areas/forge-<area>;
+        a new run whose area folder already belongs to another experiment gets its own folder."""
+        dirs = self.state["data"].setdefault("area_dirs", {})
+        if area not in dirs:
+            legacy = os.path.join("areas", f"forge-{area}")
+            old_run = area in self.state["data"].get("practice", {})
+            dirs[area] = legacy if old_run or not os.path.exists(os.path.join(LAB, legacy)) else f"{legacy}-{self.exp}"
+        return dirs[area]
 
     def s_tests(self):
         ok = self.state["data"].setdefault("practice", {})
@@ -673,6 +681,7 @@ def main():
     p.add_argument("--agent-model", default="sonnet")
     p.add_argument("--par", type=int, default=2)
     p.add_argument("--until", default=None, help="stop after this stage (for smoke tests)")
+    p.add_argument("--skip-areas", default="", help="comma-separated area ids discover must not probe (worked on before)")
     p.add_argument("--base-arm", default=None, help="the package every setup starts from (default new-all-v3); an arm with @preload preloads it")
     a = p.parse_args()
     if a.base_arm:

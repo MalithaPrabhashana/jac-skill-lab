@@ -382,3 +382,30 @@ Next, in order:
 2. For sharing: a v3 round fed the exam-like "Recipe not found" failure through a second practice
    app (never the exam's own runs).
 3. Show depends, area items and decision verdicts on the dashboard.
+
+## Day 2 (2026-12-06 onwards)
+
+Malitha gave open-ended time to reach the goal. Budget I set: $200 a day, hard ceiling $300 for
+day 2, same rules as day 1 (branch method-day, pushed, never merged; pre-register before spending).
+
+What "the goal is reached" means, written before any day-2 spend:
+1. The forge runs on an area it has never worked on, from discover to report, with no manual step
+   other than restarting infrastructure.
+2. That run uses two or more practice tests.
+3. The run ends in accept, or in a reject the evidence supports (checked by reading the runs, as
+   in E5). One accepted skill somewhere is still wanted, to show the method can find a real gain.
+4. A person can read the result on the dashboard without opening log files.
+5. A release sweep mode exists: probe every area with today's package and report drops.
+
+Two forge fixes before E7: each run pins its area folders in state (a new run never overwrites
+another experiment's tests; old runs keep their paths), and `--skip-areas` keeps discover off areas
+already worked on. Checked offline and with a direct test of the folder choice.
+
+### E7, pre-registered
+
+Experiment `2026-12-06-forge-fresh`: `--probe 3 --practice-tests 2 --rounds 3 --runs 3
+--base-arm new-all-v3-preload --skip-areas persistence,sharing,streaming,styling,python-interop`,
+budget $170. Goal criteria 1 to 3 are judged on it. If it stops on its own (gate rejects all areas,
+no gap, infrastructure), I read why, fix the method if it is the method's fault, and rerun; that is
+the point of the exercise, not a failure of it. If I have to step in by hand, criterion 1 is not met
+and the next run has to try again.
