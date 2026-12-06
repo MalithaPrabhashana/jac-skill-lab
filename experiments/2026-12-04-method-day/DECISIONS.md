@@ -579,3 +579,13 @@ clarifications D12 to D14 are logged as method changes), 2 not met (one practice
 an accept the runs support, the first one of this method. The accept is for this exam; the skill
 itself should be rewritten around browser storage and timers as two narrow areas, which D15's
 discover rule now asks for. Spend: E7 $131.63 (dashboard, from the forge's budget record). With E8 capped at $130, day 2 stays under the $300 ceiling.
+
+### Cross-area trap seen while E8 tunes: a client function named `delete`
+
+Several whole-app failures (0 of N checks) in E6, E7 and E8 have the same cause: the student writes
+a client function `async def delete(id: str)` and calls it from a button. JavaScript reserves
+`delete`, so the page build fails with E7006 "Unexpected token 'delete'" and nothing renders
+(E8 tune v1 r3; E6 tune-sharing v2 r3; E7's base r14 built a different broken name). It is not an
+area the forge would pick (it hits every area a little), so it is a package fix: one line in the
+web-app skill. It may also be a jac gap (the compiler could rename it or `jac check` could flag it);
+not filed, to be checked on a released binary first.
