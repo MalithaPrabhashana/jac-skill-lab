@@ -16,6 +16,10 @@ You map Jac into areas and pick the ones worth probing. You write one file and r
    something", "stream a model's answer to the page", "share data between users"). Merge skills that
    serve one user need; leave out areas only for other platforms (desktop, mobile, native, wasm,
    packaging, deployment infrastructure).
+   An area is one capability: something a user notices working or missing in one way. If a group
+   covers unrelated things (timers that tick on their own, data kept in the browser, keyboard
+   shortcuts), split it. A skill is tuned on one test of the area and judged on another, so a broad
+   area lets the two tests check different things (2026-12-06, "js-interop": timers vs drafts).
 2. For each area: which package skill already covers it (or none), and whether a working result can
    be seen by a person using a web app in a browser (`web_visible`). The probe can only grade areas
    that are web visible. An area whose working result shows *only* as timing (an answer arriving

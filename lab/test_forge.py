@@ -14,6 +14,7 @@ Scenario 7: a subtle fake fails only one area item -> caught, test passes (D8).
 Scenario 8: students never open the new skill -> final verdict "not opened", no extra runs.
 Scenario 9: the new skill passes items 2 and 3 only vacuously (item 1, which they depend on, fails) -> reject (D9).
 Scenario 10: the reviewer's only note is a missing dependency -> it supplies it, the test passes, judge/depends is written.
+Every scenario: the exam and extra practice writers get the first practice test's area items as capabilities (D15).
 """
 import argparse, glob, json, os, re, shutil, sys
 
@@ -50,6 +51,11 @@ class Fake(Forge):
                       open(os.path.join(self.dir, "areas.json"), "w"))
         elif role == "tests":
             folder = re.search(r"Folder to write: (\S+)", prompt).group(1)
+            if "final exam" in prompt or "Other practice tests" in prompt:  # D15
+                assert "Capabilities to test" in prompt and "- item 1\n" in prompt and "- item 4" not in prompt, \
+                    "the exam and extra practice writers must get the first practice test's area items"
+            else:
+                assert "Capabilities to test" not in prompt, "the first practice test defines the capabilities"
             os.makedirs(os.path.join(folder, "reference"), exist_ok=True)
             os.makedirs(os.path.join(folder, "judge"), exist_ok=True)
             open(os.path.join(folder, "prompt.md"), "w").write("make an app\n")
@@ -75,6 +81,8 @@ class Fake(Forge):
             open(os.path.join(d, "FAKE.md"), "w").write("faked it\n")
         elif role == "reviewer":
             assert "gate's result lines" in prompt, "the reviewer must see the gate's results (D12)"
+            first = re.search(r"Test folder: (\S+)", prompt).group(1).rstrip("/").endswith("-practice")
+            assert ("Capabilities to test" in prompt) != first, "the reviewer checks capabilities on every test but the first (D15)"
             names = json.loads(m.group(1)) if (m := re.search(r"Uncaught fakes .*?: (\[.*\])", prompt)) else []
             return json.dumps({"verdict": "not usable" if self.mode == "bad-review" else "usable",
                                "problems": ["reference fakes the feature"] if self.mode == "bad-review" else [],

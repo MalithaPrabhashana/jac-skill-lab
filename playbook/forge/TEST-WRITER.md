@@ -86,6 +86,17 @@ longer sees the recipe" passes for free if Alice never saw it. Write those in `j
 like +17 points on area items (p = 0.041, an accept) because a "not visible any more" item passed in apps where nothing
 was ever shared; with `7: 6` and `8: 6` the gain was zero.
 
+## Same capabilities
+
+For the final exam and for extra practice tests you are given the first practice test's area items
+as "Capabilities to test". They are written for another app; test the same capabilities in yours.
+Each of your area items should be one of those capabilities seen in your app, and you may not add
+area items for other parts of the area. A skill is tuned on the practice tests and judged on the
+exam, so all of them must measure the same thing. On 2026-12-06 the practice test checked live
+countdown timers and the exam checked drafts kept in the browser; both counted as "JavaScript in the
+page", the skill learned timers, and the exam could not see it. Items that are not area items
+(login, privacy, the rest of the app) are free.
+
 If a feature cannot be told apart in a browser at all, say so in your reply (`"untestable": "why"`)
 instead of writing items that pretend to.
 

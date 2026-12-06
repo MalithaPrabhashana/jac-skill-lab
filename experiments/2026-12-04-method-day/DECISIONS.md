@@ -502,3 +502,31 @@ same in words; that line went live at once so E7's exam retry gets it (logged as
 clarification). The stray folder in the lab root held only that fake; removed. The exam's checklist
 was correctly restored after the hide step (_hidden is empty). The exam writer also wrote
 `judge/depends`, following the D9 line in TEST-WRITER.md: the first test to have it from the start.
+
+### E7 tune and final: the skill learned the practice test, the exam measured something else (D15)
+
+Tune v1 got 100% of area items on the practice test (3 of 3 apps fully working), so tuning stopped
+after one round. On the hidden exam both arms fail the same two area items in every run (pattern
+`pppppfpfpp`, 8/10 each). After 8 runs each the rule says inconclusive (+9 points on area items, p
+0.234) and the forge is adding runs toward 24; I let it finish so the run ends by the rule, not by me.
+
+The cause is the method, not the skill. The practice test (workout log) has area items about live
+countdown timers. The exam (journal) has area items about a draft kept in browser storage across
+reloads, Escape clearing it, and drafts not leaking between users. Both count as "JavaScript in the
+page", so each writer picked a different part of a broad area. The v1 skill's description is about
+timers; nothing tuned on the practice test could move the exam. The dropped second practice test
+(D13) was a drafts app, close to the exam, so with it the tuner would at least have seen the
+capability.
+
+D15:
+- The exam writer and extra practice writers get the first practice test's area items as
+  "Capabilities to test" and must test the same capabilities in their own app (TEST-WRITER.md,
+  "Same capabilities"). The exam stays hidden from the tuner; it now measures what is tuned.
+- The reviewer gets the same list for every test but the first and checks each area item against it
+  (REVIEWER.md 4c).
+- DISCOVER.md: an area is one capability; split groups that cover unrelated things.
+- Offline: test_forge asserts the writers and the reviewer get the list (and the first practice test
+  does not); with the list switched off, each assertion fails. On E7's real practice test the helper
+  returns its three timer items.
+Applied while E7's final runs: the final stage uses no playbook and the running process has the old
+code loaded, so E7 is not affected. D11's held REVIEWER text applied at the same time.

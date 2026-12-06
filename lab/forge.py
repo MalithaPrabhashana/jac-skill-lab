@@ -12,7 +12,7 @@ Control: touch experiments/<exp>/forge/PAUSE (waits) or STOP (ends after the cur
 Everything the dashboard shows is in experiments/<exp>/forge/events.jsonl, one JSON object a line.
 Budget counts students, judges, gates and the forge's own agents.
 """
-import argparse, concurrent.futures as cf, glob, json, os, shutil, signal, subprocess, sys, threading, time
+import argparse, concurrent.futures as cf, glob, json, os, re, shutil, signal, subprocess, sys, threading, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from decide import MAX_RUNS, MIN_RUNS, apply_depends, decide, read_depends  # noqa: E402
@@ -265,8 +265,11 @@ class Forge:
         """A fresh agent reviews a test the mechanical gate passed (2026-12-04: a reference that faked
         streaming passed the gate). With uncaught fakes, it also says whether a user could notice each;
         if none could, they are recorded as the test's blind spots and the test passes. Returns (ok, notes)."""
+        first = self.state["data"].get("practice", {}).get(area)
+        caps = [] if not first or os.path.join(LAB, first) == folder.rstrip("/") else self.capabilities(area)
         reply = self.agent("reviewer", area, "Read playbook/forge/REVIEWER.md and follow it.\n\n"
                            f"Area: {json.dumps(self.state['data']['areas'][area])}\nTest folder: {folder}"
+                           + ("\nCapabilities to test (question 4c):\n" + "".join(f"- {c}\n" for c in caps) if caps else "")
                            + (f"\nUncaught fakes (answer question 5 for each): {json.dumps(list(uncaught))}" if uncaught else "")
                            + ("\nThe gate's result lines (2026-12-06: give the reviewer what the judge saw):\n" + "\n".join(gate_lines) if gate_lines else ""))
         try:
@@ -335,10 +338,15 @@ class Forge:
         """kind: practice or exam. Two attempts; returns True when the test passed its gate.
         avoid: existing tests of the area to build a different app from."""
         info = self.state["data"]["areas"][area]
+        caps = self.capabilities(area) if kind == "exam" or avoid else []
         base = (f"Read playbook/forge/TEST-WRITER.md and follow it.\n\nArea: {json.dumps(info)}\n"
                 f"Folder to write: {folder}\nThis is the {'final exam' if kind == 'exam' else 'practice test'}.\n"
                 + (f"Other practice tests of this area already exist: {json.dumps(list(avoid))}. Build a different kind of app "
                    "with a different user, so skills tuned on all of them must generalize.\n" if avoid else "")
+                + ("Capabilities to test (the first practice test's area items, written for its own app):\n"
+                   + "".join(f"- {c}\n" for c in caps)
+                   + "Your area items must test these same capabilities, in your own app and your own words. "
+                   "Do not make area items for other parts of the area (see 'Same capabilities' in the playbook).\n" if caps else "")
                 + f"JAC_VERSION={JAC_VERSION}.")
         self.guard(COST["test"], f"{kind} test for {area}")
         # Gate labels name the test: practice, practice2, ... (2026-12-04: a second practice test's
@@ -364,6 +372,20 @@ class Forge:
                         + ("this extra practice test is dropped" if avoid else "area skipped"),
                         {"area": area, "gate": summary}, status="auto-skipped")
         return ok
+
+    def capabilities(self, area):
+        """The first practice test's area items. The exam and extra practice tests must test the same
+        ones (D15, 2026-12-06: the skill was tuned on timers and examined on browser drafts)."""
+        task_rel = self.state["data"].get("practice", {}).get(area)
+        if not task_rel:
+            return []
+        task = os.path.join(LAB, task_rel)
+        ids = set(self.area_items(task) or [])
+        try:
+            lines = open(os.path.join(task, "judge", "checklist.md")).read().splitlines()
+        except OSError:
+            return []
+        return [m.group(2).strip() for l in lines if (m := re.match(r"\s*(\d+)[.)]\s*(.*)", l)) and int(m.group(1)) in ids]
 
     def batch(self, name, task_rel, arm, n, start=1):
         """n student runs (each judged by run_one.sh), par at a time, numbered from start.

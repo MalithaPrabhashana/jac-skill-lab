@@ -31,8 +31,16 @@ Answer, each with file and line as evidence:
 3. Could an app without the feature pass an area item?
 4. Are the area items the right ones, and are the other items fair?
 4b. Could an area item pass because an earlier step never happened (something "is no longer
-   shown" when it was never shown)? Each such item needs a line in `judge/depends`.
+   shown" when it was never shown)? Each such item needs a line in `judge/depends`. Do not send
+   the test back for this alone: give the lines yourself in `"depends"` (item -> items it needs),
+   and if nothing else is wrong the verdict is "usable". The forge adds them to `judge/depends`;
+   they only change scoring and can only make passing harder (2026-12-06: a good endpoints test
+   was thrown away over two missing lines).
 
+4c. Only if you are given capabilities to test: does each area item test one of them, in this app?
+   They are the first practice test's area items, and the skill is tuned on that test, so an area
+   item about another part of the area measures something the skill was never tuned for
+   (2026-12-06). Each such item is a change.
 5. Only if you are given uncaught fakes: the judge passed these fakes on most area items. For each,
    read its `FAKE.md` and code: could an ordinary user, using only the app's links and buttons
    (no typing addresses, no developer tools), ever notice the feature is missing? If yes, the
@@ -45,5 +53,5 @@ Answer, each with file and line as evidence:
    dropped over a 1.5 s delayed save).
 
 Reply with one JSON line, nothing else:
-`{"verdict": "usable" | "changes" | "not usable", "problems": ["one sentence each, with file:line"], "changes": ["what the writer must change"], "fakes": [{"name": "fake-feature-2", "visible": false, "why": "one sentence"}]}`
+`{"verdict": "usable" | "changes" | "not usable", "problems": ["one sentence each, with file:line"], "changes": ["what the writer must change"], "fakes": [{"name": "fake-feature-2", "visible": false, "why": "one sentence"}], "depends": {"7": [4, 6]}}`
 (`fakes` only when you were given uncaught fakes.)
