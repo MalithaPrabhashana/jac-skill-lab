@@ -283,7 +283,7 @@ never re-runs a finished student run. Day one (2026-12-04 to 05) spent about $18
 | 7 | Item dependencies (`judge/depends`), area and depends marked in the report | E5's accept came from a vacuous item; offline scenario 9 | done |
 | 8 | Tuner must explain failures against the working reference and verify by running both | E6: two proven causes in two rounds, first working sharing app in 28 | done |
 | 9 | E6 final: package vs package + v2 on the hidden exam | 16 runs each: +6 points on area items, p = 0.24; other items 76% to 94% | inconclusive, stopped at cap |
-| 10 | E7: fresh area (js-interop) end to end, no manual step | ran discover to final alone; 4 method bugs fixed on the way (D11 to D14); skill perfect on practice, no effect on the exam because the two tested different capabilities | led to step 11 |
+| 10 | E7: fresh area (js-interop) end to end, no manual step | ran discover to final alone; 4 method bugs fixed on the way (D11 to D14); skill perfect on practice; on the exam an accept (+24 points, 24 runs each, p = 0.000), from one general line (localStorage, no import: 24 of 24 apps used it vs 9 of 24), not the timer material it was tuned on | accept, led to step 11 |
 | 11 | Same capabilities in every test of an area; narrow areas (D15) | offline test with a negative control; helper checked on E7's real test | done, E8 next |
 | next | E8: fresh area, two practice tests, all fixes | | pre-registered |
 | later | Dashboard: new stage (more practice), review events, decision verdicts | | after E4 |

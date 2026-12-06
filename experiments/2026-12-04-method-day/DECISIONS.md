@@ -549,3 +549,33 @@ waiting until tomorrow buys nothing but idle hours.
 
 Goal criteria 1 to 3 are judged on E8 exactly as written above. A manual step other than
 restarting infrastructure means criterion 1 is not met on E8.
+
+### E7 final: accept, +24 points, checked by reading the runs
+
+After 24 runs each the rule said accept: area items 24% with today's package, 48% with the new
+skill, p = 0.000, guard items fine. At 8 runs it had looked like nothing (+9, p 0.23), so I read
+every run before believing it, as with E5.
+
+With the skill, 22 of 24 apps give the same result (`pppppfpfpp`: item 3 passes, 6 and 8 fail).
+Without it, 11 of 24 fail item 3 (the unsaved draft survives a reload), which by `5: 3`, `6: 3`,
+`8: 3` zeroes the area; 4 of those are whole-app failures (3 build errors such as E7006 on a field
+named `delete`, 1 never served). The judge's notes are real student mistakes, not infrastructure:
+"reloaded the page, and the textarea was empty". The mechanism is visible in the source:
+
+| | Apps using localStorage | Item 3 passes |
+|---|---|---|
+| package | 9 of 24 | 11 of 24 |
+| package + skill | 24 of 24 | 23 of 24 |
+
+So the gain is real and has a cause, but not the one the skill was tuned for. The skill's opening
+line says browser globals (`setInterval`, `localStorage`, ...) are used directly in client code with
+no import; with that line every student kept the draft in localStorage. The countdown material does
+nothing for this exam (items 6 and 8, Escape and per-user drafts, fail in every run of both arms).
+This is consistent with D15: the exam measured a different capability, and only one general line
+crossed over.
+
+Goal criteria on E7: 1 met (discover to report with no manual step on the run; the mid-run playbook
+clarifications D12 to D14 are logged as method changes), 2 not met (one practice test, D13), 3 met:
+an accept the runs support, the first one of this method. The accept is for this exam; the skill
+itself should be rewritten around browser storage and timers as two narrow areas, which D15's
+discover rule now asks for. Spend: E7 about $125 (last budget line $111 at 09:26, then 16 more runs).
