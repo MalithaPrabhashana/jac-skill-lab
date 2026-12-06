@@ -250,6 +250,13 @@ old folder for the new one, the final compares old against new, and the report w
 skill's own repo. Offline scenarios 12 and 13 check this; with the old "add beside it" code the
 test fails.
 
+## A test can require the area's Jac feature (D19)
+
+Tests check what a user sees, so an app that skips the Jac feature can pass. H2a found it: without
+`jac-byllm`, the apps that worked called the OpenAI SDK from Python or sent hand-written HTTP
+requests. `judge/requires` names the feature as `jac_use` keys from `lab/jac_static.sh` (`by_llm`,
+`walkers`, ...); an app without it scores 0 on the area items. Offline scenario 15 checks it.
+
 ## How long a run takes, and reusing tests (D18)
 
 `python3 lab/time_report.py <experiment>` splits a run's time by stage. E7 took 11h 20m and E8
@@ -323,4 +330,5 @@ never re-runs a finished student run. Day one (2026-12-04 to 05) spent about $18
 | 13 | E8: fresh area (byllm) end to end, two practice tests, no step by hand | 3 of 3 tests through the gate; tuner proved a cause each round (50%, 67%, 79% on practice); hidden exam 6% to 88% of area items, 7 of 8 apps fully working vs 0 of 8, p = 0.001; read run by run | accept; goal criteria 1 to 5 met |
 | 14 | Output is a change to an existing skill, never a duplicate name (D17) | offline scenarios 12 and 13, with a negative control | built, not yet used on a run |
 | 15 | Time per stage; reuse gated practice tests (D18) | E7 57% and E8 47% of time writing tests; offline scenario 14 with a negative control | built, not yet used on a run |
+| 16 | A test can require the area's Jac feature (D19) | H2a: working apps without jac-byllm skipped `by llm`; offline scenario 15 with a negative control | built; first use pre-registered for the next run |
 | later | Dashboard: new stage (more practice), review events, decision verdicts | | after E4 |

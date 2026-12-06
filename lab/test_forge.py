@@ -18,6 +18,7 @@ Scenario 11: the budget runs out after the final's first round -> inconclusive w
 Scenario 12: the package already has jac-selftest -> the forge edits a copy of it and replaces it, no second skill (D17).
 Scenario 13: --improve with a skill the package lacks -> every setup starts from package + that skill; output is a patch (D17).
 Scenario 14: --reuse-tests after scenario 1 -> both practice tests are reused, only the exam is written (D18).
+Scenario 15: the new skill's apps pass the area items without the area's Jac feature (judge/requires) -> not accepted (D19).
 Every scenario: the exam and extra practice writers get the first practice test's area items as capabilities (D15).
 """
 import argparse, glob, json, os, re, shutil, sys
@@ -82,6 +83,8 @@ class Fake(Forge):
             open(os.path.join(folder, "judge", "area_items"), "w").write(" ".join(map(str, AREA_IDS)))
             if self.mode == "vacuous":
                 open(os.path.join(folder, "judge", "depends"), "w").write("2: 1\n3: 1\n")
+            if self.mode == "workaround":
+                open(os.path.join(folder, "judge", "requires"), "w").write("by_llm\n")
             os.makedirs(os.path.join(folder, "reference"), exist_ok=True)
             open(os.path.join(folder, "reference", "main.jac"), "w").write("")
             if self.mode == "lazy-writer" and "not finished" not in prompt:
@@ -150,6 +153,7 @@ class Fake(Forge):
                 fail = [1]                           # 2 and 3 "pass" only because nothing was there to check
             items = [{"id": k, "verdict": "fail" if k in fail else "pass"} for k in range(1, ITEMS + 1)]
             out.append({"cost_usd": 0, "skills_loaded": ["jac-selftest"] if new and self.mode != "unopened" else [],
+                        "jac_use": {"by_llm": 0 if (new and self.mode == "workaround") else 1},
                         "judge": {"passed": ITEMS - len(fail), "total": ITEMS, "items": items}})
         return list(out)
 
@@ -259,6 +263,10 @@ def main():
             diff = open(os.path.join(LAB, dec["data"]["diff"])).read()
             assert dec["title"].startswith("Change jac-selftest") and "-old rule" in diff and "+rule" in diff, (dec["title"], diff)
             print(n, mode + ":", dec["title"])
+        fg, stop = run("workaround")
+        f = fg.state["data"]["final"]
+        assert f["decision"]["verdict"] != "accept" and f["best"]["feature_used"] == 0 and f["best"]["area_mean"] == 0, f
+        print("15 workaround:", f["decision"]["verdict"], "- new skill's apps used the feature in", f["best"]["feature_used"], "of", f["best"]["runs"])
         fg1, _ = run("good")
         fg, stop = run("reuse", keep=True)
         d = fg.state["data"]

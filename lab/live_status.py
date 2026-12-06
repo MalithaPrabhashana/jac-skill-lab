@@ -12,18 +12,19 @@ Usage: python3 lab/live_status.py <experiment> --task <task_path> --setup A=<arm
 import argparse, glob, json, os, re, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from decide import apply_depends, decide, read_depends  # noqa: E402
+from decide import apply_depends, decide, read_depends, read_requires, uses_feature  # noqa: E402
 
 LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NOW = os.path.join(LAB, "experiments", "NOW.md")
 START, END = "<!-- live -->", "<!-- /live -->"
 
 
-def area_scores(exp, name, area, deps):
+def area_scores(exp, name, area, deps, req=()):
     """Per finished run of setup `name`: (area fraction, fully working, judge gave no items, other items fraction)."""
     out = []
     for p in sorted(glob.glob(os.path.join(LAB, "experiments", exp, "results", name, "*", "result.json"))):
-        j = json.load(open(p)).get("judge") or {}
+        r = json.load(open(p))
+        j = r.get("judge") or {}
         items = {int(i["id"]): i.get("verdict") == "pass" for i in j.get("items", []) if str(i.get("id", "")).isdigit()}
         if not items:  # the judge returned no items: scored 0, as the forge does, and counted as a judge fault
             out.append((0.0, False, True, 0.0))
@@ -31,7 +32,8 @@ def area_scores(exp, name, area, deps):
         full = bool(j.get("total")) and j.get("passed") == j.get("total")
         items = apply_depends(items, deps)
         other = [i for i in items if i not in area]
-        out.append((sum(1 for i in area if items.get(i)) / len(area) if area else sum(items.values()) / len(items), full, False,
+        a = sum(1 for i in area if items.get(i)) / len(area) if area else sum(items.values()) / len(items)
+        out.append((a if uses_feature(r, req) else 0.0, full, False,  # D19: area counts only with the Jac feature
                     sum(1 for i in other if items.get(i)) / len(other) if area and other else None))
     return out
 
@@ -72,7 +74,7 @@ def build(a):
         area = []
     deps = read_depends(task)
     setups = [s.split("=", 1) for s in a.setup]
-    sc = {n: area_scores(a.experiment, n, area, deps) for n, _ in setups}
+    sc = {n: area_scores(a.experiment, n, area, deps, read_requires(task)) for n, _ in setups}
     done = sum(len(v) for v in sc.values())
     live = running(a.experiment)
     pct = lambda v: f"{int(v * 100 + 0.5)}%"

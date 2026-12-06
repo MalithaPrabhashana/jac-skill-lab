@@ -831,3 +831,13 @@ fact (not pre-registered) I rescored every byllm run counting an app's area item
 gain is all workarounds. Proposed D19: a test may name the Jac feature its area needs
 (`judge/requires`, checked from the run's `jac_use`), and area items count only in apps that use
 it. To be pre-registered before it is used on a verdict.
+
+### D19 built: a test can require the area's Jac feature
+
+`judge/requires` lists `jac_use` keys from `lab/jac_static.sh` (for byllm: `by_llm`). An app that
+does not use them scores 0 on the area items in the forge, `live_status.py` and the sweep; other
+items are untouched. Offline scenario 15: a skill whose apps pass the area items through a
+workaround is rejected; with the check removed it is accepted, so the test catches it. No test on
+disk has a `requires` file yet, so no earlier verdict changes. H3 keeps its pre-registered scoring;
+I will report the feature-use view next to it, marked as secondary. From the next forge run on,
+byllm tests get `judge/requires: by_llm` and the test writer will be asked to name the feature.

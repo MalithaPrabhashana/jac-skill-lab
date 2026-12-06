@@ -15,7 +15,7 @@ Budget counts students, judges, gates and the forge's own agents.
 import argparse, concurrent.futures as cf, glob, json, os, re, shutil, signal, subprocess, sys, threading, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from decide import MAX_RUNS, MIN_RUNS, apply_depends, decide, read_depends  # noqa: E402
+from decide import MAX_RUNS, MIN_RUNS, apply_depends, decide, read_depends, read_requires, uses_feature  # noqa: E402
 
 LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JAC_VERSION = os.environ.get("JAC_VERSION", "0.39.2")
@@ -455,9 +455,10 @@ class Forge:
             return []
 
     @staticmethod
-    def score(results, skill=None, area=None, deps=None):
+    def score(results, skill=None, area=None, deps=None, req=None):
         """area: the task's area item ids; then also per-run scores on those items and on the rest.
-        deps: judge/depends of the task; an item counts only if the items it depends on passed."""
+        deps: judge/depends of the task; an item counts only if the items it depends on passed.
+        req: judge/requires; area items count only in apps that use the area's Jac feature (D19)."""
         if deps:
             results = [dict(r, judge=dict(r.get("judge") or {}, items=[
                 dict(it, verdict="pass" if ok else "fail") for it, ok in zip(
@@ -478,11 +479,13 @@ class Forge:
         part = lambda r, inside: [it for it in ((r.get("judge") or {}).get("items") or []) if (it.get("id") in area) == inside]
         frac = lambda its: sum(it.get("verdict") == "pass" for it in its) / len(its) if its else 0.0
         if area:
-            af, of = [frac(part(r, True)) for r in results], [frac(part(r, False)) for r in results]
+            af = [frac(part(r, True)) if uses_feature(r, req or []) else 0.0 for r in results]
+            of = [frac(part(r, False)) for r in results]
         return {"runs": n, "full": full, "mean": round(sum(fr) / n, 3) if n else 0.0, "fracs": fr,
                 "area_mean": round(sum(af) / n, 3) if area and n else None, "area_fracs": af if area else None,
                 "other_fracs": of if area else None,
                 "loaded": loaded if skill else None,
+                "feature_used": sum(uses_feature(r, req) for r in results) if req else None,
                 "cost": round(sum((r.get("cost_usd") or 0) for r in results), 2)}
 
     # ---------- stages ----------
@@ -551,7 +554,8 @@ class Forge:
         for area, task_rel in self.state["data"]["practice"].items():
             if task_rel and area not in sc:
                 sc[area] = self.score(self.batch(f"probe-{area}", task_rel, BASE_ARM, self.a.runs),
-                                      area=self.area_items(os.path.join(LAB, task_rel)), deps=read_depends(os.path.join(LAB, task_rel)))
+                                      area=self.area_items(os.path.join(LAB, task_rel)), deps=read_depends(os.path.join(LAB, task_rel)),
+                                      req=read_requires(os.path.join(LAB, task_rel)))
                 self.emit("score", batch=f"probe-{area}", **{m: v for m, v in sc[area].items() if not m.endswith("fracs")})
                 self.save()
 
@@ -597,7 +601,8 @@ class Forge:
             if key not in d["probe_scores"]:
                 d["probe_scores"][key] = self.score(self.batch(key, task_rel, BASE_ARM, self.a.runs),
                                                     area=self.area_items(os.path.join(LAB, task_rel)),
-                                                    deps=read_depends(os.path.join(LAB, task_rel)))
+                                                    deps=read_depends(os.path.join(LAB, task_rel)),
+                                                    req=read_requires(os.path.join(LAB, task_rel)))
                 self.emit("score", batch=key, **{m: v for m, v in d["probe_scores"][key].items() if not m.endswith("fracs")})
                 self.save()
 
@@ -662,7 +667,8 @@ class Forge:
                             + "\n".join(l for l in lines if l.rstrip("/") != orig) + f"\n{sdir_rel}\n")
                 words = len(open(os.path.join(LAB, sdir_rel, "SKILL.md")).read().split())
                 per = [self.score(self.batch(f"tune-{area}-{key}" + (f"-t{k}" if k > 1 else ""), t, arm, self.a.runs), skill,
-                                  self.area_items(os.path.join(LAB, t)), read_depends(os.path.join(LAB, t))) for k, t in enumerate(tasks, 1)]
+                                  self.area_items(os.path.join(LAB, t)), read_depends(os.path.join(LAB, t)),
+                                  read_requires(os.path.join(LAB, t))) for k, t in enumerate(tasks, 1)]
                 s = self.merge(per)
                 versions[key] = {"arm": arm, "skill": sdir_rel, "words": words, "score": s, "tuner": reply[-600:]}
                 self.emit("skill", area=area, version=key, words=words, **{m: x for m, x in s.items() if not m.endswith("fracs")})
@@ -703,8 +709,9 @@ class Forge:
             n += more
             ids = self.area_items(os.path.join(LAB, dest_rel))
             dp = read_depends(os.path.join(LAB, dest_rel))
+            rq = read_requires(os.path.join(LAB, dest_rel))
             name = self.target(area)[0]
-            sb, sn = self.score(base, name, ids, dp), self.score(new, name, ids, dp)
+            sb, sn = self.score(base, name, ids, dp, rq), self.score(new, name, ids, dp, rq)
             dec = decide(sb["area_fracs"], sn["area_fracs"], sb["full"], sn["full"], names=("today's package", "package + new skill"),
                          guard_x=sb["other_fracs"], guard_y=sn["other_fracs"])
             if not self.opened_enough(sn, best["arm"]):

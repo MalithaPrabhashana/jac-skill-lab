@@ -17,7 +17,7 @@ others on the whole checklist. Writes experiments/<experiment>/SWEEP.md and swee
 import argparse, glob, json, os, statistics, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from decide import apply_depends, read_depends  # noqa: E402
+from decide import apply_depends, read_depends, read_requires, uses_feature  # noqa: E402
 
 LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DROP = 0.20  # a fall of 20 points or more on 3 runs is worth a real comparison
@@ -44,13 +44,15 @@ def score_test(exp, test):
     except (OSError, ValueError):
         area = []
     deps = read_depends(tdir)
+    req = read_requires(tdir)
     out = []
     for p in sorted(glob.glob(os.path.join(LAB, "experiments", exp, "results", name, "*", "result.json"))):
-        j = json.load(open(p)).get("judge") or {}
+        r = json.load(open(p))
+        j = r.get("judge") or {}
         items = {int(it["id"]): it.get("verdict") == "pass" for it in j.get("items", []) if str(it.get("id", "")).isdigit()}
         items = apply_depends(items, deps)
         ids = area or sorted(items) or [0]
-        out.append(sum(1 for i in ids if items.get(i)) / len(ids))
+        out.append(sum(1 for i in ids if items.get(i)) / len(ids) if not area or uses_feature(r, req) else 0.0)
     return {"test": test, "scored_on": "area items" if area else "whole checklist", "runs": len(out),
             "mean": round(statistics.mean(out), 3) if out else None, "scores": [round(x, 3) for x in out]}
 
