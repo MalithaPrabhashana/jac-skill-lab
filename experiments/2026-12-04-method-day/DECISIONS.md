@@ -530,3 +530,22 @@ D15:
   returns its three timer items.
 Applied while E7's final runs: the final stage uses no playbook and the running process has the old
 code loaded, so E7 is not affected. D11's held REVIEWER text applied at the same time.
+
+### E8, pre-registered (before any E8 spend)
+
+Experiment `2026-12-06-forge-e8`, same settings as E7 with every fix through D15: `--probe 3
+--practice-tests 2 --rounds 3 --runs 3 --base-arm new-all-v3-preload --skip-areas
+persistence,sharing,streaming,styling,python-interop,js-interop,endpoints,accounts`, budget $130.
+It starts by itself when E7's process exits (the colima VM has 6 GiB and E7's containers use about
+4, so the two cannot share it).
+
+Endpoints and accounts are skipped although they were never tuned: they already have tests, so
+running on them would not show a fresh area end to end. If discover offers a narrow piece of
+js-interop (timers, browser storage), I record that and judge it as not fresh.
+
+Budget: E7 ends near $105, so day 2 lands near $235, over my $200 day target and under the $300
+ceiling. Logged as a deliberate overrun: E8 is the run that can meet goal criteria 1 to 3, and
+waiting until tomorrow buys nothing but idle hours.
+
+Goal criteria 1 to 3 are judged on E8 exactly as written above. A manual step other than
+restarting infrastructure means criterion 1 is not met on E8.

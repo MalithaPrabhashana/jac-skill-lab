@@ -142,6 +142,10 @@ each now handled in code and covered by `lab/test_forge.py`:
 | On a retry, a new adversary built a new fake the writer had never seen, so the retry could never converge | Fakes accumulate; a retry is judged on all of them. A fake no user could notice through links and buttons is recorded in `judge/BLIND_SPOTS.md` |
 | "A fake must fail most area items" rejected a good exam: a clever fake (a copy shared instead of a live link) honestly failed only the one item about liveness | A fake is caught when it fails at least one area item; the area score keeps the gap visible |
 | No student ever opened the tuned skill (0 of 3, twice), so its practice "jump" was noise | A version opened in under half its runs is reported "not opened", never better or worse |
+| E7: a good test was thrown away because the reviewer wanted two `judge/depends` lines the writer left out (D11) | The reviewer gives the missing lines itself; they can only make passing harder |
+| E7: the reviewer thought caught fakes were uncaught, because fakes have no EXPECT file (D12) | The reviewer gets the gate's result lines and is told fakes have no EXPECT by design |
+| E7: a fake that only loses data if you close the page within 1.5 s was called "visible" (D13) | "Visible" means visible to the judge at 1 to 3 s a step; anything faster is a recorded blind spot |
+| E7: the adversary wrote the exam's fake to the lab root, because its path was relative and the exam is sealed outside the lab (D14) | The adversary gets an absolute path inside the test folder |
 
 ```mermaid
 flowchart TD
@@ -187,6 +191,30 @@ The tuner gets two or more practice apps for the picked area (`--practice-tests`
 with its own checklist, and sees the failures on all of them. The final exam is yet another app.
 On 2026-11-23 a skill tuned on one practice app went from 3% to 81% there and did nothing on the
 exam.
+
+## Every test of an area checks the same capabilities
+
+A different app is not enough; the tests must check the same thing. In E7 the area was "JavaScript
+in the page". The practice test checked live countdown timers, the exam checked a draft kept in the
+browser across reloads. The skill learned timers (3 of 3 practice apps fully working) and the exam
+could not see it: both arms failed the same two items in every run.
+
+So the first practice test defines the area's capabilities: its area items. The exam writer and any
+extra practice writers get those items and must test the same capabilities in their own app, and the
+reviewer checks each area item against them (D15). The exam stays hidden from the tuner. Discover
+also keeps areas narrow: one capability a user notices, not a family of unrelated features.
+
+```mermaid
+flowchart TD
+    P1[First practice test] --> CAP[Its area items = the capabilities]
+    CAP --> P2[Extra practice tests: same capabilities, other apps]
+    CAP --> EX[Final exam: same capabilities, another app, sealed]
+    CAP --> RV[Reviewer: every area item maps to a capability]
+    P1 --> T[Tuner sees practice failures only]
+    P2 --> T
+    T --> SK[Skill]
+    SK --> EX
+```
 
 ## Testing the forge itself
 
@@ -255,5 +283,7 @@ never re-runs a finished student run. Day one (2026-12-04 to 05) spent about $18
 | 7 | Item dependencies (`judge/depends`), area and depends marked in the report | E5's accept came from a vacuous item; offline scenario 9 | done |
 | 8 | Tuner must explain failures against the working reference and verify by running both | E6: two proven causes in two rounds, first working sharing app in 28 | done |
 | 9 | E6 final: package vs package + v2 on the hidden exam | 16 runs each: +6 points on area items, p = 0.24; other items 76% to 94% | inconclusive, stopped at cap |
-| next | Fresh area end to end with two practice tests and three rounds | several practice tests never ran live | not started |
+| 10 | E7: fresh area (js-interop) end to end, no manual step | ran discover to final alone; 4 method bugs fixed on the way (D11 to D14); skill perfect on practice, no effect on the exam because the two tested different capabilities | led to step 11 |
+| 11 | Same capabilities in every test of an area; narrow areas (D15) | offline test with a negative control; helper checked on E7's real test | done, E8 next |
+| next | E8: fresh area, two practice tests, all fixes | | pre-registered |
 | later | Dashboard: new stage (more practice), review events, decision verdicts | | after E4 |
