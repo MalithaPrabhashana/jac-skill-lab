@@ -994,6 +994,9 @@ def decision_text(d: any, exp: str = "") -> str {
                  f"Skill: jac-{data.get('area', '')} {data.get('version', '')}, {data.get('words', 0)} words",
                  f"Final exam (hidden exam), today's skills: {pct(bm)} of the area's checks passed, {b.get('full', 0)} of {b.get('runs', 0)} apps fully working",
                  f"Final exam (hidden exam), with the new skill: {pct(nm)} of the area's checks passed, {n.get('full', 0)} of {n.get('runs', 0)} apps fully working ({used})"];
+        if data.get("replaces") {
+            lines.append(f"This is a change to {data.get('replaces')}, not a new skill. The patch is {data.get('diff', '')}.");
+        }
         if data.get("practice_before") is not None {
             lines.append(f"Practice test: {pct(data.get('practice_before'))} before, {pct(data.get('practice_after'))} after");
         }

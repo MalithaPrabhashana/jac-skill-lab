@@ -232,6 +232,24 @@ skill scored 35% when the agent had to open it and 75% when every skill was prel
 `--base-arm` sets the package, and an arm with `@preload` puts every skill's text in the agent's
 context from the start.
 
+## Improving a skill that already exists (D17)
+
+The forge's output is a change to a skill, never a second copy of it. Two ways in:
+
+- `--improve <skill folder>`: improve that skill, for example one from the jaseci repo copied into
+  the lab. Discover probes only the areas the skill is meant to cover. If the package does not hold
+  the skill, every setup (probe, tuning, final) starts from the package plus it, so the run measures
+  the change and nothing else.
+- Without it the forge writes `jac-<area>`. If the package already has a skill of that name (E8's
+  `jac-byllm` and the package's v5 had the same name and were both preloaded), the new version
+  replaces it.
+
+In both cases v1 starts as a copy of the old skill and the tuner edits it. Each tuned arm swaps the
+old folder for the new one, the final compares old against new, and the report writes
+`experiments/<experiment>/forge/skill.diff`, a patch against the old skill ready for a PR in the
+skill's own repo. Offline scenarios 12 and 13 check this; with the old "add beside it" code the
+test fails.
+
 ## After a Jac release: the sweep
 
 The forge fixes one gap at a time. After a release we also want to know, quickly, whether anything
@@ -262,6 +280,7 @@ a gain the rule does not accept is not shown as a win.
 
 ```
 python3 lab/forge.py <experiment> --budget 150 --practice-tests 2 --rounds 3 --base-arm new-all-v3-preload
+python3 lab/forge.py <experiment> ... --improve areas/byllm/skills/v5/jac-byllm   # improve an existing skill
 python3 lab/test_forge.py      # after any change to lab/forge.py or lab/decide.py
 python3 lab/test_sweep.py      # after any change to lab/sweep.py
 python3 lab/sweep.py <experiment> --arm new-all-v3-preload --baseline <last sweep>
@@ -291,4 +310,5 @@ never re-runs a finished student run. Day one (2026-12-04 to 05) spent about $18
 | 11 | Same capabilities in every test of an area; narrow areas (D15) | offline test with a negative control; helper checked on E7's real test; E8's second practice test matched the first's four abilities | done |
 | 12 | The final ends with its verdict when the budget runs out (D16) | offline scenario 11; old code stopped with no verdict | done |
 | 13 | E8: fresh area (byllm) end to end, two practice tests, no step by hand | 3 of 3 tests through the gate; tuner proved a cause each round (50%, 67%, 79% on practice); hidden exam 6% to 88% of area items, 7 of 8 apps fully working vs 0 of 8, p = 0.001; read run by run | accept; goal criteria 1 to 5 met |
+| 14 | Output is a change to an existing skill, never a duplicate name (D17) | offline scenarios 12 and 13, with a negative control | built, not yet used on a run |
 | later | Dashboard: new stage (more practice), review events, decision verdicts | | after E4 |

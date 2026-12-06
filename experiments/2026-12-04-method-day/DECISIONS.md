@@ -717,3 +717,29 @@ Scored by lab/decide.py on area items after depends, as in the forge. Questions 
 - Q3 planted mistake: B vs D is accept (the correct rule beats the wrong one). If the rule cannot
   tell them apart, the engine cannot see a skill that teaches a mistake.
 No extension past 8 runs; an inconclusive answer is reported as such.
+
+### H2, pre-registered: what does each skill add to the package?
+
+Nobody has measured one skill's own value inside the package; every result so far is "package plus
+a new skill". Three experiments, run one after another once H1 has finished, each with 2 setups
+interleaved, 8 runs each, haiku:
+- `2026-12-07-ablate-byllm`: byllm practice test, package vs package minus `jac-byllm`
+- `2026-12-07-ablate-graph`: walkers practice test, package vs package minus `jac-graph`
+- `2026-12-07-ablate-auth-pages`: persistence practice test, package vs package minus
+  `jac-webapp-auth-pages`
+
+Arms `ablate-minus-<name>.arm` (the package arm with one line removed). Scored like H1. For each:
+Q "skill carries its area" is full vs minus = accept. Not accept means the skill adds nothing we can
+measure on that test, which is a finding about the skill (or the test), and I report it. The sweep
+gave the package 33% on byllm practice, so that one has little room to fall and may come out
+inconclusive. Cap $25 per experiment, $75 in all, no extension.
+
+### D17: the forge improves existing skills and outputs a patch
+
+Malitha wants the method to improve skills that already exist (jaseci repo ones included), not only
+write new ones, and E8 showed the trap: its `jac-byllm` v3 sat beside the package's `jac-byllm` v5,
+same name, both preloaded. Now `--improve <folder>` names the skill to improve, and without it a
+`jac-<area>` that clashes with a package skill replaces it. v1 starts as a copy the tuner edits;
+tuned arms swap the old folder out; the report writes `forge/skill.diff`. Offline scenarios 12 and
+13 pass; with the old append code scenario 12 fails ("the new version must replace the old skill").
+Not yet used on a paid run.
