@@ -487,3 +487,18 @@ method change.
 E7 now has one practice test, so goal criterion 2 cannot be met in this run; the next fresh run
 (E8) has to show it. E7 continues to the exam, tuning and final, which still test criteria 1 and 3.
 Spend so far $47.84.
+
+### E7 exam: the adversary's fake went to the wrong folder (D14)
+
+The exam's first gate failed with "no fake-feature app": the adversary did write one, but to
+`<lab>/judge/known-bad/fake-feature`. Its prompt said "Write your fake to: judge/known-bad/fake-feature/",
+relative; practice tests live inside the lab, so that happened to work, but the exam is sealed outside
+it. The failure costs the writer one of its two tries for something it cannot fix, and the retry's
+adversary would do the same, ending E7 at the exam.
+
+D14: the forge gives the adversary the absolute path inside the test folder (offline: the stand-in
+asserts the path is absolute and inside the folder, and fails on the old code). ADVERSARY.md says the
+same in words; that line went live at once so E7's exam retry gets it (logged as a mid-run playbook
+clarification). The stray folder in the lab root held only that fake; removed. The exam's checklist
+was correctly restored after the hide step (_hidden is empty). The exam writer also wrote
+`judge/depends` on its own, the first test to do so unprompted.

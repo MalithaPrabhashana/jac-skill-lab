@@ -174,3 +174,18 @@
 [04:27:12] budget spent=47.84 limit=170.0
 [04:27:12] budget spent=47.84 limit=170.0
 [04:27:12] agent id=tests-js-interop-5 role=tests area=js-interop status=running
+[05:09:38] agent id=tests-js-interop-5 role=tests area=js-interop status=done cost=5.25 turns=127
+[05:09:38] budget spent=53.09 limit=170.0
+[05:09:38] agent id=adversary-js-interop-4 role=adversary area=js-interop status=running
+[05:11:34] agent id=adversary-js-interop-4 role=adversary area=js-interop status=done cost=0.34 turns=24
+[05:11:34] run id=js-interop-exam-1-ref role=judge status=running
+[05:13:57] run id=js-interop-exam-1-ref role=judge status=done served=True score=10/10
+[05:13:57] run id=js-interop-exam-1-bad-draft-leaks-after-logout role=judge status=running
+[05:16:29] run id=js-interop-exam-1-bad-draft-leaks-after-logout role=judge status=done served=True score=9/10
+[05:16:29] run id=js-interop-exam-1-bad-draft-survives-save role=judge status=running
+[05:18:58] run id=js-interop-exam-1-bad-draft-survives-save role=judge status=done served=True score=9/10
+[05:18:58] run id=js-interop-exam-1-bad-escape-visual-only role=judge status=running
+[05:21:50] run id=js-interop-exam-1-bad-escape-visual-only role=judge status=done served=True score=9/10
+[05:21:50] gate id=js-interop-exam-1 ok=False
+[05:21:50] budget spent=55.86 limit=170.0
+[05:21:50] agent id=tests-js-interop-6 role=tests area=js-interop status=running

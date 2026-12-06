@@ -254,8 +254,8 @@ class Forge:
         shutil.move(cl, hidden)
         try:
             return self.agent("adversary", area, "Read playbook/forge/ADVERSARY.md and follow it.\n\n"
-                              f"Area: {json.dumps(info)}\nTest folder: {folder}\nWrite your fake to: judge/known-bad/{name}/\n"
-                              + (f"Earlier fakes exist in judge/known-bad/{FAKE}*/; fake the feature in a different way.\n" if n else "")
+                              f"Area: {json.dumps(info)}\nTest folder: {folder}\nWrite your fake to: {os.path.join(folder, 'judge', 'known-bad', name)}/\n"
+                              + (f"Earlier fakes exist in {os.path.join(folder, 'judge', 'known-bad', FAKE)}*/; fake the feature in a different way.\n" if n else "")
                               + f"JAC_VERSION={JAC_VERSION}.")
         finally:
             shutil.move(hidden, cl)

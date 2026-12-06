@@ -69,7 +69,8 @@ class Fake(Forge):
         elif role == "adversary":
             folder = re.search(r"Test folder: (\S+)", prompt).group(1)
             assert not os.path.exists(os.path.join(folder, "judge", "checklist.md")), "adversary could see the checklist"
-            d = os.path.join(folder, re.search(r"Write your fake to: (\S+)", prompt).group(1))
+            d = re.search(r"Write your fake to: (\S+)", prompt).group(1)
+            assert os.path.isabs(d) and d.startswith(folder), f"fake path must be absolute, inside the test folder: {d}"
             os.makedirs(d, exist_ok=True)
             open(os.path.join(d, "FAKE.md"), "w").write("faked it\n")
         elif role == "reviewer":
