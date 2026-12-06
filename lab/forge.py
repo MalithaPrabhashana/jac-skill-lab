@@ -492,6 +492,8 @@ class Forge:
                            f"JAC_VERSION={JAC_VERSION}, platform macos-aarch64. Package arm file: arms/{BASE_ARM}.arm.\n"
                            f"Probe set size: {self.a.probe}. out_dir: {out}"
                            + (f"\nAreas already worked on, leave them out of the probe set: {self.a.skip_areas}." if self.a.skip_areas else "")
+                           + (f"\nEarlier runs have tested practice tests for these area ids: {sorted(self.prior_tests())}. "
+                              "When one of your areas is the same capability, use that id." if getattr(self.a, "reuse_tests", False) else "")
                            + (f"\nThis run improves one existing skill, {self.a.improve}: read it, and probe only areas that skill "
                               "is meant to cover (its description says when it loads)." if getattr(self.a, "improve", None) else ""))
         d = json.load(open(os.path.join(out, "areas.json")))
@@ -509,10 +511,31 @@ class Forge:
             dirs[area] = legacy if old_run or not os.path.exists(os.path.join(LAB, legacy)) else f"{legacy}-{self.exp}"
         return dirs[area]
 
+    def prior_tests(self, area=None):
+        """Practice tests earlier forge runs got through the gate, newest run first: {area: [test, ...]}
+        (D18). Exams are never reused: a copy of each sits in the lab tree, where a later tuner could read it."""
+        out = {}
+        states = glob.glob(os.path.join(LAB, "experiments", "*", "forge", "state.json"))
+        for st in sorted(states, key=os.path.getmtime, reverse=True):
+            if os.path.dirname(os.path.dirname(st)) == os.path.join(LAB, "experiments", self.exp):
+                continue
+            d = json.load(open(st)).get("data", {})
+            for a, t in (d.get("practice") or {}).items():
+                for task in [t] + [x for x in (d.get("practice_all") or {}).get(a, []) if x != t]:
+                    if task and task not in out.setdefault(a, []) and os.path.exists(os.path.join(LAB, task, "judge", "area_items")):
+                        out[a].append(task)
+        return out.get(area, []) if area else {a: v for a, v in out.items() if v}
+
     def s_tests(self):
         ok = self.state["data"].setdefault("practice", {})
         for area in self.state["data"]["probe"]:
             if area in ok:
+                continue
+            old = self.prior_tests(area) if getattr(self.a, "reuse_tests", False) else []
+            if old:
+                ok[area] = old[0]
+                self.emit("reuse", area=area, test=old[0])
+                self.save()
                 continue
             ad = os.path.join(LAB, self.area_dir(area))
             os.makedirs(os.path.join(ad, "tuning"), exist_ok=True)
@@ -558,6 +581,12 @@ class Forge:
         d = self.state["data"]
         area = d["pick"]
         tasks = d.setdefault("practice_all", {}).setdefault(area, [d["practice"][area]])
+        if getattr(self.a, "reuse_tests", False):
+            for t in self.prior_tests(area):
+                if len(tasks) < self.a.practice_tests and t not in tasks:
+                    tasks.append(t)
+                    self.emit("reuse", area=area, test=t)
+            self.save()
         for k in range(len(tasks) + 1, self.a.practice_tests + 1):
             task_rel = os.path.join(self.area_dir(area), "tuning", f"forge-{area}-practice-{k}")
             if self.write_test(area, "practice", os.path.join(LAB, task_rel), avoid=[os.path.join(LAB, t) for t in tasks]):
@@ -779,6 +808,8 @@ def main():
     p.add_argument("--par", type=int, default=2)
     p.add_argument("--until", default=None, help="stop after this stage (for smoke tests)")
     p.add_argument("--skip-areas", default="", help="comma-separated area ids discover must not probe (worked on before)")
+    p.add_argument("--reuse-tests", action="store_true", help="reuse practice tests earlier runs got through the gate "
+                   "(D18); the hidden exam is always new")
     p.add_argument("--improve", default=None, help="an existing skill folder to improve (its change is the output, D17); "
                    "without it the forge writes jac-<area>, replacing a package skill of that name")
     p.add_argument("--base-arm", default=None, help="the package every setup starts from (default new-all-v3); an arm with @preload preloads it")

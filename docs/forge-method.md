@@ -250,6 +250,15 @@ old folder for the new one, the final compares old against new, and the report w
 skill's own repo. Offline scenarios 12 and 13 check this; with the old "add beside it" code the
 test fails.
 
+## How long a run takes, and reusing tests (D18)
+
+`python3 lab/time_report.py <experiment>` splits a run's time by stage. E7 took 11h 20m and E8
+9h 01m; writing tests was 57% and 47% of that, the final 35% and 15%. `--reuse-tests` reuses
+practice tests earlier runs got through the gate (about 3 to 4.5 hours saved on those two runs) and
+always writes a new hidden exam, since old exams sit in the lab tree where a tuner could read them.
+Student runs (probe, tuning, final) go 2 at a time on this laptop; a machine with room for 4 roughly
+halves those stages. Offline scenario 14 checks reuse.
+
 ## After a Jac release: the sweep
 
 The forge fixes one gap at a time. After a release we also want to know, quickly, whether anything
@@ -281,6 +290,8 @@ a gain the rule does not accept is not shown as a win.
 ```
 python3 lab/forge.py <experiment> --budget 150 --practice-tests 2 --rounds 3 --base-arm new-all-v3-preload
 python3 lab/forge.py <experiment> ... --improve areas/byllm/skills/v5/jac-byllm   # improve an existing skill
+python3 lab/forge.py <experiment> ... --reuse-tests   # reuse gated practice tests, new exam
+python3 lab/time_report.py <experiment>   # where the run's time went
 python3 lab/test_forge.py      # after any change to lab/forge.py or lab/decide.py
 python3 lab/test_sweep.py      # after any change to lab/sweep.py
 python3 lab/sweep.py <experiment> --arm new-all-v3-preload --baseline <last sweep>
@@ -311,4 +322,5 @@ never re-runs a finished student run. Day one (2026-12-04 to 05) spent about $18
 | 12 | The final ends with its verdict when the budget runs out (D16) | offline scenario 11; old code stopped with no verdict | done |
 | 13 | E8: fresh area (byllm) end to end, two practice tests, no step by hand | 3 of 3 tests through the gate; tuner proved a cause each round (50%, 67%, 79% on practice); hidden exam 6% to 88% of area items, 7 of 8 apps fully working vs 0 of 8, p = 0.001; read run by run | accept; goal criteria 1 to 5 met |
 | 14 | Output is a change to an existing skill, never a duplicate name (D17) | offline scenarios 12 and 13, with a negative control | built, not yet used on a run |
+| 15 | Time per stage; reuse gated practice tests (D18) | E7 57% and E8 47% of time writing tests; offline scenario 14 with a negative control | built, not yet used on a run |
 | later | Dashboard: new stage (more practice), review events, decision verdicts | | after E4 |

@@ -5,7 +5,7 @@
 
 [2026-12-06-h1-controls](#/exp/2026-12-06-h1-controls)
 
-H1 trust checks: 2 of 32 runs done, 2 running (C r1, D r1), $1.94 spent. Updated 23:39.
+H1 trust checks: 2 of 32 runs done, 2 running (C r1, D r1), $1.94 spent. Updated 23:41.
 
 | Setup | What it is | Runs done | Area checks | Apps fully working | Judge gave no result |
 |---|---|---|---|---|---|
@@ -32,7 +32,7 @@ The question: can we trust the engine, and does the package hold up beyond byllm
 | 2 | Each skill's own value: package minus `jac-byllm` / `jac-graph` / `jac-webapp-auth-pages` | queued: starts by itself when 1 ends (pre-registered as H2, about 4 hours, $75 cap) |
 | 3 | One bigger mixed app (login + AI + saving + sharing): do small-test gains carry over? | waiting |
 | 4 | Forge can start from an existing skill and output a change to it (no duplicate names) | done offline (D17: `--improve`, patch output, 13 of 13 offline tests); not yet used on a paid run |
-| 5 | Where the 9 hours of a forge run go; reuse tests a run already has | waiting |
+| 5 | Where the 9 hours of a forge run go; reuse tests a run already has | done: half the time is writing tests (E7 57%, E8 47%); `--reuse-tests` (D18) would save 3 to 4.5 h a run; offline tested, not yet used on a paid run |
 | 6 | Design for a judge of non-web Jac (CLI, plain programs) | waiting |
 | 7 | Dashboard: this board, sweep page, close stale decisions | board done, E8 card fixed (area checks, preloaded), 2 stale decisions closed; sweep page next |
 

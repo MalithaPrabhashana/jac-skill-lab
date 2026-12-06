@@ -743,3 +743,21 @@ same name, both preloaded. Now `--improve <folder>` names the skill to improve, 
 tuned arms swap the old folder out; the report writes `forge/skill.diff`. Offline scenarios 12 and
 13 pass; with the old append code scenario 12 fails ("the new version must replace the old skill").
 Not yet used on a paid run.
+
+### Where a forge run's time goes, and D18: reuse practice tests
+
+Malitha asked whether the Jaseci team would accept a run that takes most of a day.
+`lab/time_report.py` reads a run's events; the tables are in TIME.md. Writing tests is the biggest
+part of both runs. E7 took 11h 20m: tests 3h 20m, more practice 1h 30m, exam 1h 43m (57% writing
+tests) and the final 3h 59m, because it went to 24 runs a side. E8 took 9h 01m: tests 2h 47m, exam
+28m, more practice 1h 01m (47%), tuning 2h 12m and the final 1h 22m.
+
+D18: `--reuse-tests` takes practice tests that earlier runs got through the gate (7 on disk today:
+byllm 2, walkers, components, js-interop, persistence, sharing) and discover is told their area ids.
+The hidden exam is always written new, because each finished run copies its exam into the lab tree
+where a later tuner could read it. On E8 this would have saved about 3h of 9h (tests and the second
+practice test); on E7 about 4h 30m of 11h 20m. Offline scenario 14 passes (only the exam is
+written); with reuse switched off the same scenario writes all three tests and fails. A reused test
+was gated on an older jac, so after a release its reference app must pass again; the sweep shows
+that cheaply. The other lever is more parallel runs: the final and tuning are student runs at 2 at a
+time, held to that by this laptop's 6 GiB Docker VM, so a bigger machine roughly halves them.
