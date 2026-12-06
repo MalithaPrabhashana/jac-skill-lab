@@ -1,0 +1,8 @@
+# new-all-v3-preload plus a control skill (planted-await) in place of the forge's jac-byllm v3
+@preload
+areas/webapp/skills/v3/jac-webapp
+areas/webapp/skills/v3/jac-webapp-auth-pages
+areas/graph/skills/v3/jac-graph
+areas/byllm/skills/v5/jac-byllm
+areas/multifile/skills/new/jac-multifile
+areas/forge-byllm/skills/controls/planted-await/jac-byllm

@@ -688,3 +688,32 @@ above my $1.10 estimate; the cap let the last run finish).
 
 Day 2 total: about $267 (E7 $131.63, E8 $100.98, sweep about $31.50, about $3 outside a budget),
 under the $300 ceiling.
+
+## Night of 2026-12-06: hardening
+
+Malitha asked what it takes to harden the engine and left about 15 hours. Plan, in order: (1)
+placebo and (2) planted-mistake controls with a fresh, interleaved replication of E8; (3) a hand
+audit of judge verdicts; (4) a package gate (E8 v3 merged into v5 as a candidate, old vs new package
+on all accepted tests); (5) interleaved final; (6) ability list per area; (7) no duplicate skill
+names; (8) dashboard: sweep page, stale decisions, progress page. Budget for the night $150 (my $200
+a day rule). The real package is not changed; merging stays Malitha's call.
+
+### H1, pre-registered: controls and replication on E8's exam
+
+Experiment `2026-12-06-h1-controls`, E8's hidden exam, 4 setups interleaved by package_test.py
+(A1 B1 C1 D1 A2 ...), 8 runs each, haiku, cap $50:
+- A `new-all-v3-preload` (today's package, fresh runs, not E8's)
+- B package + E8's v3 (`forge-2026-12-06-forge-e8-byllm-v3`)
+- C package + placebo: same name and description as v3, 660 words of true but useless UI advice,
+  nothing about models, enums or server calls (`control-byllm-placebo`)
+- D package + planted mistake: v3 with its "call it from the server, convert the enum there"
+  section replaced by "await the model call from the page, read the enum there", the exact mistake
+  that crashed base apps in E8 (`control-byllm-planted-await`)
+
+Scored by lab/decide.py on area items after depends, as in the forge. Questions and what counts:
+- Q1 replication: B vs A is accept. If not, E8's +81 does not replicate and I say so.
+- Q2 placebo: C vs A is not accept. If it is accept, more text alone helps and E8's gain cannot be
+  credited to what v3 says.
+- Q3 planted mistake: B vs D is accept (the correct rule beats the wrong one). If the rule cannot
+  tell them apart, the engine cannot see a skill that teaches a mistake.
+No extension past 8 runs; an inconclusive answer is reported as such.
