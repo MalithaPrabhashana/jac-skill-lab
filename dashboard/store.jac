@@ -259,9 +259,9 @@ def build_batch(exp: str, name: str) -> tuple[Batch, list[RunRow]] {
     return (b, rows + queued);
 }
 
-"""The main write-up: REPORT.md, else README.md."""
+"""The main write-up: SWEEP.md (a release sweep), else REPORT.md, else README.md."""
 def main_doc(exp: str) -> Doc {
-    for f in ["REPORT.md", "README.md"] {
+    for f in ["SWEEP.md", "REPORT.md", "README.md"] {
         p = exp_dir(exp) / f;
         if p.exists() {
             return Doc(name=f, text=read_text(p));

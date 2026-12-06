@@ -73,7 +73,7 @@ def compare(now, before):
 def write(exp, arm, rows, results):
     pct = lambda v: "-" if v is None else f"{int(v * 100 + 0.5)}%"
     L = [f"# Release sweep {exp}", "", f"Package `{arm}`, {results[0]['runs'] if results else 0} runs a test. "
-         "A screen, not a verdict: a flagged drop needs `lab/package_test.py` with 8 runs a side.", "",
+         "A screen, not a verdict: a flagged drop needs `lab/package_test.py` with 8 runs a side.", "", "## Result", "",
          "| Test | Scored on | Before | Now | |", "|---|---|---|---|---|"]
     on = {r["test"]: r["scored_on"] for r in results}
     for t, b, n, flag in rows:
@@ -103,6 +103,11 @@ def main():
             subprocess.run([sys.executable, "lab/package_test.py", a.experiment, "--task", t, "--setup",
                             f"{os.path.basename(t)}={a.arm}", "--runs", str(a.runs), "--par", str(a.par),
                             "--cap", str(a.cap)], cwd=LAB)
+        for f in ("report.json", "REPORT.md"):  # package_test leaves the last test's report; the sweep's is SWEEP.md
+            src = os.path.join(LAB, "experiments", a.experiment, f)
+            if os.path.exists(src):
+                os.makedirs(os.path.join(LAB, "experiments", a.experiment, "logs"), exist_ok=True)
+                os.replace(src, os.path.join(LAB, "experiments", a.experiment, "logs", "last-package-" + f))
     results = [score_test(a.experiment, t) for t in tests]
     before = None
     if a.baseline:
