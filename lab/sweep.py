@@ -10,8 +10,8 @@ Usage:
     python3 lab/sweep.py <experiment> --arm new-all-v3-preload [--tests sweep/tests.txt]
                          [--runs 3] [--par 2] [--cap 40] [--baseline <earlier sweep experiment>]
 
-Tests: one test folder per line in --tests (default: every areas/forge-*/tuning/* test with
-judge/area_items). A test with judge/area_items is scored on those items, after judge/depends;
+Tests: one test folder per line in --tests (default: every practice test a forge run accepted
+through its gate that has judge/area_items). A test with judge/area_items is scored on those items, after judge/depends;
 others on the whole checklist. Writes experiments/<experiment>/SWEEP.md and sweep.json.
 """
 import argparse, glob, json, os, statistics, subprocess, sys
@@ -24,8 +24,15 @@ DROP = 0.20  # a fall of 20 points or more on 3 runs is worth a real comparison
 
 
 def default_tests():
-    return sorted(os.path.relpath(t, LAB) for t in glob.glob(os.path.join(LAB, "areas", "forge-*", "tuning", "*"))
-                  if os.path.exists(os.path.join(t, "judge", "area_items")))
+    """Practice tests a forge run accepted through its gate (state.json), that list area items.
+    A test folder alone is not enough: rejected tests stay on disk (2026-12-06: three did)."""
+    out = set()
+    for st in glob.glob(os.path.join(LAB, "experiments", "*", "forge", "state.json")):
+        d = json.load(open(st)).get("data", {})
+        out |= {t for t in (d.get("practice") or {}).values() if t}
+        for tasks in (d.get("practice_all") or {}).values():
+            out |= set(tasks)
+    return sorted(t for t in out if os.path.exists(os.path.join(LAB, t, "judge", "area_items")))
 
 
 def score_test(exp, test):

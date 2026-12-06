@@ -6,8 +6,12 @@
 1. Scoring uses area items after judge/depends (E6 v2: 6%, not the whole-checklist 70%).
 2. Against a baseline 40 points higher the area is flagged as a drop, and sweep exits 1.
 3. Against a baseline at the same score nothing is flagged, and sweep exits 0.
+4. The default test list holds only tests a forge run accepted through its gate.
 """
 import json, os, shutil, subprocess, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sweep  # noqa: E402
 
 LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEST = "areas/forge-sharing/heldout/forge-sharing-exam"
@@ -43,6 +47,10 @@ def main():
         rc, out = run(0.07)
         assert rc == 0 and out["drops"] == [], (rc, out["drops"])
         print("3 baseline 7% -> no drop, exit", rc)
+        d = sweep.default_tests()
+        assert "areas/forge-byllm/tuning/forge-byllm-practice" in d, d
+        assert "areas/forge-js-interop/tuning/forge-js-interop-practice-2" not in d, "a test that failed its gate must not be swept"
+        print("4 default tests: only gate-accepted ones,", len(d))
         print("ALL PASS")
     finally:
         for n in (NOW, BASE):
