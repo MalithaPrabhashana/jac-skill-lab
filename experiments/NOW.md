@@ -3,14 +3,14 @@
 <!-- live -->
 ### Running now
 
-[2026-12-07-ablate-byllm](#/exp/2026-12-07-ablate-byllm)
+[2026-12-07-ablate-graph](#/exp/2026-12-07-ablate-graph)
 
-H2 per-skill value: package minus byllm: 0 of 16 runs done, 2 running (full r1, minus r1), $0.00 spent. Updated 02:48.
+H2 per-skill value: package minus graph: 1 of 16 runs done, 2 running (minus r1, full r2), $1.48 spent. Updated 04:30.
 
 | Setup | What it is | Runs done | Area checks | Apps fully working | Judge gave no result |
 |---|---|---|---|---|---|
-| full | `new-all-v3-preload` | 0 of 8 | - | 0 of 0 | 0 |
-| minus | `ablate-minus-byllm` | 0 of 8 | - | 0 of 0 | 0 |
+| full | `new-all-v3-preload` | 1 of 8 | 0% | 0 of 1 | 0 |
+| minus | `ablate-minus-graph` | 0 of 8 | - | 0 of 0 | 0 |
 
 Pre-registered questions (area checks after depends, lab/decide.py):
 
@@ -33,6 +33,19 @@ Pre-registered questions (area checks after depends, lab/decide.py):
 - Planted mistake: the correct skill beats it by +66 points, p = 0.000. The engine can see a skill
   that teaches a mistake.
 
+**H2a, package minus `jac-byllm`** ([2026-12-07-ablate-byllm](#/exp/2026-12-07-ablate-byllm)), 16 runs, $22.72:
+
+| Setup | Area checks | Apps fully working | Apps using Jac's `by llm` |
+|---|---|---|---|
+| package | 6% | 0 of 8 | 5 of 8, all broken |
+| package minus `jac-byllm` | 56% | 4 of 8 | 0 of 8 |
+
+- The package's `jac-byllm` (v5) does worse than no skill: students use `by llm` but call it in a
+  way that crashes. E8's v3 fixes exactly that (100% in H1). Strong case to replace v5 with v3.
+- The apps without the skill that work skip Jac's AI feature (OpenAI SDK in Python, hand-written
+  HTTP). The test cannot see that: a blind spot. Proposed fix D19: count area checks only in apps
+  that use the area's Jac feature.
+
 ### Tonight's plan (started 2026-12-06 23:00, budget $150)
 
 The question: can we trust the engine, and does the package hold up beyond byllm? Full reasoning in
@@ -41,7 +54,7 @@ The question: can we trust the engine, and does the package hold up beyond byllm
 | # | Work | Status |
 |---|---|---|
 | 1 | H1 trust checks on E8's exam: replication, placebo skill, planted mistake (4 setups, interleaved) | done: all three answers as pre-registered (above) |
-| 2 | Each skill's own value: package minus `jac-byllm` / `jac-graph` / `jac-webapp-auth-pages` | running (H2, 3 experiments in turn, about 4 hours, $75 cap) |
+| 2 | Each skill's own value: package minus `jac-byllm` / `jac-graph` / `jac-webapp-auth-pages` | running: byllm done (above), graph running, auth pages next |
 | 3 | One bigger mixed app (login + AI + saving + sharing): do small-test gains carry over? | queued after 2 (pre-registered as H3): write the test through the gate, then 8 runs a side, about $75 |
 | 4 | Forge can start from an existing skill and output a change to it (no duplicate names) | done offline (D17: `--improve`, patch output, 13 of 13 offline tests); not yet used on a paid run |
 | 5 | Where the 9 hours of a forge run go; reuse tests a run already has | done: half the time is writing tests (E7 57%, E8 47%); `--reuse-tests` (D18) would save 3 to 4.5 h a run; offline tested, not yet used on a paid run |

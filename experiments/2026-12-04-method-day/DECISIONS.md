@@ -799,3 +799,35 @@ One A run never served and scores 0, as in the forge; the board's "judge gave no
 counts it, though the judge was not at fault. Found on the way: students sometimes open Claude
 Code's built-in skills (`run`, `claude-api`): 13 of 219 runs since 12-04, spread over all setups.
 A small leak to switch off, not a bias between setups.
+
+### H2a result: the package's jac-byllm (v5) hurts on its own test
+
+`2026-12-07-ablate-byllm`, byllm practice test, 8 runs a side, $22.72:
+
+| Setup | Area items | Apps fully working | Apps using `by llm` |
+|---|---|---|---|
+| package | 6% | 0 of 8 | 5 of 8, all fail the area items |
+| package minus `jac-byllm` | 56% | 4 of 8 | 0 of 8 |
+
+Pre-registered Q (package beats package minus the skill): reject. decide.py names the guard
+first: with the skill, the items outside the area are also 19 points lower; the area items are
+50 points lower.
+
+Read run by run, the minus apps that work never use Jac's AI feature: two call the OpenAI SDK from
+a `.py` file, two send hand-written HTTP requests from Jac. The package's v5 gets students to write
+`by llm`, then they call it in ways that crash (a `jid()` server error, a button stuck on
+"Summarizing..."), the same failure E8's v3 fixed.
+
+What it means. The skill does teach the Jac feature (5 of 8 vs 0 of 8 apps use it) but teaches a
+broken way to call it, so as written it is worse than nothing for a user. This agrees with E8 and
+H1, where v3 in its place gives 88% and 100% with every app using `by llm`. It is the strongest
+case so far that the package's `jac-byllm` should be replaced by v3 (a change to that skill, which
+D17 now produces as a patch). Merging stays Malitha's call.
+
+What it shows about the method. The tests check what a user sees, so an app that skips the Jac
+feature and calls a model another way passes. For a Jac skill lab that is a blind spot. After the
+fact (not pre-registered) I rescored every byllm run counting an app's area items only if it uses
+`by llm`: E8 88% vs 0%, H1 100% vs 19%, this test 0% vs 0%. E8 and H1 hold; here the minus side's
+gain is all workarounds. Proposed D19: a test may name the Jac feature its area needs
+(`judge/requires`, checked from the run's `jac_use`), and area items count only in apps that use
+it. To be pre-registered before it is used on a verdict.
