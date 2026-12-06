@@ -33,7 +33,7 @@ The question: can we trust the engine, and does the package hold up beyond byllm
 | 3 | One bigger mixed app (login + AI + saving + sharing): do small-test gains carry over? | waiting |
 | 4 | Forge can start from an existing skill and output a change to it (no duplicate names) | done offline (D17: `--improve`, patch output, 13 of 13 offline tests); not yet used on a paid run |
 | 5 | Where the 9 hours of a forge run go; reuse tests a run already has | done: half the time is writing tests (E7 57%, E8 47%); `--reuse-tests` (D18) would save 3 to 4.5 h a run; offline tested, not yet used on a paid run |
-| 6 | Design for a judge of non-web Jac (CLI, plain programs) | waiting |
+| 6 | Design for a judge of non-web Jac (CLI, plain programs) | design written: `docs/non-web-judge.md` (3 modes: web, cli, script); not built |
 | 7 | Dashboard: this board, sweep page, close stale decisions | board done, E8 card fixed (area checks, preloaded), 2 stale decisions closed; sweep page next |
 
 ### Where the project stands
