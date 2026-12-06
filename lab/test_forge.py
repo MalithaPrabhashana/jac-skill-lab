@@ -38,6 +38,7 @@ def cleanup():
     forge.BASE_ARM = "new-all-v3"
     shutil.rmtree(os.path.join(LAB, "experiments", EXP), ignore_errors=True)
     shutil.rmtree(os.path.join(LAB, "areas", f"forge-{AREA}"), ignore_errors=True)
+    shutil.rmtree(os.path.join(LAB, "areas", f"forge-{AREA}-{EXP}"), ignore_errors=True)  # ORIG made forge-<area> exist first
     shutil.rmtree(os.path.join(os.path.expanduser("~"), ".jac-skill-lab-sealed", EXP), ignore_errors=True)
     for f in glob.glob(os.path.join(LAB, "arms", f"forge-{EXP}-*.arm")):
         os.remove(f)
