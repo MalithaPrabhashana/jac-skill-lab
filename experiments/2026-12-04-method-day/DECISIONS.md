@@ -654,3 +654,13 @@ spending about $3 outside E8's budget. TEST-WRITER.md now says not to run the ju
 gate follows at once). The stray folder is removed.
 
 Day 2 spend: E7 $131.63 + E8 $100.98 + about $3 outside budget = about $236.
+
+### First release sweep, pre-registered: the baseline for jac 0.39.2
+
+`python3 lab/sweep.py 2026-12-06-sweep-0392 --arm new-all-v3-preload --runs 3 --par 2 --cap 30`,
+on the 7 practice tests the forge accepted through its gate (the sweep's default list now comes from
+the forge's run records; before, it took every test folder, which would have swept 3 rejected
+tests; test_sweep checks this). About $23; day 2 ends near $260, under the $300 ceiling. No baseline
+exists, so every row will read "new"; the point is to have numbers the next jac release can be
+compared with. E7's and E8's accepted skills are not in the package yet (a person decides), so this
+measures today's package.
