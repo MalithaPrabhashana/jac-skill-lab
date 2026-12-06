@@ -146,6 +146,8 @@ each now handled in code and covered by `lab/test_forge.py`:
 | E7: the reviewer thought caught fakes were uncaught, because fakes have no EXPECT file (D12) | The reviewer gets the gate's result lines and is told fakes have no EXPECT by design |
 | E7: a fake that only loses data if you close the page within 1.5 s was called "visible" (D13) | "Visible" means visible to the judge at 1 to 3 s a step; anything faster is a recorded blind spot |
 | E7: the adversary wrote the exam's fake to the lab root, because its path was relative and the exam is sealed outside the lab (D14) | The adversary gets an absolute path inside the test folder |
+| E8 (found in code before it bit): an inconclusive final with little budget left would stop with no verdict or report (D16) | Extensions are sized to the budget left; if it cannot pay for two more runs a side the run ends inconclusive, names the budget, and writes the report |
+| E8: a test writer gated its own test with `lab/check_test.py`, spending outside the run's budget | Writers do not run the judge; the forge's gate follows at once |
 
 ```mermaid
 flowchart TD
@@ -284,6 +286,7 @@ never re-runs a finished student run. Day one (2026-12-04 to 05) spent about $18
 | 8 | Tuner must explain failures against the working reference and verify by running both | E6: two proven causes in two rounds, first working sharing app in 28 | done |
 | 9 | E6 final: package vs package + v2 on the hidden exam | 16 runs each: +6 points on area items, p = 0.24; other items 76% to 94% | inconclusive, stopped at cap |
 | 10 | E7: fresh area (js-interop) end to end, no manual step | ran discover to final alone; 4 method bugs fixed on the way (D11 to D14); skill perfect on practice; on the exam an accept (+24 points, 24 runs each, p = 0.000), from one general line (localStorage, no import: 24 of 24 apps used it vs 9 of 24), not the timer material it was tuned on | accept, led to step 11 |
-| 11 | Same capabilities in every test of an area; narrow areas (D15) | offline test with a negative control; helper checked on E7's real test | done, E8 next |
-| next | E8: fresh area, two practice tests, all fixes | | pre-registered |
+| 11 | Same capabilities in every test of an area; narrow areas (D15) | offline test with a negative control; helper checked on E7's real test; E8's second practice test matched the first's four abilities | done |
+| 12 | The final ends with its verdict when the budget runs out (D16) | offline scenario 11; old code stopped with no verdict | done |
+| 13 | E8: fresh area (byllm) end to end, two practice tests, no step by hand | 3 of 3 tests through the gate; tuner proved a cause each round (50%, 67%, 79% on practice); hidden exam 6% to 88% of area items, 7 of 8 apps fully working vs 0 of 8, p = 0.001; read run by run | accept; goal criteria 1 to 5 met |
 | later | Dashboard: new stage (more practice), review events, decision verdicts | | after E4 |
