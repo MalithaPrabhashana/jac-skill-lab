@@ -1,0 +1,3 @@
+Replaced the per-second `setInterval`/`clearInterval` countdown with a single `setTimeout` fired once for the whole duration. Each workout still gets its own timer ref (so two workouts can "run" independently without clashing) and can be restarted after finishing, but while a countdown is active the row just shows a static "Running..." label instead of a number ticking down second by second, then jumps straight to "Done!" when the timeout fires.
+
+A user would notice by starting a workout and actually watching it: the seconds-left count never appears or changes, and the status flips from "Running..." to "Done!" all at once at the end instead of counting down 5, 4, 3, 2, 1.

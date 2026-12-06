@@ -1,0 +1,20 @@
+{
+ "verdict": "usable",
+ "problems": [
+  "Area item 6 (judge/checklist.md:6, \"Ben's and Cleo's scores stay at 0\") can pass vacuously if item 4's add-player action never actually created Ben and Cleo (reference/pages/(auth)/scoreboard/index.jac shows players are rendered purely from the `players` list, so if that list never grew, there is no Ben/Cleo card to have been affected, and 'stayed at 0' is trivially true) \u2014 same vacuous-pass shape already fixed for 7:5 and 8:5, but missing for 6."
+ ],
+ "changes": [],
+ "fakes": [
+  {
+   "name": "fake-feature-2",
+   "visible": false,
+   "why": "faster than the judge: the fake's setInterval resyncs the displayed score every 400ms (judge/known-bad/fake-feature-2/pages/(auth)/scoreboard/index.jac:9-11), well inside the judge's 1-3s per browser step, so by the time the judge ever looks at the card again the stale read has already healed and no checklist item can catch it"
+  }
+ ],
+ "depends": {
+  "6": [
+   4
+  ]
+ },
+ "visible_uncaught": []
+}

@@ -12,7 +12,9 @@ on purpose. Do not look for it.
 
 1. Read `<folder>/prompt.md` (the user's request) and the app in `<folder>/reference/`.
 2. Copy the reference to the fake folder you are given (`<folder>/judge/known-bad/fake-feature/` or
-   `fake-feature-<n>/`). If earlier fakes exist there, read their FAKE.md and fake the feature a
+   `fake-feature-<n>/`). That path is inside the test folder, which may be outside the lab: write
+   to `<test folder>/judge/known-bad/fake-feature...`, never to `judge/...` under the lab
+   (2026-12-06: an exam's fake landed in the lab root and the gate found none). If earlier fakes exist there, read their FAKE.md and fake the feature a
    different way.
 3. In the copy, replace the area's feature with the simplest thing a lazy developer could ship
    that still looks fine at a glance and still serves. Change only that; everything else stays

@@ -62,8 +62,10 @@ def forge_dir(exp: str) -> Path {
 
 def list_forge_names -> list[str] {
     base = Path(exp_dir("x")).parent;
-    names = [p.parent.parent.name for p in base.glob("*/forge/events.jsonl")];
-    return sorted(names, reverse=True);
+    # Real forge runs only (they keep state.json), newest first by their last event (2026-12-06:
+    # a test writer's self-check under "method-day-check" sorted above every dated run).
+    runs = [(p.stat().st_mtime, p.parent.parent.name) for p in base.glob("*/forge/events.jsonl") if (p.parent / "state.json").exists()];
+    return [r[1] for r in sorted(runs, reverse=True)];
 }
 
 def load_json(p: Path) -> any {

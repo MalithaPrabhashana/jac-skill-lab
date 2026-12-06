@@ -13,6 +13,9 @@ Scenario 6: a fake gets through but the reviewer says no user could notice it ->
 Scenario 7: a subtle fake fails only one area item -> caught, test passes (D8).
 Scenario 8: students never open the new skill -> final verdict "not opened", no extra runs.
 Scenario 9: the new skill passes items 2 and 3 only vacuously (item 1, which they depend on, fails) -> reject (D9).
+Scenario 10: the reviewer's only note is a missing dependency -> it supplies it, the test passes, judge/depends is written.
+Scenario 11: the budget runs out after the final's first round -> inconclusive with the reason, report written (D16).
+Every scenario: the exam and extra practice writers get the first practice test's area items as capabilities (D15).
 """
 import argparse, glob, json, os, re, shutil, sys
 
@@ -49,6 +52,11 @@ class Fake(Forge):
                       open(os.path.join(self.dir, "areas.json"), "w"))
         elif role == "tests":
             folder = re.search(r"Folder to write: (\S+)", prompt).group(1)
+            if "final exam" in prompt or "Other practice tests" in prompt:  # D15
+                assert "Capabilities to test" in prompt and "- item 1\n" in prompt and "- item 4" not in prompt, \
+                    "the exam and extra practice writers must get the first practice test's area items"
+            else:
+                assert "Capabilities to test" not in prompt, "the first practice test defines the capabilities"
             os.makedirs(os.path.join(folder, "reference"), exist_ok=True)
             os.makedirs(os.path.join(folder, "judge"), exist_ok=True)
             open(os.path.join(folder, "prompt.md"), "w").write("make an app\n")
@@ -68,15 +76,20 @@ class Fake(Forge):
         elif role == "adversary":
             folder = re.search(r"Test folder: (\S+)", prompt).group(1)
             assert not os.path.exists(os.path.join(folder, "judge", "checklist.md")), "adversary could see the checklist"
-            d = os.path.join(folder, re.search(r"Write your fake to: (\S+)", prompt).group(1))
+            d = re.search(r"Write your fake to: (\S+)", prompt).group(1)
+            assert os.path.isabs(d) and d.startswith(folder), f"fake path must be absolute, inside the test folder: {d}"
             os.makedirs(d, exist_ok=True)
             open(os.path.join(d, "FAKE.md"), "w").write("faked it\n")
         elif role == "reviewer":
+            assert "gate's result lines" in prompt, "the reviewer must see the gate's results (D12)"
+            first = re.search(r"Test folder: (\S+)", prompt).group(1).rstrip("/").endswith("-practice")
+            assert ("Capabilities to test" in prompt) != first, "the reviewer checks capabilities on every test but the first (D15)"
             names = json.loads(m.group(1)) if (m := re.search(r"Uncaught fakes .*?: (\[.*\])", prompt)) else []
             return json.dumps({"verdict": "not usable" if self.mode == "bad-review" else "usable",
                                "problems": ["reference fakes the feature"] if self.mode == "bad-review" else [],
                                "fakes": [{"name": n, "visible": False, "why": "only by typing a URL"} for n in names]
-                               if self.mode == "blind-spot" else []})
+                               if self.mode == "blind-spot" else [],
+                               **({"depends": {"3": [2]}} if self.mode == "review-depends" else {})})
         elif role == "tuner":
             path = re.search(r"Write it to (\S+)/SKILL.md", prompt).group(1)
             os.makedirs(os.path.join(LAB, path), exist_ok=True)
@@ -95,11 +108,21 @@ class Fake(Forge):
         items = [{"id": i, "verdict": "fail" if i in fail else "pass"} for i in range(1, ITEMS + 1)]
         return {"served": True, "passed": ITEMS - len(fail), "total": ITEMS, "items": items, "cost_usd": 0}
 
-    def batch(self, name, task_rel, arm, n, start=1):
+    def spent(self):
+        # budget-final: the budget is all but gone once the final's first round is done (D16)
+        if self.mode == "budget-final" and len(self.runs.get("final-best", [])) >= 8:
+            return self.a.budget - 0.01
+        return super().spent()
+
+    def batch(self, name, task_rel, arm, n, start=1, per_run=None):
+        if self.mode == "budget-final" and name.startswith("final"):
+            self.guard((per_run or forge.COST["run"]) * n, f"batch {name}")
         new = "forge-" in arm
         out = self.runs.setdefault(name, [])
         for i in range(start, start + n):
             area_pass = 3 if new else i % 2          # new skill: every area item; base: 0 or 1
+            if self.mode == "budget-final" and name.startswith("final"):
+                area_pass = i % 2 + (1 if new and i % 4 == 1 else 0)   # +8 points, p 0.37: inconclusive at 8
             other_pass = 0 if (new and self.mode == "breaks") else 3
             fail = AREA_IDS[area_pass:] + [4, 5, 6][other_pass:]
             if new and self.mode == "vacuous":
@@ -180,6 +203,17 @@ def main():
         dec = fg.state["data"]["final"]["decision"]
         assert dec["verdict"] == "reject", dec
         print("9 vacuous passes:", dec["verdict"], "-", dec["reason"])
+        fg, stop = run("review-depends")
+        assert stop is None, stop
+        exam = fg.state["data"]["exam_sealed"]
+        assert forge.read_depends(exam) == {3: [2]}, forge.read_depends(exam)
+        print("10 reviewer-supplied depends: test passed, judge/depends =", forge.read_depends(exam))
+        fg, stop = run("budget-final")
+        f = fg.state["data"].get("final") or {}
+        assert stop is None, f"the forge must end with a verdict, not stop: {stop}"
+        assert f["decision"]["verdict"] == "inconclusive" and f["decision"].get("budget_stop"), f.get("decision")
+        assert f["best"]["runs"] == 8 and os.path.exists(os.path.join(fg.dir, "REPORT.md")), f["best"]["runs"]
+        print("11 budget runs out in the final:", f["decision"]["reason"])
         print("ALL PASS")
     finally:
         cleanup()

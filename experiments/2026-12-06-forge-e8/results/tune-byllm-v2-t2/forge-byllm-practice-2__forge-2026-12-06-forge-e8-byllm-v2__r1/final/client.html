@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guest Message Triage</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Login Page */
+        .login-page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .login-form {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-form h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .login-form p {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .error {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        /* App Page */
+        .app-page {
+            padding: 20px 0;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .header h1 {
+            margin: 0;
+            color: #333;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            background: #dc3545;
+            color: white;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+        }
+
+        .triage-section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .triage-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .triage-form h2 {
+            font-size: 18px;
+            color: #333;
+            margin: 0 0 10px 0;
+        }
+
+        textarea {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-triage {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .btn-triage:hover {
+            background: #5568d3;
+        }
+
+        .btn-triage:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .result-card {
+            background: #f0f8ff;
+            padding: 20px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            margin-top: 20px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+            gap: 15px;
+        }
+
+        .result-header h3 {
+            font-size: 18px;
+            color: #333;
+            flex: 1;
+        }
+
+        .sentiment {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .sentiment-positive {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .sentiment-negative {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .sentiment-neutral {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .bullets {
+            margin-left: 20px;
+            line-height: 1.6;
+        }
+
+        .message-log {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .message-log h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .empty {
+            color: #999;
+            font-style: italic;
+        }
+
+        .log-list {
+            list-style: none;
+        }
+
+        .log-item {
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .log-item h3 {
+            font-size: 16px;
+            color: #333;
+            flex: 1;
+            margin: 0;
+        }
+
+        .log-item .original {
+            font-size: 13px;
+            color: #666;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 3px;
+            margin-top: 10px;
+            word-break: break-word;
+        }
+
+        .delete-btn {
+            padding: 6px 12px;
+            background: #6c757d;
+            color: white;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .delete-btn:hover {
+            background: #545b62;
+        }
+
+        .loading {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .error-message {
+            color: #dc3545;
+            padding: 12px;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:8001';
+        let authToken = localStorage.getItem('authToken') || null;
+        let currentUsername = localStorage.getItem('currentUsername') || null;
+
+        // Simple JSX-like rendering
+        function h(tag, props, ...children) {
+            const el = document.createElement(tag);
+            if (props) {
+                Object.keys(props).forEach(key => {
+                    if (key === 'className') {
+                        el.className = props[key];
+                    } else if (key === 'onClick') {
+                        el.addEventListener('click', props[key]);
+                    } else if (key === 'onChange') {
+                        el.addEventListener('change', props[key]);
+                    } else if (key === 'onSubmit') {
+                        el.addEventListener('submit', props[key]);
+                    } else if (key.startsWith('on')) {
+                        const eventName = key.slice(2).toLowerCase();
+                        el.addEventListener(eventName, props[key]);
+                    } else if (key === 'value' || key === 'placeholder' || key === 'type' || key === 'rows' || key === 'disabled') {
+                        el[key] = props[key];
+                    } else {
+                        el.setAttribute(key, props[key]);
+                    }
+                });
+            }
+            children.forEach(child => {
+                if (child) {
+                    if (typeof child === 'string') {
+                        el.appendChild(document.createTextNode(child));
+                    } else {
+                        el.appendChild(child);
+                    }
+                }
+            });
+            return el;
+        }
+
+        // API calls
+        async function apiCall(endpoint, method = 'POST', body = null) {
+            const opts = {
+                method,
+                headers: { 'Content-Type': 'application/json' }
+            };
+            if (authToken) {
+                opts.headers['Authorization'] = `Bearer ${authToken}`;
+            }
+            if (body) {
+                opts.body = JSON.stringify(body);
+            }
+            const res = await fetch(`${API_BASE}${endpoint}`, opts);
+            const data = await res.json();
+            if (!res.ok) {
+                throw new Error(data.error?.message || 'API error');
+            }
+            return data;
+        }
+
+        async function signup(username, password) {
+            const res = await fetch(`${API_BASE}/auth/signup`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                throw new Error(data.detail || 'Signup failed');
+            }
+            return data;
+        }
+
+        async function login(username, password) {
+            const res = await fetch(`${API_BASE}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                throw new Error(data.detail || 'Login failed');
+            }
+            authToken = data.access_token;
+            currentUsername = username;
+            localStorage.setItem('authToken', authToken);
+            localStorage.setItem('currentUsername', currentUsername);
+            return data;
+        }
+
+        function logout() {
+            authToken = null;
+            currentUsername = null;
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('currentUsername');
+            render();
+        }
+
+        async function triagemessage(text) {
+            return await apiCall('/function/add_message', 'POST', { text });
+        }
+
+        async function listMessages() {
+            return await apiCall('/function/list_messages', 'POST');
+        }
+
+        async function deleteMessage(msgId) {
+            return await apiCall('/function/delete_message', 'POST', { msg_id: msgId });
+        }
+
+        // Components
+        function LoginForm() {
+            let username = '';
+            let password = '';
+            let error = '';
+
+            async function handleLogin() {
+                try {
+                    error = '';
+                    if (!username || !password) {
+                        error = 'Please enter both username and password';
+                        render();
+                        return;
+                    }
+                    await login(username, password);
+                    render();
+                } catch (e) {
+                    error = e.message;
+                    render();
+                }
+            }
+
+            async function handleSignup() {
+                try {
+                    error = '';
+                    if (!username || !password) {
+                        error = 'Please enter both username and password';
+                        render();
+                        return;
+                    }
+                    if (password.length < 8) {
+                        error = 'Password must be at least 8 characters';
+                        render();
+                        return;
+                    }
+                    await signup(username, password);
+                    await login(username, password);
+                    render();
+                } catch (e) {
+                    error = e.message;
+                    render();
+                }
+            }
+
+            const container = h('div', { className: 'login-page' });
+            const form = h('div', { className: 'login-form' });
+
+            form.appendChild(h('h1', null, 'Guest Message Triage'));
+            form.appendChild(h('p', null, 'Log in to get started'));
+
+            form.appendChild(h('div', { className: 'form-group' },
+                h('input', {
+                    placeholder: 'Username',
+                    value: username,
+                    onChange: (e) => { username = e.target.value; }
+                })
+            ));
+
+            form.appendChild(h('div', { className: 'form-group' },
+                h('input', {
+                    type: 'password',
+                    placeholder: 'Password',
+                    value: password,
+                    onChange: (e) => { password = e.target.value; }
+                })
+            ));
+
+            form.appendChild(h('div', { className: 'button-group' },
+                h('button', { className: 'btn-primary', onClick: handleSignup }, 'Sign Up'),
+                h('button', { className: 'btn-secondary', onClick: handleLogin }, 'Log In')
+            ));
+
+            if (error) {
+                form.appendChild(h('div', { className: 'error' }, error));
+            }
+
+            container.appendChild(form);
+            return container;
+        }
+
+        async function AppPage() {
+            let messages = [];
+            let triageText = '';
+            let triageResult = null;
+            let loading = false;
+            let error = '';
+
+            try {
+                messages = await listMessages();
+            } catch (e) {
+                console.error('Error loading messages:', e);
+            }
+
+            async function handleTriage(e) {
+                e.preventDefault();
+                try {
+                    error = '';
+                    triageResult = null;
+                    if (!triageText.trim()) {
+                        error = 'Please enter a message';
+                        render();
+                        return;
+                    }
+                    loading = true;
+                    render();
+                    triageResult = await triagemessage(triageText);
+                    triageText = '';
+                    messages = await listMessages();
+                    loading = false;
+                    render();
+                } catch (e) {
+                    error = e.message;
+                    loading = false;
+                    render();
+                }
+            }
+
+            async function handleDelete(msgId) {
+                try {
+                    await deleteMessage(msgId);
+                    messages = await listMessages();
+                    render();
+                } catch (e) {
+                    console.error('Error deleting message:', e);
+                }
+            }
+
+            const container = h('div', { className: 'container app-page' });
+
+            // Header
+            const header = h('div', { className: 'header' });
+            header.appendChild(h('h1', null, 'Guest Message Triage'));
+            header.appendChild(h('button', { className: 'logout-btn', onClick: logout }, 'Log Out'));
+            container.appendChild(header);
+
+            // Triage section
+            const triageSection = h('div', { className: 'triage-section' });
+            const form = h('form', {
+                className: 'triage-form',
+                onSubmit: handleTriage
+            });
+
+            form.appendChild(h('h2', null, 'Paste a Guest Message'));
+            form.appendChild(h('textarea', {
+                placeholder: 'Paste the guest\'s message here...',
+                value: triageText,
+                onChange: (e) => { triageText = e.target.value; }
+            }));
+            form.appendChild(h('button', {
+                type: 'submit',
+                className: 'btn-triage' + (loading ? ' loading' : ''),
+                disabled: loading
+            }, loading ? 'Analyzing...' : 'Analyze Message'));
+
+            triageSection.appendChild(form);
+
+            if (error) {
+                triageSection.appendChild(h('div', { className: 'error-message' }, error));
+            }
+
+            if (triageResult) {
+                const resultCard = h('div', { className: 'result-card' });
+                const resultHeader = h('div', { className: 'result-header' });
+                resultHeader.appendChild(h('h3', null, triageResult.title));
+                resultHeader.appendChild(h('span', {
+                    className: `sentiment sentiment-${triageResult.sentiment}`
+                }, triageResult.sentiment.toUpperCase()));
+                resultCard.appendChild(resultHeader);
+
+                const bulletsList = h('ul', { className: 'bullets' });
+                (triageResult.bullets || []).forEach(bullet => {
+                    bulletsList.appendChild(h('li', null, bullet));
+                });
+                resultCard.appendChild(bulletsList);
+
+                triageSection.appendChild(resultCard);
+            }
+
+            container.appendChild(triageSection);
+
+            // Message log
+            const logSection = h('div', { className: 'message-log' });
+            logSection.appendChild(h('h2', null, 'Message Log'));
+
+            if (messages.length === 0) {
+                logSection.appendChild(h('p', { className: 'empty' }, 'No messages triaged yet'));
+            } else {
+                const list = h('ul', { className: 'log-list' });
+                [...messages].reverse().forEach(msg => {
+                    const item = h('li', { className: 'log-item' });
+
+                    const logHeader = h('div', { className: 'log-header' });
+                    logHeader.appendChild(h('h3', null, msg.title));
+                    logHeader.appendChild(h('span', {
+                        className: `sentiment sentiment-${msg.sentiment}`
+                    }, msg.sentiment.toUpperCase()));
+                    item.appendChild(logHeader);
+
+                    const bulletsList = h('ul', { className: 'bullets' });
+                    (msg.bullets || []).forEach(bullet => {
+                        bulletsList.appendChild(h('li', null, bullet));
+                    });
+                    item.appendChild(bulletsList);
+
+                    item.appendChild(h('p', { className: 'original' }, msg.original_text));
+                    item.appendChild(h('button', {
+                        className: 'delete-btn',
+                        onClick: () => handleDelete(msg.jid)
+                    }, 'Delete'));
+
+                    list.appendChild(item);
+                });
+                logSection.appendChild(list);
+            }
+
+            container.appendChild(logSection);
+            return container;
+        }
+
+        // Main render
+        async function render() {
+            const app = document.getElementById('app');
+            app.innerHTML = '';
+
+            if (authToken) {
+                app.appendChild(await AppPage());
+            } else {
+                app.appendChild(LoginForm());
+            }
+        }
+
+        render();
+    </script>
+</body>
+</html>

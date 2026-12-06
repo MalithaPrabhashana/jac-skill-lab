@@ -12,7 +12,7 @@ Control: touch experiments/<exp>/forge/PAUSE (waits) or STOP (ends after the cur
 Everything the dashboard shows is in experiments/<exp>/forge/events.jsonl, one JSON object a line.
 Budget counts students, judges, gates and the forge's own agents.
 """
-import argparse, concurrent.futures as cf, glob, json, os, shutil, signal, subprocess, sys, threading, time
+import argparse, concurrent.futures as cf, glob, json, os, re, shutil, signal, subprocess, sys, threading, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from decide import MAX_RUNS, MIN_RUNS, apply_depends, decide, read_depends  # noqa: E402
@@ -224,7 +224,7 @@ class Forge:
             lines.append("no fake-feature app (the adversary wrote none)")
         # When only fakes got through, the reviewer decides whether a user could ever notice them.
         self.last_gate = {"only_fakes": bool(other_ok and uncaught and len(uncaught) == len([l for l in lines if "NOT caught: an app" in l])),
-                          "uncaught": uncaught}
+                          "uncaught": uncaught, "lines": lines}
         cost = sum((v.get("cost_usd") or 0) for v in res.values())
         json.dump({"ok": ok, "lines": lines, "cost_usd": cost},
                   open(os.path.join(self.dir, "gates", label + ".json"), "w"), indent=1)
@@ -254,25 +254,41 @@ class Forge:
         shutil.move(cl, hidden)
         try:
             return self.agent("adversary", area, "Read playbook/forge/ADVERSARY.md and follow it.\n\n"
-                              f"Area: {json.dumps(info)}\nTest folder: {folder}\nWrite your fake to: judge/known-bad/{name}/\n"
-                              + (f"Earlier fakes exist in judge/known-bad/{FAKE}*/; fake the feature in a different way.\n" if n else "")
+                              f"Area: {json.dumps(info)}\nTest folder: {folder}\nWrite your fake to: {os.path.join(folder, 'judge', 'known-bad', name)}/\n"
+                              + (f"Earlier fakes exist in {os.path.join(folder, 'judge', 'known-bad', FAKE)}*/; fake the feature in a different way.\n" if n else "")
                               + f"JAC_VERSION={JAC_VERSION}.")
         finally:
             shutil.move(hidden, cl)
             os.remove(hidden + ".where")
 
-    def review(self, area, folder, label, uncaught=()):
+    def review(self, area, folder, label, uncaught=(), gate_lines=()):
         """A fresh agent reviews a test the mechanical gate passed (2026-12-04: a reference that faked
         streaming passed the gate). With uncaught fakes, it also says whether a user could notice each;
         if none could, they are recorded as the test's blind spots and the test passes. Returns (ok, notes)."""
+        first = self.state["data"].get("practice", {}).get(area)
+        caps = [] if not first or os.path.join(LAB, first) == folder.rstrip("/") else self.capabilities(area)
         reply = self.agent("reviewer", area, "Read playbook/forge/REVIEWER.md and follow it.\n\n"
                            f"Area: {json.dumps(self.state['data']['areas'][area])}\nTest folder: {folder}"
-                           + (f"\nUncaught fakes (answer question 5 for each): {json.dumps(list(uncaught))}" if uncaught else ""))
+                           + ("\nCapabilities to test (question 4c):\n" + "".join(f"- {c}\n" for c in caps) if caps else "")
+                           + (f"\nUncaught fakes (answer question 5 for each): {json.dumps(list(uncaught))}" if uncaught else "")
+                           + ("\nThe gate's result lines (2026-12-06: give the reviewer what the judge saw):\n" + "\n".join(gate_lines) if gate_lines else ""))
         try:
             r = json.loads(reply[reply.index("{"): reply.rindex("}") + 1])
         except ValueError:
             r = {"verdict": "unreadable", "problems": [reply[-400:]]}
         ok = r.get("verdict") == "usable"
+        add = {}
+        for k, v in (r.get("depends") or {}).items():  # reviewer-supplied item dependencies (2026-12-06)
+            try:
+                add[int(k)] = sorted({int(x) for x in (v if isinstance(v, list) else [v])})
+            except (TypeError, ValueError):
+                pass
+        if add:
+            have = read_depends(folder)
+            for k, v in add.items():
+                have[k] = sorted(set(have.get(k, [])) | set(v))
+            with open(os.path.join(folder, "judge", "depends"), "w") as f:
+                f.write("".join(f"{k}: {' '.join(map(str, v))}\n" for k, v in sorted(have.items())))
         if uncaught:
             seen = {f.get("name"): f for f in (r.get("fakes") or [])}
             visible = [n for n in uncaught if (seen.get(n) or {"visible": True}).get("visible", True)]
@@ -293,7 +309,7 @@ class Forge:
         ok, summary = self.gate(folder, label)
         lg = getattr(self, "last_gate", {})
         if ok or lg.get("only_fakes"):
-            ok, notes = self.review(area, folder, label, uncaught=() if ok else lg["uncaught"])
+            ok, notes = self.review(area, folder, label, uncaught=() if ok else lg["uncaught"], gate_lines=lg.get("lines", []))
             summary += "\n" + notes
         return ok, summary
 
@@ -322,10 +338,15 @@ class Forge:
         """kind: practice or exam. Two attempts; returns True when the test passed its gate.
         avoid: existing tests of the area to build a different app from."""
         info = self.state["data"]["areas"][area]
+        caps = self.capabilities(area) if kind == "exam" or avoid else []
         base = (f"Read playbook/forge/TEST-WRITER.md and follow it.\n\nArea: {json.dumps(info)}\n"
                 f"Folder to write: {folder}\nThis is the {'final exam' if kind == 'exam' else 'practice test'}.\n"
                 + (f"Other practice tests of this area already exist: {json.dumps(list(avoid))}. Build a different kind of app "
                    "with a different user, so skills tuned on all of them must generalize.\n" if avoid else "")
+                + ("Capabilities to test (the first practice test's area items, written for its own app):\n"
+                   + "".join(f"- {c}\n" for c in caps)
+                   + "Your area items must test these same capabilities, in your own app and your own words. "
+                   "Do not make area items for other parts of the area (see 'Same capabilities' in the playbook).\n" if caps else "")
                 + f"JAC_VERSION={JAC_VERSION}.")
         self.guard(COST["test"], f"{kind} test for {area}")
         # Gate labels name the test: practice, practice2, ... (2026-12-04: a second practice test's
@@ -352,10 +373,27 @@ class Forge:
                         {"area": area, "gate": summary}, status="auto-skipped")
         return ok
 
-    def batch(self, name, task_rel, arm, n, start=1):
+    def capabilities(self, area):
+        """The first practice test's area items. The exam and extra practice tests must test the same
+        ones (D15, 2026-12-06: the skill was tuned on timers and examined on browser drafts)."""
+        task_rel = self.state["data"].get("practice", {}).get(area)
+        if not task_rel:
+            return []
+        task = os.path.join(LAB, task_rel)
+        ids = set(self.area_items(task) or [])
+        try:
+            lines = open(os.path.join(task, "judge", "checklist.md")).read().splitlines()
+        except OSError:
+            return []
+        return [m.group(2).strip() for l in lines if (m := re.match(r"\s*(\d+)[.)]\s*(.*)", l)) and int(m.group(1)) in ids]
+
+    def batch(self, name, task_rel, arm, n, start=1, per_run=None):
         """n student runs (each judged by run_one.sh), par at a time, numbered from start.
-        Returns the result.json dicts of every run in the batch so far (earlier calls included)."""
-        self.guard(COST["run"] * n, f"batch {name}")
+        Returns the result.json dicts of every run in the batch so far (earlier calls included).
+        Only runs not already done count against the budget (a resumed batch costs nothing)."""
+        todo = [i for i in range(start, start + n) if not glob.glob(os.path.join(
+            LAB, "experiments", self.exp, "results", name, f"*__{arm}__r{i}", "result.json"))]
+        self.guard((per_run or COST["run"]) * len(todo), f"batch {name}")
         self.healthy()
         env = dict(self.env, MODEL=self.a.student, BUDGET_USD=str(self.a.budget))
         area = task_rel.split("/")[1]
@@ -597,10 +635,20 @@ class Forge:
         best = d["versions"][d["best"]]
         # Both setups are the whole package (same loading); only the new skill differs. Runs grow
         # until lab/decide.py can call it (MIN_RUNS first, then what it asks for, up to MAX_RUNS).
-        n, more = 0, max(self.a.runs, MIN_RUNS)
+        n, more, per_run, dec = 0, max(self.a.runs, MIN_RUNS), None, None
         while more > 0 and n < MAX_RUNS:
-            base = self.batch("final-base", dest_rel, BASE_ARM, more, start=n + 1)
-            new = self.batch("final-best", dest_rel, best["arm"], more, start=n + 1)
+            if dec:  # an extension: size it to what is left of the budget (D16, 2026-12-06)
+                can = int((self.a.budget - self.spent()) / (2 * per_run))
+                if can < 2:
+                    dec = {**dec, "budget_stop": True, "reason": dec["reason"] + f"; the forge's budget (${self.a.budget:g}) ran out "
+                           f"at {n} runs each, about ${2 * per_run * more:.0f} more would be needed"}
+                    self.emit("score", batch="final", runs=n, base=sb["area_mean"], best=sn["area_mean"], verdict=dec["verdict"], reason=dec["reason"])
+                    break
+                more = min(more, can)
+            base = self.batch("final-base", dest_rel, BASE_ARM, more, start=n + 1, per_run=per_run)
+            new = self.batch("final-best", dest_rel, best["arm"], more, start=n + 1, per_run=per_run)
+            costs = [(r.get("cost_usd") or 0) + ((r.get("judge") or {}).get("cost_usd") or 0) for r in base + new]
+            per_run = max(sum(costs) / len(costs), 0.05) if costs else COST["run"]
             n += more
             ids = self.area_items(os.path.join(LAB, dest_rel))
             dp = read_depends(os.path.join(LAB, dest_rel))

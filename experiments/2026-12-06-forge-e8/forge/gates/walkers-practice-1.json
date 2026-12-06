@@ -1,0 +1,10 @@
+{
+ "ok": false,
+ "lines": [
+  "reference: 9/9",
+  "first-path-wins: fails [6], expected 6, caught",
+  "stale-route-cache: fails [7], expected 7, caught",
+  "fake-feature: fails [], area items [5, 6, 7, 8], NOT caught: an app without the feature passes all 4 area items"
+ ],
+ "cost_usd": 4.871931200000001
+}

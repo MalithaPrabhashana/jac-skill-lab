@@ -1,0 +1,290 @@
+{
+ "area": "byllm",
+ "skill": "areas/forge-byllm/skills/2026-12-06-forge-e8/v3/jac-byllm",
+ "version": "v3",
+ "words": 597,
+ "final": {
+  "base": {
+   "runs": 8,
+   "full": 0,
+   "mean": 0.156,
+   "fracs": [
+    0.25,
+    0.5,
+    0.25,
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_mean": 0.062,
+   "area_fracs": [
+    0.0,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "other_fracs": [
+    0.5,
+    0.5,
+    0.5,
+    0.0,
+    0.5,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "loaded": 6,
+   "cost": 6.27
+  },
+  "best": {
+   "runs": 8,
+   "full": 7,
+   "mean": 0.891,
+   "fracs": [
+    1.0,
+    0.125,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "area_mean": 0.875,
+   "area_fracs": [
+    1.0,
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "other_fracs": [
+    1.0,
+    0.25,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loaded": 0,
+   "cost": 4.86
+  },
+  "decision": {
+   "gain": 0.812,
+   "p": 0.001,
+   "runs": 8,
+   "more": 0,
+   "verdict": "accept",
+   "reason": "package + new skill beats today's package by +81 points, p = 0.001"
+  }
+ },
+ "probe": {
+  "byllm": {
+   "runs": 3,
+   "full": 0,
+   "mean": 0.167,
+   "fracs": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "area_mean": 0.167,
+   "area_fracs": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "other_fracs": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "loaded": null,
+   "cost": 2.62
+  },
+  "walkers": {
+   "runs": 3,
+   "full": 0,
+   "mean": 0.519,
+   "fracs": [
+    0.4444444444444444,
+    0.3333333333333333,
+    0.7777777777777778
+   ],
+   "area_mean": 0.333,
+   "area_fracs": [
+    0.25,
+    0.25,
+    0.5
+   ],
+   "other_fracs": [
+    0.6,
+    0.4,
+    1.0
+   ],
+   "loaded": null,
+   "cost": 1.75
+  },
+  "components": {
+   "runs": 3,
+   "full": 2,
+   "mean": 0.667,
+   "fracs": [
+    1.0,
+    0.0,
+    1.0
+   ],
+   "area_mean": 0.667,
+   "area_fracs": [
+    1.0,
+    0.0,
+    1.0
+   ],
+   "other_fracs": [
+    1.0,
+    0.0,
+    1.0
+   ],
+   "loaded": null,
+   "cost": 2.12
+  },
+  "probe-byllm-t2": {
+   "runs": 3,
+   "full": 1,
+   "mean": 0.667,
+   "fracs": [
+    1.0,
+    0.25,
+    0.75
+   ],
+   "area_mean": 0.667,
+   "area_fracs": [
+    1.0,
+    0.0,
+    1.0
+   ],
+   "other_fracs": [
+    1.0,
+    0.5,
+    0.5
+   ],
+   "loaded": null,
+   "cost": 1.72
+  }
+ },
+ "tuning": {
+  "v1": {
+   "runs": 6,
+   "full": 3,
+   "cost": 3.01,
+   "fracs": [
+    1.0,
+    1.0,
+    0.0,
+    0.25,
+    1.0,
+    0.0
+   ],
+   "area_fracs": [
+    1.0,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0
+   ],
+   "other_fracs": [
+    1.0,
+    1.0,
+    0.0,
+    0.5,
+    1.0,
+    0.0
+   ],
+   "mean": 0.542,
+   "area_mean": 0.5,
+   "loaded": 0
+  },
+  "v2": {
+   "runs": 6,
+   "full": 4,
+   "cost": 3.44,
+   "fracs": [
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0
+   ],
+   "area_fracs": [
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0
+   ],
+   "other_fracs": [
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0
+   ],
+   "mean": 0.667,
+   "area_mean": 0.667,
+   "loaded": 0
+  },
+  "v3": {
+   "runs": 6,
+   "full": 4,
+   "cost": 3.5,
+   "fracs": [
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    1.0,
+    0.625
+   ],
+   "area_fracs": [
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    1.0,
+    0.75
+   ],
+   "other_fracs": [
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    1.0,
+    0.5
+   ],
+   "mean": 0.771,
+   "area_mean": 0.792,
+   "loaded": 0
+  }
+ },
+ "merge_rule_met": true,
+ "improved": true,
+ "verdict": "The new skill helps: 88% of checks with it vs 6% without, on a test it never saw (package + new skill beats today's package by +81 points, p = 0.001).",
+ "practice_before": 0.167,
+ "practice_after": 0.792,
+ "spent": 100.98
+}

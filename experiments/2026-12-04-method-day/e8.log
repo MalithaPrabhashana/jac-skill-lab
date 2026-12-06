@@ -1,0 +1,268 @@
+[10:35:02] forge status=start budget=130.0 student=haiku probe=3 runs=3 base_arm=new-all-v3-preload
+[10:35:02] stage name=discover status=running
+[10:35:02] budget spent=0.0 limit=130.0
+[10:35:02] agent id=discover-all-1 role=discover area=all status=running
+[10:36:21] agent id=discover-all-1 role=discover area=all status=done cost=0.43 turns=13
+[10:36:21] discover areas=19 probe=['byllm', 'walkers', 'components']
+[10:36:21] stage name=discover status=done
+[10:36:21] stage name=tests status=running
+[10:36:21] budget spent=0.43 limit=130.0
+[10:36:21] budget spent=0.43 limit=130.0
+[10:36:21] agent id=tests-byllm-1 role=tests area=byllm status=running
+[10:56:09] agent id=tests-byllm-1 role=tests area=byllm status=done cost=2.69 turns=1
+[10:56:09] budget spent=3.11 limit=130.0
+[10:56:09] agent id=adversary-byllm-1 role=adversary area=byllm status=running
+[10:57:49] agent id=adversary-byllm-1 role=adversary area=byllm status=done cost=0.28 turns=22
+[10:57:49] run id=byllm-practice-1-ref role=judge status=running
+[11:00:31] run id=byllm-practice-1-ref role=judge status=done served=True score=8/8
+[11:00:31] run id=byllm-practice-1-bad-second-user-sees-first role=judge status=running
+[11:03:53] run id=byllm-practice-1-bad-second-user-sees-first role=judge status=done served=True score=7/8
+[11:03:53] run id=byllm-practice-1-bad-tone-ignores-content role=judge status=running
+[11:06:50] run id=byllm-practice-1-bad-tone-ignores-content role=judge status=done served=True score=7/8
+[11:06:50] run id=byllm-practice-1-fake-feature role=judge status=running
+[11:09:43] run id=byllm-practice-1-fake-feature role=judge status=done served=True score=5/8
+[11:09:43] gate id=byllm-practice-1 ok=True
+[11:09:43] budget spent=5.65 limit=130.0
+[11:09:43] agent id=reviewer-byllm-1 role=reviewer area=byllm status=running
+[11:12:04] agent id=reviewer-byllm-1 role=reviewer area=byllm status=done cost=0.33 turns=15
+[11:12:04] review folder=forge-byllm-practice verdict=usable
+[11:12:04] budget spent=5.98 limit=130.0
+[11:12:04] budget spent=5.98 limit=130.0
+[11:12:04] agent id=tests-walkers-1 role=tests area=walkers status=running
+[11:53:22] agent id=tests-walkers-1 role=tests area=walkers status=done cost=2.29 turns=91
+[11:53:22] budget spent=8.27 limit=130.0
+[11:53:22] agent id=adversary-walkers-1 role=adversary area=walkers status=running
+[11:55:31] agent id=adversary-walkers-1 role=adversary area=walkers status=done cost=0.34 turns=16
+[11:55:31] run id=walkers-practice-1-ref role=judge status=running
+[11:59:22] run id=walkers-practice-1-ref role=judge status=done served=True score=9/9
+[11:59:22] run id=walkers-practice-1-bad-first-path-wins role=judge status=running
+[12:05:52] run id=walkers-practice-1-bad-first-path-wins role=judge status=done served=True score=8/9
+[12:05:52] run id=walkers-practice-1-bad-stale-route-cache role=judge status=running
+[12:09:52] run id=walkers-practice-1-bad-stale-route-cache role=judge status=done served=True score=8/9
+[12:09:52] run id=walkers-practice-1-fake-feature role=judge status=running
+[12:14:32] run id=walkers-practice-1-fake-feature role=judge status=done served=True score=9/9
+[12:14:32] gate id=walkers-practice-1 ok=False
+[12:14:32] budget spent=13.48 limit=130.0
+[12:14:32] agent id=reviewer-walkers-1 role=reviewer area=walkers status=running
+[12:19:12] agent id=reviewer-walkers-1 role=reviewer area=walkers status=done cost=0.49 turns=17
+[12:19:12] review folder=forge-walkers-practice verdict=usable
+[12:19:12] budget spent=13.97 limit=130.0
+[12:19:12] budget spent=13.97 limit=130.0
+[12:19:12] agent id=tests-components-1 role=tests area=components status=running
+[12:44:30] agent id=tests-components-1 role=tests area=components status=done cost=2.65 turns=1
+[12:44:30] budget spent=16.62 limit=130.0
+[12:44:30] agent id=adversary-components-1 role=adversary area=components status=running
+[12:47:34] agent id=adversary-components-1 role=adversary area=components status=done cost=0.38 turns=24
+[12:47:34] run id=components-practice-1-ref role=judge status=running
+[12:50:11] run id=components-practice-1-ref role=judge status=done served=True score=10/10
+[12:50:11] run id=components-practice-1-bad-list-cleared-before-reload role=judge status=running
+[12:53:35] run id=components-practice-1-bad-list-cleared-before-reload role=judge status=done served=True score=9/10
+[12:53:35] run id=components-practice-1-bad-shared-score role=judge status=running
+[12:56:14] run id=components-practice-1-bad-shared-score role=judge status=done served=True score=9/10
+[12:56:14] run id=components-practice-1-fake-feature role=judge status=running
+[12:58:40] run id=components-practice-1-fake-feature role=judge status=done served=True score=10/10
+[12:58:40] gate id=components-practice-1 ok=False
+[12:58:40] budget spent=19.64 limit=130.0
+[12:58:40] agent id=reviewer-components-1 role=reviewer area=components status=running
+[13:01:17] agent id=reviewer-components-1 role=reviewer area=components status=done cost=0.31 turns=19
+[13:01:17] review folder=forge-components-practice verdict=changes
+[13:01:17] budget spent=19.95 limit=130.0
+[13:01:17] agent id=tests-components-2 role=tests area=components status=running
+[13:03:08] agent id=tests-components-2 role=tests area=components status=done cost=0.32 turns=16
+[13:03:08] budget spent=20.27 limit=130.0
+[13:03:08] agent id=adversary-components-2 role=adversary area=components status=running
+[13:07:04] agent id=adversary-components-2 role=adversary area=components status=done cost=0.57 turns=22
+[13:07:04] run id=components-practice-2-ref role=judge status=running
+[13:09:26] run id=components-practice-2-ref role=judge status=done served=True score=10/10
+[13:09:26] run id=components-practice-2-bad-list-cleared-before-reload role=judge status=running
+[13:12:34] run id=components-practice-2-bad-list-cleared-before-reload role=judge status=done served=True score=9/10
+[13:12:34] run id=components-practice-2-bad-shared-score role=judge status=running
+[13:15:36] run id=components-practice-2-bad-shared-score role=judge status=done served=True score=9/10
+[13:15:36] run id=components-practice-2-fake-feature role=judge status=running
+[13:18:45] run id=components-practice-2-fake-feature role=judge status=done served=True score=9/10
+[13:18:45] run id=components-practice-2-fake-feature-2 role=judge status=running
+[13:21:19] run id=components-practice-2-fake-feature-2 role=judge status=done served=True score=10/10
+[13:21:19] gate id=components-practice-2 ok=False
+[13:21:19] budget spent=24.32 limit=130.0
+[13:21:19] agent id=reviewer-components-2 role=reviewer area=components status=running
+[13:23:52] agent id=reviewer-components-2 role=reviewer area=components status=done cost=0.34 turns=21
+[13:23:52] review folder=forge-components-practice verdict=usable
+[13:23:52] stage name=tests status=done
+[13:23:52] stage name=probe status=running
+[13:23:52] budget spent=24.66 limit=130.0
+[13:23:53] run id=probe-byllm-r1 role=student area=forge-byllm batch=probe-byllm status=running
+[13:23:53] run id=probe-byllm-r2 role=student area=forge-byllm batch=probe-byllm status=running
+[13:35:33] run id=probe-byllm-r2 role=student area=forge-byllm batch=probe-byllm status=done turns=72 cost=0.95 score=5/8 loaded=[]
+[13:35:33] run id=probe-byllm-r3 role=student area=forge-byllm batch=probe-byllm status=running
+[13:35:56] run id=probe-byllm-r1 role=student area=forge-byllm batch=probe-byllm status=done turns=87 cost=1.03 score=0/8 loaded=[]
+[13:44:09] run id=probe-byllm-r3 role=student area=forge-byllm batch=probe-byllm status=done turns=71 cost=0.64 score=0/8 loaded=[]
+[13:44:09] score batch=probe-byllm runs=3 full=0 mean=0.167 area_mean=0.167 loaded=None cost=2.62
+[13:44:09] budget spent=28.84 limit=130.0
+[13:44:09] run id=probe-walkers-r1 role=student area=forge-walkers batch=probe-walkers status=running
+[13:44:09] run id=probe-walkers-r2 role=student area=forge-walkers batch=probe-walkers status=running
+[13:55:49] run id=probe-walkers-r2 role=student area=forge-walkers batch=probe-walkers status=done turns=55 cost=0.58 score=4/9 loaded=['jac-webapp-auth-pages']
+[13:55:49] run id=probe-walkers-r3 role=student area=forge-walkers batch=probe-walkers status=running
+[13:57:18] run id=probe-walkers-r1 role=student area=forge-walkers batch=probe-walkers status=done turns=52 cost=0.52 score=5/9 loaded=[]
+[14:12:21] run id=probe-walkers-r3 role=student area=forge-walkers batch=probe-walkers status=done turns=71 cost=0.65 score=7/9 loaded=[]
+[14:12:21] score batch=probe-walkers runs=3 full=0 mean=0.519 area_mean=0.333 loaded=None cost=1.75
+[14:12:21] budget spent=36.91 limit=130.0
+[14:12:21] run id=probe-components-r1 role=student area=forge-components batch=probe-components status=running
+[14:12:21] run id=probe-components-r2 role=student area=forge-components batch=probe-components status=running
+[14:23:07] run id=probe-components-r1 role=student area=forge-components batch=probe-components status=done turns=81 cost=0.66 score=10/10 loaded=['jac-webapp-auth-pages']
+[14:23:07] run id=probe-components-r3 role=student area=forge-components batch=probe-components status=running
+[14:25:23] run id=probe-components-r2 role=student area=forge-components batch=probe-components status=done turns=100 cost=0.87 score=0/0 loaded=['jac-webapp-auth-pages']
+[14:32:14] run id=probe-components-r3 role=student area=forge-components batch=probe-components status=done turns=63 cost=0.59 score=10/10 loaded=[]
+[14:32:14] score batch=probe-components runs=3 full=2 mean=0.667 area_mean=0.667 loaded=None cost=2.12
+[14:32:14] stage name=probe status=done
+[14:32:14] stage name=pick status=running
+[14:32:14] pick area=byllm scores={'byllm': {'runs': 3, 'full': 0, 'mean': 0.167, 'fracs': [0.0, 0.5, 0.0], 'area_mean': 0.167, 'area_fracs': [0.0, 0.5, 0.0], 'other_fracs': [0.0, 0.5, 0.0], 'loaded': None, 'cost': 2.62}, 'walkers': {'runs': 3, 'full': 0, 'mean': 0.519, 'fracs': [0.4444444444444444, 0.3333333333333333, 0.7777777777777778], 'area_mean': 0.333, 'area_fracs': [0.25, 0.25, 0.5], 'other_fracs': [0.6, 0.4, 1.0], 'loaded': None, 'cost': 1.75}, 'components': {'runs': 3, 'full': 2, 'mean': 0.667, 'fracs': [1.0, 0.0, 1.0], 'area_mean': 0.667, 'area_fracs': [1.0, 0.0, 1.0], 'other_fracs': [1.0, 0.0, 1.0], 'loaded': None, 'cost': 2.12}}
+[14:32:14] stage name=pick status=done
+[14:32:14] stage name=more_practice status=running
+[14:32:14] budget spent=40.35 limit=130.0
+[14:32:14] budget spent=40.35 limit=130.0
+[14:32:14] agent id=tests-byllm-2 role=tests area=byllm status=running
+[14:51:01] agent id=tests-byllm-2 role=tests area=byllm status=done cost=0.88 turns=56
+[14:51:01] budget spent=41.22 limit=130.0
+[14:51:01] agent id=adversary-byllm-2 role=adversary area=byllm status=running
+[14:52:52] agent id=adversary-byllm-2 role=adversary area=byllm status=done cost=0.3 turns=23
+[14:52:52] run id=byllm-practice2-1-ref role=judge status=running
+[14:55:49] run id=byllm-practice2-1-ref role=judge status=done served=True score=8/8
+[14:55:49] run id=byllm-practice2-1-bad-keyword-tone-shortcut role=judge status=running
+[14:59:03] run id=byllm-practice2-1-bad-keyword-tone-shortcut role=judge status=done served=True score=7/8
+[14:59:03] run id=byllm-practice2-1-bad-shared-log-across-hosts role=judge status=running
+[15:02:14] run id=byllm-practice2-1-bad-shared-log-across-hosts role=judge status=done served=True score=7/8
+[15:02:14] run id=byllm-practice2-1-fake-feature role=judge status=running
+[15:05:21] run id=byllm-practice2-1-fake-feature role=judge status=done served=True score=5/8
+[15:05:21] gate id=byllm-practice2-1 ok=True
+[15:05:21] budget spent=43.74 limit=130.0
+[15:05:21] agent id=reviewer-byllm-2 role=reviewer area=byllm status=running
+[15:06:40] agent id=reviewer-byllm-2 role=reviewer area=byllm status=done cost=0.27 turns=26
+[15:06:40] review folder=forge-byllm-practice-2 verdict=usable
+[15:06:40] budget spent=44.01 limit=130.0
+[15:06:40] run id=probe-byllm-t2-r1 role=student area=forge-byllm batch=probe-byllm-t2 status=running
+[15:06:40] run id=probe-byllm-t2-r2 role=student area=forge-byllm batch=probe-byllm-t2 status=running
+[15:15:15] run id=probe-byllm-t2-r1 role=student area=forge-byllm batch=probe-byllm-t2 status=done turns=53 cost=0.45 score=8/8 loaded=['jac-byllm', 'jac-webapp-auth-pages']
+[15:15:15] run id=probe-byllm-t2-r3 role=student area=forge-byllm batch=probe-byllm-t2 status=running
+[15:19:01] run id=probe-byllm-t2-r2 role=student area=forge-byllm batch=probe-byllm-t2 status=done turns=86 cost=0.88 score=3/8 loaded=['jac-webapp-auth-pages']
+[15:33:38] run id=probe-byllm-t2-r3 role=student area=forge-byllm batch=probe-byllm-t2 status=done turns=1 cost=0.4 score=6/8 loaded=['jac-byllm', 'jac-webapp-auth-pages']
+[15:33:38] score batch=probe-byllm-t2 runs=3 full=1 mean=0.667 area_mean=0.667 loaded=None cost=1.72
+[15:33:38] stage name=more_practice status=done
+[15:33:38] stage name=exam status=running
+[15:33:38] budget spent=49.15 limit=130.0
+[15:33:38] budget spent=49.15 limit=130.0
+[15:33:38] agent id=tests-byllm-3 role=tests area=byllm status=running
+[15:45:57] agent id=tests-byllm-3 role=tests area=byllm status=done cost=2.5 turns=99
+[15:45:57] budget spent=51.65 limit=130.0
+[15:45:57] agent id=adversary-byllm-3 role=adversary area=byllm status=running
+[15:48:10] agent id=adversary-byllm-3 role=adversary area=byllm status=done cost=0.39 turns=26
+[15:48:10] run id=byllm-exam-1-ref role=judge status=running
+[15:50:56] run id=byllm-exam-1-ref role=judge status=done served=True score=8/8
+[15:50:56] run id=byllm-exam-1-bad-no-tone-reasoning role=judge status=running
+[15:54:16] run id=byllm-exam-1-bad-no-tone-reasoning role=judge status=done served=True score=7/8
+[15:54:16] run id=byllm-exam-1-bad-shared-across-users role=judge status=running
+[15:57:19] run id=byllm-exam-1-bad-shared-across-users role=judge status=done served=True score=7/8
+[15:57:19] run id=byllm-exam-1-fake-feature role=judge status=running
+[15:59:37] run id=byllm-exam-1-fake-feature role=judge status=done served=True score=6/8
+[15:59:37] gate id=byllm-exam-1 ok=True
+[15:59:37] budget spent=54.21 limit=130.0
+[15:59:37] agent id=reviewer-byllm-3 role=reviewer area=byllm status=running
+[16:01:49] agent id=reviewer-byllm-3 role=reviewer area=byllm status=done cost=0.37 turns=28
+[16:01:49] review folder=forge-byllm-exam verdict=usable
+[16:01:49] stage name=exam status=done
+[16:01:49] stage name=tune status=running
+[16:01:49] budget spent=54.58 limit=130.0
+[16:01:49] agent id=tuner-byllm-1 role=tuner area=byllm status=running
+[16:26:04] agent id=tuner-byllm-1 role=tuner area=byllm status=done cost=2.75 turns=1
+[16:26:04] budget spent=57.33 limit=130.0
+[16:26:04] run id=tune-byllm-v1-r1 role=student area=forge-byllm batch=tune-byllm-v1 status=running
+[16:26:04] run id=tune-byllm-v1-r2 role=student area=forge-byllm batch=tune-byllm-v1 status=running
+[16:33:30] run id=tune-byllm-v1-r2 role=student area=forge-byllm batch=tune-byllm-v1 status=done turns=32 cost=0.35 score=8/8 loaded=[]
+[16:33:30] run id=tune-byllm-v1-r3 role=student area=forge-byllm batch=tune-byllm-v1 status=running
+[16:36:50] run id=tune-byllm-v1-r1 role=student area=forge-byllm batch=tune-byllm-v1 status=done turns=67 cost=0.62 score=8/8 loaded=[]
+[16:38:51] run id=tune-byllm-v1-r3 role=student area=forge-byllm batch=tune-byllm-v1 status=done turns=51 cost=0.5 score=0/8 loaded=[]
+[16:38:51] budget spent=59.93 limit=130.0
+[16:38:51] run id=tune-byllm-v1-t2-r1 role=student area=forge-byllm batch=tune-byllm-v1-t2 status=running
+[16:38:51] run id=tune-byllm-v1-t2-r2 role=student area=forge-byllm batch=tune-byllm-v1-t2 status=running
+[16:47:18] run id=tune-byllm-v1-t2-r1 role=student area=forge-byllm batch=tune-byllm-v1-t2 status=done turns=7 cost=0.45 score=3/8 loaded=[]
+[16:47:18] run id=tune-byllm-v1-t2-r3 role=student area=forge-byllm batch=tune-byllm-v1-t2 status=running
+[16:50:25] run id=tune-byllm-v1-t2-r2 role=student area=forge-byllm batch=tune-byllm-v1-t2 status=done turns=56 cost=0.51 score=8/8 loaded=[]
+[16:54:24] run id=tune-byllm-v1-t2-r3 role=student area=forge-byllm batch=tune-byllm-v1-t2 status=done turns=64 cost=0.58 score=0/8 loaded=[]
+[16:54:24] skill area=byllm version=v1 words=617 runs=6 full=3 cost=3.01 mean=0.542 area_mean=0.5 loaded=0
+[16:54:24] budget spent=62.56 limit=130.0
+[16:54:24] agent id=tuner-byllm-2 role=tuner area=byllm status=running
+[17:04:38] agent id=tuner-byllm-2 role=tuner area=byllm status=done cost=1.92 turns=70
+[17:04:39] budget spent=64.48 limit=130.0
+[17:04:39] run id=tune-byllm-v2-r1 role=student area=forge-byllm batch=tune-byllm-v2 status=running
+[17:04:39] run id=tune-byllm-v2-r2 role=student area=forge-byllm batch=tune-byllm-v2 status=running
+[17:13:09] run id=tune-byllm-v2-r1 role=student area=forge-byllm batch=tune-byllm-v2 status=done turns=53 cost=0.44 score=8/8 loaded=[]
+[17:13:09] run id=tune-byllm-v2-r3 role=student area=forge-byllm batch=tune-byllm-v2 status=running
+[17:15:31] run id=tune-byllm-v2-r2 role=student area=forge-byllm batch=tune-byllm-v2 status=done turns=66 cost=0.55 score=8/8 loaded=[]
+[17:22:13] run id=tune-byllm-v2-r3 role=student area=forge-byllm batch=tune-byllm-v2 status=done turns=59 cost=0.56 score=8/8 loaded=[]
+[17:22:13] budget spent=67.59 limit=130.0
+[17:22:13] run id=tune-byllm-v2-t2-r2 role=student area=forge-byllm batch=tune-byllm-v2-t2 status=running
+[17:22:13] run id=tune-byllm-v2-t2-r1 role=student area=forge-byllm batch=tune-byllm-v2-t2 status=running
+[17:29:15] run id=tune-byllm-v2-t2-r2 role=student area=forge-byllm batch=tune-byllm-v2-t2 status=done turns=32 cost=0.33 score=8/8 loaded=[]
+[17:29:15] run id=tune-byllm-v2-t2-r3 role=student area=forge-byllm batch=tune-byllm-v2-t2 status=running
+[17:33:20] run id=tune-byllm-v2-t2-r1 role=student area=forge-byllm batch=tune-byllm-v2-t2 status=done turns=76 cost=0.76 score=0/0 loaded=[]
+[17:36:10] run id=tune-byllm-v2-t2-r3 role=student area=forge-byllm batch=tune-byllm-v2-t2 status=done turns=79 cost=0.81 score=0/8 loaded=['run']
+[17:36:10] skill area=byllm version=v2 words=659 runs=6 full=4 cost=3.44 mean=0.667 area_mean=0.667 loaded=0
+[17:36:10] budget spent=70.45 limit=130.0
+[17:36:10] agent id=tuner-byllm-3 role=tuner area=byllm status=running
+[17:40:34] agent id=tuner-byllm-3 role=tuner area=byllm status=done cost=0.9 turns=34
+[17:40:34] budget spent=71.36 limit=130.0
+[17:40:34] run id=tune-byllm-v3-r1 role=student area=forge-byllm batch=tune-byllm-v3 status=running
+[17:40:34] run id=tune-byllm-v3-r2 role=student area=forge-byllm batch=tune-byllm-v3 status=running
+[17:47:48] run id=tune-byllm-v3-r1 role=student area=forge-byllm batch=tune-byllm-v3 status=done turns=46 cost=0.46 score=8/8 loaded=[]
+[17:47:48] run id=tune-byllm-v3-r3 role=student area=forge-byllm batch=tune-byllm-v3 status=running
+[17:49:05] run id=tune-byllm-v3-r2 role=student area=forge-byllm batch=tune-byllm-v3 status=done turns=82 cost=0.66 score=8/8 loaded=[]
+[17:56:23] run id=tune-byllm-v3-r3 role=student area=forge-byllm batch=tune-byllm-v3 status=done turns=75 cost=0.71 score=0/8 loaded=[]
+[17:56:23] budget spent=74.75 limit=130.0
+[17:56:24] run id=tune-byllm-v3-t2-r1 role=student area=forge-byllm batch=tune-byllm-v3-t2 status=running
+[17:56:24] run id=tune-byllm-v3-t2-r2 role=student area=forge-byllm batch=tune-byllm-v3-t2 status=running
+[18:06:32] run id=tune-byllm-v3-t2-r2 role=student area=forge-byllm batch=tune-byllm-v3-t2 status=done turns=79 cost=0.77 score=8/8 loaded=[]
+[18:06:32] run id=tune-byllm-v3-t2-r3 role=student area=forge-byllm batch=tune-byllm-v3-t2 status=running
+[18:09:15] run id=tune-byllm-v3-t2-r1 role=student area=forge-byllm batch=tune-byllm-v3-t2 status=done turns=71 cost=0.63 score=8/8 loaded=['jac-webapp-auth-pages']
+[18:14:19] run id=tune-byllm-v3-t2-r3 role=student area=forge-byllm batch=tune-byllm-v3-t2 status=done turns=26 cost=0.27 score=7/8 loaded=[]
+[18:14:19] skill area=byllm version=v3 words=597 runs=6 full=4 cost=3.5 mean=0.771 area_mean=0.792 loaded=0
+[18:14:19] stage name=tune status=done
+[18:14:19] stage name=final status=running
+[18:14:19] budget spent=78.13 limit=130.0
+[18:14:19] run id=final-base-r1 role=student area=forge-byllm batch=final-base status=running
+[18:14:19] run id=final-base-r2 role=student area=forge-byllm batch=final-base status=running
+[18:21:45] run id=final-base-r2 role=student area=forge-byllm batch=final-base status=done turns=49 cost=0.5 score=6/8 loaded=['jac-webapp-auth-pages']
+[18:21:45] run id=final-base-r3 role=student area=forge-byllm batch=final-base status=running
+[18:26:07] run id=final-base-r1 role=student area=forge-byllm batch=final-base status=done turns=66 cost=0.61 score=3/8 loaded=['jac-byllm']
+[18:26:07] run id=final-base-r4 role=student area=forge-byllm batch=final-base status=running
+[18:35:50] run id=final-base-r3 role=student area=forge-byllm batch=final-base status=done turns=139 cost=1.32 score=3/8 loaded=['jac-byllm', 'jac-webapp', 'jac-webapp-auth-pages']
+[18:35:50] run id=final-base-r5 role=student area=forge-byllm batch=final-base status=running
+[18:37:27] run id=final-base-r4 role=student area=forge-byllm batch=final-base status=done turns=50 cost=0.52 score=0/8 loaded=['jac-byllm', 'jac-webapp', 'jac-webapp-auth-pages']
+[18:37:27] run id=final-base-r6 role=student area=forge-byllm batch=final-base status=running
+[18:47:21] run id=final-base-r5 role=student area=forge-byllm batch=final-base status=done turns=45 cost=0.48 score=3/8 loaded=['jac-byllm', 'jac-webapp-auth-pages']
+[18:47:21] run id=final-base-r7 role=student area=forge-byllm batch=final-base status=running
+[18:50:25] run id=final-base-r6 role=student area=forge-byllm batch=final-base status=done turns=111 cost=1.15 score=1/8 loaded=['jac-byllm', 'jac-webapp', 'jac-webapp-auth-pages']
+[18:50:25] run id=final-base-r8 role=student area=forge-byllm batch=final-base status=running
+[18:58:38] run id=final-base-r8 role=student area=forge-byllm batch=final-base status=done turns=75 cost=0.9 score=0/8 loaded=['jac-byllm', 'jac-webapp-auth-pages']
+[18:58:48] run id=final-base-r7 role=student area=forge-byllm batch=final-base status=done turns=70 cost=0.79 score=0/8 loaded=[]
+[18:58:48] budget spent=90.05 limit=130.0
+[18:58:48] run id=final-best-r2 role=student area=forge-byllm batch=final-best status=running
+[18:58:48] run id=final-best-r1 role=student area=forge-byllm batch=final-best status=running
+[19:05:04] run id=final-best-r1 role=student area=forge-byllm batch=final-best status=done turns=28 cost=0.3 score=8/8 loaded=['jac-webapp', 'jac-webapp-auth-pages']
+[19:05:04] run id=final-best-r3 role=student area=forge-byllm batch=final-best status=running
+[19:13:02] run id=final-best-r3 role=student area=forge-byllm batch=final-best status=done turns=47 cost=0.45 score=8/8 loaded=['run']
+[19:13:02] run id=final-best-r4 role=student area=forge-byllm batch=final-best status=running
+[19:18:14] run id=final-best-r2 role=student area=forge-byllm batch=final-best status=done turns=123 cost=1.23 score=1/8 loaded=[]
+[19:18:14] run id=final-best-r5 role=student area=forge-byllm batch=final-best status=running
+[19:21:13] run id=final-best-r4 role=student area=forge-byllm batch=final-best status=done turns=48 cost=0.56 score=8/8 loaded=[]
+[19:21:13] run id=final-best-r6 role=student area=forge-byllm batch=final-best status=running
+[19:28:02] run id=final-best-r5 role=student area=forge-byllm batch=final-best status=done turns=57 cost=0.69 score=8/8 loaded=[]
+[19:28:02] run id=final-best-r7 role=student area=forge-byllm batch=final-best status=running
+[19:30:22] run id=final-best-r6 role=student area=forge-byllm batch=final-best status=done turns=92 cost=0.81 score=8/8 loaded=[]
+[19:30:22] run id=final-best-r8 role=student area=forge-byllm batch=final-best status=running
+[19:35:28] run id=final-best-r7 role=student area=forge-byllm batch=final-best status=done turns=52 cost=0.45 score=8/8 loaded=['jac-webapp-auth-pages']
+[19:36:40] run id=final-best-r8 role=student area=forge-byllm batch=final-best status=done turns=49 cost=0.37 score=8/8 loaded=[]
+[19:36:40] score batch=final runs=8 base=0.062 best=0.875 verdict=accept reason=package + new skill beats today's package by +81 points, p = 0.001
+[19:36:40] stage name=final status=done
+[19:36:40] stage name=report status=running
+[19:36:40] decision id=01-skill title=Add jac-byllm v3 to the package? status=open
+[19:36:40] stage name=report status=done
+[19:36:40] forge status=done spent=100.98

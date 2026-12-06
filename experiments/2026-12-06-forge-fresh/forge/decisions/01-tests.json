@@ -1,0 +1,11 @@
+{
+ "id": "01-tests",
+ "kind": "tests",
+ "title": "practice test for endpoints failed its check twice; area skipped",
+ "status": "auto-skipped",
+ "data": {
+  "area": "endpoints",
+  "gate": "reference: 10/10\nresolved-not-saved: fails [10], expected 10, caught\nticket-number-not-shared: fails [8], expected 8, caught\nfake-feature: fails [3, 7, 8, 10], area items [3, 7, 8, 10], caught\nfake-feature-2: fails [5, 8], area items [3, 7, 8, 10], caught\nReviewer: changes\n- judge/ has no `depends` file, but item 7's \"ticket B does not reappear anywhere\" (judge/checklist.md:7) would trivially pass if ticket B's creation (item 4, checklist.md:4) or deletion (item 6, checklist.md:6) silently never happened\n- item 8's \"none of the first user's tickets appear in this second user's list\" (judge/checklist.md:8) would trivially pass if the first user's ticket creation (item 3, checklist.md:3) silently never happened\n- Add a judge/depends file with lines `7: 4`, `7: 6`, and `8: 3` (same format as areas/forge-sharing/tuning/forge-sharing-practice/judge/depends) so the judge doesn't credit items 7/8 on an earlier step that never ran"
+ },
+ "t": "2026-12-06T01:31:38"
+}

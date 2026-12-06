@@ -1,0 +1,21 @@
+[project]
+name = "hostlog"
+version = "0.1.0"
+description = "A full-stack Jac application"
+entry-point = "main"
+kind = "web-app"
+jac-version = "==0.39.2"
+
+[dependencies]
+[dependencies.npm]
+react = "^19.0.0"
+react-dom = "^19.0.0"
+
+
+
+[dev-dependencies]
+[dev-dependencies.pypi]
+watchdog = ">=3.0.0"
+
+
+[client]
