@@ -501,4 +501,4 @@ asserts the path is absolute and inside the folder, and fails on the old code). 
 same in words; that line went live at once so E7's exam retry gets it (logged as a mid-run playbook
 clarification). The stray folder in the lab root held only that fake; removed. The exam's checklist
 was correctly restored after the hide step (_hidden is empty). The exam writer also wrote
-`judge/depends` on its own, the first test to do so unprompted.
+`judge/depends`, following the D9 line in TEST-WRITER.md: the first test to have it from the start.
