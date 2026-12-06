@@ -14,6 +14,7 @@ Scenario 7: a subtle fake fails only one area item -> caught, test passes (D8).
 Scenario 8: students never open the new skill -> final verdict "not opened", no extra runs.
 Scenario 9: the new skill passes items 2 and 3 only vacuously (item 1, which they depend on, fails) -> reject (D9).
 Scenario 10: the reviewer's only note is a missing dependency -> it supplies it, the test passes, judge/depends is written.
+Scenario 11: the budget runs out after the final's first round -> inconclusive with the reason, report written (D16).
 Every scenario: the exam and extra practice writers get the first practice test's area items as capabilities (D15).
 """
 import argparse, glob, json, os, re, shutil, sys
@@ -107,11 +108,21 @@ class Fake(Forge):
         items = [{"id": i, "verdict": "fail" if i in fail else "pass"} for i in range(1, ITEMS + 1)]
         return {"served": True, "passed": ITEMS - len(fail), "total": ITEMS, "items": items, "cost_usd": 0}
 
-    def batch(self, name, task_rel, arm, n, start=1):
+    def spent(self):
+        # budget-final: the budget is all but gone once the final's first round is done (D16)
+        if self.mode == "budget-final" and len(self.runs.get("final-best", [])) >= 8:
+            return self.a.budget - 0.01
+        return super().spent()
+
+    def batch(self, name, task_rel, arm, n, start=1, per_run=None):
+        if self.mode == "budget-final" and name.startswith("final"):
+            self.guard((per_run or forge.COST["run"]) * n, f"batch {name}")
         new = "forge-" in arm
         out = self.runs.setdefault(name, [])
         for i in range(start, start + n):
             area_pass = 3 if new else i % 2          # new skill: every area item; base: 0 or 1
+            if self.mode == "budget-final" and name.startswith("final"):
+                area_pass = i % 2 + (1 if new and i % 4 == 1 else 0)   # +8 points, p 0.37: inconclusive at 8
             other_pass = 0 if (new and self.mode == "breaks") else 3
             fail = AREA_IDS[area_pass:] + [4, 5, 6][other_pass:]
             if new and self.mode == "vacuous":
@@ -197,6 +208,12 @@ def main():
         exam = fg.state["data"]["exam_sealed"]
         assert forge.read_depends(exam) == {3: [2]}, forge.read_depends(exam)
         print("10 reviewer-supplied depends: test passed, judge/depends =", forge.read_depends(exam))
+        fg, stop = run("budget-final")
+        f = fg.state["data"].get("final") or {}
+        assert stop is None, f"the forge must end with a verdict, not stop: {stop}"
+        assert f["decision"]["verdict"] == "inconclusive" and f["decision"].get("budget_stop"), f.get("decision")
+        assert f["best"]["runs"] == 8 and os.path.exists(os.path.join(fg.dir, "REPORT.md")), f["best"]["runs"]
+        print("11 budget runs out in the final:", f["decision"]["reason"])
         print("ALL PASS")
     finally:
         cleanup()

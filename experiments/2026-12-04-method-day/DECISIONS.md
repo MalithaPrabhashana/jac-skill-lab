@@ -589,3 +589,20 @@ a client function `async def delete(id: str)` and calls it from a button. JavaSc
 area the forge would pick (it hits every area a little), so it is a package fix: one line in the
 web-app skill. It may also be a jac gap (the compiler could rename it or `jac check` could flag it);
 not filed, to be checked on a released binary first.
+
+### D16: running out of budget in the final crashed the run instead of ending it
+
+Reading the final's code while E8's first round ran: each extension asks the budget guard for $2 a
+run (16 more runs a side = $32 a batch). E8 reached the final at about $90 of $130, so an
+inconclusive first round would raise Stop before any verdict or report was written; the money
+spent on the final would leave no result. On a resume, finished runs were also charged again.
+
+D16: in the final, an extension is sized to what the budget can still pay for, at the final's real
+average cost per run; if it cannot buy two more runs a side, the run ends with the verdict it has
+(inconclusive), says the budget was the reason, and writes the report. Batches charge only for runs
+not done yet. Offline scenario 11 (budget gone after the first round) ends inconclusive with the
+budget named and a report; on the old code it stops with "batch final-base needs about 32.0".
+
+E8's process has the old code loaded. If its first round is inconclusive it will stop at the
+guard; I will then resume it with the fixed code (finished runs are reused, not paid for). That is
+a step by hand, so criterion 1 would not be met on E8 in that case, and I will say so.
