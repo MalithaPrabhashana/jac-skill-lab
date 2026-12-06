@@ -1,0 +1,20 @@
+{
+ "verdict": "changes",
+ "problems": [
+  "judge/known-bad/fake-feature-2/pages/(auth)/journal/index.jac:29-36 debounces the draft write by 1.5s and never flushes it on unload, yet it passes all 4 area items because every path that checks persistence (judge/checklist.md:5,6,7,10) involves either natural pauses between judge steps or, for item 10, an explicit instruction to 'wait a few seconds' (judge/checklist.md:10) before closing \u2014 guaranteeing the pending write has already fired.",
+  "This means an app that silently drops text the user just typed (exactly the loss prompt.md:2 promises will not happen) currently scores full marks on judge/area_items:1."
+ ],
+ "changes": [
+  "Add a checklist item (and add it to judge/area_items) where the user types draft text and, with no pause at all, immediately closes the tab or reloads right after the last keystroke, then checks the full text survived \u2014 this is the only way to catch an auto-save that's debounced but never flushed on unload."
+ ],
+ "fakes": [
+  {
+   "name": "fake-feature-2",
+   "visible": true,
+   "why": "A user who closes the tab, reloads, or whose browser crashes while still actively typing (i.e. before pausing for even 1.5s) will silently lose the last keystrokes or the whole entry, which is exactly the accidental-close scenario prompt.md:2 names, so this is noticeable through ordinary use, not just dev tools."
+  }
+ ],
+ "visible_uncaught": [
+  "fake-feature-2"
+ ]
+}

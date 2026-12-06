@@ -1,0 +1,10 @@
+{
+ "verdict": "changes",
+ "problems": [
+  "lab/judge.sh:59 keeps one `jac browse` session open for the whole checklist (no storage clearing between the 'log out and sign up as a second user' or 're-login' steps), and jacLogout only drops its own auth token, not arbitrary app storage keys (baselines/jac-0.39.2/skills/jac-cl-auth/SKILL.md:193); so a submission that stores tickets and the shared counter in localStorage/sessionStorage instead of calling the real def:protect endpoints (reference/store.jac:43-81) could satisfy items 7, 8 and 10 (judge/checklist.md:7-10) \u2014 exactly the items meant to prove the client calls server logic \u2014 without ever doing so.",
+  "The gate's only 'independent agent's fake' (judge/known-bad/fake-feature) fakes the data with a plain JS module-level glob in judge/known-bad/fake-feature/pages/(auth)/tickets/index.jac:3-4, which a real page refresh resets, so it only probes the weaker in-memory version of the loophem above and leaves the localStorage/sessionStorage variant unverified."
+ ],
+ "changes": [
+  "Confirm whether a localStorage/sessionStorage-backed fake of log_ticket/list_tickets/resolve_ticket/delete_ticket (no server call at all) can still pass items 7, 8 and 10 under judge.sh's single persistent browser session; if it can, either harden the checklist/judge (e.g. force a fresh/incognito-equivalent context for the 'second user' and 're-login' steps) or explicitly record it as a documented blind spot, since an ordinary clicking-around user could never tell the difference either (same reasoning as FAKE.md's visible/not-visible test)."
+ ]
+}

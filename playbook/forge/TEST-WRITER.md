@@ -53,8 +53,9 @@ accounts. No item may depend on wording the prompt does not fix, on exact layout
 **reference/.** Build and check it in the student sandbox: copy it to a scratch folder under
 `/private/tmp/jac-skill-lab/scratch/`, then
 `lab/jacbox.sh <scratch> 'jac run main.jac > s.log 2>&1 & sleep 25; curl -s localhost:8000 | head -5; tail -5 s.log'`.
-It must serve. You may run the judge on it yourself:
-`SANDBOX_NET=jsl-llm lab/judge.sh <folder>/reference <folder>/judge/checklist.md` (about $1, 4 minutes).
+It must serve. Do not run the judge, `lab/judge.sh` or `lab/check_test.py` yourself: the forge runs
+the full gate right after you and sends you its results, and judge runs you start are not counted
+in the run's budget (2026-12-06: a writer gated its own walkers test under a made-up experiment).
 
 **known-bad.** Copy the reference and make one change a real developer could make, which breaks
 exactly the item in EXPECT and nothing else (a list in the wrong order, data shared between

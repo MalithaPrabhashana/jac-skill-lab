@@ -1,0 +1,10 @@
+{
+ "ok": false,
+ "lines": [
+  "reference: 8/8",
+  "logout-does-not-clear-session: fails [], expected 5, NOT caught",
+  "shared-book-cache: fails [8], expected 8, caught",
+  "fake-feature: fails [6], area items [1, 6, 7, 8], caught"
+ ],
+ "cost_usd": 1.7553976000000002
+}

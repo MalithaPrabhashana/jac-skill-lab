@@ -1,0 +1,29 @@
+{
+ "verdict": "changes",
+ "problems": [
+  "judge/checklist.md:7-8: items 7 and 8 assert an invariant ('still exactly what they were', 'already above 0, is left exactly as it was') that is only meaningful if item 5's +1 actually incremented the score; if bump were silently broken both would trivially pass at 0, so they need judge/depends entries.",
+  "judge/known-bad/fake-feature/pages/(auth)/scoreboard/index.jac:4-14 and FAKE.md:5-6: the fake's own FAKE.md says the break is noticeable by clicking Reset then +1 once and seeing the score jump to old-total-plus-one \u2014 an ordinary user can see this with only clicks, but no checklist item exercises that exact sequence, so it passes all 4 area items undetected."
+ ],
+ "changes": [
+  "Add a checklist item (or extend item 8) that, after Reset on a card, clicks +1 once more and checks the score shows exactly 1, not the player's pre-reset total plus one \u2014 this is what would catch fake-feature.",
+  "No code change needed otherwise; the depends lines below can be applied directly."
+ ],
+ "fakes": [
+  {
+   "name": "fake-feature",
+   "visible": true,
+   "why": "clicking Reset then +1 once is an ordinary click sequence (no dev tools) and immediately reveals the stale display_score bug, per FAKE.md's own 'Noticeable by' line"
+  }
+ ],
+ "depends": {
+  "7": [
+   5
+  ],
+  "8": [
+   5
+  ]
+ },
+ "visible_uncaught": [
+  "fake-feature"
+ ]
+}

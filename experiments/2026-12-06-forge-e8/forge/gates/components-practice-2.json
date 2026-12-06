@@ -1,0 +1,11 @@
+{
+ "ok": false,
+ "lines": [
+  "reference: 10/10",
+  "list-cleared-before-reload: fails [7], expected 7, caught",
+  "shared-score: fails [6], expected 6, caught",
+  "fake-feature: fails [8], area items [5, 6, 7, 8], caught",
+  "fake-feature-2: fails [], area items [5, 6, 7, 8], NOT caught: an app without the feature passes all 4 area items"
+ ],
+ "cost_usd": 3.4838440000000004
+}

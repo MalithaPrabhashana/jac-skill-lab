@@ -1,0 +1,11 @@
+{
+ "ok": true,
+ "lines": [
+  "reference: 10/10",
+  "draft-leaks-after-logout: fails [8], expected 8, caught",
+  "draft-survives-save: fails [5], expected 5, caught",
+  "escape-visual-only: fails [6], expected 6, caught",
+  "fake-feature: fails [3], area items [3, 5, 6, 8], caught"
+ ],
+ "cost_usd": 3.0021471999999996
+}

@@ -606,3 +606,51 @@ budget named and a report; on the old code it stops with "batch final-base needs
 E8's process has the old code loaded. If its first round is inconclusive it will stop at the
 guard; I will then resume it with the fixed code (finished runs are reused, not paid for). That is
 a step by hand, so criterion 1 would not be met on E8 in that case, and I will say so.
+
+### E8: accept, +81 points, checked by reading the runs. Goal criteria 1 to 5 met.
+
+E8 ran from discover to report with no step by hand ($100.98 of $130; D16 was not needed because
+the first round was decisive). Discover picked byllm, walkers and components; all three practice
+tests passed the gate (walkers and components with recorded blind spots that are fair under D13: a
+plain loop gives the same routes as a walker; a 0.4 s repaint is faster than the judge). The probe
+picked byllm (17% of area items with today's package). A second practice test was written from the
+first one's capabilities (D15: same four abilities in a guest-inbox app instead of a notes app),
+and the sealed exam passed its gate first time. Three tuning rounds, each proving a cause against
+the reference: v1 50%, v2 67% (the by-llm result's enum crashes the client after the server round
+trip), v3 79% of area items on the two practice tests.
+
+Final on the hidden exam, 8 runs each: area items 6% with today's package, 88% with the new skill,
+p = 0.001; 7 of 8 apps fully working against 0 of 8. Read run by run, the base failures are real
+student mistakes the tuner had proved: awaiting a sync by-llm call ("'FeedbackAnalysis' object
+can't be awaited"), canned text instead of a model call, no login page. The mechanism shows in the
+code:
+
+| | Apps calling a real model with `by llm` | No model call | Mock model |
+|---|---|---|---|
+| package | 3 of 8 | 4 of 8 | 1 of 8 |
+| package + skill | 8 of 8 | 0 | 0 |
+
+One base run (r4) has no judge items (the judge returned nothing, scored 0/8); its app makes no
+model call, so it would fail the area items anyway. Without it the gain is +80 points, p = 0.002 on
+7 runs each. The arms ran one after the other, not interleaved, but the base failures are code
+mistakes, not environment errors, so time drift does not explain them.
+
+Packaging note for the person deciding: the forge named its skill `jac-byllm`, like the package's
+v5. The comparison is fair (with preload the student reads both full texts), but shipping means
+merging v3's sections into v5, not adding a second skill with the same name. The forge should name
+or merge skills itself; logged as a follow-up.
+
+Goal criteria (written before day 2's spend):
+1. Fresh area, discover to report, no step by hand: met on E8 (and on E7).
+2. Two or more practice tests: met on E8.
+3. Accept the runs support: met on E8 (+81) and E7 (+24).
+4. Readable on the dashboard: met; the E8 page shows 6% vs 88%, Accept, 8 runs each. Found and fixed
+   on the way: the frontend had stopped (restarted), and the run list sorted by name, so a test
+   writer's self-check folder showed as the latest run; it now lists real forge runs by time.
+5. Release sweep mode: `lab/sweep.py`, tested offline; first real baseline next.
+
+Also found: the walkers writer ran `lab/check_test.py` on its own test under a made-up experiment,
+spending about $3 outside E8's budget. TEST-WRITER.md now says not to run the judge yourself (the
+gate follows at once). The stray folder is removed.
+
+Day 2 spend: E7 $131.63 + E8 $100.98 + about $3 outside budget = about $236.
