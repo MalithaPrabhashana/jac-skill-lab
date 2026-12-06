@@ -49,7 +49,10 @@ def running(exp):
         m = re.search(r" (start|done)\s+(\S+) (r\d+)", l)
         if m:
             key = f"{m.group(2)} {m.group(3)}".rstrip(":")
-            (started.append(key) if m.group(1) == "start" else done.add(key))
+            if m.group(1) == "done":
+                done.add(key)
+            elif key not in started:  # a log that also gets package_test's stdout has each line twice
+                started.append(key)
     return [k for k in started if k not in done]
 
 

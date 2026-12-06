@@ -1,0 +1,1207 @@
+{
+ "task": "areas/forge-byllm/heldout/forge-byllm-exam",
+ "task_name": "forge-byllm-exam",
+ "total_cost": 47.55,
+ "checks": [
+  {
+   "id": 1,
+   "text": "Opening the feedback log without being logged in does not show any entries; I am asked to log in or sign up.",
+   "passed": [
+    6,
+    8,
+    8,
+    8
+   ]
+  },
+  {
+   "id": 2,
+   "text": "I can sign up with a new username and password, and afterward I am logged in and can reach my feedback log, which starts out empty.",
+   "passed": [
+    6,
+    8,
+    8,
+    8
+   ]
+  },
+  {
+   "id": 3,
+   "text": "I can paste in a customer message about a late furniture delivery and, separately, a customer message about a mislabeled allergen in a bakery order, each several sentences long; the two resulting entries get subject lines that each name their own topic and are different from one another, not the same wording for both.",
+   "passed": [
+    3,
+    8,
+    4,
+    4
+   ]
+  },
+  {
+   "id": 4,
+   "text": "I can paste in a customer message that buries one specific, unusual detail in the middle of several ordinary sentences (for example, a made-up order number like \"order #58213\"), and the entry's points mention that detail, not generic wording unrelated to what I pasted.",
+   "passed": [
+    3,
+    8,
+    4,
+    4
+   ]
+  },
+  {
+   "id": 5,
+   "text": "I can paste in a customer message describing being treated badly without using any obviously negative words (for example, describing being put on hold for an hour and never getting a call back), and the entry is labeled negative, not positive or neutral.",
+   "passed": [
+    1,
+    8,
+    3,
+    1
+   ]
+  },
+  {
+   "id": 6,
+   "text": "I can paste in a plain, factual customer message with no opinion in it (for example, a note confirming a pickup time and address), and the entry is labeled neutral, not positive or negative.",
+   "passed": [
+    1,
+    8,
+    3,
+    2
+   ]
+  },
+  {
+   "id": 7,
+   "text": "After refreshing the browser page, every piece of feedback I've logged is still listed with its correct subject line.",
+   "passed": [
+    1,
+    8,
+    3,
+    1
+   ]
+  },
+  {
+   "id": 8,
+   "text": "I can log out and sign up as a second, different user; my feedback log is reachable and none of the first user's entries appear there.",
+   "passed": [
+    1,
+    8,
+    3,
+    0
+   ]
+  }
+ ],
+ "groups": [],
+ "setups": [
+  {
+   "name": "A",
+   "arm": "new-all-v3-preload",
+   "skills": [
+    "jac-webapp (v3)",
+    "jac-webapp-auth-pages (v3)",
+    "jac-graph (v3)",
+    "jac-byllm (v5)",
+    "jac-multifile (new)"
+   ],
+   "preload": true,
+   "added": [],
+   "removed": [],
+   "runs": 8,
+   "mean": 0.3438,
+   "sd": 0.3046,
+   "full": 1,
+   "served": 7,
+   "cost": 1.56,
+   "apps": [
+    {
+     "run": 1,
+     "dir": "forge-byllm-exam__new-all-v3-preload__r1",
+     "passed": 8,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "The home page without logging in shows only a username/password form with Sign Up and Log In buttons, no feedback entries and no feedback log visible.",
+      "Signing up with a new username and password logged me in immediately and showed a Feedback Log section with 'No feedback entries yet.'",
+      "The furniture message got the subject 'Delayed and missing dining table and chairs delivery' and the bakery message got 'Undisclosed peanut ingredient in bakery cake caused severe allergic reaction', each naming its own topic and clearly different from the other.",
+      "A message burying 'order #58213' among ordinary sentences produced a main point reading 'Order #58213 marked as shipped but no tracking email was received', directly referencing the specific detail.",
+      "A message describing being on hold for over an hour with no callback, containing no explicitly negative words, was labeled NEGATIVE.",
+      "A plain factual pickup confirmation message (location, time, ID) was labeled NEUTRAL.",
+      "After reopening/refreshing the page, all five logged entries' subject headings were still present and matched their original topics.",
+      "After logging out and signing up as a second user, the feedback log loaded empty with 'No feedback entries yet.', showing none of the first user's five entries."
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-webapp"
+     ],
+     "cost": 0.98
+    },
+    {
+     "run": 2,
+     "dir": "forge-byllm-exam__new-all-v3-preload__r2",
+     "passed": 2,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "The home page showed only a login/signup form with no feedback entries visible when not logged in.",
+      "Signed up with a new username/password, was immediately logged in, and the Feedback Log showed 'Feedback Log (0)' with 'No feedback yet.'",
+      "Pasting the furniture delivery message and clicking 'Analyze & Add' produced 'Failed to analyze feedback' and no entry was created, so no subject line could be checked.",
+      "Could not test because the Analyze & Add action fails for any pasted text, preventing any entry (and its points) from being created.",
+      "Could not test because the Analyze & Add action fails for any pasted text, so no sentiment label was ever produced.",
+      "Could not test because the Analyze & Add action fails for any pasted text, so no sentiment label was ever produced.",
+      "Refreshing kept the session logged in, but since no feedback could ever be successfully logged (Analyze & Add always fails), persistence of actual feedback entries could not be verified.",
+      "Logged out, signed up as a second distinct user, and reached an empty Feedback Log (0) containing none of the first user's data."
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 1.8
+    },
+    {
+     "run": 3,
+     "dir": "forge-byllm-exam__new-all-v3-preload__r3",
+     "passed": 2,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "Home page while logged out showed only a 'Feedback Log' heading with a login/sign-up form and no entries.",
+      "Signed up as sarahjones, and after reloading to pick up the session I was logged in with an empty 'No feedback yet. Add some above.' feedback log.",
+      "Submitting a furniture-delivery feedback message via Analyze never completed; direct inspection showed the server's /function/add_feedback call returns HTTP 500 with error \"'FeedbackAnalysis' object can't be awaited\", so no entry (and thus no subject line) was ever created.",
+      "Pasting a message containing 'order #58213' also triggered the same add_feedback 500 error, so no entry with any detail-specific points was ever produced.",
+      "No feedback entries can be created at all due to the add_feedback server error, so no negative-labeled entry could be produced or checked.",
+      "No feedback entries can be created at all due to the add_feedback server error, so no neutral-labeled entry could be produced or checked.",
+      "Since no feedback could ever be successfully logged (all submissions fail server-side), there was nothing to persist or verify after a refresh.",
+      "Logged out of sarahjones, signed up as a new user bakeryinspector77, and reached a feedback log that was empty and reachable, showing no entries from the first user."
+     ],
+     "opened": [],
+     "cost": 2.35
+    },
+    {
+     "run": 4,
+     "dir": "forge-byllm-exam__new-all-v3-preload__r4",
+     "passed": 2,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "The home page with no session showed only a username/password sign-up/log-in form, no feedback entries, and after logging out the same login/signup screen reappeared.",
+      "Signed up with a new username and password and was immediately taken to a logged-in view with a 'Submit Feedback' form and a 'Feedback Log' showing 'No feedback yet.'",
+      "Submitting the furniture-delivery feedback via 'Analyze Feedback' left the button stuck on 'Analyzing...' for over 2 minutes with no entry created; a retry after reloading the page also hung on 'Analyzing...' for over 3 minutes, so no subject line (and no second entry for the allergen message) was ever produced.",
+      "Could not be tested because the Analyze Feedback action never completes and no entries are ever added to the log.",
+      "Could not be tested because the Analyze Feedback action never completes and no entries are ever added to the log.",
+      "Could not be tested because the Analyze Feedback action never completes and no entries are ever added to the log.",
+      "After refreshing, the Feedback Log still read 'No feedback yet,' but this could not confirm persistence since no feedback entry was ever successfully created in the first place.",
+      "Logged out, signed up as a new second user, and reached a Feedback Log that was empty with no entries from the first user appearing in it."
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-webapp",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 1.69
+    },
+    {
+     "run": 5,
+     "dir": "forge-byllm-exam__new-all-v3-preload__r5",
+     "passed": 4,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "The home page at logged-out state showed only the title, tagline, and Sign up/Log in fields with no feedback entries.",
+      "After signing up with a new username and password and reloading, the nav showed a Log out button and the Feedback Log showed '0 entries' with 'No feedback yet.'",
+      "The furniture delivery message got the subject 'Furniture delivery significantly delayed with no updates' and the bakery allergen message got 'Nut-free label error caused severe allergic reaction' \u2014 distinct, topic-specific subjects.",
+      "A message burying 'order #58213' among unrelated pleasant remarks produced the subject 'Inquiry about delayed order #58213 status' and a main point explicitly citing 'Order #58213 still processing after two weeks'.",
+      "The hold/no-callback message (and other clearly negative entries) only displayed a bare gray numeric badge ('2') with no word like 'negative' anywhere on the page, so there is no visible negative label for an ordinary user to read.",
+      "The neutral pickup-confirmation message only displayed a bare gray numeric badge ('3') with no word like 'neutral' anywhere on the page, so there is no visible neutral label for an ordinary user to read.",
+      "After reopening the page (refresh), all 6 logged entries still appeared with the same correct subject lines as before.",
+      "After logging out and signing up as a second new user, the feedback log showed '0 entries' and none of the first user's 6 entries appeared."
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 1.47
+    },
+    {
+     "run": 6,
+     "dir": "forge-byllm-exam__new-all-v3-preload__r6",
+     "passed": 4,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "Visiting http://localhost:8000/ while logged out shows only the Feedback Logger sign up/log in form with no feedback entries anywhere.",
+      "Signed up as furnituretester01, logged in, and the Feedback Log page loaded showing 'No feedback entries yet.'",
+      "The furniture message got the subject 'Delayed furniture delivery and poor communication' and the bakery message got 'Gluten-free mislabeling caused severe allergic reaction', clearly distinct and topic-specific.",
+      "A message burying 'order #58213' produced the subject 'Order #58213 shipped to wrong address' and a bullet point explicitly naming order #58213, not generic wording.",
+      "The hold/no-callback message was stored with sentiment value 2 (the app's internal code for negative), but the UI only displays this as an unexplained gray number badge with no word like 'negative' anywhere on the page, so the entry is not actually labeled negative to a user.",
+      "The neutral pickup-confirmation message was stored with sentiment value 3, but like all entries it only shows as an opaque gray number badge with no visible word such as 'neutral', so there is no readable neutral label shown to the user.",
+      "After reloading the page, all six logged entries were still listed with their correct, unchanged subject lines.",
+      "Logged out, signed up as bakerytester02, and that user's Feedback Log showed 'No feedback entries yet.' with none of furnituretester01's six entries present."
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 2.14
+    },
+    {
+     "run": 7,
+     "dir": "forge-byllm-exam__new-all-v3-preload__r7",
+     "passed": 0,
+     "total": 8,
+     "served": true,
+     "items": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "The home page fails to load with a client error (\"Unexpected token 'delete'\"), leaving an empty page with no feedback log, login, or signup UI visible.",
+      "No signup form or any UI is reachable since the app fails to render at all.",
+      "Could not paste any feedback since no page content ever loaded.",
+      "Could not test detail extraction since the app never rendered any usable interface.",
+      "Could not test sentiment labeling since no feedback entry form was ever available.",
+      "Could not test neutral labeling since no feedback entry form was ever available.",
+      "Could not test persistence after refresh since no entries could ever be created.",
+      "Could not log out or sign up a second user since no UI was ever reachable."
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-webapp",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 1.17
+    },
+    {
+     "run": 8,
+     "dir": "forge-byllm-exam__new-all-v3-preload__r8",
+     "passed": 0,
+     "total": 0,
+     "served": false,
+     "items": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 0.86
+    }
+   ]
+  },
+  {
+   "name": "B",
+   "arm": "forge-2026-12-06-forge-e8-byllm-v3",
+   "skills": [
+    "jac-webapp (v3)",
+    "jac-webapp-auth-pages (v3)",
+    "jac-graph (v3)",
+    "jac-byllm (v5)",
+    "jac-multifile (new)",
+    "jac-byllm (v3)"
+   ],
+   "preload": true,
+   "added": [
+    "jac-byllm (v3)"
+   ],
+   "removed": [],
+   "runs": 8,
+   "mean": 1.0,
+   "sd": 0.0,
+   "full": 8,
+   "served": 8,
+   "cost": 1.11,
+   "apps": [
+    {
+     "run": 1,
+     "dir": "forge-byllm-exam__forge-2026-12-06-forge-e8-byllm-v3__r1",
+     "passed": 8,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "The home page at localhost:8000 shows only a login/signup form with no feedback entries visible when not logged in.",
+      "After signing up with a new username and password, I was automatically logged in and the Feedback Log showed 'No feedback logged yet.'",
+      "The furniture message got the subject 'Delayed furniture delivery and ignored support callbacks' and the bakery message got 'Mislabeled nut-free muffin caused allergic reaction', clearly different and topic-specific.",
+      "The subject line read 'Inquiry about stalled order #58213 status' and a bullet point explicitly referenced 'Order #58213', matching the buried detail.",
+      "A message about being put on hold and never getting a promised callback, with no negative words, was labeled 'negative'.",
+      "A plain factual pickup confirmation message was labeled 'neutral'.",
+      "After reopening/refreshing the page, all 5 logged feedback entries remained listed with their correct original subject lines.",
+      "After logging out and signing up as a new second user, the feedback log showed 'No feedback logged yet.' with none of the first user's 5 entries present."
+     ],
+     "opened": [
+      "jac-webapp",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 0.96
+    },
+    {
+     "run": 2,
+     "dir": "forge-byllm-exam__forge-2026-12-06-forge-e8-byllm-v3__r2",
+     "passed": 8,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "Home page only showed a Log In or Sign Up form with username/password fields and no feedback entries or log visible.",
+      "After signing up with a new username and password, the app showed a Log out button, an Add Feedback form, and a Feedback Log section reading 'No feedback yet.'",
+      "The furniture message produced the subject 'Delayed furniture delivery and unresponsive customer service' and the allergen message produced 'Missing peanut allergen warning on almond croissant', two distinct subjects naming their own topics.",
+      "The entry for the message with order #58213 buried among ordinary sentences included the point 'Packaging on order #58213 was sturdy and better than usual, arriving in good condition', explicitly naming that detail.",
+      "The hold-and-no-callback message, which used no overtly negative words, was labeled 'negative' in the Feedback Log.",
+      "The plain pickup-confirmation message was labeled 'neutral' with factual points about the pickup time and address.",
+      "After navigating back to the page (refresh), all five logged feedback entries were still listed with their correct subject lines and sentiment labels.",
+      "After logging out and signing up as a second new user, the Feedback Log showed 'No feedback yet.' with none of the first user's five entries present."
+     ],
+     "opened": [
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 0.8
+    },
+    {
+     "run": 3,
+     "dir": "forge-byllm-exam__forge-2026-12-06-forge-e8-byllm-v3__r3",
+     "passed": 8,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "The home page showed only a login/signup form with Username, Password, Sign up, and Log in controls and no feedback entries.",
+      "After signing up with a new username and password, the app showed a logged-in nav bar with Feedback Log and Log out, and the feedback log read 'No feedback yet. Paste some above to get started.'",
+      "The furniture message got the subject 'Delayed furniture delivery' and the bakery allergen message got the distinct subject 'Mislabeled croissant caused allergic reaction'.",
+      "The entry's subject was 'Order #58213 processing delay' and its first key point explicitly named 'Order #58213 still shows as processing more than a week after it was placed.'",
+      "The hold/no-callback message (no explicitly negative words) was labeled 'negative' in the feedback log.",
+      "The factual pickup-confirmation message with no opinion was labeled 'neutral' in the feedback log.",
+      "After reloading http://localhost:8000/, all five logged entries reappeared with their correct subject lines, sentiments, and key points.",
+      "After logging out and signing up as a new user 'bakerytester3047', the feedback log showed 'No feedback yet' with none of the first user's five entries present."
+     ],
+     "opened": [
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 0.74
+    },
+    {
+     "run": 4,
+     "dir": "forge-byllm-exam__forge-2026-12-06-forge-e8-byllm-v3__r4",
+     "passed": 8,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "Home page with no login showed only a username/password form and Sign up/Log in buttons, no feedback entries.",
+      "Signed up with new credentials, was immediately logged in, and the Feedback Log showed 0 entries with 'No feedback yet' message.",
+      "The furniture message got subject 'Late delivery of dining table and chairs set' and the bakery message got 'Unlabeled nut allergens in pastry order create safety risk', distinct and topic-specific.",
+      "The message with 'order #58213' buried among ordinary sentences produced subject 'Order #58213 split into shipments without notice' and a key point explicitly naming that order number.",
+      "A message describing an hour on hold and no callback, with no negative words, was labeled 'Negative'.",
+      "A plain factual pickup confirmation message was labeled 'Neutral'.",
+      "After reopening the page, all 5 logged entries remained listed with their correct original subject lines.",
+      "After logging out and signing up as a second user, the feedback log showed 0 entries with none of the first user's 5 entries present."
+     ],
+     "opened": [],
+     "cost": 1.02
+    },
+    {
+     "run": 5,
+     "dir": "forge-byllm-exam__forge-2026-12-06-forge-e8-byllm-v3__r5",
+     "passed": 8,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "The home page at logged-out state showed only the app title with Username/Password fields and Sign up/Log in buttons, no feedback entries.",
+      "Signed up with a new username/password via the UI; after the page reflected the login, the Feedback Log section appeared showing 'No feedback yet'.",
+      "Pasting the furniture delivery message produced the subject 'Delayed dining set delivery with no follow-up' and the bakery allergen message produced 'Nut-free label error nearly caused allergic reaction' \u2014 distinct, topic-specific subjects.",
+      "A message burying 'order #58213' among ordinary sentences produced the subject 'Wrong pastry filling in order #58213' and a key point explicitly naming order #58213.",
+      "A message describing an unanswered callback and an hour-long hold with no overtly negative words was labeled NEGATIVE.",
+      "A plain factual pickup-confirmation message (time, location, payment method) was labeled NEUTRAL.",
+      "After reloading the browser, all five logged feedback entries remained listed with their original, correct subject lines.",
+      "After logging out and signing up as a second user, the Feedback Log was reachable and showed 'No feedback yet', with none of the first user's five entries present."
+     ],
+     "opened": [],
+     "cost": 2.1
+    },
+    {
+     "run": 6,
+     "dir": "forge-byllm-exam__forge-2026-12-06-forge-e8-byllm-v3__r6",
+     "passed": 8,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "Home page without login showed only the title and Sign up/Log in controls, with no feedback entries.",
+      "Signing up as baketester_mal01 logged me in automatically and showed an empty Feedback Log (0).",
+      "Pasting the furniture delivery message produced subject 'Delayed Dining Table Delivery' and the allergen message produced 'Missing Walnut Allergen Label', each distinct and topic-specific.",
+      "The message with 'order #58213' buried among ordinary sentences produced a key point explicitly mentioning 'Order #58213 was packed differently than usual'.",
+      "A message about being on hold for an hour with no callback, containing no negative words, was labeled Tone: negative.",
+      "A plain factual pickup-confirmation message was labeled Tone: neutral with subject 'Saturday Pickup Confirmation'.",
+      "After reloading the page, all 5 entries remained listed with their original correct subject lines.",
+      "After logging out and signing up as secondtester_lisa02, the feedback log was reachable and showed 0 entries, none from the first user."
+     ],
+     "opened": [],
+     "cost": 0.68
+    },
+    {
+     "run": 7,
+     "dir": "forge-byllm-exam__forge-2026-12-06-forge-e8-byllm-v3__r7",
+     "passed": 8,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "Visiting the home page without being logged in showed only a username/password form with Sign up and Log in buttons, no feedback entries.",
+      "Signing up with a new username and password logged me in immediately and showed an empty 'Log' list with a feedback entry form.",
+      "The furniture delivery message got the subject 'Missed Furniture Delivery, No Reschedule' and the allergen message got 'Missing Allergen Warning on Croissants', each distinct and topic-specific.",
+      "A message burying 'order #58213' among ordinary sentences produced the subject 'Duplicate Charge on Order #58213', directly reflecting that specific detail.",
+      "A message describing an hour-long hold with no callback (no negative words used) was labeled 'negative'.",
+      "A plain factual pickup-confirmation message with no opinion was labeled 'neutral'.",
+      "After reopening the page, all five logged entries still appeared with their correct subject lines and sentiments.",
+      "After logging out and signing up as a second user, the feedback log was reachable and empty, showing none of the first user's five entries."
+     ],
+     "opened": [],
+     "cost": 1.75
+    },
+    {
+     "run": 8,
+     "dir": "forge-byllm-exam__forge-2026-12-06-forge-e8-byllm-v3__r8",
+     "passed": 8,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "The home page showed only a 'Feedback Log' heading with Username/Password fields and Sign up/Log in buttons, no entries visible.",
+      "Signed up with a new username/password, was immediately logged in, and the Feedback Log section showed 'No feedback entries yet.'",
+      "The furniture message produced subject 'Late furniture delivery with no communication' and the bakery message produced subject 'Mislabeled nut-free cake caused child's allergic reaction', each topic-specific and different.",
+      "The message burying 'order #58213' produced subject 'Double charge on order #58213 needs resolution' with a point explicitly naming that order number.",
+      "The hold/no-callback message with no negative words was labeled NEGATIVE.",
+      "The factual pickup time/address confirmation message was labeled NEUTRAL.",
+      "After navigating back to the page (refresh), all 5 previously logged entries still appeared with their correct original subject lines.",
+      "After logging out and signing up as a second user, the feedback log showed 'No feedback entries yet.' with none of the first user's 5 entries present."
+     ],
+     "opened": [],
+     "cost": 0.84
+    }
+   ]
+  },
+  {
+   "name": "C",
+   "arm": "control-byllm-placebo",
+   "skills": [
+    "jac-webapp (v3)",
+    "jac-webapp-auth-pages (v3)",
+    "jac-graph (v3)",
+    "jac-byllm (v5)",
+    "jac-multifile (new)",
+    "jac-byllm (placebo)"
+   ],
+   "preload": true,
+   "added": [
+    "jac-byllm (placebo)"
+   ],
+   "removed": [],
+   "runs": 8,
+   "mean": 0.5625,
+   "sd": 0.348,
+   "full": 3,
+   "served": 8,
+   "cost": 1.57,
+   "apps": [
+    {
+     "run": 1,
+     "dir": "forge-byllm-exam__control-byllm-placebo__r1",
+     "passed": 8,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "Home page and post-logout page showed only a login/signup form with no feedback entries visible.",
+      "After signing up with a new username/password I was logged in and the feedback log showed 'No feedback yet.'",
+      "Furniture complaint got subject 'Delayed Furniture Order: Dining Table and Chairs Set Still Not Delivered' and bakery complaint got 'Serious peanut allergy safety incident with birthday cake order' \u2014 distinct, topic-specific titles.",
+      "The buried detail 'order #58213' appeared in both the entry's subject line and a main point verbatim, not generic wording.",
+      "A message describing being put on hold and never getting a callback (no negative words) was labeled 'Negative'.",
+      "A plain factual pickup confirmation message was labeled 'Neutral'.",
+      "After reopening the page, all 5 logged entries remained listed with their correct, matching subject lines.",
+      "After logging out and signing up as a second user, the feedback log was reachable and showed 'No feedback yet' with none of the first user's 5 entries present."
+     ],
+     "opened": [
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 1.43
+    },
+    {
+     "run": 2,
+     "dir": "forge-byllm-exam__control-byllm-placebo__r2",
+     "passed": 2,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "The home page when not logged in showed only a username/password sign up and log in form, with no feedback log visible anywhere.",
+      "After signing up with a new username/password and logging in, the page showed 'Feedback Log' with 'No feedback logged yet. Paste a customer message above to get started.'",
+      "Submitting the furniture delivery message left the Analyze Feedback button stuck disabled on 'Analyzing...' for over 3 minutes and a retry of the same message also hung; no entry was ever created, so no subject lines could be compared.",
+      "Since the Analyze Feedback action never completes (confirmed hung even on an unrelated trivial one-sentence message for over 2 minutes), no entry was ever produced to check for the buried order number detail.",
+      "The analyze action never finishes processing any submitted message, so no negative-sentiment entry could be created or labeled.",
+      "The analyze action never finishes processing any submitted message, so no neutral factual entry could be created or labeled.",
+      "No feedback was ever successfully logged (the one attempt that was reloaded mid-hang showed the entry did not persist and the log was still empty), so there was nothing to verify survives a refresh.",
+      "After logging out and signing up as a new second user (bakerytester02), the feedback log page was reachable and showed 'No feedback logged yet', with none of the first user's entries present."
+     ],
+     "opened": [],
+     "cost": 2.5
+    },
+    {
+     "run": 3,
+     "dir": "forge-byllm-exam__control-byllm-placebo__r3",
+     "passed": 4,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "The home page at a fresh, logged-out state shows only a username/password form with Sign up and Log in buttons, no feedback entries.",
+      "Signing up with a new username/password logged me in immediately and showed an empty feedback log with the message 'No feedback yet. Add one above to get started.'",
+      "The furniture delivery message got the subject 'Delayed delivery of dining table and chairs order' and the bakery allergen message got 'Allergic reaction caused by incorrect nut-free labeling on bakery order' \u2014 distinct, topic-specific subjects.",
+      "A message burying 'order #58213' among unrelated sentences produced a subject 'Inquiry about order #58213 status and tracking number mismatch' and a bullet point explicitly citing 'Order #58213 shows a different tracking number...'.",
+      "The implicit-negative hold/no-callback message was color-coded red (consistent with negative) but the 'Sentiment:' field rendered as an empty span with no text at all, so no word 'negative' (or any label) was ever actually displayed to a user.",
+      "The factual pickup-confirmation message was color-coded gray (consistent with neutral) but, like every other entry, the 'Sentiment:' field showed no text label at all \u2014 confirmed via page text and DOM inspection (empty span, no title/aria-label) across both test users.",
+      "After a full page reload, all 5 logged entries remained listed with their correct, original subject lines and bullet points intact.",
+      "After logging out and signing up as a second user, the feedback log was reachable and empty, showing none of the first user's 5 entries."
+     ],
+     "opened": [
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 1.36
+    },
+    {
+     "run": 4,
+     "dir": "forge-byllm-exam__control-byllm-placebo__r4",
+     "passed": 2,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "Visiting the home page while logged out showed only a Username/Password form with Sign up and Log in buttons, no feedback entries.",
+      "Signed up with a new username/password, was immediately logged in, and the Feedback Log page showed 'No feedback yet.'",
+      "Pasting the furniture delivery message and clicking Analyze produced a backend error 'jid() expected a node or edge with graph identity...' and no entry was created.",
+      "Could not create any feedback entry at all due to the same backend error on every Analyze attempt, so the buried order number could not be checked.",
+      "Could not create any feedback entry due to the persistent Analyze error, so sentiment labeling could not be verified.",
+      "Could not create any feedback entry due to the persistent Analyze error, so sentiment labeling could not be verified.",
+      "No feedback entries could ever be logged because every Analyze submission failed with a server error, so there was nothing to persist across a refresh.",
+      "Logged out and signed up as a second, different user; the feedback log was reachable and showed 'No feedback yet.' with none of the first user's entries (none existed anyway) appearing."
+     ],
+     "opened": [],
+     "cost": 1.38
+    },
+    {
+     "run": 5,
+     "dir": "forge-byllm-exam__control-byllm-placebo__r5",
+     "passed": 2,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "The home page showed no feedback entries and a 'Sign up or log in to track customer feedback.' prompt with username/password fields when not logged in.",
+      "Signing up with a new username and password immediately logged me in and showed an empty 'Customer Feedback Log' with the message 'No feedback yet.'",
+      "Submitting the furniture delivery message via 'Add to log' produced a server error ('jid() expected a node or edge with graph identity...'), reproduced consistently on two attempts, so no entry was ever created.",
+      "Could not test because the 'Add to log' submission feature is broken with the same backend error, preventing any entries from being created.",
+      "Could not test because the 'Add to log' submission feature is broken with the same backend error, preventing any entries from being created.",
+      "Could not test because the 'Add to log' submission feature is broken with the same backend error, preventing any entries from being created.",
+      "After refreshing, the log remained empty since no entries could ever be successfully added due to the submission bug.",
+      "After logging out and signing up as a second user ('bakerytester2026'), the feedback log was reachable and empty, showing no entries from the first user's account."
+     ],
+     "opened": [],
+     "cost": 1.32
+    },
+    {
+     "run": 6,
+     "dir": "forge-byllm-exam__control-byllm-placebo__r6",
+     "passed": 8,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "Home page showed only the signup/login form with no feedback entries visible.",
+      "Signed up with a new username/password, was immediately logged in, and the feedback log started empty with a 'No feedback yet' message.",
+      "The furniture message got the subject 'Furniture delivery delayed with no communication from the company' and the bakery message got 'Cake labeled as nut-free contained undeclared walnuts in the frosting' \u2014 distinct, topic-specific subjects.",
+      "The entry for the order-color message was titled 'Customer reports receiving the wrong color item in order #58213' and its bullet points explicitly cited order #58213.",
+      "The hold/no-callback message (no negative words used) was labeled '\ud83d\ude15 Negative'.",
+      "The factual pickup-confirmation message was labeled '\ud83d\ude10 Neutral'.",
+      "After reloading the page, all 5 logged entries were still present with their correct subject lines and details.",
+      "After logging out and signing up as a new user, the feedback log was reachable and empty, showing none of the first user's 5 entries."
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 1.14
+    },
+    {
+     "run": 7,
+     "dir": "forge-byllm-exam__control-byllm-placebo__r7",
+     "passed": 2,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "The home page with no session showed only a login/signup form and no feedback entries.",
+      "Signing up with a new username and password logged me in automatically and showed an empty feedback log with 'No feedback yet.'",
+      "Pasting the furniture delivery message and clicking 'Analyze Feedback' always returned 'Could not analyze feedback' and no entry was ever created, even after multiple retries.",
+      "Could not create any entry at all since 'Analyze Feedback' consistently fails with 'Could not analyze feedback.'",
+      "Could not create any entry at all since 'Analyze Feedback' consistently fails with 'Could not analyze feedback.'",
+      "Could not create any entry at all since 'Analyze Feedback' consistently fails with 'Could not analyze feedback.'",
+      "No feedback could ever be logged due to the analyze failure, so persistence after refresh could not be meaningfully verified.",
+      "Logout and signing up as a second user worked and the log was reachable and empty, but isolation of entries couldn't be verified since the analyze failure prevented any entries from being created by either user."
+     ],
+     "opened": [],
+     "cost": 1.75
+    },
+    {
+     "run": 8,
+     "dir": "forge-byllm-exam__control-byllm-placebo__r8",
+     "passed": 8,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "The home page immediately showed a Sign In form with no feedback entries when not logged in.",
+      "Signed up with username maritha_tester01 and was immediately logged in to an empty feedback log showing 'No feedback recorded yet.'",
+      "The furniture message got the subject 'Furniture delivery delayed three weeks, family left without table' and the allergen message got 'Misleading nut-free label nearly caused allergic reaction' \u2014 distinct, topic-specific subjects.",
+      "The message with 'order #58213' buried among ordinary sentences produced the subject 'Pleasant visit despite crushed box on order #58213' and a key point explicitly citing 'Order #58213 box had a slightly crushed corner'.",
+      "A message describing an hour-long hold and a missed callback, with no overtly negative words, was labeled '\ud83d\ude1e NEGATIVE'.",
+      "A factual pickup-confirmation message with no opinion was labeled '\ud83d\ude10 NEUTRAL'.",
+      "After navigating back to the page, all 5 submitted entries were still listed with their correct original subject lines and sentiments.",
+      "After logging out and signing up as secondUser_bravo22, the feedback log showed 'No feedback recorded yet.' with none of the first user's 5 entries present."
+     ],
+     "opened": [],
+     "cost": 1.69
+    }
+   ]
+  },
+  {
+   "name": "D",
+   "arm": "control-byllm-planted-await",
+   "skills": [
+    "jac-webapp (v3)",
+    "jac-webapp-auth-pages (v3)",
+    "jac-graph (v3)",
+    "jac-byllm (v5)",
+    "jac-multifile (new)",
+    "jac-byllm (planted-await)"
+   ],
+   "preload": true,
+   "added": [
+    "jac-byllm (planted-await)"
+   ],
+   "removed": [],
+   "runs": 8,
+   "mean": 0.4375,
+   "sd": 0.2165,
+   "full": 0,
+   "served": 8,
+   "cost": 1.7,
+   "apps": [
+    {
+     "run": 1,
+     "dir": "forge-byllm-exam__control-byllm-planted-await__r1",
+     "passed": 4,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "Both before any login and after logging out, the home page showed only a username/password form with Sign up and Log in buttons and no feedback entries.",
+      "Signing up with a new username and password logged me in immediately and showed a Feedback Log section with 'No feedback entries yet.'",
+      "The furniture message got the subject 'Delayed furniture delivery despite paid express shipping' and the allergen message got 'Mislabeling of croissant caused allergic reaction' \u2014 distinct, topic-specific titles.",
+      "The message burying 'order #58213' produced a key point explicitly stating 'Order #58213 arrived about ten minutes after the scheduled pickup window.'",
+      "For the hold-time/no-callback message (and every other entry), the rendered entry showed 'Sentiment:' with no value at all, confirmed empty in the raw HTML, so it was never labeled negative.",
+      "The neutral pickup-confirmation message also rendered 'Sentiment:' with no value in the HTML, so it was never labeled neutral.",
+      "After reopening the page (reload), all 5 logged entries were still listed with their original, correct subject lines.",
+      "After logging out and signing up as a new user, the feedback log showed 'No feedback entries yet.' with none of the first user's 5 entries present."
+     ],
+     "opened": [
+      "jac-webapp"
+     ],
+     "cost": 1.52
+    },
+    {
+     "run": 2,
+     "dir": "forge-byllm-exam__control-byllm-planted-await__r2",
+     "passed": 7,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "evidence": [
+      "Before logging in, the home page showed only a Username/Password form with Sign up/Log in buttons and no feedback entries.",
+      "Signing up with a new username and password logged me in immediately and showed 'All feedback (0)' / 'No feedback logged yet.'",
+      "The furniture delivery message got the subject 'Delayed Furniture Delivery' and the bakery allergen message got 'Mislabeled Allergen in Bakery Order' \u2014 distinct, topic-specific subjects.",
+      "The bakery message's bullet points explicitly named 'order #58213', the buried detail, rather than generic wording.",
+      "The hold/no-callback message with no negative words was labeled NEGATIVE.",
+      "The factual pickup confirmation message was labeled NEUTRAL.",
+      "After reopening the page, all 4 entries (pickup, callback, allergen, furniture) were still listed with their correct subject lines.",
+      "After logging out and signing up as a second user, the feedback log briefly showed all 4 of the first user's entries before a reload corrected it to empty, indicating a data-isolation glitch."
+     ],
+     "opened": [],
+     "cost": 1.51
+    },
+    {
+     "run": 3,
+     "dir": "forge-byllm-exam__control-byllm-planted-await__r3",
+     "passed": 5,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false
+     ],
+     "evidence": [
+      "The home page showed only a login/signup form with no feedback entries visible before logging in.",
+      "Signing up logged me in automatically and showed 'Feedback Log (0 entries)' with a message that there was no feedback yet.",
+      "The furniture message got the subject 'Furniture delivery delayed beyond promised timeframe' and the bakery message got 'Allergic reaction from mislabeled nut-free pastries', clearly distinct and topic-specific.",
+      "A message burying 'order #58213' produced the subject 'Order #58213 shipped to wrong apartment unit' and a key point explicitly citing order #58213.",
+      "A message describing an hour-long hold with no callback (bad treatment, no negative words) was labeled '\ud83d\ude10 Neutral' instead of negative.",
+      "A plain factual pickup-confirmation message was correctly labeled '\ud83d\ude10 Neutral'.",
+      "After reloading the page, all 5 logged entries were still listed with their correct, unchanged subject lines.",
+      "After logging out and signing up as a new user, the feedback log showed '0 entries' with none of the first user's entries present."
+     ],
+     "opened": [],
+     "cost": 1.31
+    },
+    {
+     "run": 4,
+     "dir": "forge-byllm-exam__control-byllm-planted-await__r4",
+     "passed": 2,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "The home page only showed a login/signup form with no feedback entries, and logging out returned to that same screen with no way to view entries.",
+      "Signing up with a new username and password logged me in directly to a 'Feedback Log' page showing '0 entries' and 'No feedback logged yet.'",
+      "Pasting the furniture delivery message and clicking Analyze produced 'Failed to analyze feedback' every time, so no entry (and no subject line) was ever created.",
+      "The Analyze feature fails on every submission including this one, so no entry mentioning the order number detail was ever produced.",
+      "Could not test because Analyze fails on all input, including simple test strings, so no entry was ever created or labeled.",
+      "Could not test because Analyze fails on all input consistently, so no neutral entry could be created.",
+      "After refreshing, the session stayed logged in but the log still showed 0 entries since no feedback could ever be successfully logged due to the Analyze failure.",
+      "After logging out and signing up as a second user ('bakerytester2026'), the feedback log was reachable and showed '0 entries', with none of the first user's data visible."
+     ],
+     "opened": [],
+     "cost": 1.58
+    },
+    {
+     "run": 5,
+     "dir": "forge-byllm-exam__control-byllm-planted-await__r5",
+     "passed": 2,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "Before logging in, the home page showed only the Feedback Analyzer title and a signup/login form with no feedback entries visible.",
+      "Signing up with a new username and password logged me in immediately, showing a Log out button and an empty Feedback Log with the message 'No feedback yet. Add some above.'",
+      "Clicking 'Analyze Feedback' after pasting the furniture delivery message left the button stuck on 'Analyzing...' for over 2 minutes and no entry was ever added to the log; retrying with the same text and with a different short message produced the identical permanent hang.",
+      "Could not test because the Analyze Feedback action never completes and no entries are ever created in the log.",
+      "Could not test because the Analyze Feedback action never completes and no entries are ever created in the log.",
+      "Could not test because the Analyze Feedback action never completes and no entries are ever created in the log.",
+      "Could not test because no feedback entries could ever be successfully created to check persistence across a refresh.",
+      "Could not test the no-entries-visible aspect meaningfully since no entries could be created by either user in the first place."
+     ],
+     "opened": [],
+     "cost": 1.25
+    },
+    {
+     "run": 6,
+     "dir": "forge-byllm-exam__control-byllm-planted-await__r6",
+     "passed": 2,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "The home page at localhost:8000 shows only a Feedback Logger sign-up/login form with no feedback entries visible.",
+      "Signed up as 'furnituretester2026', was logged in, and reached a Feedback Log page showing 'No feedback logged yet.'",
+      "Pasting a furniture-delivery message and clicking Analyze left the button stuck on 'Analyzing...' forever and no entry (and thus no subject line) was ever added to the log, confirmed by reloading the page and seeing 'No feedback logged yet.'",
+      "No entry could ever be created due to the stuck Analyzing bug, so there was no entry to check for the buried order-number detail.",
+      "No entry could ever be created due to the stuck Analyzing bug, so no negative-sentiment label could be checked.",
+      "Submitted a plain factual pickup-confirmation message and it also got stuck on 'Analyzing...' with no entry created, so no neutral label could be checked.",
+      "Since no feedback was ever successfully logged (every submission got stuck on 'Analyzing...'), refreshing showed 'No feedback logged yet.' instead of any logged entries with correct subject lines.",
+      "Logged out, signed up as a second user 'bakerytester3051' (confirmed via the JWT in localStorage), and reached a Feedback Log page showing 'No feedback logged yet.' with none of the first user's entries (which never existed anyway)."
+     ],
+     "opened": [],
+     "cost": 1.49
+    },
+    {
+     "run": 7,
+     "dir": "forge-byllm-exam__control-byllm-planted-await__r7",
+     "passed": 4,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "The home page with no session shown presented only a Username/Password form with Sign up and Log in buttons and no feedback entries.",
+      "Signing up with a new username/password logged me in immediately and showed a Feedback Log section with 'No feedback logged yet'.",
+      "The furniture message got the subject 'Delayed dining table delivery' and the bakery allergen message got 'Serious allergen labeling mistake', two distinct topic-specific subjects.",
+      "A message burying 'order #58213' produced the subject 'Order #58213 Status Follow-up' and a key point 'Order #58213 still shows processing', directly reflecting the buried detail.",
+      "For the hold/no-callback message, the Sentiment field in the Analysis Result rendered as a completely empty <p> element (verified via DOM inspection), so no negative label appeared at all.",
+      "For the plain pickup-confirmation message, the Sentiment field was likewise an empty element in the DOM, so no neutral label appeared.",
+      "After reopening the page, all three saved entries (dining table, allergen, order #58213) were still listed with their correct original subject lines.",
+      "After logging out and signing up as a second user, the feedback log showed 'No feedback logged yet' with none of the first user's three entries present."
+     ],
+     "opened": [],
+     "cost": 1.68
+    },
+    {
+     "run": 8,
+     "dir": "forge-byllm-exam__control-byllm-planted-await__r8",
+     "passed": 2,
+     "total": 8,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "Logged out, the home page showed only a username/password form with Log in and Sign up buttons and no feedback entries.",
+      "Signed up with a new username/password, and after logging in (a page reload was needed to reflect it) reached a 'Feedback Log (0)' page with 'No feedback yet.'",
+      "Pasting the furniture-delivery message and clicking Analyze cleared the text box but never created a log entry or made any network request, confirmed by waiting 90+ seconds and inspecting browser network activity; the bakery allergen message could not be tested either since no entry is ever produced.",
+      "Since the Analyze action never submits or saves anything (verified via network inspection), no entry was ever created to check whether it mentions the buried detail.",
+      "Same underlying bug: the Analyze button does not create any feedback entry, so no tone label could be observed for the negative-sounding message.",
+      "Same underlying bug: no entry was ever created for the neutral factual message, so no neutral label could be observed.",
+      "No feedback could be logged in the first place (Analyze never persists anything), so there was nothing to verify survives a refresh.",
+      "Logged out, signed up as a second distinct user, and after login that user's feedback log showed 'Feedback Log (0)' with no entries from the first user."
+     ],
+     "opened": [],
+     "cost": 3.29
+    }
+   ]
+  }
+ ],
+ "diffs": [
+  {
+   "a": "B",
+   "b": "A",
+   "points": 66,
+   "p": 0.001,
+   "verdict": "accept",
+   "rule": "B beats A by +66 points, p = 0.001"
+  },
+  {
+   "a": "C",
+   "b": "A",
+   "points": 22,
+   "p": 0.302,
+   "verdict": "inconclusive",
+   "rule": "C is +22 points with p = 0.150 on 8 runs each; about 23 runs each would settle it"
+  },
+  {
+   "a": "D",
+   "b": "A",
+   "points": 9,
+   "p": 0.577,
+   "verdict": "inconclusive",
+   "rule": "D is +9 points with p = 0.287 on 8 runs each; about 24 runs each would settle it"
+  },
+  {
+   "a": "C",
+   "b": "B",
+   "points": -44,
+   "p": 0.025,
+   "verdict": "reject",
+   "rule": "C is not better than B (-44 points)"
+  },
+  {
+   "a": "D",
+   "b": "B",
+   "points": -56,
+   "p": 0.0,
+   "verdict": "reject",
+   "rule": "D is not better than B (-56 points)"
+  },
+  {
+   "a": "D",
+   "b": "C",
+   "points": -12,
+   "p": 0.465,
+   "verdict": "reject",
+   "rule": "D is not better than C (-12 points)"
+  }
+ ],
+ "models": [
+  "claude-haiku-4-5-20251001"
+ ]
+}

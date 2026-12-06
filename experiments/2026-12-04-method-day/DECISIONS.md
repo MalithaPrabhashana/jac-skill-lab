@@ -774,3 +774,28 @@ $45: A `new-all-v3-preload` vs B `forge-2026-12-06-forge-e8-byllm-v3`.
 - Q1 carries over: B vs A is accept on area items, with the guard (other items may not fall by more
   than 10 points). Not accept means E8's gain does not carry to a bigger app, and I say so.
 Runs after H2, about 4 hours.
+
+### H1 result: the controls behave, E8 replicates
+
+32 runs, interleaved, $47.55. Area items after depends, lab/decide.py:
+
+| Setup | Area items | Apps fully working |
+|---|---|---|
+| A package | 25% | 1 of 8 |
+| B package + E8 v3 | 100% | 8 of 8 |
+| C package + placebo | 44% | 3 of 8 |
+| D package + planted mistake | 34% | 0 of 8 |
+
+- Q1 replication, B vs A: accept, +75 points, p = 0.001. E8's +81 holds on fresh runs.
+- Q2 placebo, C vs A: inconclusive (+19, p = 0.28), so not accept, as required. 660 words of
+  same-name useless text did not pass the rule. It is not proof of zero effect: 8 runs a side can
+  hide a small one.
+- Q3 planted mistake, B vs D: accept, +66 points, p = 0.000. The engine tells the right rule from
+  the planted wrong one. D built no fully working app.
+
+Read run by run: B's 8 apps pass every item and call the model with `by llm` in server code; A
+and C fail the way E8's base did (a `jid()` server error, a button stuck on "Analyzing...").
+One A run never served and scores 0, as in the forge; the board's "judge gave no result" column
+counts it, though the judge was not at fault. Found on the way: students sometimes open Claude
+Code's built-in skills (`run`, `claude-api`): 13 of 219 runs since 12-04, spread over all setups.
+A small leak to switch off, not a bias between setups.
