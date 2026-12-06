@@ -761,3 +761,16 @@ written); with reuse switched off the same scenario writes all three tests and f
 was gated on an older jac, so after a release its reference app must pass again; the sweep shows
 that cheaply. The other lever is more parallel runs: the final and tuning are student runs at 2 at a
 time, held to that by this laptop's 6 GiB Docker VM, so a bigger machine roughly halves them.
+
+### H3, pre-registered: does a small-test gain carry over to a bigger app?
+
+Every test so far is one small app (150 to 350 lines). Malitha asked whether a skill proven there
+helps in a real, bigger app. Step 1: `lab/write_test.py` (new: one test through the whole gate,
+outside a forge run) writes `areas/forge-mixed-app/heldout/mixed-byllm-exam`, an app of 400 to 700 lines that
+mixes login, saving, sharing and an AI feature, with E8's four byllm capabilities as its area items
+(`--caps-from` E8's first practice test) and the rest as guard items. Budget $30. If it fails its
+gate twice, H3 stops there and I report that. Step 2: package test, 8 runs each, interleaved, cap
+$45: A `new-all-v3-preload` vs B `forge-2026-12-06-forge-e8-byllm-v3`.
+- Q1 carries over: B vs A is accept on area items, with the guard (other items may not fall by more
+  than 10 points). Not accept means E8's gain does not carry to a bigger app, and I say so.
+Runs after H2, about 4 hours.

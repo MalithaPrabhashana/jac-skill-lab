@@ -7,7 +7,7 @@ exactly as the forge does. A question is written NAME>NAME with a label, e.g. "Q
 
 Usage: python3 lab/live_status.py <experiment> --task <task_path> --setup A=<arm> ... \
            --question "Q1 replication=B>A" ... [--title "H1: ..."] [--every 120]
-With --every, repeats until the experiment's package_test.py process is gone, then writes once more.
+--print shows the block without writing anything. With --every, repeats until the experiment's package_test.py process is gone, then writes once more.
 """
 import argparse, glob, json, os, re, subprocess, sys, time
 
@@ -20,17 +20,19 @@ START, END = "<!-- live -->", "<!-- /live -->"
 
 
 def area_scores(exp, name, area, deps):
-    """Per finished run of setup `name`: (area fraction, fully working, judge gave no items)."""
+    """Per finished run of setup `name`: (area fraction, fully working, judge gave no items, other items fraction)."""
     out = []
     for p in sorted(glob.glob(os.path.join(LAB, "experiments", exp, "results", name, "*", "result.json"))):
         j = json.load(open(p)).get("judge") or {}
         items = {int(i["id"]): i.get("verdict") == "pass" for i in j.get("items", []) if str(i.get("id", "")).isdigit()}
         if not items:  # the judge returned no items: scored 0, as the forge does, and counted as a judge fault
-            out.append((0.0, False, True))
+            out.append((0.0, False, True, 0.0))
             continue
         full = bool(j.get("total")) and j.get("passed") == j.get("total")
         items = apply_depends(items, deps)
-        out.append((sum(1 for i in area if items.get(i)) / len(area) if area else sum(items.values()) / len(items), full, False))
+        other = [i for i in items if i not in area]
+        out.append((sum(1 for i in area if items.get(i)) / len(area) if area else sum(items.values()) / len(items), full, False,
+                    sum(1 for i in other if items.get(i)) / len(other) if area and other else None))
     return out
 
 
@@ -75,16 +77,18 @@ def build(a):
     rows = ["| Setup | What it is | Runs done | Area checks | Apps fully working | Judge gave no result |", "|---|---|---|---|---|---|"]
     for n, arm in setups:
         xs = sc[n]
-        m = mean([x for x, _, _ in xs])
+        m = mean([x[0] for x in xs])
         rows.append(f"| {n} | `{arm}` | {len(xs)} of {a.runs} | {pct(m) if m is not None else '-'} | "
-                    f"{sum(1 for _, f, _ in xs if f)} of {len(xs)} | {sum(1 for _, _, j in xs if j)} |")
+                    f"{sum(1 for x in xs if x[1])} of {len(xs)} | {sum(1 for x in xs if x[2])} |")
     qs = []
     for q in a.question:
         label, pair = q.split("=", 1)
         y, x = pair.split(">")
-        xs, ys = [s for s, _, _ in sc[x]], [s for s, _, _ in sc[y]]
-        if len(xs) >= 2 and len(ys) >= 2:
-            dv = decide(xs, ys, sum(1 for _, f, _ in sc[x] if f), sum(1 for _, f, _ in sc[y] if f), names=(x, y))
+        xs, ys = [r[0] for r in sc[x]], [r[0] for r in sc[y]]
+        gx, gy = [r[3] for r in sc[x] if r[3] is not None], [r[3] for r in sc[y] if r[3] is not None]
+        if len(xs) >= 2 and len(ys) >= 2:  # the guard on the other items applies as in the forge's final
+            dv = decide(xs, ys, sum(1 for r in sc[x] if r[1]), sum(1 for r in sc[y] if r[1]), names=(x, y),
+                        guard_x=gx or None, guard_y=gy or None)
             final = len(xs) >= a.runs and len(ys) >= a.runs
             qs.append(f"- **{label}** ({y} vs {x}): {'' if final else 'so far, not final: '}{dv['verdict']}. {dv['reason']}")
         else:
@@ -117,8 +121,12 @@ def main():
     ap.add_argument("--title", default="")
     ap.add_argument("--runs", type=int, default=8)
     ap.add_argument("--every", type=int, default=0)
+    ap.add_argument("--print", action="store_true", help="print the block and write nothing (for checks)")
     a = ap.parse_args()
     a.title = a.title or a.experiment
+    if a.print:
+        print(build(a)[1])
+        return
     while True:
         write(a)
         if not a.every:
