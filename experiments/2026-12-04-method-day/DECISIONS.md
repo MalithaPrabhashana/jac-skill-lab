@@ -578,4 +578,4 @@ Goal criteria on E7: 1 met (discover to report with no manual step on the run; t
 clarifications D12 to D14 are logged as method changes), 2 not met (one practice test, D13), 3 met:
 an accept the runs support, the first one of this method. The accept is for this exam; the skill
 itself should be rewritten around browser storage and timers as two narrow areas, which D15's
-discover rule now asks for. Spend: E7 about $125 (last budget line $111 at 09:26, then 16 more runs).
+discover rule now asks for. Spend: E7 $131.63 (dashboard, from the forge's budget record). With E8 capped at $130, day 2 stays under the $300 ceiling.
