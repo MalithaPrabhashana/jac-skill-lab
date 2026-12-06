@@ -1,0 +1,53 @@
+## Now and tonight
+
+<!-- live -->
+### Running now
+
+[2026-12-06-h1-controls](#/exp/2026-12-06-h1-controls)
+
+H1 trust checks: 0 of 32 runs done, 2 running (A r1, B r1), $0.00 spent. Updated 23:33.
+
+| Setup | What it is | Runs done | Area checks | Apps fully working | Judge gave no result |
+|---|---|---|---|---|---|
+| A | `new-all-v3-preload` | 0 of 8 | - | 0 of 0 | 0 |
+| B | `forge-2026-12-06-forge-e8-byllm-v3` | 0 of 8 | - | 0 of 0 | 0 |
+| C | `control-byllm-placebo` | 0 of 8 | - | 0 of 0 | 0 |
+| D | `control-byllm-planted-await` | 0 of 8 | - | 0 of 0 | 0 |
+
+Pre-registered questions (area checks after depends, lab/decide.py):
+
+- **Q1 replication** (B vs A): waiting for runs
+- **Q2 placebo** (C vs A): waiting for runs
+- **Q3 planted mistake** (B vs D): waiting for runs
+<!-- /live -->
+
+### Tonight's plan (started 2026-12-06 23:00, budget $150)
+
+The question: can we trust the engine, and does the package hold up beyond byllm? Full reasoning in
+[DECISIONS.md](#/exp/2026-12-04-method-day), section "Night of 2026-12-06".
+
+| # | Work | Status |
+|---|---|---|
+| 1 | H1 trust checks on E8's exam: replication, placebo skill, planted mistake (4 setups, interleaved) | running |
+| 2 | Each skill's own value: package minus `jac-byllm` / `jac-graph` / `jac-webapp-auth-pages` | next |
+| 3 | One bigger mixed app (login + AI + saving + sharing): do small-test gains carry over? | waiting |
+| 4 | Forge can start from an existing skill and output a change to it (no duplicate names) | waiting |
+| 5 | Where the 9 hours of a forge run go; reuse tests a run already has | waiting |
+| 6 | Design for a judge of non-web Jac (CLI, plain programs) | waiting |
+| 7 | Dashboard: this board, sweep page, close stale decisions | this board done |
+
+### Where the project stands
+
+| Step | Status |
+|---|---|
+| 1. Find weak areas | done |
+| 2. Write fair tests (fakes must fail) | done |
+| 3. Improve a skill (tuner proves causes) | done |
+| 4. Prove it helps on a hidden exam | done for byllm (+81) and js-interop (+24); being re-checked tonight (H1) |
+| 5. Prove the whole package gets better, no area drops | not started (tonight: per-skill value is the first step) |
+| 6. Cover each whole area, not 4 abilities | not started |
+| 7. Keep it proven every release | baseline saved (sweep 0.39.2); first real release check pending |
+
+To trust the method it must generalize: many areas (web and non-web), existing and new skills,
+bigger apps, more than one student model, and a run time the Jaseci team can accept. Tonight is
+the first step: checking that the measuring tool itself is honest.

@@ -2,7 +2,7 @@
  "id": "02-skill",
  "kind": "skill",
  "title": "Add jac-streaming v2 to the package?",
- "status": "open",
+ "status": "superseded",
  "data": {
   "area": "streaming",
   "skill": "areas/forge-streaming/skills/v2/jac-streaming",
@@ -84,5 +84,6 @@
   "practice_after": 0.815,
   "spent": 106.48
  },
- "t": "2026-11-23T23:41:57"
+ "t": "2026-11-23T23:41:57",
+ "note": "Superseded 2026-12-06: from the proof of concept, before the test gate, area scoring and decision rule existed; its result cannot be trusted. Not approved or rejected; streaming needs a slowed model to be judged (D3)."
 }
