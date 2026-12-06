@@ -664,3 +664,27 @@ tests; test_sweep checks this). About $23; day 2 ends near $260, under the $300 
 exists, so every row will read "new"; the point is to have numbers the next jac release can be
 compared with. E7's and E8's accepted skills are not in the package yet (a person decides), so this
 measures today's package.
+
+### First release sweep done: baseline for jac 0.39.2
+
+`experiments/2026-12-06-sweep-0392/SWEEP.md`, today's package, 3 runs on each of the 7 accepted
+practice tests, scored on area items after depends:
+
+| Test | Area items |
+|---|---|
+| persistence | 100% |
+| components | 67% |
+| walkers | 50% |
+| byllm practice | 33% |
+| byllm practice 2 | 25% |
+| js-interop | 22% |
+| sharing | 0% |
+
+At the next jac release: `python3 lab/sweep.py <name> --arm new-all-v3-preload --baseline
+2026-12-06-sweep-0392`. Three runs are a screen, not a verdict: byllm practice 2 scored 67% in E8's
+probe and 25% here on the same package, which is why a flagged drop (20 points or more) gets
+`lab/package_test.py` with 8 runs a side. Cost about $31.50 (runs average $1.50 with the judge,
+above my $1.10 estimate; the cap let the last run finish).
+
+Day 2 total: about $267 (E7 $131.63, E8 $100.98, sweep about $31.50, about $3 outside a budget),
+under the $300 ceiling.

@@ -249,6 +249,8 @@ flowchart LR
     PT --> F[Forge the area if the rule confirms the drop]
 ```
 
+The first baseline is `experiments/2026-12-06-sweep-0392` (jac 0.39.2, today's package, 7 accepted practice tests). Pass it as `--baseline` at the next release.
+
 ## Reading a run
 
 The dashboard (`lab/dashboard.sh`, http://localhost:8800) shows each run step by step. The final

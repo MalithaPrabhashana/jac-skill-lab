@@ -1,0 +1,56 @@
+19:43:30 package test: 3 runs, setups [['forge-byllm-practice', 'new-all-v3-preload']], cap $30.0, model haiku
+19:43:30 start forge-byllm-practice r1 (new-all-v3-preload), spent so far $0.00
+19:43:30 start forge-byllm-practice r2 (new-all-v3-preload), spent so far $0.00
+19:55:59 done  forge-byllm-practice r1: 8/8 checks, served=True, opened=[], $1.72
+19:55:59 start forge-byllm-practice r3 (new-all-v3-preload), spent so far $1.72
+19:59:06 done  forge-byllm-practice r2: 3/8 checks, served=True, opened=['jac-byllm', 'jac-webapp', 'jac-webapp-auth-pages'], $1.92
+20:09:19 done  forge-byllm-practice r3: 3/8 checks, served=True, opened=['jac-byllm', 'jac-webapp-auth-pages', 'run'], $1.39
+20:09:19 finished; total spend $5.03
+20:09:19 package test: 3 runs, setups [['forge-byllm-practice-2', 'new-all-v3-preload']], cap $30.0, model haiku
+20:09:19 start forge-byllm-practice-2 r1 (new-all-v3-preload), spent so far $5.03
+20:09:19 start forge-byllm-practice-2 r2 (new-all-v3-preload), spent so far $5.03
+20:16:49 done  forge-byllm-practice-2 r2: 0/8 checks, served=True, opened=[], $1.18
+20:16:49 start forge-byllm-practice-2 r3 (new-all-v3-preload), spent so far $6.21
+20:18:44 done  forge-byllm-practice-2 r1: 7/8 checks, served=True, opened=[], $1.15
+20:26:03 done  forge-byllm-practice-2 r3: 0/8 checks, served=True, opened=['jac-byllm', 'jac-webapp', 'jac-webapp-auth-pages'], $0.99
+20:26:03 finished; total spend $8.35
+20:26:03 package test: 3 runs, setups [['forge-components-practice', 'new-all-v3-preload']], cap $30.0, model haiku
+20:26:03 start forge-components-practice r1 (new-all-v3-preload), spent so far $8.35
+20:26:03 start forge-components-practice r2 (new-all-v3-preload), spent so far $8.35
+20:37:39 done  forge-components-practice r2: 10/10 checks, served=True, opened=[], $1.55
+20:37:39 start forge-components-practice r3 (new-all-v3-preload), spent so far $9.89
+20:42:18 done  forge-components-practice r1: 0/10 checks, served=True, opened=[], $2.16
+20:50:31 done  forge-components-practice r3: 10/10 checks, served=True, opened=['run'], $1.31
+20:50:31 finished; total spend $13.36
+20:50:31 package test: 3 runs, setups [['forge-js-interop-practice', 'new-all-v3-preload']], cap $30.0, model haiku
+20:50:31 start forge-js-interop-practice r1 (new-all-v3-preload), spent so far $13.36
+20:50:31 start forge-js-interop-practice r2 (new-all-v3-preload), spent so far $13.36
+20:57:51 done  forge-js-interop-practice r2: 6/9 checks, served=True, opened=[], $1.18
+20:57:51 start forge-js-interop-practice r3 (new-all-v3-preload), spent so far $14.54
+21:02:16 done  forge-js-interop-practice r1: 0/9 checks, served=True, opened=[], $0.89
+21:09:09 done  forge-js-interop-practice r3: 8/9 checks, served=True, opened=['jac-webapp-auth-pages'], $1.72
+21:09:09 finished; total spend $17.15
+21:09:09 package test: 3 runs, setups [['forge-persistence-practice', 'new-all-v3-preload']], cap $30.0, model haiku
+21:09:09 start forge-persistence-practice r1 (new-all-v3-preload), spent so far $17.15
+21:09:09 start forge-persistence-practice r2 (new-all-v3-preload), spent so far $17.15
+21:20:32 done  forge-persistence-practice r2: 10/10 checks, served=True, opened=[], $1.70
+21:20:32 start forge-persistence-practice r3 (new-all-v3-preload), spent so far $18.84
+21:22:36 done  forge-persistence-practice r1: 10/10 checks, served=True, opened=[], $1.69
+21:29:53 done  forge-persistence-practice r3: 10/10 checks, served=True, opened=['jac-webapp', 'jac-webapp-auth-pages'], $1.17
+21:29:53 finished; total spend $21.70
+21:29:53 package test: 3 runs, setups [['forge-sharing-practice', 'new-all-v3-preload']], cap $30.0, model haiku
+21:29:53 start forge-sharing-practice r1 (new-all-v3-preload), spent so far $21.70
+21:29:53 start forge-sharing-practice r2 (new-all-v3-preload), spent so far $21.70
+21:41:01 done  forge-sharing-practice r1: 9/10 checks, served=True, opened=[], $1.91
+21:41:01 start forge-sharing-practice r3 (new-all-v3-preload), spent so far $23.60
+21:42:17 done  forge-sharing-practice r2: 9/10 checks, served=True, opened=['jac-webapp', 'jac-webapp-auth-pages'], $2.59
+21:59:02 done  forge-sharing-practice r3: 0/0 checks, served=False, opened=[], $1.45
+21:59:02 finished; total spend $27.64
+21:59:02 package test: 3 runs, setups [['forge-walkers-practice', 'new-all-v3-preload']], cap $30.0, model haiku
+21:59:02 start forge-walkers-practice r1 (new-all-v3-preload), spent so far $27.64
+21:59:02 start forge-walkers-practice r2 (new-all-v3-preload), spent so far $27.64
+22:11:19 done  forge-walkers-practice r1: 6/9 checks, served=True, opened=[], $1.96
+22:11:19 start forge-walkers-practice r3 (new-all-v3-preload), spent so far $29.60
+22:12:50 done  forge-walkers-practice r2: 5/9 checks, served=True, opened=['jac-webapp', 'jac-webapp-auth-pages'], $3.43
+22:28:38 done  forge-walkers-practice r3: 8/9 checks, served=True, opened=['jac-webapp', 'jac-webapp-auth-pages'], $2.81
+22:28:38 finished; total spend $35.84

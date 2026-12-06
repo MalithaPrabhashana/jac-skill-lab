@@ -1,0 +1,198 @@
+{
+ "task": "areas/forge-walkers/tuning/forge-walkers-practice",
+ "task_name": "forge-walkers-practice",
+ "total_cost": 8.2,
+ "checks": [
+  {
+   "id": 1,
+   "text": "Opening the trip planner without being logged in does not show any places or roads; I am asked to log in or sign up.",
+   "passed": [
+    3
+   ]
+  },
+  {
+   "id": 2,
+   "text": "I can sign up with a new username and password, and afterward I am logged in and can reach my trip planner.",
+   "passed": [
+    3
+   ]
+  },
+  {
+   "id": 3,
+   "text": "I can add three places (call them A, B and C), and all three appear in my list of places.",
+   "passed": [
+    3
+   ]
+  },
+  {
+   "id": 4,
+   "text": "I can add a road from A to B with a distance, and a road from B to C with a distance, and both roads appear in my list of roads.",
+   "passed": [
+    1
+   ]
+  },
+  {
+   "id": 5,
+   "text": "I can ask for the shortest route from A to C, and it shows the route going through B, listing A, B and C in order, with the total distance equal to the sum of the two roads.",
+   "passed": [
+    2
+   ]
+  },
+  {
+   "id": 6,
+   "text": "I can add a direct road from A to C whose distance is longer than going through B, and asking for the shortest route from A to C again still shows the route through B with the smaller total distance, not the longer direct road.",
+   "passed": [
+    0
+   ]
+  },
+  {
+   "id": 7,
+   "text": "I can remove the road between A and B, and asking for the shortest route from A to C again now shows the direct route from A to C, with the total distance equal to that direct road's own distance (not the earlier route through B).",
+   "passed": [
+    1
+   ]
+  },
+  {
+   "id": 8,
+   "text": "I can ask for the shortest route between two places that have no road connecting them, directly or through any other place, and the app tells me there is no route, rather than showing stops that aren't really connected.",
+   "passed": [
+    3
+   ]
+  },
+  {
+   "id": 9,
+   "text": "I can log out and sign up as a second, different user; none of the first user's places or roads appear in their trip planner, which starts empty.",
+   "passed": [
+    1
+   ]
+  }
+ ],
+ "groups": [],
+ "setups": [
+  {
+   "name": "forge-walkers-practice",
+   "arm": "new-all-v3-preload",
+   "skills": [
+    "jac-webapp (v3)",
+    "jac-webapp-auth-pages (v3)",
+    "jac-graph (v3)",
+    "jac-byllm (v5)",
+    "jac-multifile (new)"
+   ],
+   "preload": true,
+   "added": [],
+   "removed": [],
+   "runs": 3,
+   "mean": 0.6296,
+   "sd": 0.1889,
+   "full": 0,
+   "served": 3,
+   "cost": 2.73,
+   "apps": [
+    {
+     "run": 1,
+     "dir": "forge-walkers-practice__new-all-v3-preload__r1",
+     "passed": 5,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false
+     ],
+     "evidence": [
+      "Loading the home page while logged out showed only a username/password form with Sign up and Log in buttons, no places or roads.",
+      "After signing up with a new username/password I was automatically logged in and the trip planner (Add Places, Add Roads, Find Route) was shown.",
+      "After adding Alphaville, Bridgetown and Cedarburg, all three appeared under the 'Places' list.",
+      "After adding roads A-B (10km) and B-C (15km) the forms reset with no errors, but the app has no 'Roads' list anywhere in the page (confirmed via full DOM dump) \u2014 only Places have a visible list.",
+      "Finding the route from Alphaville to Cedarburg showed stops Alphaville, Bridgetown, Cedarburg in order with total distance 25 km (10+15).",
+      "After adding a direct Alphaville-Cedarburg road with distance 100 (then 777, longer than the 25km via Bridgetown), the shortest route query returned only [Alphaville, Cedarburg] directly with distance '10 km', instead of keeping the correct cheaper via-Bridgetown route (25km) or even showing the actual direct edge weight.",
+      "There is no delete/remove control anywhere in the UI (only 4 buttons total: Log out, Add Place, Add Road, Find Shortest Route), so a road cannot be removed at all.",
+      "Adding a disconnected place Driftwood and asking for the route from Alphaville to Driftwood correctly returned 'No route found between these places'.",
+      "After logging out and signing up as a second new user, the trip planner's Places list and all dropdowns were completely empty, showing none of the first user's places or roads."
+     ],
+     "opened": [],
+     "cost": 1.96
+    },
+    {
+     "run": 2,
+     "dir": "forge-walkers-practice__new-all-v3-preload__r2",
+     "passed": 4,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+     ],
+     "evidence": [
+      "The home page at localhost:8000 showed only a username/password form with Sign up and Log in buttons, no places or roads, until logging in.",
+      "Signing up with a new username/password and then logging in with the same credentials brought me to the trip planner page with Places, Roads, and Find Shortest Route sections (initially empty).",
+      "After adding places A, B, and C via the 'New place' field and Add Place button, all three appeared as separate entries in the Places list.",
+      "The app never renders a list of roads anywhere on the page; after adding roads (confirmed created successfully on the backend via add_road responses), no road entries ever appeared in the UI, and the app never even fetches a roads list.",
+      "After adding roads A-B and B-C, asking for the shortest route from A to C returned 'No route found / No route available between these places' instead of showing the A-B-C route.",
+      "After adding a longer direct A-C road, the shortest route A to C still returned 'No route available between these places' rather than showing any route (through B or otherwise).",
+      "There is no way to remove an existing road from the UI (no road list or delete controls for roads are ever shown), so the A-B road could not be removed, and the subsequent route query still returned 'No route available between these places' rather than the direct A-C road.",
+      "Asking for the shortest route between two genuinely unconnected places (D and A, with no road path between their groups) correctly returned 'No route found / No route available between these places' rather than showing fabricated stops.",
+      "After logging out and signing up as a second user, the trip planner's Places list, Roads form, and Find Route form were all completely empty with no trace of the first user's A/B/C/D/E places."
+     ],
+     "opened": [
+      "jac-webapp",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 3.43
+    },
+    {
+     "run": 3,
+     "dir": "forge-walkers-practice__new-all-v3-preload__r3",
+     "passed": 8,
+     "total": 9,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true
+     ],
+     "evidence": [
+      "The home page showed the Trip Planner heading with only a Username/Password login form and Sign up/Log in buttons, no places or roads were visible.",
+      "After signing up with a new username and password, the page immediately showed the logged-in Trip Planner with Places, Roads, and Find Route sections and a Log out button.",
+      "Adding places named A, B, and C each appeared as a new bulleted entry in the Places list with a Remove button.",
+      "After answering the 'Enter distance:' prompt with 7 and 5, the Roads list showed 'A \u2192 B: 7' and 'B \u2192 C: 5'.",
+      "Finding the shortest route from A to C showed 'Route: A \u2192 B \u2192 C' with 'Total distance: 12', the sum of 7 and 5.",
+      "After adding a direct A\u2192C road of distance 20, asking for the shortest route from A to C (retried twice) returned 'Route: A \u2192 C' with total distance 20, instead of the shorter 12-distance route through B.",
+      "After removing the A\u2192B road (confirmed removed via reload) and asking for the shortest route A to C again, it showed 'Route: A \u2192 C' with 'Total distance: 20', matching the direct road's own distance.",
+      "Asking for the shortest route from A to a newly added, unconnected place D showed the message 'No route found' instead of any stops.",
+      "After logging out and signing up as a new second user, the Places and Roads lists were both completely empty, showing none of the first user's data."
+     ],
+     "opened": [
+      "jac-webapp",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 2.81
+    }
+   ]
+  }
+ ],
+ "diffs": [],
+ "models": [
+  "claude-haiku-4-5-20251001"
+ ]
+}
