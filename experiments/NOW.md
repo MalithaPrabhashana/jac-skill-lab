@@ -3,18 +3,13 @@
 <!-- live -->
 ### Running now
 
-[2026-12-07-ablate-auth-pages](#/exp/2026-12-07-ablate-auth-pages)
+[2026-12-07-mixed-app](#/exp/2026-12-07-mixed-app)
 
-H2 per-skill value: package minus auth-pages: finished, $23.47 spent. Updated 07:12.
-
-| Setup | What it is | Runs done | Area checks | Apps fully working | Judge gave no result |
-|---|---|---|---|---|---|
-| full | `new-all-v3-preload` | 8 of 8 | 95% | 7 of 8 | 0 |
-| minus | `ablate-minus-auth-pages` | 8 of 8 | 50% | 2 of 8 | 1 |
-
-Pre-registered questions (area checks after depends, lab/decide.py):
-
-- **Q skill carries its area** (full vs minus): accept. full beats minus by +45 points, p = 0.015
+H3 bigger mixed app, step 1 of 2: the forge's test writer is writing a 400 to 700 line app (login,
+saving, sharing and an AI feature) with E8's four byllm abilities as its area checks, then the
+adversary, judge and reviewer gate it (budget $30, started 07:12). See "Latest run" for its steps.
+Step 2, 8 runs a side (package vs package + E8's skill), starts when the test passes and fills this
+block automatically.
 <!-- /live -->
 
 ### Finished tonight
