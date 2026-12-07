@@ -257,6 +257,22 @@ Tests check what a user sees, so an app that skips the Jac feature can pass. H2a
 requests. `judge/requires` names the feature as `jac_use` keys from `lab/jac_static.sh` (`by_llm`,
 `walkers`, ...); an app without it scores 0 on the area items. Offline scenario 15 checks it.
 
+## Trust checks and what each skill adds (night of 2026-12-06)
+
+Three experiments asked whether the engine can be trusted before it is used more widely
+(DECISIONS.md, H1 to H3):
+
+| Check | Result |
+|---|---|
+| Does an accept replicate on fresh runs? | Yes: E8's skill +75 again |
+| Does a same-name placebo skill pass? | No |
+| Does a skill teaching a planted mistake lose to the right one? | Yes, by +66 |
+| Does each package skill help on its own area? | auth pages +45; byllm v5 hurts; graph unclear |
+| Does a small-test gain carry to a 400-line mixed app? | Yes, +55; sharing breaks every app |
+
+Two lessons went into the method: area items count only in apps that use the area's Jac feature
+(D19), and a bigger mixed test is a cheap way to find the area that breaks whole apps.
+
 ## How long a run takes, and reusing tests (D18)
 
 `python3 lab/time_report.py <experiment>` splits a run's time by stage. E7 took 11h 20m and E8
@@ -331,4 +347,7 @@ never re-runs a finished student run. Day one (2026-12-04 to 05) spent about $18
 | 14 | Output is a change to an existing skill, never a duplicate name (D17) | offline scenarios 12 and 13, with a negative control | built, not yet used on a run |
 | 15 | Time per stage; reuse gated practice tests (D18) | E7 57% and E8 47% of time writing tests; offline scenario 14 with a negative control | built, not yet used on a run |
 | 16 | A test can require the area's Jac feature (D19) | H2a: working apps without jac-byllm skipped `by llm`; offline scenario 15 with a negative control | built; first use pre-registered for the next run |
+| 17 | H1 trust checks on E8's exam | replication +75; placebo not accepted; planted mistake caught +66 (8 runs each, 4 setups interleaved) | done: the measuring is trustworthy |
+| 18 | H2 each skill's own value (package minus one skill) | auth pages +45 accept; byllm v5 worse than no skill (its apps crash, the others skip `by llm`); graph inconclusive at cap | done: the package is uneven; led to D19 |
+| 19 | H3 bigger mixed app (400 lines, login + AI + saving + sharing) | E8 v3 +55 on the AI checks, p = 0.001, 15 runs each; sharing failed in all 30 apps | done: gains carry over; sharing caps whole apps |
 | later | Dashboard: new stage (more practice), review events, decision verdicts | | after E4 |
