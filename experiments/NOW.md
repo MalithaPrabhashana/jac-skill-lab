@@ -5,16 +5,16 @@
 
 [2026-12-07-mixed-app](#/exp/2026-12-07-mixed-app)
 
-H3 bigger mixed app (extended to 15 a side): 16 of 30 runs done, 2 running (A r9, B r9), $31.04 spent. Updated 09:48.
+H3 bigger mixed app (extended to 15 a side): finished, $64.34 spent. Updated 11:40.
 
 | Setup | What it is | Runs done | Area checks | Apps fully working | Judge gave no result |
 |---|---|---|---|---|---|
-| A | `new-all-v3-preload` | 8 of 15 | 22% | 0 of 8 | 0 |
-| B | `forge-2026-12-06-forge-e8-byllm-v3` | 8 of 15 | 56% | 0 of 8 | 0 |
+| A | `new-all-v3-preload` | 15 of 15 | 22% | 0 of 15 | 0 |
+| B | `forge-2026-12-06-forge-e8-byllm-v3` | 15 of 15 | 77% | 0 of 15 | 0 |
 
 Pre-registered questions (area checks after depends, lab/decide.py):
 
-- **Q1 carries over** (B vs A): so far, not final: inconclusive. B is +34 points with p = 0.085 on 8 runs each; about 15 runs each would settle it
+- **Q1 carries over** (B vs A): accept. B beats A by +55 points, p = 0.001
 <!-- /live -->
 
 ### Morning summary (2026-12-07, 09:50)
@@ -27,13 +27,13 @@ Pre-registered questions (area checks after depends, lab/decide.py):
 | Can it be fooled by useless text? | No: a same-name placebo skill was not accepted (H1) |
 | Can it see a skill that teaches a mistake? | Yes: correct beats planted mistake by +66 (H1) |
 | Is every package skill pulling its weight? | No: auth pages +45; byllm v5 is worse than no skill; graph unclear (H2) |
-| Does a small-test gain carry to a bigger app? | Partly: +34 after 8 runs, not yet proven; extending to 15 (H3, running) |
+| Does a small-test gain carry to a bigger app? | Yes: +55 in a 400-line app (H3); but no app fully works because sharing never works |
 
 New in the engine tonight, each with offline tests that fail on the old code: improve an existing
 skill and output a patch (D17), reuse tests to cut about 3 to 4.5 hours a run (D18), require the
 area's Jac feature so workarounds do not count (D19), a one-test writer, and a design for judging
 non-web Jac. For you to decide: replace the package's `jac-byllm` v5 with E8's v3 (H1 and H2
-both point that way). Spend tonight about $164 (H1 $47.55, H2 $77.19, H3 $38.66 so far).
+both point that way). Spend tonight about $197 (H1 $47.55, H2 $77.19, H3 $71.96).
 
 ### Finished tonight
 
@@ -75,6 +75,11 @@ load or lose the login on refresh. This skill clearly earns its place.
 **H2 in one line:** of three skills, one clearly helps (auth pages, +45), one hurts (byllm v5),
 one is too noisy to call at this size (graph). The package is not equally good everywhere.
 
+**H3, bigger mixed app** ([2026-12-07-mixed-app](#/exp/2026-12-07-mixed-app)), 30 runs, $64.34 + $7.62 test: accept.
+AI checks 22% without E8's skill, 77% with it (+55, p = 0.001); other checks also rose (41% to
+58%). No app fully works on either side: sharing ("the teammate sees the shared message") failed in
+all 30 runs. In a bigger app the weakest area (sharing) caps everything.
+
 ### Tonight's plan (started 2026-12-06 23:00, budget $150)
 
 The question: can we trust the engine, and does the package hold up beyond byllm? Full reasoning in
@@ -84,7 +89,7 @@ The question: can we trust the engine, and does the package hold up beyond byllm
 |---|---|---|
 | 1 | H1 trust checks on E8's exam: replication, placebo skill, planted mistake (4 setups, interleaved) | done: all three answers as pre-registered (above) |
 | 2 | Each skill's own value: package minus `jac-byllm` / `jac-graph` / `jac-webapp-auth-pages` | done: one skill helps, one hurts, one inconclusive (above) |
-| 3 | One bigger mixed app (login + AI + saving + sharing): do small-test gains carry over? | running: test passed its gate first try ($7.62, 16 checks, 399-line reference); now 8 runs a side |
+| 3 | One bigger mixed app (login + AI + saving + sharing): do small-test gains carry over? | done: the gain carries over (+55); sharing breaks every app (above) |
 | 4 | Forge can start from an existing skill and output a change to it (no duplicate names) | done offline (D17: `--improve`, patch output, 13 of 13 offline tests); not yet used on a paid run |
 | 5 | Where the 9 hours of a forge run go; reuse tests a run already has | done: half the time is writing tests (E7 57%, E8 47%); `--reuse-tests` (D18) would save 3 to 4.5 h a run; offline tested, not yet used on a paid run |
 | 6 | Design for a judge of non-web Jac (CLI, plain programs) | design written: `docs/non-web-judge.md` (3 modes: web, cli, script); not built |

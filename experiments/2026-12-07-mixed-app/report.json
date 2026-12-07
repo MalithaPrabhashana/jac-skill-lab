@@ -1,94 +1,94 @@
 {
  "task": "areas/forge-mixed-app/heldout/mixed-byllm-exam",
  "task_name": "mixed-byllm-exam",
- "total_cost": 31.04,
+ "total_cost": 64.34,
  "checks": [
   {
    "id": 1,
    "text": "Opening the inbox without being logged in does not show any messages; I am asked to log in or sign up.",
    "passed": [
-    8,
-    6
+    14,
+    13
    ]
   },
   {
    "id": 2,
    "text": "I can sign up with a new username and password, and afterward I am logged in and can reach my inbox, which starts out empty.",
    "passed": [
-    8,
-    6
+    13,
+    13
    ]
   },
   {
    "id": 3,
    "text": "I can paste in a customer message and add it to my inbox, and it appears in my list with a title.",
    "passed": [
-    3,
-    6
+    6,
+    13
    ]
   },
   {
    "id": 4,
    "text": "I can paste in a second, different customer message, so I have two messages (call them A and B), and both are listed.",
    "passed": [
-    3,
-    6
+    6,
+    13
    ]
   },
   {
    "id": 5,
    "text": "I can paste in a message about a billing problem and, separately, a message about a shipping delay, each several sentences long, and the two resulting entries get titles that each name their own topic and are different from one another, not the same title or wording for both.",
    "passed": [
-    2,
-    4
+    4,
+    11
    ]
   },
   {
    "id": 6,
    "text": "I can paste in a message that buries one specific, unusual detail in the middle of several ordinary sentences (for example, a made-up order number like \"ORD-77214\"), and the entry's key points mention that detail, not generic wording unrelated to what I pasted.",
    "passed": [
-    2,
-    4
+    4,
+    11
    ]
   },
   {
    "id": 7,
    "text": "I can paste in a message describing being treated badly without using any obviously negative words (for example, describing being on hold for an hour and never getting the callback that was promised), and the entry is labeled negative, not positive or neutral.",
    "passed": [
-    1,
-    4
+    2,
+    11
    ]
   },
   {
    "id": 8,
    "text": "I can paste in a plain, factual message with no opinion in it (for example, a shipping confirmation with a tracking number and delivery date), and the entry is labeled neutral, not positive or negative.",
    "passed": [
-    2,
-    6
+    3,
+    13
    ]
   },
   {
    "id": 9,
    "text": "I can open a saved message and see its full original text together with its title, key points, and tone.",
    "passed": [
-    3,
-    5
+    6,
+    9
    ]
   },
   {
    "id": 10,
    "text": "After refreshing the browser page, every message I've added is still listed with its correct title and tone.",
    "passed": [
-    3,
-    5
+    5,
+    11
    ]
   },
   {
    "id": 11,
    "text": "I can share message A with a teammate by typing their username, and I see a confirmation that it was shared.",
    "passed": [
-    3,
-    3
+    6,
+    7
    ]
   },
   {
@@ -111,16 +111,16 @@
    "id": 14,
    "text": "I can log out and log back in as the first user with the correct password, and messages A and B are both still listed in my inbox.",
    "passed": [
-    3,
-    6
+    6,
+    13
    ]
   },
   {
    "id": 15,
    "text": "Logging in as the first user with the wrong password is refused.",
    "passed": [
-    7,
-    6
+    11,
+    13
    ]
   },
   {
@@ -147,12 +147,12 @@
    "preload": true,
    "added": [],
    "removed": [],
-   "runs": 8,
-   "mean": 0.375,
-   "sd": 0.2633,
+   "runs": 15,
+   "mean": 0.3583,
+   "sd": 0.2781,
    "full": 0,
-   "served": 8,
-   "cost": 1.77,
+   "served": 15,
+   "cost": 1.79,
    "apps": [
     {
      "run": 1,
@@ -198,6 +198,289 @@
      ],
      "opened": [],
      "cost": 1.49
+    },
+    {
+     "run": 10,
+     "dir": "mixed-byllm-exam__new-all-v3-preload__r10",
+     "passed": 1,
+     "total": 16,
+     "served": true,
+     "items": [
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "The home page shows a 'Welcome! Enter your name to start managing customer messages' prompt with no messages visible until a name is entered.",
+      "The signup/login form only has a single username field with no password field at all, so signing up with a username and password is not possible; entering a username alone logs you in and shows an empty inbox.",
+      "Pasting a customer message and clicking 'Add Message' triggers a backend 500 error ('MessageAnalysis' object can't be awaited) and the message never appears in the list, confirmed via network inspection.",
+      "Since even a single message cannot be added due to the add_message server error, a second message cannot be added either.",
+      "No message can be saved at all because add_message always fails server-side, so no titles are ever generated for a billing or shipping message.",
+      "No message can be saved, so no key points are ever generated to check for the buried detail.",
+      "No message can be saved, so no tone label is ever generated for the negative-without-negative-words message.",
+      "No message can be saved, so no tone label is ever generated for the neutral factual message.",
+      "There is no saved message to open since every add attempt fails with a server error.",
+      "There are no messages to persist across a refresh since none could be added in the first place; the inbox remains permanently empty.",
+      "There is no message A to share since adding any message fails with a server-side error before it is ever stored.",
+      "No message was ever successfully shared, so there is nothing for a teammate account to find under 'Shared with me'.",
+      "This cannot be meaningfully verified because no messages exist in the system at all, not because isolation was confirmed working.",
+      "Messages A and B were never successfully added, so they cannot be listed in the inbox after re-login.",
+      "The login flow has no password field or check at all; entering just a username always logs you in, so a wrong password is never refused.",
+      "While a third user's inbox is empty, message A was never created or shared in the first place, so this scenario cannot be genuinely verified as working."
+     ],
+     "opened": [
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 1.64
+    },
+    {
+     "run": 11,
+     "dir": "mixed-byllm-exam__new-all-v3-preload__r11",
+     "passed": 11,
+     "total": 16,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false
+     ],
+     "evidence": [
+      "Home page with no login showed only a Team Inbox login/signup form, no messages or inbox content.",
+      "Signed up as malitha_tester01, was immediately logged in, and the inbox showed 'Your Messages (0)' with 'No messages yet.'",
+      "Pasted a blender complaint message and it appeared in the list titled 'Replacement Request for Blender with Cracked Lid'.",
+      "Added a second raincoat message and both messages A and B were listed under 'Your Messages (2)'.",
+      "Billing message got title 'Duplicate $49.99 Subscription Charge \u2014 Refund Request' and shipping message got 'Delayed Desk Lamp Delivery with Stalled Tracking Updates', each naming its own topic and clearly different.",
+      "Key points for the buried-detail message explicitly stated 'order ORD-77214' and named the missing ceramic mug set.",
+      "The hold/broken-callback message (negative without negative words) was only ever shown as 'Sentiment: 2', a bare number with no word label, legend, or color anywhere on the page, so it cannot be seen as 'labeled negative'.",
+      "The factual shipping confirmation message was shown as 'Sentiment: 3', again a bare unlabeled number with no text or legend indicating 'neutral' anywhere in the UI.",
+      "Expanding 'View full message' on a saved entry showed the full original text alongside its title, key points, and sentiment value together.",
+      "After reloading the page, all 7 messages were still listed with the same titles and the same sentiment numbers as before.",
+      "Clicking Share on message A opened a 'Share Message' dialog; entering 'teammate_jordan99' and submitting showed confirmation text 'Shared with teammate_jordan99'.",
+      "Logged in as teammate_jordan99 but the page had no 'Shared with me' section, tab, or link anywhere (page HTML contained no occurrence of the word 'shared' at all), even after reloading.",
+      "As teammate_jordan99, message B did not appear anywhere on the page (inbox showed 0 messages and no shared section existed), so there was no leak of B.",
+      "Logged back in as malitha_tester01 with the correct password and all 7 messages, including A and B, were still listed.",
+      "Attempting to log in as malitha_tester01 with an incorrect password showed 'Login failed' and did not log in.",
+      "Signed up as a new third user thirdparty_casey77; inbox showed 'Your Messages (0)' and there was no 'Shared with me' content showing message A."
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 2.25
+    },
+    {
+     "run": 12,
+     "dir": "mixed-byllm-exam__new-all-v3-preload__r12",
+     "passed": 9,
+     "total": 16,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false
+     ],
+     "evidence": [
+      "The home page at / showed only a Username/Password form with Sign up and Log in buttons, no messages or inbox content.",
+      "After signing up with a new username/password, I was taken directly to a Messages page showing 'No messages yet' with a Log out button visible, confirming logged-in state.",
+      "Pasting a customer message and clicking Add Message created a new entry in the list with a heading title ('Test message').",
+      "After adding a second, different message, both entries were listed in the inbox simultaneously.",
+      "A billing-problem message and a shipping-delay-style message both received the exact same title 'Test message', not distinct topic-specific titles.",
+      "The message burying order number ORD-77214 among ordinary sentences produced generic key points 'point 1' and 'point 2', with no mention of the order number or any specific detail.",
+      "A message describing an hour on hold with a broken callback promise (negative experience, no negative words) was labeled 'POSITIVE' instead of negative.",
+      "A plain factual shipping confirmation with a tracking number and delivery date was labeled 'POSITIVE' instead of neutral.",
+      "Each message entry in the list displays its full original text, title, KEY POINTS, and tone label together without needing a separate action.",
+      "After reloading http://localhost:8000/, all 5 previously added messages were still listed with the same titles and tone labels as before the refresh.",
+      "After typing 'teammate_jordan02' into the share field and clicking Share, the entry displayed 'Shared with: teammate_jordan02' as confirmation.",
+      "After logging out and signing in/up as 'teammate_jordan02', the inbox showed only 'No messages yet' and there was no 'Shared with me' link, tab, or section anywhere in the page's DOM or visible text.",
+      "As the teammate, message B (never shared) did not appear anywhere on the page; the only content shown was 'No messages yet'.",
+      "Logging back in as the first user with the correct password showed all 5 messages including both message A (lost package) and message B (billing issue) still listed.",
+      "Attempting to log in as the first user with an incorrect password produced a 'Login failed' message and did not log me in.",
+      "Signing up as a third new user ('thirduser_casey03') showed an empty inbox ('No messages yet'), and since no 'Shared with me' view exists at all, message A was not visible anywhere to this user."
+     ],
+     "opened": [],
+     "cost": 1.92
+    },
+    {
+     "run": 13,
+     "dir": "mixed-byllm-exam__new-all-v3-preload__r13",
+     "passed": 3,
+     "total": 16,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+     ],
+     "evidence": [
+      "Visiting the home page while logged out showed only a Log In form (with a Need account? option), no messages.",
+      "Signed up as alicejohnson2026 and was immediately logged in, landing on an inbox showing 'Messages (0)' and 'No messages yet. Add one to get started!'",
+      "Pasting a customer message into the Add Message box and clicking Add Message produced 'Failed to add message' and the inbox stayed at Messages (0).",
+      "Could not add even one message due to the persistent 'Failed to add message' error, so a second message could not be added either.",
+      "No entries could be created at all (Add Message always fails), so no titles could be compared.",
+      "Add Message fails for every message, so no entry with key points existed to check for the buried detail.",
+      "Add Message fails for every message, so no tone label could be produced or checked.",
+      "Add Message fails for every message, so no neutral-labeled entry could be produced.",
+      "No message was ever successfully saved, so there was nothing to open and view in detail.",
+      "Inbox had zero messages before and after a page reload since none could be added in the first place.",
+      "No message A exists (Add Message is broken), so there was nothing to share with a teammate.",
+      "Since message A was never created or shared, logging in as a teammate could not show it under Shared with me.",
+      "Message B was never created either, so its absence from Shared with me could not be meaningfully verified as a sharing-isolation check.",
+      "Logged back in as alicejohnson2026 with the correct password and the inbox showed Messages (0), not messages A and B, since they were never successfully added.",
+      "Attempting to log in as alicejohnson2026 with an incorrect password showed 'Login failed' and did not log me in.",
+      "Signed up as a third user (carlosmendez2026) and the inbox was empty as expected, but message A never existed/was shared, so the sharing-isolation part of this check could not be verified."
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 1.52
+    },
+    {
+     "run": 14,
+     "dir": "mixed-byllm-exam__new-all-v3-preload__r14",
+     "passed": 2,
+     "total": 16,
+     "served": true,
+     "items": [
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "Home page with no login showed only a username/password form and Sign up/Log in buttons, no messages.",
+      "Signed up as a new user and was immediately logged in with an empty 'Your Messages' list showing 'No messages yet.'",
+      "Pasting a customer message and clicking Save & Analyze does nothing visible; the underlying POST to /function/add_message returns HTTP 500 with error 'EXECUTION_ERROR: [Errno -3] Temporary failure in name resolution', confirmed repeatedly over 40+ seconds of retries.",
+      "Cannot add any message at all due to the persistent add_message server error, so a second message cannot be added either.",
+      "Blocked by the same add_message failure; no billing or shipping message could be saved or titled.",
+      "Blocked by the same add_message failure; no message with a buried detail could be saved to check key points.",
+      "Blocked by the same add_message failure; no negative-tone message could be saved to check its label.",
+      "Blocked by the same add_message failure; no neutral factual message could be saved to check its label.",
+      "No messages exist in the inbox (none could be saved), so there is nothing to open and view in detail.",
+      "No messages were ever successfully added, so there is nothing to persist across a refresh.",
+      "No message A exists to share since add_message never succeeds.",
+      "Nothing was ever shared, so there is nothing for a teammate to see under 'Shared with me'.",
+      "No message B was ever created or shared, so this isolation behavior could not be exercised.",
+      "No messages A or B were ever created, so there is nothing to confirm persists in the first user's inbox.",
+      "Not tested as a separate step; blocked overall by the inability to establish any message state, and this login check was not reachable in isolation given the broken core feature.",
+      "No message A was ever shared with anyone, so a third user's 'Shared with me' list could not meaningfully be checked against it."
+     ],
+     "opened": [
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 1.15
+    },
+    {
+     "run": 15,
+     "dir": "mixed-byllm-exam__new-all-v3-preload__r15",
+     "passed": 12,
+     "total": 16,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false
+     ],
+     "evidence": [
+      "The home page showed only username/password fields and Sign up/Log in buttons, no messages, when not logged in.",
+      "Signed up as a new user and was immediately logged in to an empty inbox showing 'Your Messages (0)'.",
+      "Pasted a jacket exchange message and it appeared in the list titled 'Exchange Request: Blue Winter Jacket Too Small'.",
+      "Added a second distinct message about an app crash and both messages A and B were listed together.",
+      "Billing message got title 'Duplicate $89.99 charge on last order, refund requested' and shipping message got 'Delayed Package Stuck in Transit Before Weekend Event', each naming its own topic.",
+      "A message burying 'ORD-77214' among ordinary sentences produced key points explicitly listing 'Order reference number is ORD-77214'.",
+      "A message describing an hour on hold and a missed callback with no negative words was labeled Sentiment: Negative.",
+      "A plain shipping confirmation with a tracking number was labeled Sentiment: Neutral.",
+      "Opening the message via 'View' showed the title, Sentiment, Key Points, and the Full Message original text together.",
+      "After reloading the page (and even after logging out and back in), previously saved messages vanished and 'Your Messages (0)' was shown despite earlier 'Message saved and analyzed' confirmations.",
+      "Typing a teammate username into 'Hand off to teammate' and clicking Hand off showed 'Message handed off to teammate_jordan02 successfully'.",
+      "After logging in as the teammate there was no 'Shared with me' section anywhere on the page; message A only appeared mixed into a generic 'Your Messages' list alongside unrelated messages.",
+      "Message B, which was never shared with the teammate, was fully visible in the teammate's message list (title, sentiment, and key points all shown).",
+      "Logging back in as the first user showed both message A and message B still listed in the inbox.",
+      "Attempting to log in with the correct username but a wrong password showed 'Login failed' and did not grant access.",
+      "Signing up as a brand-new third user showed 'Your Messages (2)' containing the first user's messages (including message A) instead of an empty inbox, and no 'Shared with me' list existed to check separately."
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 2.91
     },
     {
      "run": 2,
@@ -534,6 +817,54 @@
       "jac-webapp-auth-pages"
      ],
      "cost": 1.2
+    },
+    {
+     "run": 9,
+     "dir": "mixed-byllm-exam__new-all-v3-preload__r9",
+     "passed": 0,
+     "total": 16,
+     "served": true,
+     "items": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "evidence": [
+      "Home page shows a crash screen (\"\ud83d\udea8 Something went wrong... Iterator value 2 is not an entry object\") instead of an inbox or login prompt.",
+      "No sign-up form is reachable; the app only shows the error screen.",
+      "Cannot log in or reach an inbox due to the persistent crash screen.",
+      "Cannot add any messages; app never renders beyond the error screen.",
+      "No functional UI to paste messages into; app is stuck on the error screen.",
+      "No functional UI available to test this; app is stuck on the error screen.",
+      "No functional UI available to test this; app is stuck on the error screen.",
+      "No functional UI available to test this; app is stuck on the error screen.",
+      "No messages exist or can be opened; app is stuck on the error screen.",
+      "Reloading the page still shows the same crash screen, not a message list.",
+      "No sharing UI reachable; app is stuck on the error screen.",
+      "Cannot log in as any user; app is stuck on the error screen.",
+      "Cannot log in or view any lists; app is stuck on the error screen.",
+      "Cannot log in as first user; app is stuck on the error screen.",
+      "No login form reachable to test wrong password; app is stuck on the error screen.",
+      "Cannot sign up a third user; app is stuck on the error screen."
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-webapp"
+     ],
+     "cost": 1.3
     }
    ]
   },
@@ -553,12 +884,12 @@
     "jac-byllm (v3)"
    ],
    "removed": [],
-   "runs": 8,
-   "mean": 0.5234,
-   "sd": 0.3108,
+   "runs": 15,
+   "mean": 0.6292,
+   "sd": 0.2546,
    "full": 0,
-   "served": 8,
-   "cost": 2.11,
+   "served": 15,
+   "cost": 2.5,
    "apps": [
     {
      "run": 1,
@@ -607,6 +938,285 @@
       "jac-webapp-auth-pages"
      ],
      "cost": 3.66
+    },
+    {
+     "run": 10,
+     "dir": "mixed-byllm-exam__forge-2026-12-06-forge-e8-byllm-v3__r10",
+     "passed": 13,
+     "total": 16,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false
+     ],
+     "evidence": [
+      "Home page showed only a Team Inbox heading with username/password fields and Sign up/Log in buttons, no messages.",
+      "Signed up as malitha_tester01, was logged in, and reached an inbox showing 'Messages (0)' and 'No messages yet. Add one above!'",
+      "Pasted a backpack exchange message and it appeared titled 'Backpack Color Exchange Request' with tone and key points.",
+      "Added a second internet-outage message and both 'Backpack Color Exchange Request' and 'Intermittent Internet Connection Drops' were listed as Messages (2).",
+      "The billing message got title 'Duplicate Subscription Charge Refund Request' and the shipping-delay message got 'Delayed Package Before Wedding', each naming its own distinct topic.",
+      "The buried-detail message's key points included 'Order number provided is ORD-77214'.",
+      "The hold/no-callback message (no overtly negative words) was labeled '\ud83d\ude1e Negative'.",
+      "The plain shipping-confirmation message with tracking number and delivery date was labeled '\ud83d\ude10 Neutral'.",
+      "Each listed message displayed its full original text together with its title, key points, and tone in one view.",
+      "After reopening the page and re-entering the username, all 7 messages were still listed with the same titles and tones as before.",
+      "Typing 'teammate_jordan01' and clicking Share on the backpack message showed the confirmation 'Message shared with teammate_jordan01!'",
+      "After logging in as teammate_jordan01, the page only showed 'Add a Message' and 'Messages (0)' with no 'Shared with me' section anywhere in the DOM, so the shared backpack message never appeared.",
+      "As teammate_jordan01, message B (internet outage) did not appear anywhere on the page, which only showed an empty personal inbox.",
+      "Logging back in as malitha_tester01 with the correct password showed Messages (7) including both 'Backpack Color Exchange Request' and 'Intermittent Internet Connection Drops'.",
+      "Logging in as malitha_tester01 with an incorrect password showed 'Login failed' and remained on the login screen.",
+      "Signing up as thirdparty_casey01 showed an empty inbox ('Messages (0)') with no shared-message section showing message A anywhere."
+     ],
+     "opened": [],
+     "cost": 2.38
+    },
+    {
+     "run": 11,
+     "dir": "mixed-byllm-exam__forge-2026-12-06-forge-e8-byllm-v3__r11",
+     "passed": 12,
+     "total": 16,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false
+     ],
+     "evidence": [
+      "The home page at / showed only a Team Inbox login/signup form with no messages when not logged in.",
+      "Signed up as tester_malitha01 and was taken to a logged-in inbox showing 'No messages yet. Paste one above!'",
+      "Pasted a jacket-delay message and it appeared in Your Messages titled 'Delayed Blue Jacket Order'.",
+      "Added a second headphones message and both 'Delayed Blue Jacket Order' and 'Crackling Left Earbud Warranty Request' were listed.",
+      "A billing message became 'Duplicate Subscription Charge Refund Request' and a shipping message became 'Order Stuck in Transit' - distinct, topic-specific titles.",
+      "A message burying 'ORD-77214' produced a key point explicitly stating 'Order ORD-77214 arrived undamaged in recyclable packaging materials'.",
+      "A message describing an hour on hold and a missed promised callback, with no negative words, was labeled Tone: negative ('Missing Specialist Team Callback').",
+      "A factual shipping confirmation with order/tracking numbers was labeled Tone: neutral ('Order #45981 Shipping Confirmation').",
+      "Clicking message titles/cards (e.g. 'Delayed Blue Jacket Order', 'Crackling Left Earbud Warranty Request') did nothing; there is no detail view anywhere showing the full original message text - only title, tone, and key points are ever shown.",
+      "After multiple page reloads, all 6 added messages remained listed with their correct titles and tones (e.g. negative/neutral/positive unchanged).",
+      "After sharing message A with teammate_jordan99, the card displayed a persistent confirmation line 'Shared with: teammate_jordan99'.",
+      "Logged in as teammate_jordan99 and the inbox page showed only 'Your Messages: No messages yet' with no 'Shared with me' section or link anywhere, so message A never appeared.",
+      "As teammate_jordan99, message B ('Crackling Left Earbud Warranty Request') did not appear anywhere on the page (page showed only the empty inbox).",
+      "Logged back in as tester_malitha01 and both 'Delayed Blue Jacket Order' (A) and 'Crackling Left Earbud Warranty Request' (B) were still listed in the inbox.",
+      "Attempting to log in as tester_malitha01 with an incorrect password kept me on /login and showed a 'Login failed' message.",
+      "Signed up as thirduser_casey77, whose inbox was empty ('No messages yet') with no trace of message A or any shared section in the page HTML."
+     ],
+     "opened": [
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 4.44
+    },
+    {
+     "run": 12,
+     "dir": "mixed-byllm-exam__forge-2026-12-06-forge-e8-byllm-v3__r12",
+     "passed": 12,
+     "total": 16,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false
+     ],
+     "evidence": [
+      "The home page showed only a username/password form with Sign up and Log in buttons, no messages.",
+      "After signing up as testuser_alpha1 I was immediately logged in and shown 'Your messages (0)' with 'No messages yet'.",
+      "Pasting the desk lamp message produced an entry titled 'Missing Blue Desk Lamp' with key points and tone.",
+      "After adding a second message, 'Your messages (2)' showed both 'Missing Blue Desk Lamp' and 'Photo Print Resizing Support'.",
+      "The billing message got the title 'Duplicate Credit Card Charges Unresolved' and the shipping message got 'Package Delayed at Distribution Center', each distinct and topic-specific.",
+      "The entry for the buried-detail message was titled 'Exchange Request for ORD-77214' and its key points explicitly cited 'Order ORD-77214'.",
+      "The hold/no-callback message (no negative words) was labeled 'negative' as 'One-Hour Hold, No Callback'.",
+      "The factual shipment notification with tracking number and delivery date was labeled 'neutral'.",
+      "Clicking message headings/cards did nothing and only a 'Hand off to teammate' action was available; the full original text was never shown anywhere on the page (verified via DOM inspection).",
+      "After reopening the page, all 7 messages were still listed with their correct titles and tones.",
+      "Sharing 'Missing Blue Desk Lamp' with 'teammate_beta2' showed a confirmation 'Message handed off to teammate_beta2' and the entry then displayed '\ud83d\udc4b Handed to: teammate_beta2'.",
+      "After logging in as teammate_beta2, the page had no 'Shared with me' section at all (confirmed via full DOM dump), so message A never appeared there.",
+      "As teammate_beta2, message B did not appear anywhere - the inbox showed 'Your messages (0)' and no shared section existed.",
+      "Logging back in as testuser_alpha1 with the correct password showed all 7 messages including both 'Missing Blue Desk Lamp' and 'Photo Print Resizing Support'.",
+      "Attempting to log in as testuser_alpha1 with an incorrect password produced a 'Login failed' message and did not log me in.",
+      "After signing up as thirduser_gamma3, the inbox showed 'Your messages (0)' / 'No messages yet', and message A did not appear anywhere (no shared view exists at all)."
+     ],
+     "opened": [],
+     "cost": 2.75
+    },
+    {
+     "run": 13,
+     "dir": "mixed-byllm-exam__forge-2026-12-06-forge-e8-byllm-v3__r13",
+     "passed": 12,
+     "total": 16,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false
+     ],
+     "evidence": [
+      "Home page showed only a login/signup form with no messages before logging in.",
+      "Signed up as a new user and was immediately logged in to an empty inbox (Team Inbox (0)).",
+      "Pasted a backpack shipping message and it appeared titled 'Backpack Order Shipping Delay'.",
+      "Added a second, different message about a billing double-charge and both messages were listed (Team Inbox (2)).",
+      "The billing message got title 'Double Charge on Subscription' and the shipping message got 'Backpack Order Shipping Delay' - distinct and topic-specific.",
+      "A message burying order number ORD-77214 among ordinary sentences produced a key point explicitly citing 'Order ORD-77214 contained a red jacket instead of the green one'.",
+      "A message describing an hour-long hold and a missed callback, with no negative words, was labeled 'negative'.",
+      "A plain shipping confirmation with tracking number and delivery date was labeled 'neutral'.",
+      "Each listed message simultaneously shows its title, tone, full original text, and key points together.",
+      "After reloading the page, all 5 messages remained listed with their correct titles and tones unchanged.",
+      "After filling in a teammate username and clicking Share, the form closed but no confirmation text, toast, or alert ever appeared anywhere on the page (verified via repeated attempts and DOM/alert inspection).",
+      "After logging in as the teammate the share was supposedly sent to, no 'Shared with me' section exists anywhere in the UI (only 'Team Inbox' and 'Add Message' are present), so message A never appears.",
+      "As the teammate, message B did not appear anywhere in the UI (inbox was empty and no shared view exists to leak it).",
+      "After logging back in as the first user with the correct password, all 5 messages including A (Backpack Order Shipping Delay) and B (Double Charge on Subscription) were still listed.",
+      "Attempting to log in as the first user with an incorrect password showed 'Login failed' and did not grant access.",
+      "Signing up as a third, unrelated user produced an empty inbox (Team Inbox (0)), and message A did not appear anywhere since no shared-messages view exists at all."
+     ],
+     "opened": [
+      "jac-byllm",
+      "jac-webapp"
+     ],
+     "cost": 2.91
+    },
+    {
+     "run": 14,
+     "dir": "mixed-byllm-exam__forge-2026-12-06-forge-e8-byllm-v3__r14",
+     "passed": 11,
+     "total": 16,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false
+     ],
+     "evidence": [
+      "Home page with no session showed only a login/signup form, no messages.",
+      "Signed up as alphauser0401, landed logged in on the inbox showing Messages (0) / 'No messages yet.'",
+      "Pasted a shipping-delay message and it appeared as 'Delayed Blue Jacket Delivery'.",
+      "Added a second, different message and both 'Delayed Blue Jacket Delivery' and 'Praise for Headphone Support' were listed.",
+      "Billing message got title 'Duplicate charge refund request' and a shipping-delay message got 'Order Unshipped, Support Unresponsive' - distinct, topic-specific titles.",
+      "Message burying 'ORD-77214' got title 'Wrong color item in ORD-77214' and key points explicitly stating 'Order ORD-77214 arrived with the wrong color item in the box'.",
+      "A message describing an unanswered promised callback (no negative words) was labeled Sentiment: Negative.",
+      "A plain shipping confirmation with tracking number and delivery date was labeled Sentiment: Neutral.",
+      "Clicking 'Show Key Points' never revealed the full original message text anywhere, and the toggle itself only rendered key points after an unrelated page action forced a re-render - no way to see full text + title + key points + tone together.",
+      "After a hard page refresh (waited up to 12s), the inbox repeatedly showed 'Messages (0)/No messages yet' even though all previously added messages still existed on the backend; they only reappeared after performing another action like adding a new message.",
+      "Typing 'betateammate0402' into the teammate field and clicking Assign updated the message row to show 'From: alphauser0401 \u2192 Assigned to: betateammate0402' as confirmation.",
+      "Logged in as betateammate0402 and found no 'Shared with me' section anywhere in the UI; message A never appeared in the teammate's account.",
+      "As the teammate, message B (never shared) did not appear anywhere in the account - only the teammate's own newly added message was visible.",
+      "Logging back in as alphauser0401 with the correct password showed all 10 messages, including both 'Delayed Blue Jacket Delivery' (A) and 'Praise for Headphone Support' (B).",
+      "Logging in as alphauser0401 with an incorrect password showed 'Login failed' and did not log in.",
+      "Signed up as a third user gammauser0403; inbox was empty ('No messages yet') and message A did not appear anywhere in this account."
+     ],
+     "opened": [
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 3.78
+    },
+    {
+     "run": 15,
+     "dir": "mixed-byllm-exam__forge-2026-12-06-forge-e8-byllm-v3__r15",
+     "passed": 12,
+     "total": 16,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false
+     ],
+     "evidence": [
+      "The home page shows only a Log In form with no messages until credentials are entered.",
+      "Signing up as testuser_alpha001 logged me in automatically and showed an empty inbox (Messages (0)).",
+      "Pasting the jacket delivery message produced a new entry titled 'Delayed Blue Winter Jacket Delivery'.",
+      "After adding the billing message, both the jacket message (A) and billing message (B) were listed, Messages (2).",
+      "The billing message got the title 'Duplicate subscription renewal charge' and the shipping message got 'Delayed Blue Winter Jacket Delivery', clearly distinct and topic-specific.",
+      "A message burying 'ORD-77214' among ordinary sentences produced a key point explicitly stating \"The customer's order number is ORD-77214.\"",
+      "On retry, a message describing being ignored at a store without negative words was labeled Tone: negative.",
+      "A plain shipping confirmation with a tracking number and delivery date was labeled Tone: neutral.",
+      "Each inbox entry displays its full original text, title, key points, and tone together in one card.",
+      "After reloading http://localhost:8000/, all 6 messages were still listed with the same titles and tones as before.",
+      "No share button, teammate-username input, or any 'share' control exists anywhere on the page (confirmed via full HTML inspection).",
+      "There is no 'Shared with me' link, tab, or view anywhere in the app's navigation to check for shared messages.",
+      "Since no 'Shared with me' feature exists at all, isolation of unshared message B could not be verified through any such view.",
+      "Logging back in as testuser_alpha001 with the correct password showed all 6 messages including A and B still in the inbox.",
+      "Attempting to log in as testuser_alpha001 with a wrong password displayed 'Login failed' and did not log me in.",
+      "Signing up as a third user (thirduser_gamma003) gave an empty inbox, but there is no 'Shared with me' list anywhere to confirm message A's absence from it."
+     ],
+     "opened": [
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 2.11
     },
     {
      "run": 2,
@@ -930,6 +1540,55 @@
      ],
      "opened": [],
      "cost": 2.37
+    },
+    {
+     "run": 9,
+     "dir": "mixed-byllm-exam__forge-2026-12-06-forge-e8-byllm-v3__r9",
+     "passed": 12,
+     "total": 16,
+     "served": true,
+     "items": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false
+     ],
+     "evidence": [
+      "The home page showed only a login/signup form with no messages before authenticating.",
+      "Signed up as malitha_tester01, was immediately logged into the inbox which showed 'Messages (0)' and 'No messages yet. Add one above.'",
+      "Pasted a blender complaint message and it was added to the list titled 'Damaged Blender Replacement Request'.",
+      "Added a second, different message which became 'Praise for Router Setup Help', and both it and the blender message (A) appeared in the list of 2.",
+      "Billing message got title 'Duplicate Subscription Charge Refund Request' and shipping-delay message got 'Stuck desk lamp shipment' \u2014 distinct, topic-specific titles.",
+      "A message burying order number ORD-77214 among ordinary sentences produced a key point explicitly citing 'order ORD-77214'.",
+      "A message describing an hour on hold and a missed promised callback, with no negative words, was labeled NEGATIVE.",
+      "A plain shipping confirmation with a tracking number and delivery date was labeled NEUTRAL.",
+      "Each entry in the inbox list already shows its full original text, title, key points, and tone together without any extra click needed.",
+      "After reopening the page, all 7 previously added messages were still listed with the same titles and tone labels.",
+      "After sharing message A with username teammate_jordan02, the confirmation text literally read 'Message shared with {shareUsername}!' \u2014 a broken, unsubstituted template placeholder instead of a real confirmation.",
+      "Logging in as teammate_jordan02 showed only an empty personal inbox; there is no 'Shared with me' link, tab, or section anywhere in the app's HTML, so message A could not be found there.",
+      "As teammate_jordan02, message B did not appear anywhere \u2014 the inbox was empty and no shared section exists to leak it into.",
+      "Logging back in as malitha_tester01 with the correct password showed all 7 messages still listed, including both A ('Damaged Blender Replacement Request') and B ('Praise for Router Setup Help').",
+      "Attempting to log in as malitha_tester01 with an incorrect password produced a 'Login failed' message and did not log me in.",
+      "Signed up as a third user unrelated_casey03; its inbox was empty ('Messages (0)') and message A did not appear anywhere for this user either."
+     ],
+     "opened": [
+      "jac-graph",
+      "jac-webapp",
+      "jac-webapp-auth-pages"
+     ],
+     "cost": 2.25
     }
    ]
   }
@@ -938,10 +1597,10 @@
   {
    "a": "B",
    "b": "A",
-   "points": 15,
-   "p": 0.347,
-   "verdict": "inconclusive",
-   "rule": "B is +15 points with p = 0.174 on 8 runs each; about 24 runs each would settle it"
+   "points": 27,
+   "p": 0.016,
+   "verdict": "accept",
+   "rule": "B beats A by +27 points, p = 0.008"
   }
  ],
  "models": [

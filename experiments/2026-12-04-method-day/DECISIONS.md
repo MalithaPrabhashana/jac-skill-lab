@@ -892,3 +892,23 @@ on both sides. decide.py: inconclusive, +34 points, p = 0.085, "about 15 runs ea
 it". H3's pre-registration set no "no extension" (H1 and H2 did), and the forge's final extends to
 what the rule asks up to MAX_RUNS, so I extend to 15 a side, cap $80 in all (about $31 more; day
 total stays under $150 of $200). Same question, same scoring.
+
+### H3 result: the gain carries over to a bigger app
+
+15 runs a side, $64.34 (test writing $7.62 more):
+
+| Setup | Area items (AI) | Other items | Apps fully working | Apps using `by llm` |
+|---|---|---|---|---|
+| package | 22% | 41% | 0 of 15 | 14 of 15 |
+| package + E8 v3 | 77% | 58% | 0 of 15 | 13 of 15 |
+
+Q1: accept, +55 points, p = 0.001 (guard passed: other items rose). Feature-use view (secondary,
+D19): 75% vs 22%, so the gain is not workarounds. Read run by run: without v3 most apps crash when
+a message is saved (the AI-call bug v3 fixes); with v3 that is gone. No app is fully working on
+either side because sharing never works: items 12, 13 and 16 ("the teammate sees the shared
+message") failed in all 30 runs. That matches the sweep (sharing practice 0%) and E5/E6. In a
+bigger app the weakest area caps everything, which a small single-area test cannot show.
+
+What it means for the method: a skill proven on a small test kept most of its gain inside a
+400-line app mixing four areas (+81 on the small exam, +55 here). A bigger mixed test is also a
+cheap way to find which area breaks whole apps: here sharing.
