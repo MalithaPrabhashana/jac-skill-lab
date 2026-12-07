@@ -841,3 +841,19 @@ workaround is rejected; with the check removed it is accepted, so the test catch
 disk has a `requires` file yet, so no earlier verdict changes. H3 keeps its pre-registered scoring;
 I will report the feature-use view next to it, marked as secondary. From the next forge run on,
 byllm tests get `judge/requires: by_llm` and the test writer will be asked to name the feature.
+
+### H2b result: jac-graph, inconclusive at its cap
+
+`2026-12-07-ablate-graph`, walkers practice test. Runs cost $2.10 to $2.60 here, so the $25 cap
+stopped it at 7 and 6 runs ($31.00 with the runs already started). Not extended, as pre-registered.
+
+| Setup | Area items | Apps fully working | Apps with a walker |
+|---|---|---|---|
+| package | 29% | 0 of 7 | 2 of 7 |
+| package minus `jac-graph` | 58% | 1 of 6 | 1 of 6 |
+
+Q: inconclusive (6 runs, the rule needs 8). The direction is again "without the skill is higher",
+but on this test one setup ranged 25% to 75% in the sweep, so 6 runs cannot say. What can be said:
+the preloaded `jac-graph` does not get students to use walkers (2 of 7 vs 1 of 6), and the test
+does not need them (a shortest route works in plain functions). If walkers are the point of this
+area, the test should say so with D19's `judge/requires: walkers`.
