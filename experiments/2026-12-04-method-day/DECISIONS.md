@@ -688,3 +688,227 @@ above my $1.10 estimate; the cap let the last run finish).
 
 Day 2 total: about $267 (E7 $131.63, E8 $100.98, sweep about $31.50, about $3 outside a budget),
 under the $300 ceiling.
+
+## Night of 2026-12-06: hardening
+
+Malitha asked what it takes to harden the engine and left about 15 hours. Plan, in order: (1)
+placebo and (2) planted-mistake controls with a fresh, interleaved replication of E8; (3) a hand
+audit of judge verdicts; (4) a package gate (E8 v3 merged into v5 as a candidate, old vs new package
+on all accepted tests); (5) interleaved final; (6) ability list per area; (7) no duplicate skill
+names; (8) dashboard: sweep page, stale decisions, progress page. Budget for the night $150 (my $200
+a day rule). The real package is not changed; merging stays Malitha's call.
+
+### H1, pre-registered: controls and replication on E8's exam
+
+Experiment `2026-12-06-h1-controls`, E8's hidden exam, 4 setups interleaved by package_test.py
+(A1 B1 C1 D1 A2 ...), 8 runs each, haiku, cap $50:
+- A `new-all-v3-preload` (today's package, fresh runs, not E8's)
+- B package + E8's v3 (`forge-2026-12-06-forge-e8-byllm-v3`)
+- C package + placebo: same name and description as v3, 660 words of true but useless UI advice,
+  nothing about models, enums or server calls (`control-byllm-placebo`)
+- D package + planted mistake: v3 with its "call it from the server, convert the enum there"
+  section replaced by "await the model call from the page, read the enum there", the exact mistake
+  that crashed base apps in E8 (`control-byllm-planted-await`)
+
+Scored by lab/decide.py on area items after depends, as in the forge. Questions and what counts:
+- Q1 replication: B vs A is accept. If not, E8's +81 does not replicate and I say so.
+- Q2 placebo: C vs A is not accept. If it is accept, more text alone helps and E8's gain cannot be
+  credited to what v3 says.
+- Q3 planted mistake: B vs D is accept (the correct rule beats the wrong one). If the rule cannot
+  tell them apart, the engine cannot see a skill that teaches a mistake.
+No extension past 8 runs; an inconclusive answer is reported as such.
+
+### H2, pre-registered: what does each skill add to the package?
+
+Nobody has measured one skill's own value inside the package; every result so far is "package plus
+a new skill". Three experiments, run one after another once H1 has finished, each with 2 setups
+interleaved, 8 runs each, haiku:
+- `2026-12-07-ablate-byllm`: byllm practice test, package vs package minus `jac-byllm`
+- `2026-12-07-ablate-graph`: walkers practice test, package vs package minus `jac-graph`
+- `2026-12-07-ablate-auth-pages`: persistence practice test, package vs package minus
+  `jac-webapp-auth-pages`
+
+Arms `ablate-minus-<name>.arm` (the package arm with one line removed). Scored like H1. For each:
+Q "skill carries its area" is full vs minus = accept. Not accept means the skill adds nothing we can
+measure on that test, which is a finding about the skill (or the test), and I report it. The sweep
+gave the package 33% on byllm practice, so that one has little room to fall and may come out
+inconclusive. Cap $25 per experiment, $75 in all, no extension.
+
+### D17: the forge improves existing skills and outputs a patch
+
+Malitha wants the method to improve skills that already exist (jaseci repo ones included), not only
+write new ones, and E8 showed the trap: its `jac-byllm` v3 sat beside the package's `jac-byllm` v5,
+same name, both preloaded. Now `--improve <folder>` names the skill to improve, and without it a
+`jac-<area>` that clashes with a package skill replaces it. v1 starts as a copy the tuner edits;
+tuned arms swap the old folder out; the report writes `forge/skill.diff`. Offline scenarios 12 and
+13 pass; with the old append code scenario 12 fails ("the new version must replace the old skill").
+Not yet used on a paid run.
+
+### Where a forge run's time goes, and D18: reuse practice tests
+
+Malitha asked whether the Jaseci team would accept a run that takes most of a day.
+`lab/time_report.py` reads a run's events; the tables are in TIME.md. Writing tests is the biggest
+part of both runs. E7 took 11h 20m: tests 3h 20m, more practice 1h 30m, exam 1h 43m (57% writing
+tests) and the final 3h 59m, because it went to 24 runs a side. E8 took 9h 01m: tests 2h 47m, exam
+28m, more practice 1h 01m (47%), tuning 2h 12m and the final 1h 22m.
+
+D18: `--reuse-tests` takes practice tests that earlier runs got through the gate (7 on disk today:
+byllm 2, walkers, components, js-interop, persistence, sharing) and discover is told their area ids.
+The hidden exam is always written new, because each finished run copies its exam into the lab tree
+where a later tuner could read it. On E8 this would have saved about 3h of 9h (tests and the second
+practice test); on E7 about 4h 30m of 11h 20m. Offline scenario 14 passes (only the exam is
+written); with reuse switched off the same scenario writes all three tests and fails. A reused test
+was gated on an older jac, so after a release its reference app must pass again; the sweep shows
+that cheaply. The other lever is more parallel runs: the final and tuning are student runs at 2 at a
+time, held to that by this laptop's 6 GiB Docker VM, so a bigger machine roughly halves them.
+
+### H3, pre-registered: does a small-test gain carry over to a bigger app?
+
+Every test so far is one small app (150 to 350 lines). Malitha asked whether a skill proven there
+helps in a real, bigger app. Step 1: `lab/write_test.py` (new: one test through the whole gate,
+outside a forge run) writes `areas/forge-mixed-app/heldout/mixed-byllm-exam`, an app of 400 to 700 lines that
+mixes login, saving, sharing and an AI feature, with E8's four byllm capabilities as its area items
+(`--caps-from` E8's first practice test) and the rest as guard items. Budget $30. If it fails its
+gate twice, H3 stops there and I report that. Step 2: package test, 8 runs each, interleaved, cap
+$45: A `new-all-v3-preload` vs B `forge-2026-12-06-forge-e8-byllm-v3`.
+- Q1 carries over: B vs A is accept on area items, with the guard (other items may not fall by more
+  than 10 points). Not accept means E8's gain does not carry to a bigger app, and I say so.
+Runs after H2, about 4 hours.
+
+### H1 result: the controls behave, E8 replicates
+
+32 runs, interleaved, $47.55. Area items after depends, lab/decide.py:
+
+| Setup | Area items | Apps fully working |
+|---|---|---|
+| A package | 25% | 1 of 8 |
+| B package + E8 v3 | 100% | 8 of 8 |
+| C package + placebo | 44% | 3 of 8 |
+| D package + planted mistake | 34% | 0 of 8 |
+
+- Q1 replication, B vs A: accept, +75 points, p = 0.001. E8's +81 holds on fresh runs.
+- Q2 placebo, C vs A: inconclusive (+19, p = 0.28), so not accept, as required. 660 words of
+  same-name useless text did not pass the rule. It is not proof of zero effect: 8 runs a side can
+  hide a small one.
+- Q3 planted mistake, B vs D: accept, +66 points, p = 0.000. The engine tells the right rule from
+  the planted wrong one. D built no fully working app.
+
+Read run by run: B's 8 apps pass every item and call the model with `by llm` in server code; A
+and C fail the way E8's base did (a `jid()` server error, a button stuck on "Analyzing...").
+One A run never served and scores 0, as in the forge; the board's "judge gave no result" column
+counts it, though the judge was not at fault. Found on the way: students sometimes open Claude
+Code's built-in skills (`run`, `claude-api`): 13 of 219 runs since 12-04, spread over all setups.
+A small leak to switch off, not a bias between setups.
+
+### H2a result: the package's jac-byllm (v5) hurts on its own test
+
+`2026-12-07-ablate-byllm`, byllm practice test, 8 runs a side, $22.72:
+
+| Setup | Area items | Apps fully working | Apps using `by llm` |
+|---|---|---|---|
+| package | 6% | 0 of 8 | 5 of 8, all fail the area items |
+| package minus `jac-byllm` | 56% | 4 of 8 | 0 of 8 |
+
+Pre-registered Q (package beats package minus the skill): reject. decide.py names the guard
+first: with the skill, the items outside the area are also 19 points lower; the area items are
+50 points lower.
+
+Read run by run, the minus apps that work never use Jac's AI feature: two call the OpenAI SDK from
+a `.py` file, two send hand-written HTTP requests from Jac. The package's v5 gets students to write
+`by llm`, then they call it in ways that crash (a `jid()` server error, a button stuck on
+"Summarizing..."), the same failure E8's v3 fixed.
+
+What it means. The skill does teach the Jac feature (5 of 8 vs 0 of 8 apps use it) but teaches a
+broken way to call it, so as written it is worse than nothing for a user. This agrees with E8 and
+H1, where v3 in its place gives 88% and 100% with every app using `by llm`. It is the strongest
+case so far that the package's `jac-byllm` should be replaced by v3 (a change to that skill, which
+D17 now produces as a patch). Merging stays Malitha's call.
+
+What it shows about the method. The tests check what a user sees, so an app that skips the Jac
+feature and calls a model another way passes. For a Jac skill lab that is a blind spot. After the
+fact (not pre-registered) I rescored every byllm run counting an app's area items only if it uses
+`by llm`: E8 88% vs 0%, H1 100% vs 19%, this test 0% vs 0%. E8 and H1 hold; here the minus side's
+gain is all workarounds. Proposed D19: a test may name the Jac feature its area needs
+(`judge/requires`, checked from the run's `jac_use`), and area items count only in apps that use
+it. To be pre-registered before it is used on a verdict.
+
+### D19 built: a test can require the area's Jac feature
+
+`judge/requires` lists `jac_use` keys from `lab/jac_static.sh` (for byllm: `by_llm`). An app that
+does not use them scores 0 on the area items in the forge, `live_status.py` and the sweep; other
+items are untouched. Offline scenario 15: a skill whose apps pass the area items through a
+workaround is rejected; with the check removed it is accepted, so the test catches it. No test on
+disk has a `requires` file yet, so no earlier verdict changes. H3 keeps its pre-registered scoring;
+I will report the feature-use view next to it, marked as secondary. From the next forge run on,
+byllm tests get `judge/requires: by_llm` and the test writer will be asked to name the feature.
+
+### H2b result: jac-graph, inconclusive at its cap
+
+`2026-12-07-ablate-graph`, walkers practice test. Runs cost $2.10 to $2.60 here, so the $25 cap
+stopped it at 7 and 6 runs ($31.00 with the runs already started). Not extended, as pre-registered.
+
+| Setup | Area items | Apps fully working | Apps with a walker |
+|---|---|---|---|
+| package | 29% | 0 of 7 | 2 of 7 |
+| package minus `jac-graph` | 58% | 1 of 6 | 1 of 6 |
+
+Q: inconclusive (6 runs, the rule needs 8). The direction is again "without the skill is higher",
+but on this test one setup ranged 25% to 75% in the sweep, so 6 runs cannot say. What can be said:
+the preloaded `jac-graph` does not get students to use walkers (2 of 7 vs 1 of 6), and the test
+does not need them (a shortest route works in plain functions). If walkers are the point of this
+area, the test should say so with D19's `judge/requires: walkers`.
+
+### H2c result: jac-webapp-auth-pages carries its area
+
+`2026-12-07-ablate-auth-pages`, persistence practice test, 8 runs a side, $23.47:
+
+| Setup | Area items | Apps fully working |
+|---|---|---|
+| package | 95% | 7 of 8 |
+| package minus `jac-webapp-auth-pages` | 50% | 2 of 8 |
+
+Q: accept, +45 points, p = 0.015. Read run by run: without the skill two apps crash on load
+("Iterator value 4 is not an entry object") and three lose the login on refresh, failing every
+"after refreshing" item.
+
+### H2 overall: each skill's own value
+
+| Skill | Its test | With / without | Verdict |
+|---|---|---|---|
+| `jac-byllm` v5 | byllm practice | 6% / 56% | reject: worse than no skill (its apps use `by llm` and crash; the others skip the feature) |
+| `jac-graph` | walkers practice | 29% / 58% | inconclusive at the cost cap (7 and 6 runs) |
+| `jac-webapp-auth-pages` | persistence practice | 95% / 50% | accept, +45 |
+
+The package is not equally good everywhere, which is what Malitha suspected: one skill clearly
+earns its place, one hurts, one cannot be told apart from noise at this size. It also shows why a
+test should require the area's Jac feature (D19): two of the three "without" setups got their
+points without it. $77.19 for H2 in all, against a $75 plan (the graph runs cost more than
+estimated and the cap lets started runs finish).
+
+### H3 first 8 runs: inconclusive, extended as the rule asks
+
+8 runs a side, $31.04: package 22%, package + E8 v3 56% on area items, 0 of 8 apps fully working
+on both sides. decide.py: inconclusive, +34 points, p = 0.085, "about 15 runs each would settle
+it". H3's pre-registration set no "no extension" (H1 and H2 did), and the forge's final extends to
+what the rule asks up to MAX_RUNS, so I extend to 15 a side, cap $80 in all (about $31 more; day
+total stays under $150 of $200). Same question, same scoring.
+
+### H3 result: the gain carries over to a bigger app
+
+15 runs a side, $64.34 (test writing $7.62 more):
+
+| Setup | Area items (AI) | Other items | Apps fully working | Apps using `by llm` |
+|---|---|---|---|---|
+| package | 22% | 41% | 0 of 15 | 14 of 15 |
+| package + E8 v3 | 77% | 58% | 0 of 15 | 13 of 15 |
+
+Q1: accept, +55 points, p = 0.001 (guard passed: other items rose). Feature-use view (secondary,
+D19): 75% vs 22%, so the gain is not workarounds. Read run by run: without v3 most apps crash when
+a message is saved (the AI-call bug v3 fixes); with v3 that is gone. No app is fully working on
+either side because sharing never works: items 12, 13 and 16 ("the teammate sees the shared
+message") failed in all 30 runs. That matches the sweep (sharing practice 0%) and E5/E6. In a
+bigger app the weakest area caps everything, which a small single-area test cannot show.
+
+What it means for the method: a skill proven on a small test kept most of its gain inside a
+400-line app mixing four areas (+81 on the small exam, +55 here). A bigger mixed test is also a
+cheap way to find which area breaks whole apps: here sharing.

@@ -756,3 +756,9 @@ td.wrap { white-space: normal; }
 .lib .area-card { font-size: 13.5px; }
 .lib .hero, .xp .hero { padding-bottom: 14px; }
 .hero-title + .hero-sub { margin-top: -6px; }
+/* Overview: experiments/NOW.md, the live status board */
+.now-board { margin-bottom: 16px; border-color: var(--line3); }
+.now-board h2 { font-size: 15px; margin: 4px 0 8px; }
+.now-board h3 { font-size: 13px; margin: 12px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.now-board table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.now-board td, .now-board th { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }

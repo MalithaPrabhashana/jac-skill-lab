@@ -986,10 +986,17 @@ def decision_text(d: any, exp: str = "") -> str {
         f = data.get("final") or {};
         b = f.get("base") or {};
         n = f.get("best") or {};
+        arm = read_text(Path(LAB) / "arms" / f"forge-{exp}-{data.get('area', '')}-{data.get('version', '')}.arm");
+        used = "skill text preloaded, so students read it in every run" if "@preload" in arm else f"skill used in {n.get('loaded', 0)} of {n.get('runs', 0)} runs";
+        bm = b.get("area_mean") if b.get("area_mean") is not None else b.get("mean");
+        nm = n.get("area_mean") if n.get("area_mean") is not None else n.get("mean");
         lines = [f"Area: {data.get('area', '')}",
                  f"Skill: jac-{data.get('area', '')} {data.get('version', '')}, {data.get('words', 0)} words",
-                 f"Final exam (hidden exam), today's skills: {pct(b.get('mean'))} of checks passed, {b.get('full', 0)} of {b.get('runs', 0)} apps fully working",
-                 f"Final exam (hidden exam), with the new skill: {pct(n.get('mean'))} of checks passed, {n.get('full', 0)} of {n.get('runs', 0)} apps fully working (skill used in {n.get('loaded', 0)} of {n.get('runs', 0)} runs)"];
+                 f"Final exam (hidden exam), today's skills: {pct(bm)} of the area's checks passed, {b.get('full', 0)} of {b.get('runs', 0)} apps fully working",
+                 f"Final exam (hidden exam), with the new skill: {pct(nm)} of the area's checks passed, {n.get('full', 0)} of {n.get('runs', 0)} apps fully working ({used})"];
+        if data.get("replaces") {
+            lines.append(f"This is a change to {data.get('replaces')}, not a new skill. The patch is {data.get('diff', '')}.");
+        }
         if data.get("practice_before") is not None {
             lines.append(f"Practice test: {pct(data.get('practice_before'))} before, {pct(data.get('practice_after'))} after");
         }

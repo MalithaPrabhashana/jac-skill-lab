@@ -17,7 +17,7 @@ others on the whole checklist. Writes experiments/<experiment>/SWEEP.md and swee
 import argparse, glob, json, os, statistics, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from decide import apply_depends, read_depends  # noqa: E402
+from decide import apply_depends, read_depends, read_requires, uses_feature  # noqa: E402
 
 LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DROP = 0.20  # a fall of 20 points or more on 3 runs is worth a real comparison
@@ -44,13 +44,15 @@ def score_test(exp, test):
     except (OSError, ValueError):
         area = []
     deps = read_depends(tdir)
+    req = read_requires(tdir)
     out = []
     for p in sorted(glob.glob(os.path.join(LAB, "experiments", exp, "results", name, "*", "result.json"))):
-        j = json.load(open(p)).get("judge") or {}
+        r = json.load(open(p))
+        j = r.get("judge") or {}
         items = {int(it["id"]): it.get("verdict") == "pass" for it in j.get("items", []) if str(it.get("id", "")).isdigit()}
         items = apply_depends(items, deps)
         ids = area or sorted(items) or [0]
-        out.append(sum(1 for i in ids if items.get(i)) / len(ids))
+        out.append(sum(1 for i in ids if items.get(i)) / len(ids) if not area or uses_feature(r, req) else 0.0)
     return {"test": test, "scored_on": "area items" if area else "whole checklist", "runs": len(out),
             "mean": round(statistics.mean(out), 3) if out else None, "scores": [round(x, 3) for x in out]}
 
@@ -73,7 +75,7 @@ def compare(now, before):
 def write(exp, arm, rows, results):
     pct = lambda v: "-" if v is None else f"{int(v * 100 + 0.5)}%"
     L = [f"# Release sweep {exp}", "", f"Package `{arm}`, {results[0]['runs'] if results else 0} runs a test. "
-         "A screen, not a verdict: a flagged drop needs `lab/package_test.py` with 8 runs a side.", "",
+         "A screen, not a verdict: a flagged drop needs `lab/package_test.py` with 8 runs a side.", "", "## Result", "",
          "| Test | Scored on | Before | Now | |", "|---|---|---|---|---|"]
     on = {r["test"]: r["scored_on"] for r in results}
     for t, b, n, flag in rows:
@@ -103,6 +105,11 @@ def main():
             subprocess.run([sys.executable, "lab/package_test.py", a.experiment, "--task", t, "--setup",
                             f"{os.path.basename(t)}={a.arm}", "--runs", str(a.runs), "--par", str(a.par),
                             "--cap", str(a.cap)], cwd=LAB)
+        for f in ("report.json", "REPORT.md"):  # package_test leaves the last test's report; the sweep's is SWEEP.md
+            src = os.path.join(LAB, "experiments", a.experiment, f)
+            if os.path.exists(src):
+                os.makedirs(os.path.join(LAB, "experiments", a.experiment, "logs"), exist_ok=True)
+                os.replace(src, os.path.join(LAB, "experiments", a.experiment, "logs", "last-package-" + f))
     results = [score_test(a.experiment, t) for t in tests]
     before = None
     if a.baseline:

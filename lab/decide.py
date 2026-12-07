@@ -35,6 +35,22 @@ def read_depends(task):
     return deps
 
 
+def read_requires(task):
+    """judge/requires: the jac_use keys (lab/jac_static.sh) the area's Jac feature shows up as, e.g.
+    `by_llm`. An app that does not use the feature scores 0 on the area items, however it looks to a
+    user (D19, 2026-12-07: without jac-byllm, working apps called the OpenAI SDK from Python)."""
+    try:
+        return open(f"{task}/judge/requires").read().split()
+    except OSError:
+        return []
+
+
+def uses_feature(result, req):
+    """True when the run's app uses every Jac feature in req (no req: always True)."""
+    use = result.get("jac_use") or {}
+    return all(use.get(k) for k in req)
+
+
 def apply_depends(passed, deps):
     """passed: {item: bool}. An item passes only if every item it depends on passes (transitively)."""
     out = dict(passed)

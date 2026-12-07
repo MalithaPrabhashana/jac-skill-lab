@@ -1,0 +1,6 @@
+# new-all-v3-preload without jac-graph (night 2026-12-06, per-skill value: what does this one skill add?)
+@preload
+areas/webapp/skills/v3/jac-webapp
+areas/webapp/skills/v3/jac-webapp-auth-pages
+areas/byllm/skills/v5/jac-byllm
+areas/multifile/skills/new/jac-multifile

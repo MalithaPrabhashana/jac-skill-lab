@@ -2,8 +2,8 @@
 (every step explained, the current one marked), what happens next, and whether anything needs a person."""
 
 import from models { ForgeView, ForgeLane, ForgeDecision, SkillsView }
-import from api { get_forge, list_decisions, get_skills }
-import from .parts { money, dur, fmtInt, startsNum, Tick, STEP_NAMES, STEP_TEXT }
+import from api { get_forge, list_decisions, get_skills, get_now }
+import from .parts { money, dur, fmtInt, startsNum, Tick, STEP_NAMES, STEP_TEXT, Markdown }
 
 """What the run is doing right now, in one sentence."""
 def:pub nowText(v: ForgeView) -> str {
@@ -23,12 +23,14 @@ def:pub HomePage(tick: int, onGo: any) -> JsxElement {
     has v: ForgeView = ForgeView(),
         decisions: list[ForgeDecision] = [],
         skills: SkillsView = SkillsView(),
+        now: str = "",
         loaded: bool = False;
 
     async can with [tick] entry {
         v = await get_forge("", tick);
         decisions = await list_decisions(tick);
         skills = await get_skills(tick);
+        now = await get_now(tick);
         loaded = True;
     }
 
@@ -58,6 +60,7 @@ def:pub HomePage(tick: int, onGo: any) -> JsxElement {
         </div>
 
         {(<p className="muted">Loading...</p>) if not loaded else None}
+        {(<div className="card now-board">{Markdown(now)}</div>) if now else None}
         {(<p className="muted">No run yet. Start one with python3 lab/forge.py &lt;name&gt;.</p>) if loaded and v.status == "none" else None}
 
         {(<div className="home-grid">

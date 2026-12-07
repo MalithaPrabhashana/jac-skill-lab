@@ -15,7 +15,7 @@ Budget counts students, judges, gates and the forge's own agents.
 import argparse, concurrent.futures as cf, glob, json, os, re, shutil, signal, subprocess, sys, threading, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from decide import MAX_RUNS, MIN_RUNS, apply_depends, decide, read_depends  # noqa: E402
+from decide import MAX_RUNS, MIN_RUNS, apply_depends, decide, read_depends, read_requires, uses_feature  # noqa: E402
 
 LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JAC_VERSION = os.environ.get("JAC_VERSION", "0.39.2")
@@ -455,9 +455,10 @@ class Forge:
             return []
 
     @staticmethod
-    def score(results, skill=None, area=None, deps=None):
+    def score(results, skill=None, area=None, deps=None, req=None):
         """area: the task's area item ids; then also per-run scores on those items and on the rest.
-        deps: judge/depends of the task; an item counts only if the items it depends on passed."""
+        deps: judge/depends of the task; an item counts only if the items it depends on passed.
+        req: judge/requires; area items count only in apps that use the area's Jac feature (D19)."""
         if deps:
             results = [dict(r, judge=dict(r.get("judge") or {}, items=[
                 dict(it, verdict="pass" if ok else "fail") for it, ok in zip(
@@ -478,11 +479,13 @@ class Forge:
         part = lambda r, inside: [it for it in ((r.get("judge") or {}).get("items") or []) if (it.get("id") in area) == inside]
         frac = lambda its: sum(it.get("verdict") == "pass" for it in its) / len(its) if its else 0.0
         if area:
-            af, of = [frac(part(r, True)) for r in results], [frac(part(r, False)) for r in results]
+            af = [frac(part(r, True)) if uses_feature(r, req or []) else 0.0 for r in results]
+            of = [frac(part(r, False)) for r in results]
         return {"runs": n, "full": full, "mean": round(sum(fr) / n, 3) if n else 0.0, "fracs": fr,
                 "area_mean": round(sum(af) / n, 3) if area and n else None, "area_fracs": af if area else None,
                 "other_fracs": of if area else None,
                 "loaded": loaded if skill else None,
+                "feature_used": sum(uses_feature(r, req) for r in results) if req else None,
                 "cost": round(sum((r.get("cost_usd") or 0) for r in results), 2)}
 
     # ---------- stages ----------
@@ -491,7 +494,11 @@ class Forge:
         reply = self.agent("discover", "all", f"Read playbook/forge/DISCOVER.md and follow it.\n\n"
                            f"JAC_VERSION={JAC_VERSION}, platform macos-aarch64. Package arm file: arms/{BASE_ARM}.arm.\n"
                            f"Probe set size: {self.a.probe}. out_dir: {out}"
-                           + (f"\nAreas already worked on, leave them out of the probe set: {self.a.skip_areas}." if self.a.skip_areas else ""))
+                           + (f"\nAreas already worked on, leave them out of the probe set: {self.a.skip_areas}." if self.a.skip_areas else "")
+                           + (f"\nEarlier runs have tested practice tests for these area ids: {sorted(self.prior_tests())}. "
+                              "When one of your areas is the same capability, use that id." if getattr(self.a, "reuse_tests", False) else "")
+                           + (f"\nThis run improves one existing skill, {self.a.improve}: read it, and probe only areas that skill "
+                              "is meant to cover (its description says when it loads)." if getattr(self.a, "improve", None) else ""))
         d = json.load(open(os.path.join(out, "areas.json")))
         self.state["data"]["areas"] = {x["id"]: x for x in d["areas"]}
         self.state["data"]["probe"] = d["probe"][: self.a.probe]
@@ -507,10 +514,31 @@ class Forge:
             dirs[area] = legacy if old_run or not os.path.exists(os.path.join(LAB, legacy)) else f"{legacy}-{self.exp}"
         return dirs[area]
 
+    def prior_tests(self, area=None):
+        """Practice tests earlier forge runs got through the gate, newest run first: {area: [test, ...]}
+        (D18). Exams are never reused: a copy of each sits in the lab tree, where a later tuner could read it."""
+        out = {}
+        states = glob.glob(os.path.join(LAB, "experiments", "*", "forge", "state.json"))
+        for st in sorted(states, key=os.path.getmtime, reverse=True):
+            if os.path.dirname(os.path.dirname(st)) == os.path.join(LAB, "experiments", self.exp):
+                continue
+            d = json.load(open(st)).get("data", {})
+            for a, t in (d.get("practice") or {}).items():
+                for task in [t] + [x for x in (d.get("practice_all") or {}).get(a, []) if x != t]:
+                    if task and task not in out.setdefault(a, []) and os.path.exists(os.path.join(LAB, task, "judge", "area_items")):
+                        out[a].append(task)
+        return out.get(area, []) if area else {a: v for a, v in out.items() if v}
+
     def s_tests(self):
         ok = self.state["data"].setdefault("practice", {})
         for area in self.state["data"]["probe"]:
             if area in ok:
+                continue
+            old = self.prior_tests(area) if getattr(self.a, "reuse_tests", False) else []
+            if old:
+                ok[area] = old[0]
+                self.emit("reuse", area=area, test=old[0])
+                self.save()
                 continue
             ad = os.path.join(LAB, self.area_dir(area))
             os.makedirs(os.path.join(ad, "tuning"), exist_ok=True)
@@ -526,7 +554,8 @@ class Forge:
         for area, task_rel in self.state["data"]["practice"].items():
             if task_rel and area not in sc:
                 sc[area] = self.score(self.batch(f"probe-{area}", task_rel, BASE_ARM, self.a.runs),
-                                      area=self.area_items(os.path.join(LAB, task_rel)), deps=read_depends(os.path.join(LAB, task_rel)))
+                                      area=self.area_items(os.path.join(LAB, task_rel)), deps=read_depends(os.path.join(LAB, task_rel)),
+                                      req=read_requires(os.path.join(LAB, task_rel)))
                 self.emit("score", batch=f"probe-{area}", **{m: v for m, v in sc[area].items() if not m.endswith("fracs")})
                 self.save()
 
@@ -556,6 +585,12 @@ class Forge:
         d = self.state["data"]
         area = d["pick"]
         tasks = d.setdefault("practice_all", {}).setdefault(area, [d["practice"][area]])
+        if getattr(self.a, "reuse_tests", False):
+            for t in self.prior_tests(area):
+                if len(tasks) < self.a.practice_tests and t not in tasks:
+                    tasks.append(t)
+                    self.emit("reuse", area=area, test=t)
+            self.save()
         for k in range(len(tasks) + 1, self.a.practice_tests + 1):
             task_rel = os.path.join(self.area_dir(area), "tuning", f"forge-{area}-practice-{k}")
             if self.write_test(area, "practice", os.path.join(LAB, task_rel), avoid=[os.path.join(LAB, t) for t in tasks]):
@@ -566,7 +601,8 @@ class Forge:
             if key not in d["probe_scores"]:
                 d["probe_scores"][key] = self.score(self.batch(key, task_rel, BASE_ARM, self.a.runs),
                                                     area=self.area_items(os.path.join(LAB, task_rel)),
-                                                    deps=read_depends(os.path.join(LAB, task_rel)))
+                                                    deps=read_depends(os.path.join(LAB, task_rel)),
+                                                    req=read_requires(os.path.join(LAB, task_rel)))
                 self.emit("score", batch=key, **{m: v for m, v in d["probe_scores"][key].items() if not m.endswith("fracs")})
                 self.save()
 
@@ -583,11 +619,23 @@ class Forge:
         out["loaded"] = sum(ld) if ld else None
         return out
 
+    def target(self, area):
+        """(skill name, package line it replaces or None). --improve names an existing skill folder;
+        otherwise jac-<area>, which replaces a package skill of the same name instead of adding a second (D17)."""
+        if getattr(self.a, "improve", None):
+            orig = self.a.improve.rstrip("/")
+            return os.path.basename(orig), orig
+        name = f"jac-{area}"
+        same = [l.strip().rstrip("/") for l in open(os.path.join(LAB, "arms", BASE_ARM + ".arm"))
+                if l.strip() and l[0] not in "#@" and os.path.basename(l.strip().rstrip("/")) == name]
+        return name, (same[0] if same else None)
+
     def s_tune(self):
         d = self.state["data"]
         area = d["pick"]
         tasks = d.get("practice_all", {}).get(area) or [d["practice"][area]]
-        skill = f"jac-{area}"
+        skill, orig = self.target(area)
+        d["replaces"] = orig
         versions = d.setdefault("versions", {})
         last = [f"probe-{area}"] + [f"probe-{area}-t{k}" for k in range(2, len(tasks) + 1)]
         prev = None
@@ -598,20 +646,29 @@ class Forge:
                 runs = sorted(sum([glob.glob(os.path.join("experiments", self.exp, "results", b, "*", "")) for b in last], []))
                 lines = [l.strip() for l in open(os.path.join(LAB, "arms", BASE_ARM + ".arm")) if l.strip() and not l.startswith("#")]
                 pkg = [l for l in lines if not l.startswith("@")]
+                edit = ""
+                if orig and prev is None:  # an edit of an existing skill: v1 starts as a copy of it
+                    shutil.copytree(os.path.join(LAB, orig), os.path.join(LAB, sdir_rel), dirs_exist_ok=True)
+                    edit = (f"This is a change to an existing skill, {orig}. {sdir_rel} already holds a copy of it: "
+                            "edit that copy, keep its name, keep what works and fix what the runs show is missing or wrong.\n")
                 reply = self.agent("tuner", area, "Read playbook/forge/TUNER.md and follow it.\n\n"
                                    f"Area: {json.dumps(d['areas'][area])}\nPractice tests: {json.dumps(tasks)}\n"
                                    f"Result folders of the latest batches (all practice tests): {json.dumps(runs)}\n"
                                    f"Current package skill folders: {json.dumps(pkg)}\n"
                                    f"Version to write: {key}. Write it to {sdir_rel}/SKILL.md, with `name: {skill}` in the frontmatter.\n"
-                                   f"Previous version: {prev or 'none'}\nJAC_VERSION={JAC_VERSION}.")
+                                   f"Previous version: {prev or orig or 'none'}\n{edit}JAC_VERSION={JAC_VERSION}.")
                 if not os.path.exists(os.path.join(LAB, sdir_rel, "SKILL.md")):
                     raise Stop(f"tuner wrote no skill for {key}")
+                if edit and open(os.path.join(LAB, sdir_rel, "SKILL.md")).read() == open(os.path.join(LAB, orig, "SKILL.md")).read():
+                    raise Stop(f"tuner left {orig} unchanged in {key}")
                 arm = f"forge-{self.exp}-{area}-{key}"
                 with open(os.path.join(LAB, "arms", arm + ".arm"), "w") as f:
-                    f.write(f"# {BASE_ARM} plus the forge's {skill} {key}\n" + "\n".join(lines) + f"\n{sdir_rel}\n")
+                    f.write(f"# {BASE_ARM} with the forge's {skill} {key}" + (f" in place of {orig}" if orig else "") + "\n"
+                            + "\n".join(l for l in lines if l.rstrip("/") != orig) + f"\n{sdir_rel}\n")
                 words = len(open(os.path.join(LAB, sdir_rel, "SKILL.md")).read().split())
                 per = [self.score(self.batch(f"tune-{area}-{key}" + (f"-t{k}" if k > 1 else ""), t, arm, self.a.runs), skill,
-                                  self.area_items(os.path.join(LAB, t)), read_depends(os.path.join(LAB, t))) for k, t in enumerate(tasks, 1)]
+                                  self.area_items(os.path.join(LAB, t)), read_depends(os.path.join(LAB, t)),
+                                  read_requires(os.path.join(LAB, t))) for k, t in enumerate(tasks, 1)]
                 s = self.merge(per)
                 versions[key] = {"arm": arm, "skill": sdir_rel, "words": words, "score": s, "tuner": reply[-600:]}
                 self.emit("skill", area=area, version=key, words=words, **{m: x for m, x in s.items() if not m.endswith("fracs")})
@@ -652,7 +709,9 @@ class Forge:
             n += more
             ids = self.area_items(os.path.join(LAB, dest_rel))
             dp = read_depends(os.path.join(LAB, dest_rel))
-            sb, sn = self.score(base, f"jac-{area}", ids, dp), self.score(new, f"jac-{area}", ids, dp)
+            rq = read_requires(os.path.join(LAB, dest_rel))
+            name = self.target(area)[0]
+            sb, sn = self.score(base, name, ids, dp, rq), self.score(new, name, ids, dp, rq)
             dec = decide(sb["area_fracs"], sn["area_fracs"], sb["full"], sn["full"], names=("today's package", "package + new skill"),
                          guard_x=sb["other_fracs"], guard_y=sn["other_fracs"])
             if not self.opened_enough(sn, best["arm"]):
@@ -677,7 +736,13 @@ class Forge:
                    if improved else
                    f"Not proven on the hidden exam ({pct(f['base']['area_mean'])} with today's package, {pct(f['best']['area_mean'])} with the new skill; {dv['reason']}), "
                    f"although it scored {pct(am(best['score']))} vs {pct(base_practice)} on the practice test. Recommended: reject.")
-        card = {"area": area, "skill": best["skill"], "version": d["best"], "words": best["words"],
+        orig = d.get("replaces")
+        diff = ""
+        if orig:  # the change as a patch against the skill it replaces, ready for a PR in the skill's own repo
+            diff = os.path.join("experiments", self.exp, "forge", "skill.diff")
+            out = subprocess.run(["diff", "-ruN", orig, best["skill"]], cwd=LAB, capture_output=True, text=True).stdout
+            open(os.path.join(LAB, diff), "w").write(out)
+        card = {"area": area, "skill": best["skill"], "replaces": orig, "diff": diff, "version": d["best"], "words": best["words"],
                 "final": f, "probe": d["probe_scores"], "tuning": {k: v["score"] for k, v in d["versions"].items()},
                 "merge_rule_met": improved, "improved": improved, "verdict": verdict,
                 "practice_before": base_practice, "practice_after": am(best["score"]), "spent": self.spent()}
@@ -714,7 +779,27 @@ Picked: **{area}** (lowest score).
 Rule for adding a skill (lab/decide.py: at least {MIN_RUNS} runs each, +10 points, one-sided p below 0.05, no fewer fully working apps): {'met' if improved else 'not met'} ({f['decision']['verdict']}: {f['decision']['reason']}).
 """
         open(os.path.join(self.dir, "REPORT.md"), "w").write(rep)
-        self.decide("skill", f"Add {best['skill'].split('/')[-1]} {d['best']} to the package?", card)
+        name = best["skill"].split("/")[-1]
+        self.decide("skill", f"Change {name} to the forge's {d['best']}? (patch: {diff})" if orig
+                    else f"Add {name} {d['best']} to the package?", card)
+
+
+def improve_base(a):
+    """--improve with a skill the package does not hold (say a jaseci repo skill): every setup, the probe
+    included, starts from the package plus that skill, so the forge measures its change and nothing else."""
+    global BASE_ARM
+    orig = (a.improve or "").rstrip("/")
+    if not orig:
+        return
+    if not os.path.exists(os.path.join(LAB, orig, "SKILL.md")):
+        raise SystemExit(f"--improve: no SKILL.md in {orig}")
+    lines = [l.strip() for l in open(os.path.join(LAB, "arms", BASE_ARM + ".arm")) if l.strip() and not l.startswith("#")]
+    if orig in [l.rstrip("/") for l in lines]:
+        return
+    arm = f"forge-{a.experiment}-base"
+    with open(os.path.join(LAB, "arms", arm + ".arm"), "w") as f:
+        f.write(f"# {BASE_ARM} plus {orig}, the skill this forge run improves\n" + "\n".join(lines) + f"\n{orig}\n")
+    BASE_ARM = arm
 
 
 def main():
@@ -730,12 +815,17 @@ def main():
     p.add_argument("--par", type=int, default=2)
     p.add_argument("--until", default=None, help="stop after this stage (for smoke tests)")
     p.add_argument("--skip-areas", default="", help="comma-separated area ids discover must not probe (worked on before)")
+    p.add_argument("--reuse-tests", action="store_true", help="reuse practice tests earlier runs got through the gate "
+                   "(D18); the hidden exam is always new")
+    p.add_argument("--improve", default=None, help="an existing skill folder to improve (its change is the output, D17); "
+                   "without it the forge writes jac-<area>, replacing a package skill of that name")
     p.add_argument("--base-arm", default=None, help="the package every setup starts from (default new-all-v3); an arm with @preload preloads it")
     a = p.parse_args()
     if a.base_arm:
         global BASE_ARM
         BASE_ARM = a.base_arm
     os.chdir(LAB)
+    improve_base(a)
     fg = Forge(a)
     if not subprocess.run(["bash", "lab/llm_proxy.sh", "status"], capture_output=True, text=True).stdout.strip():
         subprocess.run(["bash", "lab/llm_proxy.sh", "start"])

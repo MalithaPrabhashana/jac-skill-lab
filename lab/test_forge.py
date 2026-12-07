@@ -15,6 +15,10 @@ Scenario 8: students never open the new skill -> final verdict "not opened", no 
 Scenario 9: the new skill passes items 2 and 3 only vacuously (item 1, which they depend on, fails) -> reject (D9).
 Scenario 10: the reviewer's only note is a missing dependency -> it supplies it, the test passes, judge/depends is written.
 Scenario 11: the budget runs out after the final's first round -> inconclusive with the reason, report written (D16).
+Scenario 12: the package already has jac-selftest -> the forge edits a copy of it and replaces it, no second skill (D17).
+Scenario 13: --improve with a skill the package lacks -> every setup starts from package + that skill; output is a patch (D17).
+Scenario 14: --reuse-tests after scenario 1 -> both practice tests are reused, only the exam is written (D18).
+Scenario 15: the new skill's apps pass the area items without the area's Jac feature (judge/requires) -> not accepted (D19).
 Every scenario: the exam and extra practice writers get the first practice test's area items as capabilities (D15).
 """
 import argparse, glob, json, os, re, shutil, sys
@@ -24,13 +28,26 @@ import forge  # noqa: E402
 from forge import FAKE, LAB, Forge, Stop, is_fake  # noqa: E402
 
 EXP, AREA = "_selftest", "selftest"
+EXP2 = "_selftest2"     # a second run that reuses the first one's tests (scenario 14)
 ITEMS = 6          # checklist items
 AREA_IDS = [1, 2, 3]
 
 
+ORIG = f"areas/forge-{AREA}/skills/orig/jac-{AREA}"   # an existing skill for scenarios 12 and 13
+PKG = f"forge-{EXP}-pkg"                             # a package arm that holds it (scenario 12)
+
+
 def cleanup():
+    forge.BASE_ARM = "new-all-v3"
+    for e in (EXP2,):
+        shutil.rmtree(os.path.join(LAB, "experiments", e), ignore_errors=True)
+        shutil.rmtree(os.path.join(LAB, "areas", f"forge-{AREA}-{e}"), ignore_errors=True)
+        shutil.rmtree(os.path.join(os.path.expanduser("~"), ".jac-skill-lab-sealed", e), ignore_errors=True)
+        for f in glob.glob(os.path.join(LAB, "arms", f"forge-{e}-*.arm")):
+            os.remove(f)
     shutil.rmtree(os.path.join(LAB, "experiments", EXP), ignore_errors=True)
     shutil.rmtree(os.path.join(LAB, "areas", f"forge-{AREA}"), ignore_errors=True)
+    shutil.rmtree(os.path.join(LAB, "areas", f"forge-{AREA}-{EXP}"), ignore_errors=True)  # ORIG made forge-<area> exist first
     shutil.rmtree(os.path.join(os.path.expanduser("~"), ".jac-skill-lab-sealed", EXP), ignore_errors=True)
     for f in glob.glob(os.path.join(LAB, "arms", f"forge-{EXP}-*.arm")):
         os.remove(f)
@@ -41,7 +58,7 @@ class Fake(Forge):
 
     def __init__(self, a, mode):
         super().__init__(a)
-        self.mode, self.runs = mode, {}
+        self.mode, self.runs, self.written = mode, {}, []
 
     def healthy(self):
         pass
@@ -52,6 +69,7 @@ class Fake(Forge):
                       open(os.path.join(self.dir, "areas.json"), "w"))
         elif role == "tests":
             folder = re.search(r"Folder to write: (\S+)", prompt).group(1)
+            self.written.append(os.path.basename(folder.rstrip("/")))
             if "final exam" in prompt or "Other practice tests" in prompt:  # D15
                 assert "Capabilities to test" in prompt and "- item 1\n" in prompt and "- item 4" not in prompt, \
                     "the exam and extra practice writers must get the first practice test's area items"
@@ -65,6 +83,8 @@ class Fake(Forge):
             open(os.path.join(folder, "judge", "area_items"), "w").write(" ".join(map(str, AREA_IDS)))
             if self.mode == "vacuous":
                 open(os.path.join(folder, "judge", "depends"), "w").write("2: 1\n3: 1\n")
+            if self.mode == "workaround":
+                open(os.path.join(folder, "judge", "requires"), "w").write("by_llm\n")
             os.makedirs(os.path.join(folder, "reference"), exist_ok=True)
             open(os.path.join(folder, "reference", "main.jac"), "w").write("")
             if self.mode == "lazy-writer" and "not finished" not in prompt:
@@ -92,6 +112,10 @@ class Fake(Forge):
                                **({"depends": {"3": [2]}} if self.mode == "review-depends" else {})})
         elif role == "tuner":
             path = re.search(r"Write it to (\S+)/SKILL.md", prompt).group(1)
+            if self.mode in ("clash", "improve") and "v1/" in path:  # D17: v1 is an edit of a copy of the existing skill
+                assert "change to an existing skill" in prompt and ORIG in prompt, "the tuner must be told it edits a skill"
+                assert open(os.path.join(LAB, path, "SKILL.md")).read() == open(os.path.join(LAB, ORIG, "SKILL.md")).read(), \
+                    "v1 must start as a copy of the existing skill"
             os.makedirs(os.path.join(LAB, path), exist_ok=True)
             open(os.path.join(LAB, path, "SKILL.md"), "w").write("---\nname: jac-selftest\n---\nrule\n")
         return "{}"
@@ -117,7 +141,7 @@ class Fake(Forge):
     def batch(self, name, task_rel, arm, n, start=1, per_run=None):
         if self.mode == "budget-final" and name.startswith("final"):
             self.guard((per_run or forge.COST["run"]) * n, f"batch {name}")
-        new = "forge-" in arm
+        new = arm.startswith((f"forge-{EXP}-{AREA}-", f"forge-{EXP2}-{AREA}-"))  # a tuned version; the package arm may be forge-made too
         out = self.runs.setdefault(name, [])
         for i in range(start, start + n):
             area_pass = 3 if new else i % 2          # new skill: every area item; base: 0 or 1
@@ -129,14 +153,25 @@ class Fake(Forge):
                 fail = [1]                           # 2 and 3 "pass" only because nothing was there to check
             items = [{"id": k, "verdict": "fail" if k in fail else "pass"} for k in range(1, ITEMS + 1)]
             out.append({"cost_usd": 0, "skills_loaded": ["jac-selftest"] if new and self.mode != "unopened" else [],
+                        "jac_use": {"by_llm": 0 if (new and self.mode == "workaround") else 1},
                         "judge": {"passed": ITEMS - len(fail), "total": ITEMS, "items": items}})
         return list(out)
 
 
-def run(mode):
-    cleanup()
-    a = argparse.Namespace(experiment=EXP, budget=1000, probe=1, runs=3, rounds=2, practice_tests=2,
-                           student="haiku", agent_model="sonnet", par=1, skip_areas="")
+def run(mode, keep=False):
+    if not keep:
+        cleanup()
+    a = argparse.Namespace(experiment=EXP2 if mode == "reuse" else EXP, reuse_tests=mode == "reuse", budget=1000, probe=1, runs=3, rounds=2, practice_tests=2,
+                           student="haiku", agent_model="sonnet", par=1, skip_areas="",
+                           improve=ORIG if mode == "improve" else None)
+    if mode in ("clash", "improve"):
+        os.makedirs(os.path.join(LAB, ORIG), exist_ok=True)
+        open(os.path.join(LAB, ORIG, "SKILL.md"), "w").write("---\nname: jac-selftest\n---\nold rule\n")
+    if mode == "clash":
+        pkg = [l for l in open(os.path.join(LAB, "arms", "new-all-v3.arm")) if not l.startswith("#")]
+        open(os.path.join(LAB, "arms", PKG + ".arm"), "w").write("".join(pkg) + ORIG + "\n")
+        forge.BASE_ARM = PKG
+    forge.improve_base(a)
     fg = Fake(a, mode)
     stages = [("discover", fg.s_discover), ("tests", fg.s_tests), ("probe", fg.s_probe), ("pick", fg.s_pick),
               ("more_practice", fg.s_more_practice), ("exam", fg.s_exam), ("tune", fg.s_tune),
@@ -214,6 +249,32 @@ def main():
         assert f["decision"]["verdict"] == "inconclusive" and f["decision"].get("budget_stop"), f.get("decision")
         assert f["best"]["runs"] == 8 and os.path.exists(os.path.join(fg.dir, "REPORT.md")), f["best"]["runs"]
         print("11 budget runs out in the final:", f["decision"]["reason"])
+        for mode, n in (("clash", 12), ("improve", 13)):
+            fg, stop = run(mode)
+            d = fg.state["data"]
+            assert stop is None, stop
+            arm = open(os.path.join(LAB, "arms", d["versions"]["v1"]["arm"] + ".arm")).read().split("\n")[1:]
+            assert ORIG not in arm and d["versions"]["v1"]["skill"] in arm, "the new version must replace the old skill, not sit beside it"
+            base = open(os.path.join(LAB, "arms", forge.BASE_ARM + ".arm")).read().split("\n")[1:]
+            assert ORIG in base, "the baseline must hold the skill being improved"
+            if mode == "improve":
+                assert forge.BASE_ARM == f"forge-{EXP}-base", forge.BASE_ARM
+            dec = json.load(open(glob.glob(os.path.join(fg.dir, "decisions", "*-skill.json"))[0]))
+            diff = open(os.path.join(LAB, dec["data"]["diff"])).read()
+            assert dec["title"].startswith("Change jac-selftest") and "-old rule" in diff and "+rule" in diff, (dec["title"], diff)
+            print(n, mode + ":", dec["title"])
+        fg, stop = run("workaround")
+        f = fg.state["data"]["final"]
+        assert f["decision"]["verdict"] != "accept" and f["best"]["feature_used"] == 0 and f["best"]["area_mean"] == 0, f
+        print("15 workaround:", f["decision"]["verdict"], "- new skill's apps used the feature in", f["best"]["feature_used"], "of", f["best"]["runs"])
+        fg1, _ = run("good")
+        fg, stop = run("reuse", keep=True)
+        d = fg.state["data"]
+        assert stop is None, stop
+        assert d["practice_all"][AREA] == fg1.state["data"]["practice_all"][AREA], (d["practice_all"], fg1.state["data"]["practice_all"])
+        assert fg.written == [f"forge-{AREA}-exam"], f"only the exam may be written: {fg.written}"
+        assert d["final"]["decision"]["verdict"] == "accept", d["final"]["decision"]
+        print("14 reuse tests: practice reused", d["practice_all"][AREA], "- written:", fg.written)
         print("ALL PASS")
     finally:
         cleanup()

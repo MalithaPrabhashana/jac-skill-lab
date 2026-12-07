@@ -8,8 +8,9 @@ import from models { ExpSummary, ExpDetail, RunDetail, AreaSummary, AreaDetail, 
 import from forge_store { now_log_data, list_forge_names, get_forge_data, forge_control_data, all_decisions_data, decide_data, skills_data }
 import from store {
     list_experiments_data, get_experiment_data, get_run_data, get_run_file_data,
-    list_areas_data, get_area_data, exp_dir, safe_name
+    list_areas_data, get_area_data, exp_dir, safe_name, read_text
 }
+import from pathlib { Path }
 
 """Hand-run experiments only: forge runs have their own page (Live run), with judges and agents counted."""
 def:pub list_experiments(tick: int = 0) -> list[ExpSummary] {
@@ -24,6 +25,13 @@ def:pub list_experiments(tick: int = 0) -> list[ExpSummary] {
                                   final_note=" vs ".join([f"{int(x.mean * 100 + 0.5)}%" for x in f.fix_rows if x.area.startswith("Final exam") and x.scored]) + " of checks (today vs new)" if len([x for x in f.fix_rows if x.area.startswith("Final exam") and x.scored]) == 2 else ""));
     }
     return rows;
+}
+
+"""experiments/NOW.md: what is running, tonight's plan and where the work stands, kept up to date
+by hand and by lab/live_status.py. Shown at the top of the Overview."""
+def:pub get_now(tick: int = 0) -> str {
+    text = read_text(exp_dir("x").parent / "NOW.md");
+    return "\n".join([l for l in text.splitlines() if l.strip() not in ["<!-- live -->", "<!-- /live -->"]]);
 }
 
 """The newest forge run's state (running | paused | done | stopped | none), for the sidebar badge."""
