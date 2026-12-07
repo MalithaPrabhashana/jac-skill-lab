@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Inbox - Shared Message Management</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+            background: #fafafa;
+        }
+        h1 { color: #0066cc; border-bottom: 3px solid #0066cc; padding-bottom: 10px; }
+        h2 { color: #0088dd; margin-top: 30px; }
+        h3 { color: #0099ee; }
+        .feature { background: #f0f7ff; padding: 15px; margin: 15px 0; border-left: 4px solid #0066cc; border-radius: 4px; }
+        .code-block { background: #f5f5f5; padding: 12px; margin: 10px 0; overflow-x: auto; border-radius: 4px; font-family: monospace; font-size: 13px; border: 1px solid #ddd; }
+        .file-list { background: #fff9f0; padding: 15px; margin: 15px 0; border-left: 4px solid #ff9900; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #f0f0f0; font-weight: bold; }
+        strong { color: #0066cc; }
+        ul { margin: 10px 0; }
+        li { margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <h1>🎯 Team Inbox - Shared Message Management with AI Analysis</h1>
+
+    <p>A full-stack Jac web application that enables teams to share customer messages, manage personal inboxes, and get AI-powered insights on each message.</p>
+
+    <h2>✨ Core Features</h2>
+
+    <div class="feature">
+        <h3>1. User Authentication</h3>
+        <p><strong>Signup & Login:</strong> Users create accounts securely. Each user gets their own isolated data space.</p>
+        <p>Path: <code>/login</code></p>
+    </div>
+
+    <div class="feature">
+        <h3>2. Message Submission & AI Analysis</h3>
+        <p><strong>Auto-Analysis:</strong> Paste a customer message, automatically get:</p>
+        <ul>
+            <li>🏷️ <strong>Title</strong> - 5 words max, topic-specific</li>
+            <li>📝 <strong>Key points</strong> - 3-5 concrete details</li>
+            <li>💭 <strong>Tone detection</strong> - positive/negative/neutral</li>
+        </ul>
+        <p>Powered by gpt-4o-mini via OpenAI-compatible API</p>
+    </div>
+
+    <div class="feature">
+        <h3>3. Personal Inbox</h3>
+        <p><strong>My Messages:</strong> All your submitted messages with AI analysis, sortable by tone</p>
+        <p>Path: <code>/</code> (login required)</p>
+    </div>
+
+    <div class="feature">
+        <h3>4. Message Sharing</h3>
+        <p><strong>Share with Teammates:</strong> Enter username to give specific access - they see only that message, not your full inbox</p>
+    </div>
+
+    <div class="feature">
+        <h3>5. Shared Messages Section</h3>
+        <p><strong>Shared with Me:</strong> Separate inbox for messages teammates shared with you</p>
+    </div>
+
+    <h2>🏗️ Application Architecture</h2>
+
+    <h3>Backend (Server-Side)</h3>
+    <div class="code-block">
+store.jac - Core server logic:
+  • enum Tone { POSITIVE, NEGATIVE, NEUTRAL }
+  • obj MessageAnalysis (AI output with title, key_points, tone)
+  • node Message (each user's messages with analysis)
+  • node SharedMessageRef (global sharing log)
+  • def:protect add_message() - add to user's root
+  • def:protect list_my_messages() - retrieve user's messages
+  • def:pub share_message_with() - create sharing entry
+  • def:pub get_shared_messages_for_user() - query shared items
+    </div>
+
+    <h3>Frontend (React Pages)</h3>
+    <div class="file-list">
+        <strong>pages/layout.jac</strong> - Header (logout button when logged in)<br>
+        <strong>pages/login.jac</strong> - Signup/Login form<br>
+        <strong>pages/(auth)/index.jac</strong> - Inbox (protected route)
+    </div>
+
+    <h2>💾 Data Model</h2>
+
+    <table>
+        <tr>
+            <th>Node Type</th>
+            <th>Purpose</th>
+            <th>Owner</th>
+        </tr>
+        <tr>
+            <td><strong>Message</strong></td>
+            <td>Customer message + AI analysis (title, key_points, tone)</td>
+            <td>User's root (private)</td>
+        </tr>
+        <tr>
+            <td><strong>SharedMessageRef</strong></td>
+            <td>Sharing record (who shared what with whom)</td>
+            <td>Global root (accessible to all)</td>
+        </tr>
+    </table>
+
+    <h2>🔑 AI Analysis Details</h2>
+
+    <div class="code-block">
+def analyze_message(text: str) -> MessageAnalysis by llm(temperature=0.2);
+
+Processes each message through LLM to extract:
+- title: Specific topic name, under 20 words
+- key_points: list[str] - 3-5 concrete details from text
+- tone: enum(POSITIVE/NEGATIVE/NEUTRAL) - customer sentiment
+    </div>
+
+    <h2>🔐 Security & Privacy</h2>
+
+    <ul>
+        <li><strong>User isolation:</strong> Each user only sees their own messages</li>
+        <li><strong>Explicit sharing:</strong> Messages shared only with explicit permission</li>
+        <li><strong>No cross-user browsing:</strong> Can't view teammates' full inboxes</li>
+        <li><strong>Protected endpoints:</strong> :protect functions enforce authentication</li>
+    </ul>
+
+    <h2>📁 Project Files</h2>
+
+    <div class="file-list">
+<strong>store.jac</strong> - Backend graph & server functions<br>
+<strong>main.jac</strong> - App router (file-based routing)<br>
+<strong>pages/layout.jac</strong> - Shared layout with header<br>
+<strong>pages/login.jac</strong> - Sign up / Log in forms<br>
+<strong>pages/(auth)/index.jac</strong> - Main inbox page (protected)<br>
+<strong>jac.toml</strong> - Project configuration
+    </div>
+
+    <h2>🛠️ Tech Stack</h2>
+
+    <ul>
+        <li><strong>Backend:</strong> Jac 0.39 (graph language)</li>
+        <li><strong>Frontend:</strong> React 19 + React Router 6</li>
+        <li><strong>AI:</strong> gpt-4o-mini (OpenAI-compatible)</li>
+        <li><strong>Storage:</strong> Jac graph (.jac/data)</li>
+        <li><strong>Dev Server:</strong> Vite + HMR</li>
+    </ul>
+
+    <h2>🚀 Running the App</h2>
+
+    <div class="code-block">
+cd /path/to/project
+jac check .              # Syntax check
+jac build                # Compile
+jac run main.jac         # Start server
+
+# App available at:
+# - http://localhost:8000 (or next available port)
+# - API at http://localhost:8001
+    </div>
+
+    <h2>📋 Testing Workflow</h2>
+
+    <div class="feature">
+        <h3>Alice's Perspective:</h3>
+        <ol>
+            <li>Sign up as "alice" at /login</li>
+            <li>Paste customer message: "Waiting 3 hours, no response!"</li>
+            <li>AI generates: title="Delayed Response", tone="negative"</li>
+            <li>Click Share, type "bob"</li>
+            <li>Bob gets notified the message is shared</li>
+        </ol>
+    </div>
+
+    <div class="feature">
+        <h3>Bob's Perspective:</h3>
+        <ol>
+            <li>Sign up as "bob" at /login</li>
+            <li>See "Shared with Me" section showing Alice's message</li>
+            <li>Read title + tone + key points (AI analysis)</li>
+            <li>Doesn't see Alice's other messages</li>
+        </ol>
+    </div>
+
+    <h2>✅ Feature Checklist</h2>
+
+    <div class="feature">
+        <ul>
+            <li>✅ Full authentication (signup/login/logout)</li>
+            <li>✅ Per-user message storage (graph nodes)</li>
+            <li>✅ AI-powered analysis (GPT-4o-mini integration)</li>
+            <li>✅ Message sharing between users</li>
+            <li>✅ Shared inbox section</li>
+            <li>✅ Protected routes with login requirement</li>
+            <li>✅ Responsive UI design</li>
+        </ul>
+    </div>
+
+    <h2>🎓 Next Steps</h2>
+
+    <ul>
+        <li>Test by signing up multiple users and sharing messages</li>
+        <li>Try different customer message tones to see detection</li>
+        <li>Share messages across different users to test isolation</li>
+        <li>Verify AI analysis quality on various message types</li>
+    </ul>
+
+</body>
+</html>

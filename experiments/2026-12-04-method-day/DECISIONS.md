@@ -884,3 +884,11 @@ earns its place, one hurts, one cannot be told apart from noise at this size. It
 test should require the area's Jac feature (D19): two of the three "without" setups got their
 points without it. $77.19 for H2 in all, against a $75 plan (the graph runs cost more than
 estimated and the cap lets started runs finish).
+
+### H3 first 8 runs: inconclusive, extended as the rule asks
+
+8 runs a side, $31.04: package 22%, package + E8 v3 56% on area items, 0 of 8 apps fully working
+on both sides. decide.py: inconclusive, +34 points, p = 0.085, "about 15 runs each would settle
+it". H3's pre-registration set no "no extension" (H1 and H2 did), and the forge's final extends to
+what the rule asks up to MAX_RUNS, so I extend to 15 a side, cap $80 in all (about $31 more; day
+total stays under $150 of $200). Same question, same scoring.

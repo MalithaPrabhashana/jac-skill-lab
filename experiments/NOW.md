@@ -5,17 +5,35 @@
 
 [2026-12-07-mixed-app](#/exp/2026-12-07-mixed-app)
 
-H3 bigger mixed app: 0 of 16 runs done, 2 running (A r1, B r1), $0.00 spent. Updated 07:49.
+H3 bigger mixed app (extended to 15 a side): 16 of 30 runs done, 2 running (A r9, B r9), $31.04 spent. Updated 09:48.
 
 | Setup | What it is | Runs done | Area checks | Apps fully working | Judge gave no result |
 |---|---|---|---|---|---|
-| A | `new-all-v3-preload` | 0 of 8 | - | 0 of 0 | 0 |
-| B | `forge-2026-12-06-forge-e8-byllm-v3` | 0 of 8 | - | 0 of 0 | 0 |
+| A | `new-all-v3-preload` | 8 of 15 | 22% | 0 of 8 | 0 |
+| B | `forge-2026-12-06-forge-e8-byllm-v3` | 8 of 15 | 56% | 0 of 8 | 0 |
 
 Pre-registered questions (area checks after depends, lab/decide.py):
 
-- **Q1 carries over** (B vs A): waiting for runs
+- **Q1 carries over** (B vs A): so far, not final: inconclusive. B is +34 points with p = 0.085 on 8 runs each; about 15 runs each would settle it
 <!-- /live -->
+
+### Morning summary (2026-12-07, 09:50)
+
+**The measuring is trustworthy; the package is uneven; one skill should be replaced.**
+
+| Question | Answer |
+|---|---|
+| Does the engine's "accept" replicate? | Yes: E8's skill again +75 points on fresh runs (H1) |
+| Can it be fooled by useless text? | No: a same-name placebo skill was not accepted (H1) |
+| Can it see a skill that teaches a mistake? | Yes: correct beats planted mistake by +66 (H1) |
+| Is every package skill pulling its weight? | No: auth pages +45; byllm v5 is worse than no skill; graph unclear (H2) |
+| Does a small-test gain carry to a bigger app? | Partly: +34 after 8 runs, not yet proven; extending to 15 (H3, running) |
+
+New in the engine tonight, each with offline tests that fail on the old code: improve an existing
+skill and output a patch (D17), reuse tests to cut about 3 to 4.5 hours a run (D18), require the
+area's Jac feature so workarounds do not count (D19), a one-test writer, and a design for judging
+non-web Jac. For you to decide: replace the package's `jac-byllm` v5 with E8's v3 (H1 and H2
+both point that way). Spend tonight about $164 (H1 $47.55, H2 $77.19, H3 $38.66 so far).
 
 ### Finished tonight
 
