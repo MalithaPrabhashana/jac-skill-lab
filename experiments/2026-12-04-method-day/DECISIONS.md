@@ -857,3 +857,30 @@ but on this test one setup ranged 25% to 75% in the sweep, so 6 runs cannot say.
 the preloaded `jac-graph` does not get students to use walkers (2 of 7 vs 1 of 6), and the test
 does not need them (a shortest route works in plain functions). If walkers are the point of this
 area, the test should say so with D19's `judge/requires: walkers`.
+
+### H2c result: jac-webapp-auth-pages carries its area
+
+`2026-12-07-ablate-auth-pages`, persistence practice test, 8 runs a side, $23.47:
+
+| Setup | Area items | Apps fully working |
+|---|---|---|
+| package | 95% | 7 of 8 |
+| package minus `jac-webapp-auth-pages` | 50% | 2 of 8 |
+
+Q: accept, +45 points, p = 0.015. Read run by run: without the skill two apps crash on load
+("Iterator value 4 is not an entry object") and three lose the login on refresh, failing every
+"after refreshing" item.
+
+### H2 overall: each skill's own value
+
+| Skill | Its test | With / without | Verdict |
+|---|---|---|---|
+| `jac-byllm` v5 | byllm practice | 6% / 56% | reject: worse than no skill (its apps use `by llm` and crash; the others skip the feature) |
+| `jac-graph` | walkers practice | 29% / 58% | inconclusive at the cost cap (7 and 6 runs) |
+| `jac-webapp-auth-pages` | persistence practice | 95% / 50% | accept, +45 |
+
+The package is not equally good everywhere, which is what Malitha suspected: one skill clearly
+earns its place, one hurts, one cannot be told apart from noise at this size. It also shows why a
+test should require the area's Jac feature (D19): two of the three "without" setups got their
+points without it. $77.19 for H2 in all, against a $75 plan (the graph runs cost more than
+estimated and the cap lets started runs finish).

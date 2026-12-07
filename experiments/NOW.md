@@ -5,16 +5,16 @@
 
 [2026-12-07-ablate-auth-pages](#/exp/2026-12-07-ablate-auth-pages)
 
-H2 per-skill value: package minus auth-pages: 2 of 16 runs done, 2 running (full r2, minus r2), $2.26 spent. Updated 06:03.
+H2 per-skill value: package minus auth-pages: finished, $23.47 spent. Updated 07:12.
 
 | Setup | What it is | Runs done | Area checks | Apps fully working | Judge gave no result |
 |---|---|---|---|---|---|
-| full | `new-all-v3-preload` | 1 of 8 | 100% | 1 of 1 | 0 |
-| minus | `ablate-minus-auth-pages` | 1 of 8 | 0% | 0 of 1 | 0 |
+| full | `new-all-v3-preload` | 8 of 8 | 95% | 7 of 8 | 0 |
+| minus | `ablate-minus-auth-pages` | 8 of 8 | 50% | 2 of 8 | 1 |
 
 Pre-registered questions (area checks after depends, lab/decide.py):
 
-- **Q skill carries its area** (full vs minus): waiting for runs
+- **Q skill carries its area** (full vs minus): accept. full beats minus by +45 points, p = 0.015
 <!-- /live -->
 
 ### Finished tonight
@@ -50,6 +50,13 @@ Pre-registered questions (area checks after depends, lab/decide.py):
 Package 29%, without the skill 58%, stopped at the cost cap with 7 and 6 runs (the rule needs 8).
 Few apps use walkers either way (2 of 7, 1 of 6), and the test can be passed without them.
 
+**H2c, package minus `jac-webapp-auth-pages`** ([2026-12-07-ablate-auth-pages](#/exp/2026-12-07-ablate-auth-pages)), 16 runs, $23.47: accept.
+Package 95% (7 of 8 apps fully working), without the skill 50% (2 of 8): without it apps crash on
+load or lose the login on refresh. This skill clearly earns its place.
+
+**H2 in one line:** of three skills, one clearly helps (auth pages, +45), one hurts (byllm v5),
+one is too noisy to call at this size (graph). The package is not equally good everywhere.
+
 ### Tonight's plan (started 2026-12-06 23:00, budget $150)
 
 The question: can we trust the engine, and does the package hold up beyond byllm? Full reasoning in
@@ -58,8 +65,8 @@ The question: can we trust the engine, and does the package hold up beyond byllm
 | # | Work | Status |
 |---|---|---|
 | 1 | H1 trust checks on E8's exam: replication, placebo skill, planted mistake (4 setups, interleaved) | done: all three answers as pre-registered (above) |
-| 2 | Each skill's own value: package minus `jac-byllm` / `jac-graph` / `jac-webapp-auth-pages` | running: byllm and graph done (above), auth pages running |
-| 3 | One bigger mixed app (login + AI + saving + sharing): do small-test gains carry over? | queued after 2 (pre-registered as H3): write the test through the gate, then 8 runs a side, about $75 |
+| 2 | Each skill's own value: package minus `jac-byllm` / `jac-graph` / `jac-webapp-auth-pages` | done: one skill helps, one hurts, one inconclusive (above) |
+| 3 | One bigger mixed app (login + AI + saving + sharing): do small-test gains carry over? | running: writing the bigger test through the gate (then 8 runs a side) |
 | 4 | Forge can start from an existing skill and output a change to it (no duplicate names) | done offline (D17: `--improve`, patch output, 13 of 13 offline tests); not yet used on a paid run |
 | 5 | Where the 9 hours of a forge run go; reuse tests a run already has | done: half the time is writing tests (E7 57%, E8 47%); `--reuse-tests` (D18) would save 3 to 4.5 h a run; offline tested, not yet used on a paid run |
 | 6 | Design for a judge of non-web Jac (CLI, plain programs) | design written: `docs/non-web-judge.md` (3 modes: web, cli, script); not built |
@@ -73,7 +80,7 @@ The question: can we trust the engine, and does the package hold up beyond byllm
 | 2. Write fair tests (fakes must fail) | done |
 | 3. Improve a skill (tuner proves causes) | done |
 | 4. Prove it helps on a hidden exam | done for byllm (+81, replicated tonight +75 with placebo and planted-mistake controls) and js-interop (+24) |
-| 5. Prove the whole package gets better, no area drops | not started (tonight: per-skill value is the first step) |
+| 5. Prove the whole package gets better, no area drops | per-skill value measured for 3 skills (H2): byllm v5 hurts, auth pages helps, graph unclear |
 | 6. Cover each whole area, not 4 abilities | not started |
 | 7. Keep it proven every release | baseline saved ([sweep on 0.39.2](#/exp/2026-12-06-sweep-0392)); first real release check pending |
 
