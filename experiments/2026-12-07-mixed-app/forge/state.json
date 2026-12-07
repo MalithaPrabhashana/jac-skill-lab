@@ -1,0 +1,22 @@
+{
+ "done": [],
+ "data": {
+  "areas": {
+   "mixed": {
+    "id": "mixed",
+    "name": "A bigger app that mixes login, saving, sharing and an AI feature (byLLM)",
+    "covered_by": [
+     "jac-webapp",
+     "jac-webapp-auth-pages",
+     "jac-byllm"
+    ],
+    "web_visible": true,
+    "example_request": "A small team recipe box: everyone logs in, saves their recipes, can share a recipe with a teammate by username, and can ask the AI to put a recipe in a category and suggest a better title.",
+    "note": "This test checks whether a skill that helped on small AI tests still helps inside a bigger app. Write a bigger app than the playbook usually allows: a good solution is 400 to 700 lines and the checklist has 12 to 16 items. The area items are only the AI capabilities listed below; login, saving and sharing get guard items. Pick a different kind of app from the existing byllm tests."
+   }
+  },
+  "practice": {
+   "mixed": "areas/forge-byllm/tuning/forge-byllm-practice"
+  }
+ }
+}

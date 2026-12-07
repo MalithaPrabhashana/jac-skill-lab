@@ -5,11 +5,16 @@
 
 [2026-12-07-mixed-app](#/exp/2026-12-07-mixed-app)
 
-H3 bigger mixed app, step 1 of 2: the forge's test writer is writing a 400 to 700 line app (login,
-saving, sharing and an AI feature) with E8's four byllm abilities as its area checks, then the
-adversary, judge and reviewer gate it (budget $30, started 07:12). See "Latest run" for its steps.
-Step 2, 8 runs a side (package vs package + E8's skill), starts when the test passes and fills this
-block automatically.
+H3 bigger mixed app: 0 of 16 runs done, 2 running (A r1, B r1), $0.00 spent. Updated 07:49.
+
+| Setup | What it is | Runs done | Area checks | Apps fully working | Judge gave no result |
+|---|---|---|---|---|---|
+| A | `new-all-v3-preload` | 0 of 8 | - | 0 of 0 | 0 |
+| B | `forge-2026-12-06-forge-e8-byllm-v3` | 0 of 8 | - | 0 of 0 | 0 |
+
+Pre-registered questions (area checks after depends, lab/decide.py):
+
+- **Q1 carries over** (B vs A): waiting for runs
 <!-- /live -->
 
 ### Finished tonight
@@ -61,7 +66,7 @@ The question: can we trust the engine, and does the package hold up beyond byllm
 |---|---|---|
 | 1 | H1 trust checks on E8's exam: replication, placebo skill, planted mistake (4 setups, interleaved) | done: all three answers as pre-registered (above) |
 | 2 | Each skill's own value: package minus `jac-byllm` / `jac-graph` / `jac-webapp-auth-pages` | done: one skill helps, one hurts, one inconclusive (above) |
-| 3 | One bigger mixed app (login + AI + saving + sharing): do small-test gains carry over? | running: writing the bigger test through the gate (then 8 runs a side) |
+| 3 | One bigger mixed app (login + AI + saving + sharing): do small-test gains carry over? | running: test passed its gate first try ($7.62, 16 checks, 399-line reference); now 8 runs a side |
 | 4 | Forge can start from an existing skill and output a change to it (no duplicate names) | done offline (D17: `--improve`, patch output, 13 of 13 offline tests); not yet used on a paid run |
 | 5 | Where the 9 hours of a forge run go; reuse tests a run already has | done: half the time is writing tests (E7 57%, E8 47%); `--reuse-tests` (D18) would save 3 to 4.5 h a run; offline tested, not yet used on a paid run |
 | 6 | Design for a judge of non-web Jac (CLI, plain programs) | design written: `docs/non-web-judge.md` (3 modes: web, cli, script); not built |

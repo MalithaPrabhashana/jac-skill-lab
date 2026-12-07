@@ -1,0 +1,6 @@
+07:44:55 package test: 16 runs, setups [['A', 'new-all-v3-preload'], ['B', 'forge-2026-12-06-forge-e8-byllm-v3']], cap $45.0, model haiku
+07:44:55 package test: 16 runs, setups [['A', 'new-all-v3-preload'], ['B', 'forge-2026-12-06-forge-e8-byllm-v3']], cap $45.0, model haiku
+07:44:55 start A r1 (new-all-v3-preload), spent so far $0.00
+07:44:55 start A r1 (new-all-v3-preload), spent so far $0.00
+07:44:55 start B r1 (forge-2026-12-06-forge-e8-byllm-v3), spent so far $0.00
+07:44:55 start B r1 (forge-2026-12-06-forge-e8-byllm-v3), spent so far $0.00
