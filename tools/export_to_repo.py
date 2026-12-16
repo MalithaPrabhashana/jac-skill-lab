@@ -65,8 +65,12 @@ def copy(src, dst):
 
 def main():
     # generated parts are rebuilt; README.md files written by hand are kept
-    for d in ('method', 'apps', 'tools'):
+    for d in ('apps', 'tools'):
         shutil.rmtree(os.path.join(DST, d), ignore_errors=True)
+    for f in ('rules.md', 'interview-six-questions.txt'):  # method/README.md is written by hand
+        p = os.path.join(DST, 'method', f)
+        if os.path.exists(p):
+            os.remove(p)
     for cid, _, _ in CYCLES:
         for sub in ('builds', 'launch', 'notes', 'interview-questions'):
             shutil.rmtree(os.path.join(DST, 'cycles', cid, sub), ignore_errors=True)
