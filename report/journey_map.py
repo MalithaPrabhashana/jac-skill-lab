@@ -16,9 +16,9 @@ P307 = ['language/by-and-sem', 'language/llm', 'language/by-answerers', 'languag
 PRS = [('#281', 'merged', {'building-an-app': 'changed', 'pages-and-components': 'changed'}),
        ('#302', 'merged', {**{k: 'changed' for k in P302}, 'start/primer': 'changed',
                               'interop/npm': 'pointed', 'apps/installing': 'pointed', 'apps/building': 'pointed', 'apps/ui-bindings': 'pointed', 'toolchain/lint': 'pointed'}),
-       ('#307', 'draft', {**{k: 'changed' for k in P307}, 'language-models-and-agents': 'changed'})]
+       ('#307', 'in review', {**{k: 'changed' for k in P307}, 'language-models-and-agents': 'changed'})]
 
-TIMELINE = [('12-12', 'StudyGraph builds'), ('12-14', '#281 merged: typed edges'), ('12-14', '3 new app types scouted'), ('12-15', '#302 merged: unified skills'), ('12-16', '#307 draft: docs pages'), ('next', 'new apps for the gaps')]
+TIMELINE = [('12-12', 'StudyGraph builds'), ('12-14', '#281 merged: typed edges'), ('12-14', '3 new app types scouted'), ('12-15', '#302 merged: unified skills'), ('12-16', '#307 in review: docs pages'), ('12-16', 'reserved words: not shipped'), ('next', 'new apps for the gaps')]
 
 SKILL_GROUPS = [('Read in almost every build', ['writing-jac', 'starting-a-project', 'testing-and-formatting', 'resolving-diagnostics']),
                 ('Apps, data and AI', ['building-an-app', 'pages-and-components', 'modelling-with-graphs', 'language-models-and-agents', 'designing-interfaces']),
@@ -44,10 +44,11 @@ o = []
 o.append(f'<text class="t" x="{X0}" y="42">The journey: which skills and docs pages we have tested and changed</text>')
 o.append(f'<text class="st" x="{X0}" y="68">Each test app exercises some of them; each PR changes some. The gaps show which app to build next.</text>')
 tx = X0
+STEP = min(266, (W - 2 * X0 - 160) // max(len(TIMELINE) - 1, 1))
 for i, (d, t) in enumerate(TIMELINE):
-    if i < len(TIMELINE) - 1: o.append(f'<line x1="{tx+6}" y1="96" x2="{tx+272}" y2="96" class="tl"/>')
+    if i < len(TIMELINE) - 1: o.append(f'<line x1="{tx+6}" y1="96" x2="{tx+STEP+6}" y2="96" class="tl"/>')
     o.append(f'<circle cx="{tx+6}" cy="96" r="6" class="{"dotn" if d == "next" else "dot"}"/><text class="td" x="{tx}" y="120">{d}</text><text class="tt" x="{tx}" y="138">{t}</text>')
-    tx += 266
+    tx += STEP
 
 
 def header(y):
