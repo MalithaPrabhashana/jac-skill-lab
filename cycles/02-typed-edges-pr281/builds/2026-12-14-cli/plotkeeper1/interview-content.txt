@@ -1,0 +1,68 @@
+[tools it used]
+   Bash: N=.tools/neojac; for s in writing-jac starting-a-project building-an-app language-models-and-agents testing-and-formatting modelling-with-gr
+   Bash: N=.tools/neojac; $N docs by-and-sem | grep -n -F -e '`Part` |' -e 'imported from `stdjac`: `Effort`' -e '| `model` | `str` |' -e 'changes or
+Here is the review, using only what I read in this session and the 2 commands I re-ran.
+
+**1. Repeated**
+- **The `human_mode` warning** appears in five skills:
+  - writing-jac, Steps 1 (line 33): "**Never write `human_mode = true`.**"
+  - starting-a-project, Steps (line 19), and again in step 1 (line 65)
+  - building-an-app, Before you start (line 26)
+  - language-models-and-agents, Before you start (line 26)
+  - testing-and-formatting, step 4 (line 119)
+
+  None of these copies was useful to me, because there was no `human_mode` in my project. One copy would be enough, in writing-jac.
+- **The "clean" rules** (no comments, bodies in `impl/`, one docstring per module) are explained in writing-jac step 2, starting-a-project step 2, building-an-app Before you start, and testing-and-formatting step 4. The useful copy was writing-jac step 2, which also links `fmt --fix`.
+- **The layer-shape rule** ("a project of four boxes or fewer has no layer") is in starting-a-project step 4 (line 188), in building-an-app step 1 (line 54) and step 5, and in both Mistakes tables (lines 256 and 296). The useful copy was starting-a-project line 188.
+- **"root is new in every run"** is in modelling-with-graphs, The rules that matter (line 126), and in docs `language/root`, "A native program: nothing persists". The skill's copy was the useful one, because it also says what to do about it.
+
+**2. Wrong or contradicting**
+- **The default OpenAI model is retired.** by-and-sem, The model plugins (line 705), gives `openai`'s default `model` as `gpt-5-mini`. When I used it, the API answered "404 … The model `gpt-5-mini` has been deprecated."
+- **The tools list in a glob crashed the compiler.** language-models-and-agents step 2 (line 58) says "a module may keep `glob TOOLS: list[ByTool] = [add_task, list_tasks];` and give `tools=TOOLS`". When I did that, `neojac check` crashed with "RuntimeError: unit 28 (rt.stdjac.by) read j.assistant.garden_overview (decl) … which none of the reader's modules imports". Moving the list inline made the crash go away. I changed only that one thing, but I did not prove that the glob was the cause.
+- **The test directory is not fresh.** testing-and-formatting step 1 (line 63) says files go under NEOJAC_TEST_DIR, "a directory `neojac test` gives each test". I read that as a fresh directory each run. toolchain/test, "A test's own directory" (line 139), says it is "the same directory each run … `neojac test` empties nothing in it". My persistence test failed on the second run because of this.
+- **`@reads` refuses more than the skill says.** language-models-and-agents step 2 (line 60) lists only "assigns a global, changes an object it did not make or changes the graph". The error I got was that a tool "calls 'plantings', which may be overridden and is neither declared @reads nor a method of a class that conforms to Shared". The skill doesn't mention this case. by-and-sem (line 207) adds "changes or walks a graph", which is closer.
+
+**3. Missing from the skills**
+- **by-and-sem, "The model plugins":** how to point the whole project at OpenAI (`[llm] plugin = "openai"`) and that the key is `OPENAI_API_KEY`. The skill shows the Anthropic key only (line 126) and `plugin = "openai"` only for an extra model class (line 136).
+- **library/argparse:** that a wrong command line raises `SystemExit` with status 2, and that `args.x` is `any`. I needed both for the exit codes.
+- **language/connecting, "Disconnecting":** that `del` of a variable holding a node takes the node out of the graph.
+- **language/impl:** the form `impl Walker.ability with T entry { … }`, for writing a walker's abilities in the annex.
+- **language/exceptions:** declaring my own exception class as `obj X(Exception) {}`.
+- **toolchain/test, "A test's own directory":** that the directory persists between runs (see 2).
+
+**4. Unclear**
+- **Can `Part` be imported?** by-and-sem, Conversations (line 869), lists `Part` beside `Message` as if both can be imported. Line 600 lists the names imported from `stdjac` and leaves `Part` out. I tried `import from stdjac { Part }` and got E1145.
+- **Wires to several modules at once.** building-an-app step 5 (line 191) shows `model ++> notes | client { Summary }`. I read it as allowed even when one of those modules doesn't use every name, and got E1146. That rule is only in its Mistakes table.
+- **What a test annex can see.** starting-a-project step 3 says an annex "sees the module's names without importing them". `WrongName` in `test/questions.test.jac` gave "E1206: 'WrongName' is not an exception class", not an error saying the name isn't wired in. I had to try it out to understand.
+
+**5. Too long for what it gives**
+- **building-an-app steps 3–8** (servers, curl, deploy). I skimmed them; this app is a native command-line program.
+- **language-models-and-agents step 5**, "Serve it to a page". I skimmed it for the same reason.
+- **by-and-sem's answerer examples** (`Canned`, `Echo`). I read them only to find out what `Message` holds.
+- **library/stdlib's Text and Data formats tables.** I needed only the row saying `argparse` exists.
+
+**6. Not needed for this app**
+- building-an-app steps 4–8 (endpoints, crossings, data dir, deploy)
+- language-models-and-agents step 1, "A picture or a PDF is a `File` argument"
+- language-models-and-agents step 5, "Serve it to a page"
+- by-and-sem, "More than one model"
+- by-and-sem, "A file among the arguments"
+- library/argparse, the getopt, configparser and getpass sections
+- starting-a-project step 1, `neojac create` and git config
+- modelling-with-graphs, the exit-ability rule ("Exit abilities run after the queue is empty")
+
+**7. Cutting a third**
+- **Cut first:**
+  - four of the five `human_mode` blocks
+  - three of the four "clean" rule explanations
+  - the duplicated layer-shape rules
+  - server and deploy material in skills that are not about apps (building-an-app steps 4–8, language-models step 5)
+  - the `File`/PDF paragraphs
+- **Must stay as they are:**
+  - writing-jac's rule list and its Mistakes table, which caught E0013 twice (`own`, `here`)
+  - modelling-with-graphs step 4 (line 30) and rule line 126. Both were right, and I didn't follow them.
+  - the terminal agent example in language-models-and-agents step 3, which I followed almost as written
+  - testing-and-formatting's exit-status table
+- **Must change:** the `glob TOOLS` advice (line 58), the default model in by-and-sem (line 705), and the NEOJAC_TEST_DIR line (line 63).
+
+[cost $6.77, 3 turns]

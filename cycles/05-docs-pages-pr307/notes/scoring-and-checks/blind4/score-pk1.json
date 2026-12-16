@@ -1,0 +1,133 @@
+{
+  "app": "pk1",
+  "rules": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Not run, per instructions."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:99: def tidy(name: str) -> str;",
+        "impl/garden.impl.jac:1: impl tidy(name: str) -> str {"
+      ],
+      "note": "Every module holds declarations only; bodies in impl/*.impl.jac. Test helpers not scored."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:1-3: graph layers { garden | store | questions | show | assistant | main; }",
+        "archwire.jac:11-139: graph import { garden ++> store {...} ... include ... }"
+      ],
+      "note": "Six layers with explicit import rules per pair."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:9: obj Advice { has bed: str, room_left: int, ... }",
+        "store.jac:10: def to_data -> dict[str, any];"
+      ],
+      "note": "Records are objs; dicts only at the JSON file edge."
+    },
+    "C5": {
+      "verdict": "pass",
+      "evidence": [
+        "main.jac:18: def run(argv: list[str]) -> int;",
+        "main.jac:20-22: with entry:__main__ { sys.exit(run(sys.argv[1:])); }"
+      ],
+      "note": ""
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.test.jac:1: test \"the built-in list knows at least ten pairs\" {",
+        "assistant.test.jac:62: test \"chat without a key says so and changes nothing\" {"
+      ],
+      "note": "34 test blocks across 5 files; none call the model."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml: [llm.openai] model = \"gpt-4.1-mini\""
+      ],
+      "note": ""
+    },
+    "C8": {
+      "verdict": "partial",
+      "evidence": [
+        "impl/garden.impl.jac:190-193: if other.name in seen { continue; } seen.add(other.name);",
+        "main.jac:3: import argparse;",
+        "assistant.jac:117-135: def assistant(...) -> Iterator[ByEvent] by llm(tools=[look_at_beds, ...], conversation=history);",
+        "impl/assistant.impl.jac:107-118: for event in assistant(...) { if event.kind == ByEventKind.TEXT ... } except ByError as e"
+      ],
+      "note": "One case of comparing names where nodes could be compared: conflicts() dedups neighbours by plant name. argparse used. AI: tools passed to by llm(tools=[...]), history is list[Message], streaming via ByEvent, failures caught as ByError. Persistence is a hand-written JSON save/load of the graph in all four builds; noted, not counted."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:15-30: node Bed/Plant/Planting have no id fields"
+      ],
+      "note": ""
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:32-38: edge Holds: Bed --> Planting; edge Of: Planting --> Plant; edge Helps/Harms: Plant --> Plant"
+      ],
+      "note": ""
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:15-30: Bed, Plant, Planting are separate node types; no kind field"
+      ],
+      "note": ""
+    },
+    "G4": {
+      "verdict": "partial",
+      "evidence": [
+        "impl/questions.impl.jac:93: starts = [there for there in all_plantings() if plant_of(there) is p];"
+      ],
+      "note": "removing() scans every planting in every bed for the plant's plantings, which are one hop away ([p <-:Of:<-]). Name lookups use filtered queries (impl/garden.impl.jac:69, 88), so none to list."
+    },
+    "G5": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:17-24: walker Spread { ... can step with Planting entry; }",
+        "impl/questions.impl.jac:17: visit there;"
+      ],
+      "note": ""
+    },
+    "G6": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/questions.impl.jac:11: if jid(there) in self.seen { continue; }"
+      ],
+      "note": ""
+    },
+    "G7": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/questions.impl.jac:98-99: w = root spawn Spread(starts=starts); return w.found;"
+      ],
+      "note": ""
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/garden.impl.jac:53: return [root --> [?:Bed]];",
+        "impl/garden.impl.jac:69: found = [root --> [?:Bed, name == t]];"
+      ],
+      "note": ""
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:9: obj Advice",
+        "garden.jac:42: glob BUILTIN_PLANTS: list[tuple[str, int, int]]"
+      ],
+      "note": "Flat data kept as obj/list."
+    }
+  }
+}

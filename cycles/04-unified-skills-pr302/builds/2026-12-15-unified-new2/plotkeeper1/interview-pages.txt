@@ -1,0 +1,57 @@
+I opened only one of the four pages, `language/by-and-sem`. I ran no more commands for this review: the quotes below come from the output I already had in this session.
+
+## `language/modules-layers`, `language/modules-wiring`, `language/edges`
+
+I did not open these. I learned about wiring and layers from `neojac skills starting-a-project`, and about edges from `neojac skills modelling-with-graphs` and `start/primer`. I have nothing to report on these pages.
+
+## `language/by-and-sem` (opened as `neojac docs by-and-sem`)
+
+**1. What I opened it to find, and whether I found it**
+- **Using OpenAI.** I wanted to know how to run `by llm()` on OpenAI instead of Anthropic, and which model setting to use. I found it in "The model plugins": the `[llm] plugin = "openai"` snippet, and the settings table row "| `model` | `str` | `claude-sonnet-5-5` | `gpt-5-mini` |".
+- **Streaming events and conversations.** I also wanted the event kinds for a streamed chat and how the conversation is kept.
+  - The event kinds are in the table under "A `by` function that streams" ("| `TEXT` | The next piece of the answer | `text` |", and so on).
+  - The conversation is in "Conversations": "when the call has answered, its own messages are appended to the list".
+- **What happens with no key.** I found it in the settings table: "Without one, `anthropic` raises `ByError`, and `openai` sends none, for a local server". Because of that line, I added my own key check to `chat`.
+
+**2. How much I read, and why I stopped**
+- **Lines 1–400:** I only searched them with grep for openai, model, plugin, conversation, Message, ByEvent and max_react. I did not read the opening sections in full: the `language-models-and-agents` skill had already covered `by`, `sem` and tools.
+- **Lines 150–330 and 400–900:** I read these in full, from "Tools that only read: `@reads`" through "Conversations". I stopped partway into the example after "Conversations" because I had what I needed.
+- **Lines 331–399:** I never read these.
+
+**3. Wrong**
+- **The default model no longer works.** The settings-table row "| `model` | … | `gpt-5-mini` |" gives `openai`'s default. When I used that model, the API answered "404 … The model `gpt-5-mini` has been deprecated". I switched to `gpt-5.4-mini`.
+- **The example models may have the same problem.** "More than one model" uses `model = "gpt-5-mini"` and `model = "gpt-5-nano"` in its `jac.toml` example. I did not try `gpt-5-nano`, but the list of models my key can use did not include it.
+- **Everything else held.** I relied on the following, and all of it worked as written:
+  - The `ByEvent` kinds, and building a `ByEvent(kind=..., text=...)` by hand in a test.
+  - `conversation=` appending the turns.
+  - `@reads` on tools.
+  - `max_react_iterations`.
+  - `[llm.openai] model`, and overriding it with `JAC_LLM_MODEL`.
+
+**4. Unclear or hard to find**
+- **The no-key behaviour is buried in the `key` row** of the settings table: "Without one, `anthropic` raises `ByError`, and `openai` sends none, for a local server". It is the only place that says an OpenAI call with no key is still sent rather than refused. I found it by reading the whole table.
+- **"A parameter the answerer takes whole"** opens with "A parameter that `e` passes whole as a keyword argument". In what I read, `e` had not been introduced. It is probably defined in the opening lines I skipped, so I am not sure this is a fault of the page.
+
+**5. Too long, or not needed for this app**
+I skimmed past these, and they did not help:
+- "A file among the arguments"
+- "Writing an answerer: `By`" and its two long `Canned` examples. I only used the `ByEvent`/`ByEnd` tables near it.
+- "Writing a model plugin"
+- "More than one model"
+- In "Tools that only read: `@reads`", the paragraphs about E1643, starting at "An object is the call's own when …" and "A destructor (`__del__`) is the call's …".
+
+**6. If the page had to be half as long**
+- **Keep:**
+  - The table of `llm` arguments.
+  - A short "Tools" section with the one-line `@reads` rule.
+  - "Rounds of tool calls"
+  - The streaming events table.
+  - "Conversations"
+  - The plugin settings table, with a note that the default model may be retired and should be set explicitly.
+- **Move elsewhere:**
+  - "Writing an answerer: `By`" and "Writing a model plugin", to a page on writing plugins.
+  - "A file among the arguments", to `apps/files`.
+  - The E1643 rules, to the `@reads` or decorators page.
+  - "More than one model", to a page of its own.
+
+[cost $5.31, 1 turns]

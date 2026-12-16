@@ -1,0 +1,42 @@
+Most of this build happened before the context was compacted. For that earlier part I only have a summary. It lists the errors and fixes, but not which skill or docs page each pattern came from, and not which lines I read. So I can only cite lines for what happened after compaction: fixing the Tutor crash through Step 5 and the final checks. Where the summary doesn't say, I say so rather than guess. I ran no commands for this answer.
+
+### 1. Wrong (copied from a skill or docs page, then failed)
+None I can show. The visible part has no failure that came from text I copied out of a skill or docs page. The summary lists earlier errors (E2381, E1146, E1030, W1051, E1278, and browse rejecting Playwright-style selectors), but it doesn't record whether any of them came from a docs example.
+
+### 2. Missing (needed, but not in anything opened)
+- **A top-level `def` that returns `JsxElement` is compiled as a React component, even when its name is lowercase.**
+  - What happened: `def list_block(kind: str, items: list[str], k: str) -> JsxElement;` in `ui/kit.jac` compiled to `export function list_block($props)`, which reads `$props["items"]`. My code called it with positional arguments (`list_block(list_kind, items, "l" + str(n))`), so `items` was undefined. At runtime that gave `'NoneType' object is not iterable`, and the Tutor tab crashed.
+  - Where it showed up: `neojac check studygraph` passed. The error only appeared in the browser console (`jac: a component failed`).
+  - What I did instead: emitted the JS and read it, then changed the return type to `list[JsxElement]` and used `blocks.extend(...)`. A nested `def status_part(n) -> JsxElement` compiled as a plain function, so the rule is not obvious.
+  - Docs page: none I opened stated this.
+- **Where the compiled browser JS is.** I needed to see the JS that `rich_blocks` compiled to. `grep -rl rich_blocks .jac/build` found nothing. I found `neojac emit-js site -o <dir>` through `neojac help emit-js`.
+- **Bounding or recovering `neojac browse wait`.**
+  - What happened: I ran `browse wait --fn ... --timeout 180000`. The help shows no `--timeout` option for `wait --fn`. The call blocked past 120 s, and after that `browse eval`, `browse close` and `browse open` each hung (exit 124 under `timeout`).
+  - What I did instead: found my own `neojac browse serve --session 2026-12-14-studygraph-b-b3` with `ps`, stopped it and its Chrome child by PID, reopened, and logged in again. The login cookie had been in the old profile.
+- **What `str(ByError)` contains.**
+  - What happened: it was the provider's raw text (`the model's API answered 401: { "error": ... }`), and it reached the user as-is.
+  - What I did instead: wrote `friendly()`, which matches substrings such as 401, 429 and timeout.
+- **Whether `neojac run` picks up CSS edits.**
+  - What happened: after I edited `styles/site.css` while the server was running, the browser still reported `font-size` 14px for a rule the file now set to 26px.
+  - What I did instead: restarted the server, and the edit applied.
+
+### 3. Examples (what each main pattern was based on)
+- **Progress tab component** (`has` state, async `load`, `can with [courseId] entry`, `RemoteError` → `error_text`): based on my own `ui/impl/quiz.impl.jac`. I read its first 80 lines to copy the pattern.
+- **Progress wiring in `archwire.jac`:** copied from the existing `model ++> ui.x {...}` and `svc ++> ui.x {...}` lines for the quiz and tutor.
+- **Chart:** based on the dataviz skill's `SKILL.md`: one axis, 4px rounded bar ends, a hover tooltip, a table view, and no legend for a single series.
+- **Data storage and links, endpoints, AI calls, pages, and the original archwire layers and spaces:** written before compaction. The summary doesn't record which example each was based on.
+
+### 4. Unclear (could be read two ways, or was first misread)
+None I can show. The summary notes that `neojac browse` first rejected Playwright-style selectors, but it doesn't record which passage led to that.
+
+### 5. Hard to find (not where I looked first)
+- **Compiled JS:** first looked in `.jac/build` (grep, no match). Found it through `neojac help emit-js`, then `emit-js site -o …`, in `ui/kit.mjs`.
+- **Recovering a hung browse session:** first tried `browse close` (hung). Found the session's `serve` process by PID with `ps`; nothing I read documented this.
+
+### 6. Partial reads
+- **`neojac help emit-js | head -20`:** saw the two usage lines and the options from `-o` through `--explain`. Anything after line 20 was not seen.
+- **`neojac browse --help | head -40`:** saw every usage line (open through `serve`) and the first option, `--session`. The rest of the options list was cut.
+- **dataviz skill:** I read `SKILL.md` in full, but never opened any `references/*.md` file and never ran `scripts/validate_palette.js`. The chart colours (the app's own theme variables) were not checked with the validator.
+- **Docs read before compaction:** the summary says pages were saved to `scratchpad/docs/` and `scratchpad/skills/`, but not which were read or how much of each.
+
+[cost $16.26, 1 turns]

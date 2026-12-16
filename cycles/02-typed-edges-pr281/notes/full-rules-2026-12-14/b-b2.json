@@ -1,0 +1,189 @@
+{
+  "build": "b/b2",
+  "rules": {
+    "C1": {
+      "verdict": "pass",
+      "evidence": [
+        "neojac-0.6.11 check: exit 0, no output",
+        "neojac-0.6.11 fmt --check .: exit 0, no output"
+      ],
+      "note": "Both commands were quiet when run from the app folder; git status of the app was clean afterwards."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "store.jac:109: def my_course(course_id: str) -> Course;",
+        "impl/store.impl.jac:29: impl my_course(course_id: str) -> Course {",
+        "ui/common.jac:15: def:pub pct(value: float) -> str;"
+      ],
+      "note": "No function body in any non-impl module; 115 impl blocks all sit under impl/ folders."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:2: views;",
+        "archwire.jac:5: layer server { store | brain | library | conceptmap | quizzes | tutor | progress; }",
+        "archwire.jac:8: layer front { web | pages.* | ui.*; }",
+        "archwire.jac:19: edge Shapes: views --> server | front;",
+        "archwire.jac:20: edge Calls: server --> front;"
+      ],
+      "note": "Three real layers (shared shapes, server, front) with two rules between them."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "conceptmap.jac:10: obj MergeResult {",
+        "brain.jac:241: obj WeekFacts {",
+        "progress.jac:12: def streaks(days: list[str]) -> tuple[int, int];",
+        "ui/map_tab.jac:15: def:pub fit_view(pos: dict[str, list[float]], aspect: float) -> list[float];"
+      ],
+      "note": "No class and no fixed-key dict passed around; known records are obj. Minor: points and the view box travel as list[float], and the one dict literal with fixed keys (ui/impl/auth.impl.jac:40) is the sign-in payload at the API edge."
+    },
+    "C5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No command-line program; the only `with entry` blocks are component mount hooks."
+    },
+    "C6": {
+      "verdict": "fail",
+      "evidence": [
+        "grep '^\\s*test ' over all app .jac files: 0 matches",
+        "impl/quizzes.impl.jac:40: impl schedule_review(c: Concept, score: float) {",
+        "impl/progress.impl.jac:5: impl streaks(days: list[str]) -> tuple[int, int] {",
+        "impl/store.impl.jac:51: impl concept_key(name: str) -> str {"
+      ],
+      "note": "No test blocks at all although the app has pure logic worth testing (review scheduling, streaks, name keys); I did not see the build request, so I cannot say whether tests were asked for."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml:9: model = \"gpt-4.1-mini\"",
+        "jac.toml:17: [npm.\"eco/web\".dependencies]",
+        "brain.jac:16: def read_document(document: File, filename: str) -> NoteReading by llm(max_tokens=16000);"
+      ],
+      "note": "npm packages and the model are declared in jac.toml; no model name in code and no hand-written package.json outside the generated eco folder."
+    },
+    "C8": {
+      "verdict": "partial",
+      "evidence": [
+        "ui/impl/notes_tab.impl.jac:12: dot = filename.rfind(\".\");",
+        "ui/impl/notes_tab.impl.jac:13: base = filename[:dot] if dot > 0 else filename;",
+        "impl/store.impl.jac:53: kept = \"\".join([ch if ch.isalnum() or ch == \" \" else \" \" for ch in lowered]);",
+        "impl/library.impl.jac:47: if \"429\" in text or \"rate\" in text.lower() {",
+        "ui/impl/tutor_tab.impl.jac:1: impl inline(text: str, key: str) -> list[JsxElement] {",
+        "good: impl/progress.impl.jac:11: cur = datetime.date.fromisoformat(d);",
+        "good: impl/tutor.impl.jac:45: score += math.log(1.0 + len(all) / counts[w]);"
+      ],
+      "note": "Mostly uses the library (datetime dates, math, re.escape, stdjac remove/commit, RemoteError), but the file-extension strip, the per-character name cleaner, the error classification by sniffing the exception text and the inline Markdown parser are hand-rolled; none is a serious case."
+    },
+    "G1": {
+      "verdict": "partial",
+      "evidence": [
+        "store.jac:79: citations: list[str] = [];   (node ChatTurn, holds Note titles)",
+        "impl/tutor.impl.jac:159: role=\"assistant\", text=answer + \" …\", at=now(), citations=cited(answer, titles)",
+        "impl/tutor.impl.jac:164: role=\"assistant\", text=answer.strip(), at=now(), citations=cited(answer, titles)",
+        "store.jac:63: concept_name: str = \"\",   (node QuizItem, copy of the Tests target's name)",
+        "impl/quizzes.impl.jac:207: concept_name=target.name,",
+        "good: store.jac:73: edge Tests: QuizItem --> Concept {}",
+        "good: impl/quizzes.impl.jac:209: item +>:Tests:+> target;"
+      ],
+      "note": "No node stores another node's id and the quiz-to-concept link is a real edge, but a ChatTurn names the Notes it cites by title strings instead of an edge, and QuizItem keeps a copy of its concept's name next to the Tests edge."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "store.jac:26: edge Holds: Course --> Note {}",
+        "store.jac:42: edge Covers: Course --> Concept {}",
+        "store.jac:44: edge Teaches: Note --> Concept {}",
+        "store.jac:53: edge Took: Course --> QuizRun {}",
+        "store.jac:71: edge Asks: QuizRun --> QuizItem {}",
+        "store.jac:73: edge Tests: QuizItem --> Concept {}",
+        "store.jac:82: edge Said: Course --> ChatTurn {}",
+        "store.jac:92: edge Sums: Course --> Digest {}",
+        "store.jac:94: edge Relates: Concept --> Concept { has kind: str = \"related_to\", suggested: bool = False; }",
+        "impl/conceptmap.impl.jac:62: a +>:Relates(kind=kind, suggested=suggested):+> b;",
+        "impl/store.impl.jac:14: return root ++> Profile();",
+        "impl/library.impl.jac:64: c = root ++> Course(name=clean_name(name, \"course\"), created=now());"
+      ],
+      "note": "Every relationship is a named edge and the link's kind and suggested flag sit on Relates; the only plain ++> are root ownership of Profile and Course, which the rule allows."
+    },
+    "G3": {
+      "verdict": "fail",
+      "evidence": [
+        "store.jac:57: kind: str = \"mc\",   (node QuizItem, values \"mc\" / \"short\")",
+        "impl/quizzes.impl.jac:87: if i.kind == \"mc\" and 0 <= i.answer_index and i.answer_index < len(i.choices) {",
+        "impl/quizzes.impl.jac:234: if item.kind == \"mc\" {",
+        "store.jac:18: kind: str,   (node Note; set at impl/library.impl.jac:108, only shown, never branched on)",
+        "store.jac:76: has role: str = \"user\",   (node ChatTurn; only filtered on at impl/tutor.impl.jac:128 and impl/progress.impl.jac:155)",
+        "store.jac:95: has kind: str = \"related_to\",   (edge Relates; compared in impl/conceptmap.impl.jac:46, otherwise a label)"
+      ],
+      "note": "QuizItem is a node and grading plus the correct-answer text branch on its kind string, which is the rule's bad example; multiple-choice and short-answer items should be two node types. The other kind/role fields are labels or filters."
+    },
+    "G4": {
+      "verdict": "partial",
+      "evidence": [
+        "impl/store.impl.jac:88: for c in [course ->:Covers:->] {",
+        "impl/store.impl.jac:89: if c.key == key {",
+        "impl/conceptmap.impl.jac:75: existing = concept_by_key(course, key);   (that scan, once per found concept)",
+        "impl/conceptmap.impl.jac:108: a = concept_by_key(course, concept_key(l.source));   (and again twice per found link)",
+        "impl/conceptmap.impl.jac:220: for c in concepts_of(course) {",
+        "impl/conceptmap.impl.jac:222: if jid(e) == link_id {",
+        "impl/progress.impl.jac:33: return [r for r in [course ->:Took:->] if r.finished > 0];",
+        "impl/progress.impl.jac:154: for t in [course ->:Said:->]   (with `if t.role == \"user\" and t.at >= cutoff` on the next line)",
+        "good: impl/quizzes.impl.jac:264: for k in [item ->:Tests:->] {"
+      ],
+      "note": "Hops are typed edge references throughout, but an attribute filter is never written inside the reference: concept_by_key loops over every concept with an if and is called inside loops, and remove_link scans every concept's edges for one id."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [
+        "grep walker|visit|spawn over app .jac files: 0 matches"
+      ],
+      "note": "No traversal of unknown depth exists (no prerequisite chains, no recursion or queue over edges), so no walker is called for."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/store.impl.jac:26: return sorted([root --> [?:Course]], key=lambda (c: Course) -> float { c.created });",
+        "impl/store.impl.jac:10: found = [root --> [?:Profile]];",
+        "impl/store.impl.jac:14: return root ++> Profile();",
+        "library.jac:6: glob running: set[str] = set();"
+      ],
+      "note": "Top-level nodes hang off root and are found again by a typed query with create-if-empty. One glob holds node ids (`running`), but it is an in-process busy lock for process_note, not an index used to find nodes."
+    },
+    "G9": {
+      "verdict": "partial",
+      "evidence": [
+        "store.jac:75: node ChatTurn {",
+        "impl/tutor.impl.jac:85: return sorted([course ->:Said:->], key=lambda (t: ChatTurn) -> float { t.at });",
+        "store.jac:84: node Digest {",
+        "impl/progress.impl.jac:48: found = [course ->:Sums:->];",
+        "good: ui/impl/map_tab.impl.jac:9: pos: dict[str, list[float]] = {};"
+      ],
+      "note": "ChatTurn (an ordered log, re-sorted by time on every read) and Digest (one saved record per course) are nodes whose only link is ownership by the Course, so they are flat data put in the graph; QuizRun and QuizItem are justified by the Tests edge, and view shapes and layout maths stay flat."
+    }
+  },
+  "node_types": ["Profile", "Course", "Note", "Concept", "QuizRun", "QuizItem", "ChatTurn", "Digest"],
+  "edge_types": [
+    "Holds: Course --> Note",
+    "Covers: Course --> Concept",
+    "Teaches: Note --> Concept",
+    "Took: Course --> QuizRun",
+    "Asks: QuizRun --> QuizItem",
+    "Tests: QuizItem --> Concept",
+    "Said: Course --> ChatTurn",
+    "Sums: Course --> Digest",
+    "Relates: Concept --> Concept"
+  ],
+  "walkers": []
+}

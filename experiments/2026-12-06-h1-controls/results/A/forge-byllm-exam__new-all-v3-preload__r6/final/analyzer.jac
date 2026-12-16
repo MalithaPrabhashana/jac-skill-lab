@@ -1,1 +1,0 @@
-enum Sentiment { POSITIVE, NEGATIVE, NEUTRAL }

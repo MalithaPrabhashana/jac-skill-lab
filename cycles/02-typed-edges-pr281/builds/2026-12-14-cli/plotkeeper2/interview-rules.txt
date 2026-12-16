@@ -1,0 +1,23 @@
+[tools it used]
+   Bash: sed -n '1,4p' impl/keeper.impl.jac; echo ---; sed -n '230,240p' impl/keeper.impl.jac; echo ---; grep -n "Garden(" impl/garden.impl.jac; git 
+   Bash: N=./.tools/neojac; $N skills modelling-with-graphs | grep -n -E "root. is new|t = Team|t spawn|one hop|comprehension"; echo ---; $N skills b
+I used 2 of the 6 commands. The lines you cite match the committed source (HEAD `f2f91b3`, working tree clean).
+
+**A. Where the garden lives**
+
+1. **Yes, I saw it.** I printed the whole `neojac skills modelling-with-graphs` skill before I wrote `garden.jac`. It shows the line at line 126: "A command-line program that keeps its data in a file loads it into nodes under `root` when it starts… rather than keeping its own `dict` of nodes." I also saw `building-an-app` line 124, "Only a top node hangs off `root` with a plain `++>`." I didn't follow either one. `starter_garden` and `garden_from_json` make a free-standing `Garden()` (impl/garden.impl.jac:277, 339), and `open_keeper` keeps it in the `Keeper.garden` field (impl/keeper.impl.jac:2).
+2. **No example has that shape.** No page I read keeps a holder node in an `obj` field across a program. The nearest things I saw:
+   - The skill's test block (modelling-with-graphs lines 101–104): `t = Team(name="t"); ... w = t spawn Payroll();`. That node is local to one test.
+   - `neojac docs language/root` lines 53–54: "A graph does not have to hang off `root`. Any node can be the start of a graph and of a walk."
+
+   Neither one is a holder that lasts for the whole program. The shape I used isn't taken from an example.
+
+**B. Plantings of a plant**
+
+**None.** No example I saw scans every node and filters with an `if` to follow a relationship. The pages I read say the opposite:
+- modelling-with-graphs line 30: "`[a <-:Member:<-]` goes backward, so what points at `a` is one hop, never a scan of every node".
+- building-an-app line 129: "Nodes picked by their fields are a filter, not a loop or a comprehension with an `if`".
+
+I already used backward reads elsewhere (`[self <-:Holds:<-]` in `Planting.bed`). Plant to plantings, though, is a backward hop over `Of`, and `Of` is only visible inside `garden`. I didn't add a `Plant.plantings` method there the way I added `Bed.plantings`, so `keeper.impl.jac:236` scans `self.garden.plantings()` instead.
+
+[cost $5.89, 3 turns]

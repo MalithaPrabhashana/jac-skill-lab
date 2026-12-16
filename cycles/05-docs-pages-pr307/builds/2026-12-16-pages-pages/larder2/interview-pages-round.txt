@@ -1,0 +1,47 @@
+### Q: You read `neojac docs language/modules-layers` once. Afterwards archwire.jac hit E2378 (layer 'server' holds one module), E2097 ('pages.recipe' is not a module under this archwire.jac) and E2206 (edge rule 'Types' matches no wire for 'parts'). For each: what had you written, did the page say anything about it (quote the lines if so), and what fixed it? How much of that page did you actually read: the top, part of it, or all of it?
+## E2378: a layer holding one module
+
+**What I wrote** (step 1, `archwire.jac`):
+```jac
+"""The server: each cook's larder and recipes, the AI features, and the week plan."""
+layer server { kitchen; }
+```
+I gave the server its own layer because I knew `ai` and `week` were coming, even though `kitchen` was its only module at the time.
+
+**What the page said.** It covers this case directly, in three places:
+> A layer is `layer <name> { ... }`, holds two to ten boxes, and opens with a docstring that says what it holds.
+
+> **A layer groups two boxes or more.** One that holds a single box, a module by name or one layer, is E2378: the box is written where the layer is.
+
+> | E2378 | A layer that holds a single box |
+
+**What fixed it.** I did what the error message and the page both said: I moved `kitchen` to the top level (`model | web | kitchen;`) and pointed the edge rule at the module (`edge Calls: kitchen --> screens;`). In step 3, once `ai` existed, I put the layer back as `layer server { kitchen | ai; }`, and later added `week` to it.
+
+## E2206: edge rule 'Types' with a target no wire uses
+
+**What I wrote.** At first it was `edge Types: model --> server | screens | parts;`. After removing the `server` layer it became `edge Types: model --> screens | parts;`. In step 1 nothing in `ui.*` (the `parts` layer) used a type from `model`, so the `parts` target admitted no wire. I had written the rule for wires I expected to add later.
+
+**What the page said.** It doesn't name E2206; it names the neighbouring code, E2205, for a whole rule with no wire. The principle is the same:
+> One rule names all of a box's targets: `edge Kept: store --> screen | main;`. Write it with its first wire: a rule no wire uses is E2205.
+
+**What fixed it.** I removed `| parts`. In step 3, `ui.substitutes` started using `Suggestion` and `SubstituteResult` from `model`, so I added `parts` back along with that wire.
+
+## E2097: 'pages.recipe' is not a module
+
+**What I wrote.** In step 2 I added wires into `pages.recipe` in `archwire.jac`, then ran `neojac check` before writing `pages/recipe.jac`. It was a mistake in the order of work, not in the design.
+
+**What the page said.** Nothing about E2097. That code is about wires, which `language/modules-wiring` covers. The closest rule on the layers page is about placement:
+> Each name and each pattern matches at least one module (E2098).
+
+That rule wasn't the issue here, because `pages.*` was already placed as a pattern.
+
+**What fixed it.** Writing `pages/recipe.jac` (and the new `pages/index.jac`). The next check got past E2097 and reported real wiring errors instead.
+
+## How much of the page I read
+
+The whole page came back in one tool result, untruncated: I didn't pipe it through `head`, and it ends at the "What is rejected" table. So all of it was in front of me.
+
+But E2378 and E2206 show I didn't apply it. Both broke rules the page states plainly, and the single-box rule appears twice in the first half. What I actually did was copy the shape of the examples (a layer per role, edge rules for the arrows I planned to draw) and let the compiler find the gaps. I can't say exactly what I took in from which section. Reading the full text in my output isn't the same as checking my archwire against each rule before I ran `check`, and I didn't do that check.
+
+[cost $9.27, 1 turns]
+

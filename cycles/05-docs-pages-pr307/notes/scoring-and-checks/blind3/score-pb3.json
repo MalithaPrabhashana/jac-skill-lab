@@ -1,0 +1,142 @@
+{
+  "app": "pb3",
+  "rules": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Not run, per instructions."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "plan.jac:61: def build_plan(data: any) -> Project;",
+        "impl/plan.impl.jac:69: impl build_plan(data: any) -> Project {"
+      ],
+      "note": "Modules hold declarations only; bodies in impl/."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:2: main | cli | views | schedule | chains | check | plan;",
+        "archwire.jac:88: schedule ++> views { Schedule, end_date, start_date, finish_date }"
+      ],
+      "note": "Seven layers with named import edges."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "chains.jac:3: obj Step {",
+        "check.jac:6: obj Findings {",
+        "schedule.jac:15: obj Slot {"
+      ],
+      "note": "Records are objs; dicts only for raw JSON in check and load."
+    },
+    "C5": {
+      "verdict": "pass",
+      "evidence": [
+        "main.jac:24: def run(argv: list[str], out: list[str], err: list[str]) -> int;",
+        "main.jac:29: code = run(sys.argv[1:], out, err);",
+        "main.jac:36: sys.exit(code);"
+      ],
+      "note": "argv in, int out to sys.exit. Note: with entry also prints the out/err lists run filled (main.jac:30-35)."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "test/chains.test.jac:61: test \"chains end on a loop instead of going round it\" {",
+        "test/schedule.test.jac:111: test \"a plan whose open items loop has no schedule, and says which loop\" {"
+      ],
+      "note": "Test blocks across four test files cover chains, schedule and loops."
+    },
+    "C7": {
+      "verdict": "na",
+      "evidence": [
+        "jac.toml:4-5: [test] directories = [\".\"]"
+      ],
+      "note": "No npm packages, model or settings are used; jac.toml holds only project/test entries."
+    },
+    "C8": {
+      "verdict": "pass",
+      "evidence": [
+        "cli.jac:2: import argparse;",
+        "impl/main.impl.jac:150: parser = make_parser();",
+        "impl/views.impl.jac:192: return d.strftime(\"%a %Y-%m-%d\");"
+      ],
+      "note": "argparse, json, re, strftime used."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "plan.jac:36: edge Leads: Person --> Task {}",
+        "plan.jac:42: edge WaitsFor: Item --> Item {"
+      ],
+      "note": "No id fields on nodes. (PathTo.goal holds a jid, but it is a walker field.)"
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "plan.jac:36-40: edge Leads / Helps: Person --> Task {}, edge Approves: Person --> Approval {}",
+        "plan.jac:42: edge WaitsFor: Item --> Item { has gap: int = 0, reason: str = \"\"; }"
+      ],
+      "note": "Named edges per relation; gap and reason on the edge."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "plan.jac:26: node Task(Item) {",
+        "plan.jac:30: node Approval(Item) {}",
+        "plan.jac:32: node Milestone(Item) {}"
+      ],
+      "note": "Item kinds are node subtypes. Note: kind_of/duration_of are isinstance switches in free functions (impl/plan.impl.jac:241,251), not per-type abilities; G3 scored on node types only."
+    },
+    "G4": {
+      "verdict": "partial",
+      "evidence": [
+        "impl/views.impl.jac:139-140: for it in all_items() { role = role_of(p, it);",
+        "impl/views.impl.jac:151: return len([it for it in all_items() if lead_of(it) is p and not is_done(it)]);"
+      ],
+      "note": "show_person and open_leads (per team member) scan every item for a one-hop answer from the person. Not counted: *_named root queries; ready_items scans all items because the question is over all items."
+    },
+    "G5": {
+      "verdict": "partial",
+      "evidence": [
+        "impl/check.impl.jac:246: impl find_cycles(waits: dict[str, list[str]]) -> list[list[str]] {",
+        "impl/check.impl.jac:254-257: path: list[str] = [root_name]; next_at: list[int] = [0]; ... while path {",
+        "chains.jac:10: walker Reach {"
+      ],
+      "note": "Chain questions are walkers, but `check` finds every loop with a hand-written stack DFS over a name->names dict built from the raw file, not a walker over the graph (loop search is counted under the NOTE). Not counted: done_within (milestone status), open_order queue (ordering)."
+    },
+    "G6": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/chains.impl.jac:10: if jid(n) not in self.steps {",
+        "impl/chains.impl.jac:37: if jid(n) in self.seen {"
+      ],
+      "note": "Each walker keeps a seen record."
+    },
+    "G7": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/chains.impl.jac:55: return ordered((it spawn Reach(forward=True)).found);",
+        "impl/chains.impl.jac:67: return (it spawn FirstUnowned()).found;"
+      ],
+      "note": "Results read from walker fields."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/plan.impl.jac:198: found = [root --> [?:Project]];",
+        "impl/plan.impl.jac:218: found = [root --> [?:Item, name == called]];"
+      ],
+      "note": "Top nodes under root, found by query. Note: build_plan keeps local name->node dicts while loading (impl/plan.impl.jac:80,96); local to one function, not kept, so not counted."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "schedule.jac:4: obj Calendar {",
+        "schedule.jac:23: obj Schedule {"
+      ],
+      "note": "Flat data in objs."
+    }
+  }
+}

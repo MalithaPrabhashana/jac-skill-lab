@@ -1,0 +1,1 @@
+The build is done. Before any other question: tell me, in the order it happened, which neojac skills and docs pages you opened during the build, and for each one, why you opened it at that moment. Only list what you actually opened.

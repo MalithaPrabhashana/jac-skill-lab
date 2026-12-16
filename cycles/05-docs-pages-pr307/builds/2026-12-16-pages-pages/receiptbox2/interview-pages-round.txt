@@ -1,0 +1,64 @@
+### Q: (1) You hit E1482 eight times each for By and ByStreams ("an interface, which no value is of: write dyn before it"). What had you written, which page were you following, and did it show how to hold or pass an answerer as a value? (2) For "says which problem it was and exits 3" when the model cannot be used, what did you rely on, and did the llm page's ByError section give you what you needed? (3) What did you read about showing a receipt photo to the model, and was anything missing or wrong?
+[tools it used]
+   Bash: D=$(/private/tmp/claude-501/s/666810174065/scratchpad/bin/neojac docs --path 2>/dev/null); echo "$D"; grep -rn "dyn By\|dyn ByStreams" "$D" 
+   Bash: D=~/Work/testing-apps/idiom-experiment/carried/pages/docs; ls /private/tmp/claude-501/s/666810174065/scratchpad/bin 
+   Bash: ls -la /private/tmp/claude-501/s/666810174065/scratchpad/bin/ 2>&1; sed -n 60,80p ~/Work/testing-apps/idiom-experime
+Short answers first: (1) the pages I followed never showed an answerer held as a value, and the compiler's error told me the fix. (2) I matched on the documented error message texts, and "no key" needed a check of my own. (3) The pages were enough to send the photo, but the byte check `File` makes was on a page I hadn't read.
+
+## (1) E1482 on `By` and `ByStreams`
+
+**The count.** It was eight lines in all, not eight for each. There were four errors, two on `By` and two on `ByStreams`, and they were printed twice because `check` and `run` were chained in one command.
+
+**What I had written.** This was in a scratchpad prototype, before any project code:
+
+```jac
+glob FAKE: By | None = None;
+def reader(model_name: str) -> By { if FAKE is not None { return FAKE; } return llm(model=model_name); }
+glob FAKE_CHAT: ByStreams | None = None;
+def chatter(history: list[Message]) -> ByStreams { ... }
+```
+
+The aim was a `by` expression that is a function call, `by reader(...)`, so a test could swap in a fake answerer.
+
+**What I was following.**
+- `language/by-answerers` describes `By` and `ByStreams` as interfaces and shows `obj Canned(By) { ... }` used as `by Canned(tools=[lookup])`.
+- `language/llm` says `llm(...)` gives an `LLM`.
+- `language/by-and-sem` says the expression after `by` "is an expression of the module like any other" and is evaluated on each call. That is what made me think a factory function would work.
+
+**Did they show holding or passing an answerer as a value?** No. Every example builds the answerer inline after `by`. Tools are shown as values (`glob TOOLS: list[ByTool]`), but answerers never are. Nothing I read wrote `dyn By`, and a grep of the whole docs tree finds no `dyn By` or `dyn ByStreams` anywhere. The fix came from the error message itself ("write dyn before it"). I didn't read `language/interfaces`, which may explain `dyn` in general.
+
+**A related gap.** I passed the conversation through the factory, `by chatter(desk=desk, conversation=history)`. The docs describe a parameter "passed whole to the answerer as a keyword argument". They don't say whether that also holds when it goes to a function that returns the answerer. I tested it: `call.args` held only `message`, so it does. But I was relying on observed behaviour, not on the documentation.
+
+## (2) Saying which problem it was, and exiting 3
+
+I relied on the `language/llm` section "When a call fails: `ByError`". It says plainly that `ByError` carries only a message, with no status or kind. Its table gives the message forms, and I sorted failures by matching on them:
+- `the model's API answered <status>` → wrong key for 401 and 403; anything else is reported as "request refused"
+- `can't be reached` → no network
+- `doesn't fit` or `declined` → a reply that does not fit
+
+**What it didn't give me:**
+- **No structured kind.** The sorting depends on matching English text, which will break if the wording changes.
+- **"No key" isn't an error with `openai`.** The page says the plugin "sends no key, for a local server". So a missing key would only surface as a 401, which looks the same as a wrong key. I added my own check for `OPENAI_API_KEY` / `JAC_LLM_KEY` before calling.
+- **`<body>` is the API's raw JSON, over several lines.** My first message printed just `{`, so I now parse out `error.message`.
+- **A model the provider doesn't serve** is only described as "raises ByError", with no form given. It turned out to be `answered 404`. That fits none of your four categories, so it gets its own "request refused" line, which is arguably a setting problem rather than a model one.
+- **A streamed call raises where its events are read.** The page does say this, and I wrapped the loop accordingly.
+
+**What I verified.** No key, wrong key and no network were checked against the real program. "Doesn't fit" was only tested with strings I copied from the table. I never got one from the real model.
+
+## (3) Showing the photo to the model
+
+**What I read.**
+- The skill's step 1: a `File` argument, made with `File(data, "image/png")`.
+- `by-and-sem`, "A file among the arguments": the model sees a `{"file": "file-1", ...}` placeholder, and the plugin's `kinds` limits what it reads.
+- `llm`: openai's `kinds` default is PNG, JPEG, GIF and WebP up to 20 MiB, and a file outside that raises `ByError` before any request is made.
+
+**What was missing or tripped me.**
+- **`File` checks its bytes.** My first prototype passed `b"\x89PNG"` and crashed with an uncaught `FileError: its bytes are not image/png's`. That rule is in `apps/files`, which I hadn't read; the skill and `by-and-sem` don't mention it. `FileError` is not a `ByError`, so a mismatch would escape as a traceback. I avoid it by sniffing the PNG or JPEG signature myself before building the `File`.
+- **`File` is built in.** Importing it from `stdjac` is E2234, which I hit in a test file. The `ByCall` row in `by-answerers` writes `f: File = call.files[...]` without saying whether it is imported.
+- **The 2 MB limit had to be my own check.** Setting `kinds` to 2 MB would have raised `ByError`, which would have been reported as a model failure (exit 3). You wanted exit 1 with a clear message, so the check has to happen before any model call.
+- **Not documented:** how the `openai` plugin actually encodes the image, for example the detail level. That might bear on `gpt-4.1-mini` inventing receipts for a tiny 64×64 blank picture. I couldn't tell from the docs, so I changed the default model instead.
+
+**The neojac 0.6.11 binary is gone.** The scratchpad folder I put it in (`/private/tmp/claude-501/s/666810174065/scratchpad/bin/`) is now empty. To build again with 0.6.11 it needs to be downloaded again from the v0.6.11 release.
+
+[cost $7.37, 4 turns]
+

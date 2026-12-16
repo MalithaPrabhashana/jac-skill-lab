@@ -1,0 +1,49 @@
+### Q: (1) For the tests' stand-in for the model you read by-answerers. Which section did you use, what did you write, and did it work first time? Anything missing or wrong? (2) You hit E1643 on 'prices' (@reads), in 'where', which it calls. What did 'where' change, did you read the @reads rules in `neojac docs decorators` or the skill, did they explain it, and what fixed it? (3) For the exit-3 messages, did the llm page's ByError section give you what you needed?
+[tools it used]
+   Bash: export PATH=/private/tmp/claude-501/s/989086885628/scratchpad/bin:$PATH; neojac docs decorators 2>/dev/null | grep -n -i -A3 "read back\|E16
+**(1) The stand-in for the model**
+
+I used the section "Standing in for the model in tests" in `language/by-answerers`. I followed its pattern closely:
+- In `reader.jac`, the answerer is kept in a global, `glob reader: dyn By = llm(max_output_retries=2);`, and the function says `def read_receipt(photo: File) -> ReadReceipt by reader;`.
+- In `test/reader.test.jac` I wrote `obj Fixed(By)`. It has a fixed `reply`, an optional `failure` that it raises as `ByError`, an `asked` counter, and a list of the `ctype` of each file it was sent, read from `call.files.values()`. That let a test check that the photo actually reached the model as `image/png`.
+- In `test/main.test.jac` I wrote `obj Replies(By)`, which hands out its replies in turn, so one `add` of two photos gets two different receipts.
+
+**Did it work first time?** The reader tests did: 10 of 10 passed on the first run. The main tests didn't build at first, but both errors were my own type mistakes and had nothing to do with the stand-in. One was a `list[str]` used as an assert message; the other was a file handle `f` rebound from text mode to binary mode.
+
+Two notes in that section saved me errors before they happened:
+- A test annex sees only its module's imports, so the annex imports `ByCall` itself.
+- A reply that the stand-in's `call.decode` refuses arrives as `CodecError`, not `ByError`. So `run()` catches both, and one test expects `CodecError`.
+
+**What the page doesn't cover.** I had to work these out myself:
+- **The stand-in from another module's tests.** `main`'s tests replace `reader`, which is a global of `reader.jac`. That needed `include reader ++> main { reader }` in the archwire. Assigning to that wired global from main's test also really did replace the answerer `read_receipt` uses; I confirmed it from `asked` going up. The page doesn't mention either point. I got the `include` wire from the `starting-a-project` skill.
+- **Changing the model at run time overwrote the stand-in.** My `use_model(name)` reassigned `reader = llm(model=name, ...)`, so it would replace a stand-in on every `add`. I changed it to reassign only when a model name is set. The page assumes the global is set once and never changes the model while running, so it never meets this clash.
+- **The streaming chat isn't tested through a stand-in.** `answer` is written as `by llm(...)` directly, not through a global, so I didn't use the page's `ByStreams` example. Instead I made `converse` take the model call as a function, and the tests pass it a fake. As a result, the chat loop and the tools are tested, but the actual `answer` declaration (its tools list and `conversation=history`) is only exercised against the real model.
+
+**(2) E1643 on `prices`**
+
+`where` built a price list for each shop with `prices.setdefault(name, []).append(l.unit_cents);`. `prices` was a local dict made by the call itself, but `.append` changed a list read back out of a container. `@reads` counts that as changing something the call didn't make, even though the call created it.
+
+**Did I read the rules?** Only the skill's. Before writing the tools I read the E1643 row of the "Mistakes" table in the `language-models-and-agents` skill. It says "a field or item read back out of an object, even a new one … Build in locals and make the object last." I didn't open `neojac docs decorators` or `neojac docs E1643` at the time. Having looked now, the decorators page says the same thing in more detail: "an item read back out of a container … are not [made by the call], even one the call made. So build in locals, change a container by assigning its items."
+
+**Did they explain it?** Yes, the rule was clear. The diagnostic's location was the weak part. The decorators page says E1643 is "reported at the statement". Mine pointed at the declaration line of `where` in `store.jac` (114:1), which is in a different module from the `@reads` function, not at the `setdefault(...).append` line in `impl/store.impl.jac`. I had to find the offending statement myself.
+
+**The fix** builds a new list and assigns it into the dict, which the rule allows: `prices[name] = prices.get(name, []) + [l.unit_cents];`.
+
+**(3) The exit-3 messages**
+
+Mostly yes. The `ByError` table in the `llm` page listed the message forms I match on:
+- `the model's API answered <status>: <body>`, with 401 for a wrong key
+- `can't be reached: <reason>`
+- `the model's reply doesn't fit its result`
+- `declined`
+
+Its most useful line was that `openai` sends a request with no key, so a missing key only shows up as the API refusing it. It suggested checking `OPENAI_API_KEY` and `JAC_LLM_KEY` yourself, so I do that before any photo is sent, unless an address for a local server is set.
+
+**What was missing or awkward:**
+- **`ByError` has only a message.** The page states it has no kind and no status, so I sort the errors by matching text and parsing the status number. That breaks if the wording changes. A `kind` field would make it robust.
+- **`<body>` can be JSON over several lines.** I had to parse it myself to pull out `error.message` and keep the output to one line.
+- **The "can't be reached" reason looked different from the page.** It came through as `<urlopen error [Errno 61] Connection refused>`, not the `Connection refused` the page shows. It still worked, but it looks a bit raw.
+- **A deprecated or unknown model isn't listed.** It came back as a 404, which the table doesn't mention. I report it as "the model's API refused the request (404: …)" and exit with status 3. It doesn't fit any of your four named causes, but it's still a case where the model can't be used.
+
+[cost $6.06, 2 turns]
+

@@ -1,0 +1,77 @@
+This review covers only the text I read during the build. All quotes come from that output, so I didn't run any new commands.
+
+## 1. Repeated
+
+- **"Never write `human_mode = true`."** It appears in `building-an-app` (Before you start), `starting-a-project` (Steps), `writing-jac` (Steps 1) and `language-models-and-agents` (Before you start). The useful copy is in `starting-a-project`, which also has the switch-over steps. In a new project, none of the four copies was needed.
+- **The rules on comments, docstrings and impl annexes** (W3050, W3051, W3055, "`neojac fmt --fix` rewrites the code to them"). These appear in `building-an-app` (Before you start), `starting-a-project` (step 2), `writing-jac` (Steps 2) and `pages-and-components` (When to use this). The useful copy is in `starting-a-project` step 2. In practice, the one line that mattered was "run `neojac fmt --fix .` before `check`".
+- **The project-shape rules** ("a project of four boxes or fewer has no layer; a layer holds two boxes or more…"). These appear in `building-an-app` step 1, `pages-and-components` step 1, `starting-a-project` step 4, and the docs page `language/modules-layers` ("The shape of a project"). The useful copy was the docs page's table of boxes and levels. In the skills, the copy in `building-an-app` was enough.
+- **Modelling with nodes and edges.** `building-an-app` step 2 has "A node type per kind of thing… An edge type per relationship…", which overlaps `modelling-with-graphs` Steps 1–4. The useful copy was in `modelling-with-graphs`, because of its complete example.
+- **Signing in.** It is described in `apps/pages` ("Signing in") and in `apps/server` ("Signing in", "The accounts plugin"). The useful copy for this app was `apps/server` "The accounts plugin", because it names the `register` and `login` actions.
+
+## 2. Wrong or contradicting
+
+- **The default OpenAI model is retired.** `language/by-and-sem`, "The model plugins", gives `openai`'s default model as `gpt-5-mini`, and its example also uses `model = "gpt-5-mini"`. When I used it, OpenAI answered 404: "The model `gpt-5-mini` has been deprecated". I had to switch to `gpt-5.4-mini`.
+- **Deleting an edge held in a two-type variable silently did nothing.** `language/connecting`, "Deleting a node or an edge", says `del x;` works "where `x` is a local variable or a parameter whose type is a node type or an edge type (`Node`, `Stop`, `Line`, or one of them `| None`)". My variable was typed `UsesIngredient | UsesRecipe | None`, which is outside that rule. The compiler accepted it, the call reported success, and the edge was still there. So the page doesn't say what happens outside its stated rule, and the compiler gave no warning.
+- Nothing else I read contradicted another page.
+
+## 3. Missing from the skills
+
+| What I needed | Docs page (section) |
+|---|---|
+| Which plugin, `[llm.openai]` settings, and `OPENAI_API_KEY` (step 4 of the skill names only Anthropic: "The key is `ANTHROPIC_API_KEY`") | `language/by-and-sem` ("The model plugins") |
+| The `effort` and `max_output_retries` arguments | `language/by-and-sem` ("Asking a model: `llm`") |
+| The `register` and `login` actions, and the username and password rules | `apps/server` ("The accounts plugin") |
+| `sign_in_asks` and `sign_in_with`, for a login page of my own | `apps/pages` ("A page's own sign-in") |
+| `useLocation`, `navigate` and `sign_out` | `apps/pages` ("@jac/runtime") |
+| `[e -->]`, the node at an edge's far end | `language/edges` ("An edge's ends") |
+| Deleting an edge (`del`) | `language/connecting` ("Disconnecting", "Deleting a node or an edge") |
+| `remove(n)` and `jid` | `apps/data` (the table after "Several instances on one store") |
+| "a read after an assignment in the same function still gives the value as last shown" | `component` ("State") |
+| When an edge rule is needed into or out of a layer | `language/modules-layers` ("Rules where an end is a layer") |
+
+## 4. Unclear
+
+- **"…groups those modules, and is none."** The full line is in `language/modules-layers`, "The shape of a project": "A layer whose content is one pattern of many modules, `layer screen { app.*; }`, groups those modules, and is none." I couldn't tell what it is "none" of, and I had to try `layer screens { pages.*; }` to find out it was allowed.
+- **Where `pages.*` may be written.** `pages-and-components` step 1 says "A pattern such as `pages.*` is one box, which only a layer may hold (E2374)". Yet the same example writes `space site: browser { entry web; pages.* | ui.*; }`. The text doesn't say the rule applies to `graph layers` only.
+- **Edge rules with an unused target.** E2099's message told me to add `edge Model: model --> screens;`. I then widened the rule to `--> screens | parts`, and that was E2206, which no skill mentions. I only learned that a rule may not name a target no wire uses by trying it.
+
+## 5. Too long for what it gives
+
+- **`apps/pages`:** after "Signing in", I skimmed the rest: "A page's own sign-in" (mailed links, `device_sign_in`), "The app's arrangement" and "A page served apart from its app". These cover desktop apps, phones and mail, and I needed two functions from them.
+- **`apps/server`:** I skimmed "A program that shows no page" and "Checked addresses and new passwords" once I saw they were about the device flow and mail.
+- **`apps/data`, "Several instances on one store":** long, and only relevant to multi-instance deployments.
+- **`graph-queries`, "Queries with walkers":** the expression-tree example (`Num`, `Add`, `Neg`, `Quote`) is long. The "Compute bottom-up" rule I needed is one paragraph.
+- **`language/modules-layers`:** the opening example of a 17-box project with nested layers is more than a small project needs. I stopped reading it and went to the table.
+
+## 6. Not needed for this app
+
+1. `apps/pages`: "The app's arrangement"
+2. `apps/pages`: "A page served apart from its app"
+3. `apps/server`: "A program that shows no page"
+4. `apps/server`: "Checked addresses and new passwords"
+5. `apps/data`: "Several instances on one store"
+6. `crossings`: "Calling a stream"
+7. `building-an-app`: steps 5–6 (a command-line client, the deployment key) and step 8 (Deploy)
+8. `component`: "Rules a ui plugin adds" (Solid, React Native, `none`)
+
+## 7. Cutting one third
+
+**Cut first:**
+- The repeated `human_mode` paragraphs: keep one in `starting-a-project`, and a single line pointing to it elsewhere.
+- The repeated comment, docstring and impl rules: keep them in `starting-a-project`; elsewhere just say "run `neojac fmt --fix .` before `check`".
+- The repeated project-shape rules in `building-an-app` and `pages-and-components`: point to `language/modules-layers` instead.
+- `building-an-app` steps 5–6 and 8: move them to their own playbook for a client and deployment.
+- `language-models-and-agents` step 3: the streaming terminal agent example. Keep one line, and leave the full version on the docs page.
+
+**Must stay as it is:**
+- `building-an-app` steps 1–4: the archwire, `:prot`/`:pub`, the curl calls, and stopping a server by its process id.
+- `pages-and-components` steps 1, 2, 5 and 6, including "remove the app's work (`rm -rf .jac/build/*/<app>`)" after adding a page.
+- The "Mistakes to expect" tables in every skill. E1217, E1452, E0013 and E1146 each came up during the build, and the tables had their fixes.
+- `modelling-with-graphs`: the complete example and "The rules that matter in practice".
+- `writing-jac`: "The rules", especially rule 8 on reserved words. Add `switch`, `report` and `entry` as worked examples there, since I hit all three as names.
+
+**Add instead:**
+- `plugin = "openai"` with a current model and `OPENAI_API_KEY`, in `language-models-and-agents` step 4.
+- The `register` and `login` actions, in `building-an-app` step 4.
+
+[cost $11.37, 1 turns]

@@ -1,0 +1,24 @@
+**(1) Was rule 8 loaded, and had I read the line?**
+
+Yes, it was loaded. I printed `neojac skills writing-jac` early in the session, before writing any code. I printed it again with the 0.6.11 binary and diffed the two, and they were identical. So the full text of rule 8, including `entry`, `here` and `own`, was in my context the whole time. I also read the primer, which lists `entry` as reserved but not `own`.
+
+Whether I had "read" that line in a sense that mattered when writing the code, I can't say for sure. It was in front of me. But when I wrote `own = recipes();` in `chef.jac`, and later `entry: PlanEntry` in `pages/plan.jac`, I did not look back at the rule or check names against it. That was tens of thousands of tokens after I loaded the skill, and I was writing whole files in one pass.
+
+**(2) Where the names came from**
+
+- **`own`:** It came from my own wording, not your request. Just above, in the same file, I had named the model-call parameter `own_recipes` and written sems about "the cook's own recipes". When I wrote the matching local next to `larder = ingredients()`, I cut `own_recipes` down to `own`. Your request doesn't say "own"; it says "other recipes".
+- **`entry`:** It came from the type name. The parameter was a `PlanEntry`, and the page's state list was already called `entries`. So `entry` was the obvious singular, the way you'd write it in Python. The type name led straight to the name.
+
+One thing stands out in hindsight. I hit E0013 for `own` first, in step 3. Even so, I wrote `entry` twice in step 4 and didn't scan for the other rule-8 words. The first error didn't change how I wrote the next file. That file also uses `can with entry` effects, where `entry` is plainly a keyword. That was still not enough to stop me.
+
+**(3) What would have stopped me**
+
+Honestly, probably not a better wording of rule 8. In practice I relied on `check`: writing, then checking, then fixing is cheap, and each mistake cost one cycle. If something would have helped, these are my best guesses, in order:
+
+- **An example of the exact trap where I hit it.** Rule 8 is general. A line like "a `PlanEntry` parameter or the item of a list `entries` is not `entry`: use `slot` or `e`" matches what I was doing. The rule's own hint, "a calendar item `item` or `slot`", already describes a plan entry. When I fixed the error I chose `slot`, which suggests the hint was there to recall once the error pointed me to it. It just didn't come to mind before.
+- **Repeating it where I was working.** I re-read `pages-and-components` right before writing pages. Its mistakes table doesn't list E0013, and `building-an-app` mentions E0013 only for app, space and function names. A row there like "E0013: `entry` as a parameter, often from a `...Entry` type" would have been in recent context.
+- **Help from the tools.** `neojac fmt --fix` ran before `check` and only reported the parse error. If the E0013 message suggested a name, as the rule does ("use `slot`"), the fix would be quicker, though that wouldn't prevent the mistake.
+
+For `own` in particular, I'm not sure anything in the skill would have stopped me. It's an ownership keyword that nothing in Python prepares you for. I only learned it from the error, so I'd still be relying on `check` there.
+
+[cost $10.28, 1 turns]

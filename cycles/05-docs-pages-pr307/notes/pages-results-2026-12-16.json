@@ -1,0 +1,5 @@
+{"key": "scores/blind3-key.json", "scorer": "one per app, blind, 4 builds each",
+ "larder":     {"main302": {"score": [97, 97], "errors": [17, 48], "docs_kb": [77, 28]}, "pages": {"score": [97, 97], "errors": [18, 23], "docs_kb": [7, 25]}},
+ "planboard":  {"main302": {"score": [93, 93], "errors": [30, 12], "docs_kb": [57, 52]}, "pages": {"score": [100, 90], "errors": [16, 5], "docs_kb": [40, 37]}},
+ "plotkeeper": {"main302": {"score": [88, 97], "errors": [41, 4], "docs_kb": [63, 56]}, "pages": {"score": [91, 94], "errors": [49, 13], "docs_kb": [46, 18]}},
+ "all_pass_check": true, "note": "builds 1 ran 19:52-20:16, builds 2 ran 20:56-21:30 on 2026-12-15; neojac 0.6.11; no builder hit E5158 or the old ANTHROPIC_BASE_URL line"}

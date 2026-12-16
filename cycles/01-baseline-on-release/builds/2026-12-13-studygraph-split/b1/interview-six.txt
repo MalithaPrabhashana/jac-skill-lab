@@ -1,0 +1,80 @@
+These answers come from what I remember of this session, not from re-running anything. Where I'm not sure, I say so.
+
+## 1. Wrong: copied from a skill or docs page, then failed
+
+- **The smallest-project page fails the project's own lint.** I copied `pages/index.jac` from `neojac docs apps/index`, section "The smallest project" (`def:pub page -> JsxPage { has text: str = "..."; ... }`). `neojac check web` failed with `error[W3055]: the body of 'page' belongs in an impl`. The `pages-and-components` skill warns that its steps "write bodies inline to be short: run `neojac fmt --fix` before `check`". `apps/index` has no such warning. I fixed it by running `neojac fmt --fix .`.
+- **The `jobj` + `isinstance` pattern did not work for an edge.** I copied it from `neojac docs apps/data` (the `drop(id)` example: "Test what it gives with `isinstance` before using it"). I wrote `e = jobj(link_id); if not isinstance(e, Relates) { raise ... }` and then `[e <--]`. `neojac check web` gave `error[E1178]: edges lead from nodes, found any` and then `E1001 expected Concept, found Node` on `starts[0]`. The check did not narrow the type for an edge reference. I fixed it with `rel: Relates = e;` and `starts = [rel <--]`.
+- **Possibly: `neojac browse wait --url`.** I ran `neojac browse open ... && neojac browse wait --url '*login*' && neojac browse snapshot`. The chain stopped after `open` and printed nothing, but `get url` a moment later showed `/login`. The syntax came from the `neojac docs browse` table ("`wait --url <pattern>` ... `*` standing for any run of characters"). I never found the cause.
+
+## 2. Missing: needed, not in anything I opened
+
+- **What `fmt --fix` does when the annex already has an impl.** I rewrote `pages/index.jac` with a new inline body while `pages/impl/index.impl.jac` still held the old impl. `fmt --fix` added a second impl, and `check` gave `error[E2017]: 'page' has an impl already`. The `starting-a-project` skill says only "If you write the impls in the module first, `neojac fmt --fix .` moves them into `impl/`." I deleted the old impl with `sed`.
+- **An edge rule that names a target layer with no wire is an error.** I hit `error[E2206]: edge rule 'Shared': no wire or import it admits matches target pattern 'pages'`, and later the same for `edge Ui: ui --> pages | ui`. The skills say only that each pair of layers a wire crosses needs a rule. I removed the unused targets.
+- **What a `ByError` message contains.** With an invalid key, `str(e)` was the provider's whole multi-line JSON body (`the model's API answered 401: { "error": ...`), and it showed up on screen. Nothing I read describes the message text. I wrote an `ai_error()` helper that turns these into short messages.
+- **Sharing state between the layout and pages.** The sidebar list had to refresh after a page created a course. The `@jac/runtime` table lists `createContext`/`useContext` but gives no Jac example. I used `window.dispatchEvent(new(CustomEvent, "sg:courses"))` and listeners added in effects.
+- **Using `useLocation`.** It is listed in the table in `apps/pages/server-and-sign-in`, but there is no Jac usage. I wrote `loc: any = useLocation(); path: str = loc.pathname;` from knowing React Router.
+- **Standard-library functions I never looked up.** I relied on `re.sub`/`re.findall`, `random.shuffle`, `math.log`, `datetime.date.fromtimestamp` and `str.rfind` behaving as in CPython. All worked, but none of the pages I opened confirmed them.
+
+## 3. Examples each main pattern was based on
+
+- **Data storage and links:**
+  - typed edges with fields came from `neojac docs language/edges` (the `Author`/`Book`/`Wrote` example);
+  - reading edges and edge objects came from `language/edge-references` (`Stop`/`Line`, and `[edge a ->:E:->]`);
+  - data per user via `root` came from `apps/data`, section "Whose root";
+  - looking things up by id came from `apps/data` (`note_ids`/`read`/`drop` with `jid`, `jobj`, `remove`).
+- **Endpoints:**
+  - `def:prot` functions came from the `building-an-app` skill, step 2, and `apps/server/writing-endpoints`, section "The shortest server";
+  - streamed progress (`Iterator[Progress]`) came from `writing-endpoints`, section "Streams" (the `steps` example);
+  - `commit()` inside a stream came from `apps/data` (`import_all`);
+  - turning a caller away came from `writing-endpoints`, section "Who is calling" (`remove_post` raising `RemoteRejected`);
+  - uploads came from `neojac docs File` (`add_photo` and `set_avatar` with `@accepts`).
+- **Pages and state:**
+  - state, effects and forms came from the `pages-and-components` skill, step 5 (the page example with `has`, `async can with entry`, `onInput`, `preventDefault`);
+  - the layout came from `apps/pages/routes-and-layout`, section "The layout";
+  - the routes `/course/:id/:tab` came from the routes table there (`pages/sum.jac` with `a: str, b: str`);
+  - the login form came from `apps/pages/server-and-sign-in`, section "A page's own sign-in";
+  - reading a stream in a page came from `apps/crossings` (the page example with `async for step in steps(3)`);
+  - `Ref`, timers and listeners came from `apps/components` (`Clock`) and `apps/browser-js`, section "A frame loop, keys and timers";
+  - picking a file in a page came from `File`, section "In a page" (`Picture`).
+- **AI calls:**
+  - typed `by llm()` functions with `sem` came from the `language-models-and-agents` skill, step 1, and the `triage` example in `language/by-and-sem/asking-a-model`;
+  - passing a PDF or image to the model came from step 1's bullet (`read_receipt(scan: File)`);
+  - the streamed tutor came from step 5 of the same skill (`say` yielding `Piece`);
+  - the OpenAI setup came from `language/by-and-sem/model-plugins` (`[llm] plugin = "openai"`).
+- **Archwire:**
+  - layers, spaces and edge rules came from `building-an-app`, step 5, and `pages-and-components`, step 1 (`service`/`ui`/`pages`, `ui.counter ++> pages.index`);
+  - `jac.toml`'s npm tables, `vite.config.ts` and `index.html` were copied from `apps/index`, section "The smallest project".
+
+## 4. Unclear
+
+- **Which edge-rule targets are allowed.** `building-an-app`, step 5, says "each pair of layers a wire crosses gets one edge rule". I read it as letting me list extra target layers. I also added `ui --> ui` for wires inside one layer, even though `starting-a-project` says "One layer needs none". Both gave E2206.
+- **How far "test it with `isinstance`" goes.** In `apps/data` I took it to mean the checker narrows the type everywhere. It did not narrow inside an edge reference (E1178, item 1).
+- **Which key `llm` reads.** The `language-models-and-agents` skill, step 4, says flatly "The key is `ANTHROPIC_API_KEY`". This only holds for the `anthropic` plugin; `model-plugins` gives `OPENAI_API_KEY` for `openai`.
+- **Whether email is required to register.** `GET /__jac/auth/` lists `"needs": ["username", "email", "password"]` for `register`, but labels the field "Email (optional)". `apps/server/accounts-plugin` says "An email, when given". Registering without an email worked.
+
+## 5. Hard to find
+
+- **The key name and how to pick OpenAI.** I looked first in the `language-models-and-agents` skill, step 4. I found it in `neojac docs language/by-and-sem/model-plugins`, in the settings table (the `key` row).
+- **Server, page and LLM details sit in sub-pages.** `neojac docs apps/server`, `apps/pages` and `language/by-and-sem` print only a list of their parts. Every detail needed a second command (`writing-endpoints`, `routes-and-layout`, `server-and-sign-in`, `asking-a-model`, `model-plugins`).
+- **What crosses between spaces.** I looked first at `neojac docs crossings | head -60`. I found it by running `neojac docs search "what crosses"` and then reading `apps/crossings.md` lines 200–480 with `sed`.
+
+## 6. Partial reads
+
+**neojac:**
+- `neojac docs | head -100`: the documentation map only as far as the "Compile time" section. The library, apps and toolchain sections of the map were not seen.
+- `neojac docs crossings | head -60`: the introduction, the archwire example and the start of `client.jac`.
+- `sed -n '200,480p'` of `apps/crossings.md`: from the page example for reading a stream through "What is rejected". Lines 61–199 were not seen (calling a function, the start of "Calling a stream").
+- `neojac docs component | head -50`, then `sed -n '50,600p' components.md`: I believe this covered the whole page; no output was cut that I noticed.
+- `neojac docs apps/data | head -300`: as far as "A fresh start". I don't know whether anything followed it.
+- `neojac docs language/edges | head -120`: as far as the start of the "An edge's ends" example.
+- `neojac docs language/edge-references | head -150`: as far as the start of "The type of a reference".
+- `neojac docs language/connecting | grep -n -i -A12 "disconnect\|^## " | head -80`: the section headings plus 12 lines after each. Of "Disconnecting", only its first lines and the start of its table.
+- `neojac docs datetime | head -40`: the first example only.
+- `neojac docs apps/server/accounts-plugin | head -90`: as far as the settings tables. The mail section was not seen.
+- `neojac docs browse | grep -E ... | head -50`: only the command-table rows that matched.
+- `neojac docs search "time.time" | head`, `neojac docs search "what crosses" | head`: search results only. `library/time` was never opened.
+
+**Other skills:**
+- `dataviz`: only `SKILL.md`. None of its `references/` files were opened.
+
+[cost $14.72, 1 turns]

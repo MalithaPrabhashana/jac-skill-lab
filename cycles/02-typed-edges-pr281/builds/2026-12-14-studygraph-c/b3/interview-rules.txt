@@ -1,0 +1,20 @@
+[tools it used]
+   Bash: N=.neojac/bin/neojac; echo "== 1 skill modelling-with-graphs"; $N skills modelling-with-graphs | grep -n -i 'id\b\|ids\|\[?:\|list of\|obj .
+   Bash: N=.neojac/bin/neojac; echo "== 3"; $N docs language/edge-references | sed -n '170,182p;215,222p'; echo "== 4"; $N docs search "list of ids" 
+**A. A question kept in a list on a node, linked to another node (`QuizItem.concept_id`)**
+
+1. **What the docs show:** the rule itself is in `skills/building-an-app/SKILL`, line 113: *"**A link is an edge, never a list of ids** kept on a node. `[a ->:About:->]` reads it, …"*. I read that skill during the build. I could not find the exact case anywhere: a record held inside a list on a node, linking out to another node. The example only shows ids kept directly on a node. Nothing shows that such a record should become a node with its own edge.
+2. **Which example my code matches:** the closest shape I saw is in `skills/language-models-and-agents`, step 5: `node Chat { has history: list[Message] = []; }`, which keeps a list of objects on a node. I copied that shape for `Quiz.items`. I saw no example that stores an id string pointing at another node. That part was my own habit, not something I copied.
+3. **Suggested addition:** in building-an-app, under that line 113 bullet: *"This holds for a record kept in a list too: a quiz question about a concept is a node, `node Question {…}` with `edge About: Question --> Concept`, connected `quiz ++> q; q +>:About:+> k;` and read `[q ->:About:->]`, never `has concept_id: str`."*
+
+**B. Finding one node by a field on an edge reference (`find_concept`)**
+
+1. **What the docs show:** two places come close, but neither shows exactly `->:E:->` followed by `[?:T, field == v]`.
+   - `language/edge-references` ("Chains" table): *"`[a --> [?:T, x > 1]]` | the nodes one hop away that are `T`s with `x` over 1"*. Its example also has `[ann ->:Knows:-> [?age > 25]]`.
+   - `skills/modelling-with-graphs`, line 30: *"`[root --> [?:Team, name == called]]` filters by type and field."*
+
+   I had saved modelling-with-graphs during the build but never read it.
+2. **Which example my code matches:** none that I can see in this session. The building-an-app skill I did read only shows unfiltered reads like `[a ->:About:->]`. The `for … if k.id == kid` loop is a Python habit, not something copied from the docs.
+3. **Suggested addition:** in building-an-app step 2, next to "`[a ->:About:->]` reads it", one line: *"One node by a field is a filter, not a loop: `[c ->:HasConcept:-> [?:Concept, id == kid]]`."* That skill is the one an app build actually loads.
+
+[cost $17.18, 3 turns]

@@ -1,0 +1,110 @@
+diff --git a/docs/apps/components.md b/docs/apps/components.md
+index 7bd0e654..6c9ac56c 100644
+--- a/docs/apps/components.md
++++ b/docs/apps/components.md
+@@ -226,6 +226,12 @@ def:pub page -> JsxPage {
+   handler (`lambda { ... }`, or a function of the component passed as `onClick={f}`), and a
+   callback an effect handed to a timer long before. An `async def` in the component may be a
+   handler; what it assigns after an `await` is shown when it assigns it.
++- **Under `react`, the standard `ui` plugin, a read after an assignment in the same function
++  still gives the value as last shown.** `theme = picked; apply(theme);` applies the old theme,
++  `ok = await signed_in(); if ok { ... }` tests the old `ok`, and `items = items + [x]` in a
++  loop keeps only the last `x`. Hold the new value in a local, read the local, and assign the
++  state once: `ok_now = await signed_in(); ok = ok_now; if ok_now { ... }`, and for a loop, add
++  to a local list and assign it after the loop.
+ 
+ ## Derived values
+ 
+diff --git a/docs/skills/building-an-app/SKILL.md b/docs/skills/building-an-app/SKILL.md
+index f25ac93e..030b9889 100644
+--- a/docs/skills/building-an-app/SKILL.md
++++ b/docs/skills/building-an-app/SKILL.md
+@@ -12,7 +12,9 @@ Use it when a project should become a server, or a program that calls one: anyth
+ 
+ Load `writing-jac` first. Pages on top of the server: then `pages-and-components`. A language
+ model, an agent or a chat that streams: `language-models-and-agents`. A project of one program,
+-with its tests and settings: `starting-a-project`. Nodes, edges, walkers: `modelling-with-graphs`.
++with its tests and settings: `starting-a-project`. An app that keeps more than one kind of thing,
++joined to each other (orders and their items, people and their teams): read `modelling-with-graphs`
++before you write the server's module.
+ 
+ ## Before you start
+ 
+@@ -78,32 +80,58 @@ Do not name an app, space or function after a keyword (`report`, `by`, `visit`..
+    signed-in caller, no tag only the project's own programs.
+ 
+ ```jac
+-"""The notes server: a greeting anyone may ask for, and each caller's notes, kept under their root."""
++"""The notes server: a greeting anyone may ask for, and each caller's notes and their tags, kept under their root."""
+ 
+ node Note {
+     has text: str;
+ }
+ 
++node Tag {
++    has name: str;
++}
++
++edge Tagged: Note --> Tag {}
++
+ def:pub greet(name: str, punct: str = "!") -> str {
+     return "hello " + name + punct;
+ }
+ 
+ walker:pub AddNote {
+-    has text: str;
++    has text: str,
++        tag: str = "inbox";
+ 
+     can add with Root entry {
+-        here ++> Note(text=self.text);
++        note = here ++> Note(text=self.text);
++        found = [here --> [?:Tag, name == self.tag]];
++        note +>:Tagged:+> (found[0] if found else here ++> Tag(name=self.tag));
+         report [n.text for n in [here --> [?:Note]]];
+     }
+ }
+ 
+ walker:prot MyNotes {
++    has tag: str = "inbox";
++
+     can show with Root entry {
+-        report [n.text for n in [here --> [?:Note]]];
++        report [n.text for n in [here --> [?:Tag, name == self.tag] <-:Tagged:<-]];
+     }
+ }
+ ```
+ 
++   An app that keeps several kinds of thing joined to each other models them the way the
++   example keeps notes and tags (`modelling-with-graphs` has the rest):
++
++   - **A node type per kind of thing** (`Note`, `Tag`), not a `kind` field on one type.
++   - **An edge type per relationship**, with its endpoints and any fields in its braces
++     (`{ has since: int = 0; }`), connected with `a +>:Tagged:+> b`. `[a ->:Tagged:->]` reads
++     it, `[b <-:Tagged:<-]` reads it backward, and `[edge a ->:Tagged:->]` gives the edges
++     with their fields.
++   - **A link is an edge, never an id**: not a list of ids on a node, and not an id inside a
++     record kept in a list on a node. A record that points at a node is a node itself, with an
++     edge to it.
++   - **One node by a field is a filter, not a loop with an `if`**:
++     `[here --> [?:Tag, name == self.tag]]`, and after a typed edge
++     `[a ->:Tagged:-> [?:Tag, name == "inbox"]]`.
++
+ 3. **Check, then run it.** `neojac check api` prints nothing when the app is right.
+    `neojac run api` builds what changed and starts it. Pick a free port:
+ 
+diff --git a/docs/skills/pages-and-components/SKILL.md b/docs/skills/pages-and-components/SKILL.md
+index 51b2599d..0d816c7c 100644
+--- a/docs/skills/pages-and-components/SKILL.md
++++ b/docs/skills/pages-and-components/SKILL.md
+@@ -14,6 +14,10 @@ Use it to give an app a browser front end: a `browser` space, its `pages/`, comp
+ - npm packages beyond the UI library: `using-npm-packages`.
+ - A chat pane whose answers a language model streams: `language-models-and-agents`.
+ 
++The steps below, and the examples of the pages they name, write bodies inline to be short. A
++project's `check` reports each as W3055: run `neojac fmt --fix .` before `check`, which moves
++them into `impl/`.
++
+ ## Before you start
+ 
+ ```sh

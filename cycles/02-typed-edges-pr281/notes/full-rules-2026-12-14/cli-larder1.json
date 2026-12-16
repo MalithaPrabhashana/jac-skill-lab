@@ -1,0 +1,179 @@
+{
+  "build": "cli/larder1",
+  "rules": {
+    "C1": {
+      "verdict": "pass",
+      "evidence": [
+        "neojac check: exit 0 (given)"
+      ],
+      "note": "Known clean; not re-run."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "larder.jac:69: def batch_cost(r: Recipe, memo: dict[str, float]) -> float; / impl/larder.impl.jac:145: impl batch_cost",
+        "larder.jac:60: can climb with Recipe entry; / impl/larder.impl.jac:98: impl FindUsers.climb with Recipe entry",
+        "pages/import.jac:5: def copy_item(...); / pages/impl/import.impl.jac:1",
+        "ui/kit.jac:5-15 declarations / ui/impl/kit.impl.jac"
+      ],
+      "note": "Every module holds declarations only; bodies (including walker abilities and page helpers) are in impl files. Nested defs inside page bodies are component-local handlers."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:2: model | larder | chef; (server modules)",
+        "archwire.jac:5: layer site { web | ui.* | pages.*; }",
+        "archwire.jac:9-12: space api: native { larder | chef; } / space site: browser",
+        "archwire.jac:16-17: edge Shapes: model --> site; edge Calls: larder | chef --> site;",
+        "archwire.jac:19-75: explicit per-module import lists"
+      ],
+      "note": "Server and site are split into a layer and spaces with two rules and explicit import lists. Only one named layer (server modules sit at top level), but the rules between parts are real."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "model.jac:3-125: Outcome, IngredientView, RecipeSummary, UseView, RecipeDetail, DraftItem, ShoppingList ... all obj with typed fields",
+        "chef.jac:5-31: ReadItem, ReadRecipe, SwapIdea, SwapPlan objs for LLM I/O",
+        "impl/larder.impl.jac:166: out: dict[str, list[list[str]]] (allergen -> list of name paths; dynamic keys, paths as lists)",
+        "pages/impl/login.impl.jac:29: {\"username\": ..., \"password\": ...} (auth payload at the runtime edge)"
+      ],
+      "note": "No class and no fixed-key dict records inside the program; dicts are id- or allergen-keyed maps."
+    },
+    "C5": {
+      "verdict": "na",
+      "evidence": [
+        "no with entry:__main__ in any .jac file",
+        "scripts/serve.sh:1: #!/bin/sh launcher (excluded in jac.toml:3)"
+      ],
+      "note": "Web app; no command-line program."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "larder.test.jac:1: test \"cost per serving follows recipes inside recipes\"",
+        "larder.test.jac:17: test \"a use that would make a loop is refused and names the loop\"",
+        "larder.test.jac:32: test \"the shopping list expands used recipes and adds quantities up\""
+      ],
+      "note": "Three test blocks over cost, loop refusal, used-in and shopping; no hand runner. Tests go through the public server functions on the test root."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml:9-16: [npm.\"eco/web\".dependencies]/devDependencies",
+        "jac.toml:18-24: [llm] plugin = \"openai\"; [llm.openai] model = \"gpt-5.4-mini\"",
+        "grep 'gpt-' over .jac: 0 matches",
+        ".gitignore: /eco/web/package.json"
+      ],
+      "note": "npm packages and model declared in jac.toml; package.json is generated and ignored."
+    },
+    "C8": {
+      "verdict": "pass",
+      "evidence": [
+        "larder.jac:3: import from stdjac { remove }; impl/larder.impl.jac:336: remove(m)",
+        "impl/larder.impl.jac:51,297: sorted(..., key=lambda ...)",
+        "ui/kit.jac:3: ALLERGEN_LIST copies larder.jac:6 ALLERGENS; pages/plan.jac:5 DAYS is a site-only list (duplication, not a C8 breach)",
+        "pages/impl/import.impl.jac:1-21: copy_item rebuilds a DraftItem field by field to override some fields (hand copy; no known builtin, not counted)"
+      ],
+      "note": "Uses built-in string, sort, edge and stdjac operations; nothing hand-rolled that the library provides. The allergen list is re-typed in the site instead of shared through model.jac."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "larder.jac:8-13: node Ingredient { name, unit, price, allergens }",
+        "larder.jac:15-19: node Recipe { name, servings, steps }",
+        "larder.jac:29-34: node Meal { day, servings } + edge Cooks: Meal --> Recipe",
+        "model.jac:106: MealView.recipe_id, model.jac:30: UseView.target_id (wire-only objs, not counted)"
+      ],
+      "note": "No id fields on nodes; Recipe-Ingredient, Recipe-Recipe and Meal-Recipe links are all edges."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "larder.jac:21-23: edge UsesIngredient: Recipe --> Ingredient { has qty: float; }",
+        "larder.jac:25-27: edge UsesRecipe: Recipe --> Recipe { has qty: float; }",
+        "larder.jac:34: edge Cooks: Meal --> Recipe {}",
+        "impl/larder.impl.jac:59,305,534: root ++> Ingredient/Recipe/Meal (plain ++> from root, fine)"
+      ],
+      "note": "Each relation is a named edge and the quantity sits on the edge."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "larder.jac:8,15,29: Ingredient, Recipe, Meal are separate node types",
+        "impl/larder.impl.jac:370,384: add_use branches on a kind string parameter (wire input, not a node field)",
+        "model.jac:69: DraftItem.kind; impl/chef.impl.jac:110,120,124: branches on it (obj, not a node; G3 scored on nodes only)"
+      ],
+      "note": "No node has a kind field."
+    },
+    "G4": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/larder.impl.jac:45,88: [ing <-:UsesIngredient:<-] (backward edge read)",
+        "impl/larder.impl.jac:293,329: [r <-:UsesRecipe:<-]",
+        "impl/larder.impl.jac:335: [r <-:Cooks:<-] (meals of a recipe found backward, not by scanning Meals)",
+        "impl/larder.impl.jac:506,566: [m ->:Cooks:->]",
+        "listed, not counted: impl/larder.impl.jac:29-36 find_ingredient, 136-143 find_recipe, 459-466 find_meal, 424-435 set_use_quantity, 444-455 remove_use (loops matching jid)",
+        "listed, not counted: impl/larder.impl.jac:21-25, 128-132; impl/chef.impl.jac:29-47, 143-147 (case-insensitive name lookups over all Ingredient/Recipe nodes; draft_from does it per item, a nested scan)",
+        "impl/larder.impl.jac:375-380, 406-411: loop over r's own out-edges comparing jid([e -->][0]) to find the edge to a target (one hop, small; not a full-node scan)"
+      ],
+      "note": "Backward-edge question: no. Every 'who uses X' lookup reads the edge backward ([x <-:E:<-]); no lookup scans all nodes where a backward read or membership test would do. Only id and name lookups loop."
+    },
+    "G5": {
+      "verdict": "partial",
+      "evidence": [
+        "larder.jac:54-61 + impl/larder.impl.jac:98-115: walker FindUsers for \"used in\" (good)",
+        "impl/larder.impl.jac:222-237: path_down, hand recursion over [start ->:UsesRecipe:->] with a seen set and early return: a search that stops early, used for the loop check (impl/larder.impl.jac:397)",
+        "impl/larder.impl.jac:166-183: allergen_paths, hand recursion over [r ->:UsesRecipe:->] collecting every allergen path (used by allergens_of, allergen_sources, chef.impl:176)",
+        "not counted (2026-12-14 note): impl/larder.impl.jac:145-164 batch_cost and 468-500 expand (totals through shared nodes)"
+      ],
+      "note": "One of three counted any-depth traversals is a walker. The loop-check search (stop early) and the allergen collection are hand-written recursive functions over edges."
+    },
+    "G6": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/larder.impl.jac:102: if pid == self.start or pid in self.seen { continue; } (FindUsers)",
+        "impl/larder.impl.jac:226-229: path_down seen set",
+        "impl/larder.impl.jac:167: allergen_paths depth cap 12, no seen set; 477: expand depth cap 50",
+        "impl/larder.impl.jac:391-405: add_use refuses a self use and any use that closes a loop",
+        "larder.test.jac:17-30: loop refusal test; no traversal of an actual cycle"
+      ],
+      "note": "The graph is kept a DAG with shared nodes; the walker and the search keep seen sets, the recursions have depth caps."
+    },
+    "G7": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/larder.impl.jac:239-242: w = r spawn FindUsers(start=jid(r)); return w.found;"
+      ],
+      "note": "Result read from walker fields by the spawning function; no prints or globs."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/larder.impl.jac:50,128,284,505: [root --> [?:Ingredient]] / [?:Recipe] / [?:Meal]",
+        "impl/larder.impl.jac:59,305,534: root ++> ..."
+      ],
+      "note": "All top nodes hang off the caller's root and are found again by query; no glob index (UNITS/ALLERGENS globs are constants)."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "model.jac: views are obj",
+        "larder.jac:29-32: Meal is a node because it links to a Recipe via Cooks"
+      ],
+      "note": "Flat views are objs; nodes are used only for linked data."
+    }
+  },
+  "node_types": [
+    "Ingredient",
+    "Recipe",
+    "Meal"
+  ],
+  "edge_types": [
+    "UsesIngredient (Recipe->Ingredient, qty)",
+    "UsesRecipe (Recipe->Recipe, qty)",
+    "Cooks (Meal->Recipe)"
+  ],
+  "walkers": [
+    "FindUsers (used in, backward over UsesRecipe, seen set)"
+  ]
+}

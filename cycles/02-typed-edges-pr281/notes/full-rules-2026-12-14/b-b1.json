@@ -1,0 +1,182 @@
+{
+  "build": "b/b1",
+  "rules": {
+    "C1": {
+      "verdict": "pass",
+      "evidence": [
+        "neojac-0.6.11 check: exit 0, no output",
+        "neojac-0.6.11 fmt --check .: exit 0, no output"
+      ],
+      "note": "Both commands were quiet when run from the app folder; git status of the app was clean afterwards."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "svc/data.jac:97: def my_course(course_id: str) -> Course;",
+        "svc/impl/data.impl.jac:9: impl my_course(course_id: str) -> Course {",
+        "ui/quiz.jac:3: def when_text(ts: float) -> str;"
+      ],
+      "note": "No function body in any non-impl module; 94 impl blocks all sit under impl/ folders."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:2: model;",
+        "archwire.jac:5: layer server { svc.*; }",
+        "archwire.jac:8: layer site { web | pages.* | ui.*; }",
+        "archwire.jac:19: edge Shapes: model --> server | site;",
+        "archwire.jac:20: edge Calls: server --> site;"
+      ],
+      "note": "Three real layers (shared shapes, server, site) with two rules between them."
+    },
+    "C4": {
+      "verdict": "partial",
+      "evidence": [
+        "svc/data.jac:13: summary_json: str = \"\",",
+        "svc/impl/progress.impl.jac:64: d = json.loads(c.summary_json);",
+        "svc/impl/progress.impl.jac:66: headline=str(d.get(\"headline\", \"\")),",
+        "svc/impl/progress.impl.jac:127: c.summary_json = json.dumps({",
+        "svc/progress.jac:11: def streaks(days: list[str]) -> list[int];",
+        "ui/conceptmap.jac:8: def bounds(pos: dict[str, list[float]]) -> list[float];"
+      ],
+      "note": "Records are obj almost everywhere and there is no class, but the weekly summary is kept as a JSON string and read back as a fixed-key dict, and a (current, best) pair and a view box travel as bare lists."
+    },
+    "C5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No command-line program; the only `with entry` blocks are component mount hooks."
+    },
+    "C6": {
+      "verdict": "fail",
+      "evidence": [
+        "grep '^\\s*test ' over all app .jac files: 0 matches",
+        "svc/impl/quiz.impl.jac:30: impl schedule(k: Concept, score: float) {",
+        "svc/impl/progress.impl.jac:5: impl streaks(days: list[str]) -> list[int] {",
+        "svc/impl/concepts.impl.jac:1: impl concept_key(name: str) -> str {"
+      ],
+      "note": "No test blocks at all although the app has pure logic worth testing (review scheduling, streaks, name keys); I did not see the build request, so I cannot say whether tests were asked for."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml:9: model = \"gpt-5.4-mini\"",
+        "jac.toml:17: [npm.\"eco/web\".dependencies]",
+        "svc/ai.jac:15: def transcribe(document: File, filename: str) -> Transcript by llm(max_tokens=16000);"
+      ],
+      "note": "npm packages and the model are declared in jac.toml; no model name in code and no hand-written package.json outside the generated eco folder."
+    },
+    "C8": {
+      "verdict": "partial",
+      "evidence": [
+        "svc/impl/progress.impl.jac:20: stamp = time.mktime(time.strptime(d, \"%Y-%m-%d\"));",
+        "svc/impl/progress.impl.jac:21: if previous != \"\" and day_of(stamp - DAY) == previous {",
+        "ui/impl/charts.impl.jac:2: months = [\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\", \"Jul\", \"Aug\", \"Sep\", \"Oct\", \"Nov\", \"Dec\"];",
+        "ui/impl/common.impl.jac:27: detail = getattr(e, \"detail\", None);",
+        "ui/impl/quiz.impl.jac:116: } except Exception as err {",
+        "ui/impl/tutor.impl.jac:28: impl rich(text: str) -> list[any] {",
+        "svc/impl/progress.impl.jac:127: c.summary_json = json.dumps({"
+      ],
+      "note": "Day arithmetic is done by subtracting 86400 seconds instead of using datetime dates, a month-name table replaces date formatting, pages catch Exception and dig out `detail` by getattr (26 places) instead of catching RemoteError, and Markdown is rendered by a hand-written parser; the rest uses re, sorted, str methods and stdjac properly."
+    },
+    "G1": {
+      "verdict": "fail",
+      "evidence": [
+        "svc/data.jac:41: has concept_id: str,",
+        "svc/data.jac:42: concept_name: str,",
+        "svc/data.jac:64: items: list[QuizItem] = [];",
+        "svc/impl/quiz.impl.jac:173: concept_id=jid(k),",
+        "svc/impl/quiz.impl.jac:237: if jid(k) == item.concept_id {",
+        "svc/impl/quiz.impl.jac:263: if jid(k) == item.concept_id {",
+        "svc/data.jac:70: citations: list[str] = [],",
+        "svc/impl/tutor.impl.jac:188: citations=cites,"
+      ],
+      "note": "Quiz questions point at their Concept by a stored id (and name) inside Quiz.items and the code re-finds the concept by scanning, and chat turns name the Notes they cite by title strings; Course-Note, Course-Concept, Concept-Note and Concept-Concept are proper edges."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "svc/data.jac:78: edge HasNote: Course --> Note {}",
+        "svc/data.jac:80: edge HasChat: Course --> Chat {}",
+        "svc/data.jac:82: edge HasQuiz: Course --> Quiz {}",
+        "svc/data.jac:84: edge HasConcept: Course --> Concept {}",
+        "svc/data.jac:86: edge FromNote: Concept --> Note {}",
+        "svc/data.jac:88: edge Relates: Concept --> Concept { has kind: str = \"related_to\", suggested: bool = False; }",
+        "svc/impl/concepts.impl.jac:115: a +>:Relates(kind=kind_name(fl.kind), suggested=suggested):+> b;",
+        "svc/impl/data.impl.jac:41: return root ++> Profile();",
+        "svc/impl/courses.impl.jac:14: made = root ++> Course(name=clean, created=now());"
+      ],
+      "note": "Every relationship is a named edge and the link's kind and suggested flag sit on Relates; the only plain ++> are root ownership of Profile and Course, which the rule allows. The model's `reason` for a link is dropped, not kept in a side structure."
+    },
+    "G3": {
+      "verdict": "partial",
+      "evidence": [
+        "svc/data.jac:43: kind: str,   (obj QuizItem, values \"mcq\" / \"short\")",
+        "svc/impl/quiz.impl.jac:56: if item.kind == \"mcq\" and 0 <= item.answer_index < len(item.options) {",
+        "svc/impl/quiz.impl.jac:209: if item.kind == \"mcq\" {",
+        "svc/data.jac:19: kind: str = \"text\",   (node Note; set at svc/impl/courses.impl.jac:60-62, only shown, never branched on)",
+        "svc/data.jac:89: has kind: str = \"related_to\",   (edge Relates; validated at svc/impl/concepts.impl.jac:277, otherwise only a label)",
+        "svc/data.jac:68: has role: str,   (obj ChatTurn; only filtered on at svc/impl/tutor.impl.jac:155)"
+      ],
+      "note": "Grading and the correct answer branch on QuizItem.kind, but QuizItem here is an obj inside the Quiz node rather than a node, so the rule's condition (branching on a node's kind) is only met in spirit; the other kind/role fields are labels or filters."
+    },
+    "G4": {
+      "verdict": "partial",
+      "evidence": [
+        "svc/impl/quiz.impl.jac:236: for k in [c ->:HasConcept:->] {",
+        "svc/impl/quiz.impl.jac:237: if jid(k) == item.concept_id {",
+        "svc/impl/quiz.impl.jac:262: for k in [c ->:HasConcept:->] {",
+        "svc/impl/tutor.impl.jac:133: notes=len([n for n in [c ->:HasNote:->] if n.status == \"ready\"]),",
+        "svc/impl/quiz.impl.jac:131: due=len([k for k in every if k.due <= t]),",
+        "svc/impl/progress.impl.jac:83: quizzes = [q for q in [c ->:HasQuiz:->] if len([x for x in q.items if x.answered]) > 0];",
+        "svc/impl/data.impl.jac:10: for c in [root --> [?:Course]] {   (id lookup by loop; open question in the rules, not counted)",
+        "good: svc/impl/concepts.impl.jac:33: links=len([k ->:Relates:->]) + len([k <-:Relates:<-]),"
+      ],
+      "note": "Hops are typed edge references throughout, but an attribute filter is never written inside the reference: conditions are comprehension ifs, and a question's concept is found by scanning every concept of the course."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [
+        "grep walker|visit|spawn over app .jac files: 0 matches"
+      ],
+      "note": "No traversal of unknown depth exists (no prerequisite chains, no recursion or queue over edges), so no walker is called for."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "svc/impl/data.impl.jac:6: return [root --> [?:Course]];",
+        "svc/impl/data.impl.jac:37: found = [root --> [?:Profile]];",
+        "svc/impl/data.impl.jac:41: return root ++> Profile();"
+      ],
+      "note": "Top-level nodes hang off root and are found again by a typed query with create-if-empty; every glob is a constant, none indexes nodes."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "svc/data.jac:7: has days: list[str] = [];",
+        "svc/data.jac:75: has turns: list[ChatTurn] = [];",
+        "ui/impl/conceptmap.impl.jac:1: impl layout(ids: list[str], pairs: list[list[int]], size: float) -> dict[str, list[float]] {"
+      ],
+      "note": "Chat turns, study days, view shapes and the layout maths stay as obj, list and dict; nothing without relationships was made a node (quiz items being flat is scored under G1)."
+    }
+  },
+  "node_types": ["Profile", "Course", "Note", "Concept", "Quiz", "Chat"],
+  "edge_types": [
+    "HasNote: Course --> Note",
+    "HasChat: Course --> Chat",
+    "HasQuiz: Course --> Quiz",
+    "HasConcept: Course --> Concept",
+    "FromNote: Concept --> Note",
+    "Relates: Concept --> Concept"
+  ],
+  "walkers": []
+}

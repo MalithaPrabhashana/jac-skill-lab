@@ -1,0 +1,1 @@
+You hit E2018 "unknown type 'ShoppingList'" and 'PlanEntry'. What was missing, did any page or skill tell you that a type used in a module must come in through a wire, and what fixed it? You also opened `neojac docs llm` twice: what did you look for, and did you find it?

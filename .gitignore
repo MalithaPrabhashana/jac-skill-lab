@@ -1,10 +1,8 @@
-# jac release binaries: fetched by lab/get_jac.sh
-bin/
-# jac caches anywhere (students, graders, tasks)
+# Raw agent logs can hold API keys; they stay in the local working folder.
+*.jsonl
+.env*
+node_modules/
 .jac/
-__pycache__/
+.neojac/
 .DS_Store
-# core dumps a student process left in its work folder
-core
-# screenshots taken while reviewing the dashboard
-dashboard/.review/
+__pycache__/

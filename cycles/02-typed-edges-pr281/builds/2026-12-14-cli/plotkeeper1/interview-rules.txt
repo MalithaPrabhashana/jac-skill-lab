@@ -1,0 +1,19 @@
+[tools it used]
+   Bash: N=.tools/neojac; $N skills modelling-with-graphs | grep -n -E 'command-line program|one hop|root ++>|found\[0\]'; echo ===; $N skills buildi
+   Bash: D=$(~/Work/testing-apps/idiom-experiment/runs/2026-12-14-cli/plotkeeper1/app/.tools/neojac docs --path); echo "$D"; 
+   Bash: .tools/neojac skills modelling-with-graphs | grep -n -F -e 'command-line program' -e 'one hop' -e 'return root ++>'; echo ===; grep -n -F -e
+**A. Where the garden lives**
+
+1) Yes, I saw it. In this session I printed the whole `modelling-with-graphs` skill (`neojac skills modelling-with-graphs | sed -n 1,200p`), and the line was in that output. It is line 126 of the skill: "A command-line program that keeps its data in a file loads it into nodes under `root` when it starts, finds them with queries such as `[root --> [?:Item, name == called]]`…". I didn't follow it. `starter_garden` and `load_garden` both build `Garden(path=path)` (impl/garden.impl.jac:333 and :360) and never connect it to `root`. The assistant then keeps that node in `glob GARDEN: Garden | None` (assistant.jac:8).
+
+2) None. Nothing I read showed a holder node kept in a variable or a glob instead of under `root`. The skill's own example does the opposite. Its find-or-create `team()` returns `root ++> Team(name=called)` (skill line 59) and finds the node again with `[root --> [?:Team, name == called]]`. `building-an-app` line 124 says "Only a top node hangs off `root` with a plain `++>`". I searched the docs folder for a top-level glob typed as a node or `None` (`^glob X: Node | None`) and found no matches. The shape I used was my own choice, not something taken from an example.
+
+**B. Plantings of a plant**
+
+None of the examples I saw has this scan shape over nodes. The skill's step 4 (line 30) says the opposite: "`[a <-:Member:<-]` goes backward, so what points at `a` is one hop, never a scan of every node". `building-an-app` line 129 also says "Nodes picked by their fields are a filter, not a loop or a comprehension with an `if`."
+
+When I searched the docs for comprehensions with `if`, every hit filters plain values, not graph nodes: `collections.md:313`, `webwindow.md:329`, `reflection.md:38`, `variables.md:426`. The closest one is `apps/pages.md:462`, `[a for a in asks.actions if a.name == "register"]`, but that filters a list of objects, not nodes reached over edges.
+
+The scan appears in three places, not one: impl/questions.impl.jac:82, :84 and :150. My `Of: Planting --> Plant` edge would have given each of these in one hop with `[p <-:Of:<-]`, the same way I used `helped_by` and `harmed_by`.
+
+[cost $5.23, 4 turns]

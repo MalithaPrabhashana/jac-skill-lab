@@ -1,0 +1,72 @@
+### Q: (1) You read by-answerers, llm, by-and-sem and `neojac docs dyn`. For the tests' stand-in and the reader global, which lines did you follow, did it work first time, and is anything missing or wrong? (2) For the exit-3 messages, did the llm page's ByError section give you what you needed, and what did you still have to work out? (3) Did you use @reads on the assistant's tools, and did you hit or avoid any E1643? What told you how?
+[tools it used]
+   Bash: D=/private/tmp/claude-501/s/377420159472/scratchpad/e1643; mkdir -p $D; cd $D; cat > probe.jac <<'EOF' | import from jaclang.comptime { reads 
+   Bash: ls -la; ls .tools 2>&1; git log --oneline | head -3; git status --short | head; ls /private/tmp/claude-501/s/496625406072/scratchpad/dl 2>&1
+   Bash: S=/private/tmp/claude-501/s/377420159472/scratchpad; mkdir -p $S/dl && cd $S/dl && gh release download v0.6.11 -R jaseci-labs/neojac -p 'neo
+First, a note: the `.tools/` folder with the 0.6.11 binary was deleted from the project after my last turn. Git is clean and the source and built `receiptbox` are untouched. I didn't put it back. For the probe in (3) I used a checksum-verified copy of 0.6.11 in my scratchpad.
+
+## 1. The stand-in and the `reader` global
+
+**Reading receipts: worked first time.** I copied the pattern from by-answerers, "Standing in for the model in tests":
+- `def read_photo(photo: File) -> ReadReceipt by reader;`
+- `glob reader: dyn By = llm(max_output_retries=2);`
+- A test assigns `reader = Fixed(...)`, an object of my own built on `By` whose `invoke` either returns `call.decode(reply)` or raises `ByError`.
+
+Three lines from the docs did the work:
+- The `by` expression is evaluated on every call.
+- Each test runs in its own process, so one test's assignment doesn't leak into another.
+- The test file must import `ByCall` itself.
+
+`check` was quiet and the reader tests passed. The only failures were mine:
+- **A docstring on the stand-in.** The doc's example puts one on `Fixed`, and this project's lint rules reject it (W3051). `fmt --fix` removed it.
+- **A missing wire.** For `main.test.jac` to assign `reader`, which lives in another module, I needed `include reader ++> main { reader }` in `archwire.jac`. The by-answerers page doesn't cover this; the E2346 message told me the exact line.
+
+**The chat: the docs had no pattern for it.** The page's pattern is a global answerer. A chat can't use one, because the conversation has to be passed on each call.
+- The llm page says `by chatter(conversation=history)` may be any function that returns an answerer. So I wrote `answerer(conversation) -> dyn ByStreams` with `glob stand_in: ... | None` beside it.
+- My first version, a `dyn ByStreams | None` global, compiled. But the conversation is passed whole and is not in `ByCall.args`, so a `ByStreams` stand-in has no way to see it. The page says a stand-in "appends to it only if it does so itself" but doesn't say how the stand-in gets the list. I changed `stand_in` to a `Callable[[list[Message]], dyn ByStreams]` that is handed the list.
+- To build `Message`s in the stand-in I needed `Part` and `PartKind` from `llm.contract`. The llm page gives that import.
+- `neojac docs dyn` printed the Interfaces page; I only skimmed its start. Whether `dyn X | None` is allowed I found out from `check`, not the docs.
+
+**What's missing or awkward:**
+- The docs have no streamed-plus-conversation stand-in example.
+- A stand-in's bad reply raises `CodecError`, but `llm` raises `ByError`. So the production code catches both, only so the tests behave like the real model.
+
+## 2. The exit-3 messages
+
+**The ByError table gave me most of it.** It has the message forms:
+- `answered <status>: <body>`
+- `can't be reached: <reason>`
+- `doesn't fit`
+- `declined`
+
+It also had the one non-obvious fact: the `openai` plugin sends no key when none is set, so a missing key looks like a 401. Because of that, `check_key()` refuses before any request is made, and the 401 branch checks `OPENAI_API_KEY` and `JAC_LLM_KEY` to tell "no key" from "wrong key".
+
+**What I had to work out myself:**
+- **The status.** `ByError` has no status field, so I take it from the message with a regex on `answered (\d+)`.
+- **One line.** The body can run over several lines of JSON, so only the first line is used.
+- **404 means an unknown model.** The table doesn't say this; I found out when your key couldn't use `gpt-5-mini`.
+- **The no-network wording.** The real text is `<urlopen error [Errno 61] Connection refused>`; I saw it by pointing at a port nothing listens on.
+- **Grouping.** "declined" and `CodecError` count as "the reply did not fit", and 429 gets its own line. Those are my choices.
+
+**Gaps that remain:**
+- Sorting errors by matching message text is brittle if the wording changes in another version.
+- "Doesn't fit" was only tested through stand-ins, never against the live model.
+- My `check_key()` only recognises a local server through `JAC_LLM_ADDRESS`. If one is set as `address` in `jac.toml` with no key, `add` and `ask` wrongly refuse with "no API key". That's a bug in my code, not the docs.
+
+## 3. `@reads` and E1643
+
+**I put `@reads` on all six assistant tools and never hit E1643.** `check` was quiet the first time.
+- **What told me how:** the language-models-and-agents skill (step 2 and the E1643 row: "build in locals and make the object last; reading edges is fine"), and the by-and-sem section on tools that only read.
+- **Why it passed:** each tool only calls query functions in `book` that filter, follow edges and build new local lists and objects. None of them connects, deletes or spawns anything.
+- **What the tests cover:** one asserts `not t.alone` for every tool. Another calls every tool and confirms the receipts are unchanged.
+
+**What I hadn't verified is whether the check follows calls into other functions.** The docs say "or what it calls", so I probed it just now: a `@reads` function that calls a helper doing `root ++> Thing(...)`. 0.6.11 rejects it:
+
+```
+error[E1643]: 'looks_harmless' is declared @reads, ... and 'helper_that_writes', which it calls, needs changing or walking a graph
+```
+
+So the check does follow calls, and the "never changes anything" promise is checked by the compiler. I probed this in a scratch file, not in the project; it doesn't test calls across modules.
+
+[cost $6.33, 4 turns]
+

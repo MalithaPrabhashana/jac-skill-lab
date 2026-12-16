@@ -1,0 +1,31 @@
+test "the shopping list expands used recipes and adds quantities up per ingredient" {
+    milk = Ingredient(name="Milk", unit="ml", price=0.002, allergens=["dairy"]);
+    flour = Ingredient(name="Flour", unit="g", price=0.001, allergens=["gluten"]);
+    root ++> milk;
+    root ++> flour;
+    sauce = Recipe(name="Sauce", servings=2);
+    pie = Recipe(name="Pie", servings=4);
+    pancakes = Recipe(name="Pancakes", servings=2);
+    root ++> sauce;
+    root ++> pie;
+    root ++> pancakes;
+    sauce +>:UsesIngredient(qty=200.0):+> milk;
+    pie +>:UsesIngredient(qty=400.0):+> flour;
+    pie +>:UsesRecipe(servings=2.0):+> sauce;
+    pancakes +>:UsesIngredient(qty=100.0):+> flour;
+    pancakes +>:UsesIngredient(qty=300.0):+> milk;
+    assert plan_meal(0, jid(pie), 8.0).ok;
+    assert plan_meal(3, jid(pancakes), 2.0).ok;
+    assert not plan_meal(9, jid(pie), 1.0).ok;
+    shop = shopping_list();
+    assert shop.meals == 2;
+    lines = {l.name: l for l in shop.lines};
+    assert abs(lines["Flour"].qty - 900.0) < 1e-9;
+    assert abs(lines["Milk"].qty - 700.0) < 1e-9;
+    assert lines["Milk"].dishes == ["Pie", "Pancakes"];
+    assert abs(shop.total - (0.9 + 1.4)) < 1e-9;
+    plan = week_plan();
+    assert [p.day for p in plan] == [0, 3];
+    assert remove_meal(plan[0].id).ok;
+    assert shopping_list().meals == 1;
+}

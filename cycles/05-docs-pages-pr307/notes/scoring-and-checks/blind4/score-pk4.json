@@ -1,0 +1,131 @@
+{
+  "app": "pk4",
+  "rules": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Not run, per instructions."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:92: def default_path -> str;",
+        "impl/garden.impl.jac:1: impl default_path -> str {"
+      ],
+      "note": "Test helpers not scored."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:1-3: graph layers { main | assistant | questions | garden; }",
+        "archwire.jac:11-82: graph import { ... }"
+      ],
+      "note": ""
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:5: obj Fit { has plant: str, friends: list[str] = []; }"
+      ],
+      "note": "dicts only at the JSON file edge."
+    },
+    "C5": {
+      "verdict": "pass",
+      "evidence": [
+        "main.jac:13: def run(argv: list[str], path: str) -> int;",
+        "main.jac:15-17: with entry:__main__ { sys.exit(run(sys.argv[1:], default_path())); }"
+      ],
+      "note": "argv in, int status out to sys.exit; extra path argument does not matter."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "assistant.test.jac:20: test \"every action is a tool, and only the reading ones may run together\" {"
+      ],
+      "note": "30 test blocks across 4 files; none call the model."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml: [llm.openai] model = \"gpt-5.4-mini\" timeout = 120 retries = 2"
+      ],
+      "note": ""
+    },
+    "C8": {
+      "verdict": "pass",
+      "evidence": [
+        "main.jac:3: import argparse;",
+        "impl/garden.impl.jac:262: if a is b {",
+        "impl/garden.impl.jac:307: if plant_of(p) is plant {",
+        "assistant.jac:136-138: def converse(...) -> Iterator[ByEvent] by llm(tools=TOOLS, conversation=history, system_prompt=RULES);",
+        "impl/assistant.impl.jac:182-191: ByEventKind.TEXT ... except ByError as e"
+      ],
+      "note": "Nodes compared with `is`; argparse used. AI: tools passed to by llm(tools=TOOLS), history list[Message], ByEvent streaming, ByError caught. Persistence is a hand-written JSON save/load of the graph in all four builds; noted, not counted."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:7-22: node Plant/Bed/Planting have no id fields"
+      ],
+      "note": ""
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:24-30: edge Helps, Harms, Holds, Grows"
+      ],
+      "note": ""
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:7-22: separate node types; no kind field"
+      ],
+      "note": ""
+    },
+    "G4": {
+      "verdict": "partial",
+      "evidence": [
+        "impl/questions.impl.jac:166: starts = [p for p in all_plantings() if plant_of(p) is plant];"
+      ],
+      "note": "affected_by() scans every planting for a plant's plantings (one hop: [plant <-:Grows:<-]). describe_pairs uses edge refs both ways (impl/garden.impl.jac:378-389). Listed, not counted (find by name loops): impl/garden.impl.jac:116-120 find_bed, 137-143 plant_or_none, 213-217 add_bed, 251-255 add_plant."
+    },
+    "G5": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:10-20: walker Affected { can begin with Root entry; can at_planting with Planting entry; }",
+        "impl/questions.impl.jac:19: visit helped;"
+      ],
+      "note": ""
+    },
+    "G6": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/questions.impl.jac:6-9: if jid(here) in self.seen { skip; } self.seen.add(jid(here));"
+      ],
+      "note": ""
+    },
+    "G7": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/questions.impl.jac:171: return root spawn Affected(removing=plant, starts=starts);",
+        "impl/questions.impl.jac:182: if not walk.found {"
+      ],
+      "note": ""
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/garden.impl.jac:108: return [root --> [?:Bed]];"
+      ],
+      "note": ""
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:5: obj Fit"
+      ],
+      "note": ""
+    }
+  }
+}

@@ -1,0 +1,1 @@
+You read `neojac docs language/modules-layers` once, then hit E2206 "edge rule 'Model': no wire or import it admits matches target pattern 'parts'" and E1146 in archwire.jac. What had you written, did the page explain it, and what fixed it? How much of the page did you read?

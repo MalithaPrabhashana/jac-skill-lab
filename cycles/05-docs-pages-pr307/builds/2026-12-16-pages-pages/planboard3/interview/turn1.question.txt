@@ -1,0 +1,1 @@
+You hit E2018 "unknown type 'Item'" (ten times), 'Person' and 'Team'. What caused it, did you read `neojac docs language/modules-wiring` before or after, did it explain that a type used in a module must come in through a wire, and what fixed it?

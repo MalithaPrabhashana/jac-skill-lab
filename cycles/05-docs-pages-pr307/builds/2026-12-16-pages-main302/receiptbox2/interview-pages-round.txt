@@ -1,0 +1,139 @@
+### Q: (1) For the tests' stand-in for the model, which docs did you use, what did you write, and where did you hit E1482 ("By is an interface ... write dyn") or "unknown type 'ByCall'"? (2) For "says which problem it was and exits 3" when the model cannot be used, how did you tell the problems apart? (3) You hit E1643 on 'where_bought' declared @reads: what did the helper change, and where did you look for the rule?
+## 1. The stand-in for the model
+
+**Docs I used:** `neojac docs by-and-sem`, which I saved to the scratchpad and read in full, plus the `language-models-and-agents` skill. Three parts of that page mattered most:
+- **"Writing an answerer: `By`"**, with its `Canned(By)` example. It shows `invoke(call: ByCall) -> any` returning `call.decode(...)`, and lists `ByCall`'s fields, including `files`.
+- **"A by function that streams"**, with its `Echo(ByStreams)` example, which shows `stream(call: ByCall) -> Iterator[ByEvent]`.
+- **"Tools"**, which says a `ByTool` can be called directly with `tool.call({...}).value`.
+
+**What I wrote:** the program never names the model in a `by` clause. It names a global that a test can replace:
+- `reader.jac`: `glob reader: dyn By = llm(max_output_retries=2);` and `def read_receipt(photo: File) -> ReadReceipt by reader;`
+- `assistant.jac`: `glob talker: dyn ByStreams = llm(tools=TOOLS, conversation=history, max_react_iterations=10);` and `def assistant(message: str) -> Iterator[ByEvent] by talker;`
+
+The tests assign their own answerer to those globals:
+- **`reader.test.jac`, `FixedAnswer(By)`:** counts how often it is asked and records the type of each file in `call.files`. It then either raises `ByError(failure)` or returns `call.decode(answer)`, so a fixed answer goes through the same decoding and checking as a real reply.
+- **`main.test.jac`, `Receipts(By)`:** gives a list of answers in turn, one per photo.
+- **`assistant.test.jac`, `Scripted(ByStreams)`:** calls the real `total_spent` tool through its `ByTool`, then yields `TEXT` events in pieces.
+
+The checks `fixed.asked == 1` and `model.asked == 0` show the swap really takes effect.
+
+**Where I hit E1482:** in a throwaway probe file in the scratchpad, before writing any project code: `glob answerer: By = llm();` gave `e1.jac:15:16: error[E1482]: By is an interface, which no value is of: write dyn before it`. I changed it to `dyn By`, and used `dyn` in both modules from then on.
+
+**"unknown type 'ByCall'":** I never hit it. I imported `ByCall` from `stdjac` from the first draft, as the doc's examples do. The import error I did hit was E2234, for importing `File` from `stdjac`, which is built in.
+
+## 2. Telling the problems apart
+
+I didn't guess the messages. Before writing `explain()`, I built the probe as a small project using the `openai` plugin and ran it once per failure, recording the `ByError` text each time:
+
+| What I ran | What the error said |
+|---|---|
+| No key | `the model's API answered 401: … You didn't provide an API key` |
+| `sk-bad` as the key | `answered 401: … Incorrect API key provided` |
+| Address `127.0.0.1:9` | `the model's API can't be reached: <urlopen error [Errno 61] Connection refused>` |
+| A `.invalid` host | `can't be reached: … [Errno 8] nodename nor servname …` |
+| `JAC_LLM_MODEL=no-such-model` | `answered 404: … model_not_found` |
+| An answer of the wrong type | `CodecError .n: expected an int, got 'x'` |
+
+The page also gives `the model's reply doesn't fit its result` for a reply that still doesn't fit after the retries.
+
+From those, the program tells the problems apart in three layers:
+1. **`model_ready()`, before any request.** If there is no `OPENAI_API_KEY` or `JAC_LLM_KEY` and no `JAC_LLM_ADDRESS`, it says "no API key" and asks nothing. I added this because, with no key, the `openai` plugin sends the request anyway and gets a 401.
+2. **`explain(e)`** matches text in the error:
+   - a `CodecError` or "doesn't fit" → the reply doesn't fit
+   - "can't be reached" or "timed out" → no network, naming the address
+   - 401 or 403 → "no API key" if the key variable is empty, otherwise "wrong key"
+   - 404 → names the model
+   - 429 → too many requests or no quota
+   - anything else → the error's first line
+3. **`checked()`** catches replies that decode but make no sense: no shop, a date that isn't YYYY-MM-DD, no lines, or a quantity of zero or less.
+
+A `ModelFailed` exception becomes exit status 3.
+
+**The weak spot:** this relies on matching the wording of neojac's error text. I didn't find a documented structured field for the kind of failure, and I didn't look hard for one. If a later neojac changes its wording, failures fall through to the "first line" case. They still exit 3, but with a vaguer message. I saw "timed out" and 429 in no real run, so those two branches are untested guesses. I tested the other cases against the real API, a refused port, a DNS failure and a fake local server.
+
+## 3. E1643 on `where_bought`
+
+The error pointed at `prices_of` in `store.jac`, which `where_bought` calls. The line was:
+
+```
+by_shop.setdefault(name, []).append(l.cents);
+```
+
+`by_shop` is a local dict that the call made itself. But the list it appends to is whatever `setdefault` gives back, and `@reads` treats an item read out of a container as not the call's own, even when the container is. So appending to it counts as changing something the call did not make. In practice nothing outside the call changed; the compiler rule is cautious by design.
+
+**Where the rule is:** the "Tools that only read: `@reads`" section of the same `by-and-sem` page. It says a function's return value and "an item read back out of a container are not [the call's own], even a container the call made". I'd already read that page, so I fixed it from there. I didn't run `neojac docs E1643` at the time.
+
+**The fix:** `by_shop[name] = by_shop.get(name, []) + [l.cents];`. Joining two lists makes a new one, and the page counts a new list as the call's own. The `rows.sort(...)` calls stayed, because those lists are built in the same call, which the rule allows. After the change, every check and all 32 tests passed.
+
+[cost $6.34, 1 turns]
+
+### Q: Here is a rewritten version of the docs. Read ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/by-answerers.md (all of it), the section "## When a call fails: `ByError`" in ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/llm.md, and the section "### reads" in ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/decorators.md. Would they have stopped your E1482, E1643 and ByCall errors, and given you what you needed for the test stand-in and the exit-3 messages? Point to the lines that would have helped, and say plainly what is still missing, wrong or unclear. Do not change any file.
+[tools it used]
+   Read: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/by-answerers.md
+   Grep: ^#+ 
+   Grep: ^#+ 
+   Read: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/llm.md
+   Read: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/decorators.md
+I read all of `by-answerers.md`, lines 71–88 of `llm.md` (the `ByError` section) and lines 260–290 of `decorators.md` (the `### reads` section). I changed no files.
+
+**Short answer:** the new `ByError` table would have given me nearly everything I needed for the exit-3 messages, which I had to work out by probing. It would not have stopped E1482: no page says how to hold an answerer in a variable. It would not have stopped E1643 either: the rule is the same text I had already read, and it doesn't explain where the compiler reports the error. The `ByCall` error didn't happen to me, and the new page would also prevent it.
+
+## E1482 ("By is an interface … write dyn")
+
+**It would not have stopped it.** I got E1482 for `glob answerer: By = llm();`, trying to keep the answerer in a global the tests could replace. Every example in `by-answerers.md` puts the answerer straight after `by`: `by Canned(tools=[lookup])` (line 80), `by Wrong()` (116), `by Echo()` (222). The word `dyn` does not appear on the page. Lines 15–16 and 22–23 say `By` and `ByStreams` are interfaces and link to `interfaces.md`. That is a hint, but it only helps if you already know an interface can't be a variable's type.
+
+**Still missing:**
+- **Keeping an answerer in a variable:** `glob reader: dyn By = llm(...);`, then `def f(...) -> T by reader;`. Also that `llm(...)` can be assigned to `dyn By` and to `dyn ByStreams`.
+- **That the `by` expression is evaluated on every call.** The old `by-and-sem` page said "once per call"; this page doesn't. My whole stand-in depends on it: a test assigns a new answerer to the global and the next call uses it.
+- **A section on standing in for the model in tests.** The page has two answerers with no model (`Canned`, `Echo`) but never presents them as test stand-ins. It doesn't mention that each test starts with fresh globals, which is what makes swapping the global safe.
+
+## The "unknown type 'ByCall'" error
+
+**I never hit it**, because I imported `ByCall` from `stdjac` from the first draft. The new page would prevent it too: lines 16–18 say `import from stdjac { By, ByCall }`, and every example does that import.
+
+**Unclear:**
+- **Line 17's list is incomplete.** It names `ByCall`, `ByTool`, `ByChoice`, `ByEvent`, `ByEventKind`, `ByEnd`, `ByUsage` and `ByError`, and covers `By`, `ByStreams` and `ByChooser` only as "the interfaces". It leaves out `CodecError`, `Shown` and `Message`, which I also needed. `CodecError` is said to come from `stdjac` later, on line 34.
+- **`File` is a trap.** The import I actually got wrong was `File` (E2234), which is built in. Nothing here warns that `File` is not imported, even though line 25 uses it.
+- **`decode` may be `None`.** Line 25 types it `Callable[[any], any] | None`, without saying when it is `None` (it is for a streamed call). Every example calls `call.decode(...)` without checking.
+
+## The test stand-in
+
+**What would have helped:**
+- **Line 25** lists what a `ByCall` holds, including `files`, which my `FixedAnswer` used to record each photo's type.
+- **Lines 33–34 and the example at 103–129** show that `call.decode` raises `CodecError`, and that it reaches the caller of the `by` function as a `CodecError`, not a `ByError`. That is why my code catches both.
+- **Line 26** says `ByTool.call` returns a `Shown` with a `value`, which my `Scripted` answerer used to call the real `total_spent` tool.
+- **The `Echo` example at lines 207–239** shows how a streaming stand-in should yield its events.
+
+**Still missing:**
+- **Raising `ByError` by hand.** Nothing says a stand-in may raise `ByError("...")` to fake a failure. I did, and it works.
+- **A failing tool.** Nothing says what `ByTool.call` does when the tool raises. In my test, the tool's own exception (`NotFound`) comes straight out.
+- **`conversation` given at setup.** Lines 131–138 cover a parameter passed whole as `conversation=history`. My assistant instead gives `llm(...)` a global list once, at setup, and relies on `llm` appending to that same list on every call. Neither page says whether that works. It did in my run.
+
+## Exit-3 messages (the `ByError` table)
+
+**This section helps the most.** It covers what I had to discover by running a probe with no key, a bad key, a refused port, a bad host name and a wrong model:
+- **Line 73–74:** "a `ByError` is an exception with a message and nothing else: it has no status or kind field". That settles that matching the message text is the only way. I had suspected it, but not checked.
+- **Line 81:** "`openai` sends no key" explains why a missing key comes back from OpenAI as a 401.
+- **Line 82:** "the model's API answered <status>: <body>", with 401 for a wrong key, covers the key cases and my 404 (unknown model) and 429 branches.
+- **Line 83:** "can't be reached: <reason>", including `timed out`. This confirms my "timed out" branch, which I had guessed rather than seen.
+- **Line 86:** the "doesn't fit its result (<why>)" wording matches what my code looks for.
+
+**Still missing, wrong or unclear:**
+- **No key and a wrong key both give 401.** Line 82 says "401 for a wrong key", but with `openai` a missing key also gets a 401, which you only work out by combining lines 81 and 82. Telling them apart takes checking the environment, and neither section says which variables hold the key (`OPENAI_API_KEY`, `JAC_LLM_KEY`).
+- **`<body>` spans several lines.** It is the API's reply, which is multi-line JSON, so printing `str(e)` breaks a "one line" rule. Nothing warns about this.
+- **The rows are message patterns, not guaranteed wording.** The table gives the formats but doesn't say how stable the text is meant to be. It is now the only interface a program has.
+- **Three rows my code doesn't handle.** Lines 84 ("the model's API failed"), 85 ("the model declined this request") and 87 (a file the model can't read) fall through to "the model can't be used: <first line>". Seeing them listed, I would have given each its own message.
+- **Line 76–77:** "A call that raises adds nothing to its `conversation`." That's useful, and was not in the old page.
+
+## E1643 (`@reads`)
+
+**It would not have stopped it.** Lines 274–278 are word for word the text I had already read on `by-and-sem` before writing the code. They do cover my mistake: "What a function returned and an item read back out of a container are not [the call's own], even a container the call made." Yet I still wrote `by_shop.setdefault(name, []).append(...)`, because a `setdefault` call doesn't look like "an item read back out of a container".
+
+**Still missing, wrong or unclear:**
+- **Where the error is reported.** Line 265 says it is "reported at the statement". Mine was reported at `store.jac:172:1`, the declaration line of the function the tool calls (`def prices_of(...)`), not at the `.append` line, which is in the impl annex. That is wrong or at least incomplete, and it made the cause harder to find.
+- **No example.** Line 276 says a joined list is the call's own, which implies my fix (`by_shop.get(name, []) + [x]`), but there's no example of the mistake and its fix. An example of the `setdefault(...).append` or `d[k].append` pattern would have prevented it.
+- **What "walks a graph" includes.** Line 271 lists `++>`, `del`, `spawn` and `visit` as changing or walking a graph, but doesn't say whether reading edges (`[root --> [?:Shop]]`, `[r ->:Holds:->]`) is allowed. My tools do that, and it compiled, so it seems to be allowed. The page should say so, since every graph-backed read-only tool needs it.
+- **The diagnostic wasn't checked against the page.** I didn't run `neojac docs E1643` at the time, so I haven't compared its entry with this section.
+
+[cost $6.71, 6 turns]
+

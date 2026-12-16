@@ -1,0 +1,182 @@
+{
+  "build": "cli/larder2",
+  "rules": {
+    "C1": {
+      "verdict": "pass",
+      "evidence": [
+        "neojac check: exit 0 (given)"
+      ],
+      "note": "Known clean; not re-run."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "cookbook.jac:62: def batch_cost(...); / impl/cookbook.impl.jac:143",
+        "cookbook.jac:32: can step with Recipe entry; / impl/cookbook.impl.jac:82",
+        "pages/recipe.jac:5,7: def UseLine / def Substitutes; / pages/impl/recipe.impl.jac:1,394",
+        "pages/paste.jac:15,17 / pages/impl/paste.impl.jac:1,5"
+      ],
+      "note": "All modules hold declarations; all bodies, walker abilities and page sub-components are in impl files."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:2: model | cookbook | chef | week | shell;",
+        "archwire.jac:5: layer screens { pages.*; }",
+        "archwire.jac:8: layer parts { ui.*; }",
+        "archwire.jac:19-21: edge Shared: model --> screens; edge Served: cookbook | chef | week --> screens; edge Parts: parts --> screens;",
+        "archwire.jac:12-15: space api: native / space site: browser",
+        "archwire.jac:23-81: explicit per-module import lists"
+      ],
+      "note": "Two named site layers plus server modules, three rules between them, explicit import lists."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "model.jac:6-150: Outcome, IngredientRow, RecipeRow, UseRow, Source, AllergenInfo, RecipeDetail, Draft, Week, ShoppingList ... all obj",
+        "chef.jac:5-36: Stocked, ReadItem, ReadRecipe, Idea, Ideas for LLM I/O",
+        "pages/layout.jac:5: glob LINKS: list[list[str]] = [[\"/\", \"Home\"], ...] (list-as-pair, minor)",
+        "pages/paste.jac:17 + pages/impl/paste.impl.jac:5-15: changed(it, field: str, value: any) sets a DraftItem field picked by a name string (loses typing, minor)"
+      ],
+      "note": "No class and no fixed-key dict records. Two small loosely typed spots in the site, same weight as the scout build's single list-pair."
+    },
+    "C5": {
+      "verdict": "na",
+      "evidence": [
+        "no with entry:__main__ in any .jac file"
+      ],
+      "note": "Web app; no command-line program."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "cookbook.test.jac:1,15,32,43: 4 test blocks (cost, allergens at depth, loop naming, used-in walker)",
+        "week.test.jac:1: test \"expanding a planned recipe scales every used recipe and adds up each ingredient\""
+      ],
+      "note": "Five test blocks on the graph logic, built on free-standing nodes; no hand runner."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml:8-15: [npm.\"eco/web\".dependencies]/devDependencies",
+        "jac.toml:17-23: [llm] plugin = \"openai\"; [llm.openai] model = \"gpt-5.4-mini\"",
+        "grep 'gpt-' over .jac: 0 matches",
+        ".gitignore: /eco/web/package.json"
+      ],
+      "note": "Packages and model declared in jac.toml."
+    },
+    "C8": {
+      "verdict": "pass",
+      "evidence": [
+        "cookbook.jac:3: import from stdjac { remove }; impl/cookbook.impl.jac:78,335: remove(found)/remove(r)",
+        "model.jac:3-4,105: ALLERGENS, UNITS, DAYS shared once through model.jac (no copies in the site)",
+        "impl/chef.impl.jac:35-38: by_name dict built once for name matching",
+        "chef.jac:3,69-70: stdjac Effort used for by llm()"
+      ],
+      "note": "Uses language and library features; constants shared rather than re-typed."
+    },
+    "G1": {
+      "verdict": "partial",
+      "evidence": [
+        "week.jac:7-9: node Basket { has got: list[str] = []; } holds Ingredient ids",
+        "impl/week.impl.jac:177-183: tick appends/removes ingredient_id strings on Basket.got",
+        "impl/week.impl.jac:150,166: got=k in got (k = jid(ing))",
+        "model.jac:117: PlanEntry.recipe_id, model.jac:34: UseRow.target, model.jac:76: DraftItem.existing (wire-only objs, not counted)"
+      ],
+      "note": "Every other link is an edge, but the shopping-list ticks are a list of Ingredient ids on a node instead of an edge (Basket -[Got]-> Ingredient). Deleting an ingredient leaves a dangling id."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "cookbook.jac:18-24: edge UsesIngredient { qty }, edge UsesRecipe { qty }",
+        "week.jac:11-13: edge Planned: Day --> Recipe { has servings: float; }",
+        "impl/week.impl.jac:6,14: root ++> Day / Basket (plain ++> from root, fine)"
+      ],
+      "note": "Quantities and servings sit on named edges."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "cookbook.jac:5,12; week.jac:3,7: Ingredient, Recipe, Day, Basket are separate node types",
+        "model.jac:33,42: UseRow.kind, Source.kind (wire objs); pages/impl/recipe.impl.jac:16,369 branch on them (not counted)",
+        "impl/cookbook.impl.jac:347,363: add_use branches on a kind string parameter"
+      ],
+      "note": "No node has a kind field."
+    },
+    "G4": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/week.impl.jac:2,59: [root --> [?:Day, index == at]] (filter in the reference)",
+        "impl/cookbook.impl.jac:17,70,198,328: [i <-:UsesIngredient:<-], [r <-:UsesRecipe:<-] (backward edge reads)",
+        "listed, not counted: impl/cookbook.impl.jac:1-8 own_ingredient, 117-124 own_recipe, 202-214 find_use, 412-425 remove_use; impl/week.impl.jac:17-26 find_planned, 116-124 unplan (loops matching jid)",
+        "listed, not counted: impl/cookbook.impl.jac:41-47, 303-307; impl/chef.impl.jac:89, 121-125 (case-insensitive name lookups)",
+        "impl/cookbook.impl.jac:352-359, 381-386; impl/chef.impl.jac:139-144; impl/week.impl.jac:89-98: loop over one node's own out-edges comparing [e -->][0] to a target node (one hop; not a full-node scan)"
+      ],
+      "note": "Backward-edge question: no. 'Used in' counts and delete guards read edges backward; no lookup scans every node where a backward read or membership test would do."
+    },
+    "G5": {
+      "verdict": "pass",
+      "evidence": [
+        "cookbook.jac:26-33 + impl/cookbook.impl.jac:82-97: walker LoopFinder (search, disengage on goal) for the loop check",
+        "cookbook.jac:35-41 + impl/cookbook.impl.jac:99-115: walker UsedInFinder (used in, backward)",
+        "cookbook.jac:43-48 + impl/cookbook.impl.jac:429-441: walker IngredientGatherer (collect every ingredient)",
+        "not counted (2026-12-14 note): impl/cookbook.impl.jac:143-157 batch_cost, impl/week.impl.jac:28-50 expand (totals through shared nodes)",
+        "borderline, not counted: impl/cookbook.impl.jac:163-185 allergen_map, memoized bottom-up merge of allergen sets per sub-recipe (same shape as batch_cost; a strict reading of 'collect' would count it)"
+      ],
+      "note": "Search-and-stop, used-in and ingredient collection are walkers. The remaining recursions are memoized bottom-up aggregation through shared sub-recipes."
+    },
+    "G6": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/cookbook.impl.jac:91: if k not in self.came_from (LoopFinder)",
+        "impl/cookbook.impl.jac:108: if p not in self.depth (UsedInFinder)",
+        "impl/cookbook.impl.jac:436: visit [kid ... if jid(kid) not in self.seen] (IngredientGatherer)",
+        "impl/cookbook.impl.jac:143-147, 163-167: memo guards in batch_cost/allergen_map; impl/week.impl.jac:28-50 expand has no guard or cap (relies on loop refusal)",
+        "cookbook.test.jac:32-41: loop test on an acyclic chain; no traversal of an actual cycle"
+      ],
+      "note": "All three walkers keep a visited record; add_use refuses loops via LoopFinder."
+    },
+    "G7": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/cookbook.impl.jac:130-139: w = sub spawn LoopFinder(...); w.found, w.came_from, w.names",
+        "impl/cookbook.impl.jac:281,291: w = r spawn UsedInFinder(...); w.found",
+        "impl/cookbook.impl.jac:440: return (r spawn IngredientGatherer()).names"
+      ],
+      "note": "Results read from walker fields by the spawning function."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/week.impl.jac:1-7: day_node: [root --> [?:Day, index == at]] then root ++> Day if empty",
+        "impl/week.impl.jac:9-15: basket(): same pattern",
+        "impl/cookbook.impl.jac:26,219: [root --> [?:Ingredient]] / [?:Recipe]"
+      ],
+      "note": "Get-or-create from root by query, exactly the rule's pattern; no glob index."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "model.jac: views and drafts are obj",
+        "week.jac:7-9: Basket is a per-user singleton node holding ticks (persistence under root)"
+      ],
+      "note": "Flat data stays in objs; Basket's misuse is scored under G1."
+    }
+  },
+  "node_types": [
+    "Ingredient",
+    "Recipe",
+    "Day",
+    "Basket"
+  ],
+  "edge_types": [
+    "UsesIngredient (Recipe->Ingredient, qty)",
+    "UsesRecipe (Recipe->Recipe, qty)",
+    "Planned (Day->Recipe, servings)"
+  ],
+  "walkers": [
+    "LoopFinder (loop check, came_from, disengage)",
+    "UsedInFinder (used in, backward, depth map)",
+    "IngredientGatherer (collect ingredients, seen set)"
+  ]
+}

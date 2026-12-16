@@ -1,0 +1,141 @@
+{
+  "app": "pb2",
+  "rules": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Not run, per instructions."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "plan.jac:76: def parse_day(text: str) -> date;",
+        "impl/plan.impl.jac:374: impl parse_day(text: str) -> date {"
+      ],
+      "note": "Modules hold declarations only; bodies in impl/."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:2: main | views | checks | schedule | workdays | chains | plan;",
+        "archwire.jac:95: workdays ++> schedule { Calendar }"
+      ],
+      "note": "Seven layers with named import edges."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "schedule.jac:8: obj Slot {",
+        "workdays.jac:4: obj Calendar {",
+        "impl/plan.impl.jac:303: impl plan_data -> dict[str, any] {"
+      ],
+      "note": "Records are objs; dicts only at the JSON edge."
+    },
+    "C5": {
+      "verdict": "pass",
+      "evidence": [
+        "main.jac:12: def run(argv: list[str]) -> int;",
+        "main.jac:22-23: with entry:__main__ { sys.exit(run(sys.argv[1:])); }"
+      ],
+      "note": "argv in, int out to sys.exit."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "chains.test.jac:77: test \"chain questions end on a loop and list nothing twice\" {",
+        "schedule.test.jac:76: test \"a plan with a loop has no schedule, and the refusal names the loop\" {"
+      ],
+      "note": "Test blocks across six test files cover chains, schedule and loops."
+    },
+    "C7": {
+      "verdict": "na",
+      "evidence": [
+        "jac.toml:1-2: [project] name = \"planboard\""
+      ],
+      "note": "No npm packages, model or settings are used; jac.toml holds only project/test entries."
+    },
+    "C8": {
+      "verdict": "pass",
+      "evidence": [
+        "main.jac:5: import argparse;",
+        "impl/main.impl.jac:2: p = argparse.ArgumentParser(",
+        "impl/workdays.impl.jac:31: return d.strftime(\"%a %Y-%m-%d\");"
+      ],
+      "note": "argparse, json, os.replace, strftime used."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "plan.jac:57: edge Works: Person --> Item {",
+        "plan.jac:61: edge Waits: Item --> Item {"
+      ],
+      "note": "No id fields on nodes."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "plan.jac:57: edge Works: Person --> Item { has role: str; }",
+        "plan.jac:61: edge Waits: Item --> Item { has gap: int = 0, reason: str = \"\"; }"
+      ],
+      "note": "Role, gap and reason sit on named edges."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "plan.jac:40: node Task(Item) {",
+        "plan.jac:45: node Approval(Item) {",
+        "plan.jac:50: node Milestone(Item) {"
+      ],
+      "note": "Item kinds are node subtypes with their own kind()/duration()."
+    },
+    "G4": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/plan.impl.jac:498: for w in [edge p ->:Works:->] {",
+        "impl/views.impl.jac:126: leads = len([it for (it, role) in roles_of(p) if role == LEAD and not is_done(it)]);"
+      ],
+      "note": "Person and team pages walk the person's own Works edges. Not counted: find_* root queries; ready() scans all items because the question is over all items."
+    },
+    "G5": {
+      "verdict": "pass",
+      "evidence": [
+        "chains.jac:7: walker Reach {",
+        "chains.jac:15: walker FirstUnowned {",
+        "chains.jac:24: walker Path {"
+      ],
+      "note": "Chains, unowned, loop paths and loops() are walkers. Not counted (NOTE): done_within recursion for milestone status (impl/plan.impl.jac:478), in_order queue (impl/schedule.impl.jac:35)."
+    },
+    "G6": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/chains.impl.jac:5: if jid(n) not in self.steps {",
+        "impl/chains.impl.jac:16: if jid(n) in self.seen {"
+      ],
+      "note": "Each walker keeps a seen record."
+    },
+    "G7": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/chains.impl.jac:48-49: start spawn w; return [(n, w.steps[jid(n)]) for n in w.found ...];",
+        "impl/chains.impl.jac:77-78: it spawn w; answer = w.answer;"
+      ],
+      "note": "Results read from walker fields."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/plan.impl.jac:42: found = [root --> [?:Project]];",
+        "impl/plan.impl.jac:401: found = [root --> [?:Item, name == called]];"
+      ],
+      "note": "Top nodes under root, found by query."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "workdays.jac:4: obj Calendar {",
+        "schedule.jac:19: obj Schedule {"
+      ],
+      "note": "Flat data in objs."
+    }
+  }
+}

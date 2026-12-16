@@ -1,0 +1,138 @@
+{
+  "app": "pk3",
+  "rules": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Not run, per instructions."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:95: def set_today(day: str);",
+        "impl/garden.impl.jac:1: impl set_today(day: str) {"
+      ],
+      "note": ""
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:1-3: graph layers { garden | questions | show | assistant | main; }",
+        "archwire.jac:11-106: graph import { ... }"
+      ],
+      "note": ""
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:5: obj Fit {...}",
+        "questions.jac:11: obj BedAdvice {...}"
+      ],
+      "note": "dicts only at the JSON file edge."
+    },
+    "C5": {
+      "verdict": "pass",
+      "evidence": [
+        "main.jac:15: def main(argv: list[str]) -> int;",
+        "main.jac:17-19: with entry:__main__ { sys.exit(main(sys.argv[1:])); }"
+      ],
+      "note": ""
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.test.jac / questions.test.jac / main.test.jac / assistant.test.jac: test blocks",
+        "main.test.jac:4: test \"the plain commands keep the garden between runs\" {"
+      ],
+      "note": "31 test blocks across 4 files; none call the model."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml: [llm.openai] model = \"gpt-5.4-mini\" timeout = 120 retries = 2"
+      ],
+      "note": ""
+    },
+    "C8": {
+      "verdict": "partial",
+      "evidence": [
+        "impl/garden.impl.jac:170: if a.name == b.name {",
+        "impl/questions.impl.jac:4: if not self.bed_name or bed_of(pl).name == self.bed_name {",
+        "impl/questions.impl.jac:21: if jid(bed_of(pl)) == jid(b) and jid(pl) not in self.seen {",
+        "impl/questions.impl.jac:48-49: and other.name not in fit.friends and other.name != p.name",
+        "impl/garden.impl.jac:213: if (harms(p, other) or harms(other, p)) and other.name not in found {",
+        "assistant.jac:111-113: def converse(...) -> Iterator[ByEvent] by llm(tools=TOOLS, conversation=history, system_prompt=RULES);",
+        "impl/assistant.impl.jac:119-130: ByEventKind.TEXT ... except ByError as e"
+      ],
+      "note": "Several places compare names (or jids) where the nodes could be compared: add_pair self-check, the walker carries a bed name instead of the bed, same-bed check by jid, friend/foe dedup by name. argparse used. AI: tools passed to by llm(tools=TOOLS), history list[Message], ByEvent streaming, ByError caught. No @reads on read-only tools (not a rule). Persistence is a hand-written JSON save/load of the graph in all four builds; noted, not counted."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:18-23: node Planting { has num: int, ... }"
+      ],
+      "note": "num is the planting's own sequence number, not a link; not counted."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:29-35: edge Helps, Harms, Holds, Grows"
+      ],
+      "note": ""
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:7-27: separate node types; no kind field"
+      ],
+      "note": ""
+    },
+    "G4": {
+      "verdict": "partial",
+      "evidence": [
+        "impl/show.impl.jac:31: lines = [f\"{a} {rel} {b}\" for (a, rel, b) in pairs() if not only or only in (a, b)];",
+        "impl/garden.impl.jac:196-206: pairs() walks every plant's Helps/Harms edges"
+      ],
+      "note": "show_pairs(plant) builds every pair of every plant, then filters by name, for one plant's pairs (one hop each way). The removal start uses the edge ([here <-:Grows:<-], impl/questions.impl.jac:3). Listed, not counted (find by name/number loops): impl/garden.impl.jac:54-59 bed_named, 73-78 plant_named, 101-105 find_planting, 125-129 add_bed, 151-155 add_plant."
+    },
+    "G5": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:19-28: walker Affected { can from_plant with Plant entry; can spread with Planting entry; }",
+        "impl/questions.impl.jac:29: visit reached;"
+      ],
+      "note": ""
+    },
+    "G6": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/questions.impl.jac:21: ... and jid(pl) not in self.seen {"
+      ],
+      "note": ""
+    },
+    "G7": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/questions.impl.jac:75: return find_plant(name) spawn Affected(bed_name=only);",
+        "impl/show.impl.jac:101: if not w.found {"
+      ],
+      "note": ""
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/garden.impl.jac:20: return sorted([root --> [?:Bed]], ...);",
+        "impl/garden.impl.jac:110: found = [root --> [?:Counter]];"
+      ],
+      "note": ""
+    },
+    "G9": {
+      "verdict": "partial",
+      "evidence": [
+        "garden.jac:25-27: node Counter { has next_num: int = 1; }",
+        "impl/garden.impl.jac:109-115: impl counter -> Counter { ... return root ++> Counter(); }"
+      ],
+      "note": "A node holding a single counter with no relationships; the value is also written to and read from the JSON file."
+    }
+  }
+}

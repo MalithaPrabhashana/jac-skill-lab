@@ -1,0 +1,37 @@
+I ran no commands for this. Everything below comes from the transcript of the build.
+
+**1. Wiring modules**
+
+Yes, I read `starting-a-project`, step 4 "Wire the modules". I hit two wiring errors:
+
+- **E2201:** `'chains' is placed nowhere: `graph layers` places every module archwire.jac governs, by name or in a layer`. This happened when I created `chains.jac` without adding it to `graph layers`. The section's table gives the fix: "E2201 | A module, or a `.py` or `.js` file, that `graph layers` places nowhere | Name it in a layer, or at the top of `graph layers`…". The error message says it too.
+- **E2346:** `'show_schedule' is a name of 'views', and no wire brings it into 'cli': add `views ++> cli { show_schedule }` to archwire.jac`. The section's table covers it: "E2346 | The consumer spells a name of a module whose wire does not list it | Add the name to the wire the message gives". The message gave the exact wire, so I didn't need to look further.
+
+I hit no E1144, E1146, E2204 or E2380. I wrote each wire before the code that used it, and ended with exactly 10 modules at the top, the limit "Up to ten modules may stand at the top; more need layers (E2380)" allows.
+
+**2. Wrong**
+
+None. The two E0013 errors I hit (a variable named `entry`, then one named `report`) were warned about correctly in `writing-jac`, "The rules", rule 8: "Many everyday words are reserved. … `entry`, `exit`, … `report` … cannot name a variable". I didn't follow the rule; the text was right.
+
+**3. Unclear**
+
+- **Test folder:** `testing-and-formatting`, step 1: "A test that writes files writes them under `os.environ["NEOJAC_TEST_DIR"]`, a directory `neojac test` gives each test." I read this as a fresh, empty folder each run. It isn't: the folder is kept between runs. On the second run, the `plan.json` left by the first made `init` fail ("plan.json exists already"). I found this by running the tests twice, then fixed my helper to delete the file first. The skill doesn't say whether the folder is emptied between runs.
+- **What a test annex can hold:** `starting-a-project`, step 3: "It sees the module's names without importing them". It doesn't say whether an annex may have its own `import os;`, `glob` and helper `def`s. I wrote a one-test annex to try it before writing the real tests.
+- **E2204:** `starting-a-project`, step 4, "Layers": "Boxes of one level never take from each other (E2204)". This reads either as "no wire at all between boxes of one level" or "no wires both ways between them". The section's own example (`main | store;` with `store ++> main`) and my build (10 top-level boxes wired one way) fit only the second reading. I never hit E2204.
+
+**4. Missing**
+
+Things I had to find in docs pages because no skill I read covered them:
+
+- **`library/argparse`:** subcommands, how `parse_args` turns a bad command line into `SystemExit` with status 2, and that `parse_args` returns `any` values. For `ArgumentTypeError` and `RawDescriptionHelpFormatter`, `neojac docs search` found no page. I relied on the page's line "Every part of CPython's `argparse` is there", and a scratch build to check.
+- **`library/json`:** "Decoded values are `any`", and how to give them a type.
+- **`library/datetime`:** `date.fromisoformat`, `weekday`, `timedelta`.
+- **`library/sys`:** `sys.exit`, and replacing `sys.stdout`/`sys.stderr` to capture what the tests print.
+- **`reference/jac-toml`:** `project.exclude`, for the `.tools/` folder.
+- **Deleting every node under `root`:** `modelling-with-graphs` covers `del x;` for one node but has no example of clearing a graph. I checked `for n in [root -->] { del n; }` in a scratch program.
+
+**5. Pointers**
+
+None. The pointers I followed (`writing-jac` → `neojac docs start/primer`, and `modelling-with-graphs` → `neojac docs graph-queries` and `neojac docs walkers`) each had what I needed. I didn't follow most of the other pointers, so I can't say whether those pages have what they promise.
+
+[cost $6.33, 1 turns]

@@ -1,0 +1,131 @@
+{
+  "app": "rb3",
+  "rules": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Not run, per the brief."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:110-162: def book_of -> Book; ... def save(path: str = \"\");",
+        "impl/book.impl.jac:1: impl book_of -> Book {"
+      ],
+      "note": "All bodies in impl files (a nested helper def inside impl table is fine)."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:1-3: graph layers { book | reader | assistant | main; }",
+        "archwire.jac:11-55: graph import { book ++> main {...} ... }"
+      ],
+      "note": "Four layers with explicit import rules."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:51-102: obj Bought / ShopRow / ReceiptRow / LineRow / SumRow / PriceRow / ThingRow",
+        "reader.jac:8-31: obj ReadLine / ReadReceipt"
+      ],
+      "note": "Typed objs; dicts only at the JSON file edge. Tools return formatted text, not fixed-key dicts."
+    },
+    "C5": {
+      "verdict": "pass",
+      "evidence": [
+        "main.jac:13: def run(argv: list[str]) -> int;",
+        "main.jac:39-41: with entry:__main__ { sys.exit(run(sys.argv[1:])); }"
+      ],
+      "note": "Canonical."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "reader.test.jac:89: test \"a receipt is read through the model, stood in for by a fixed answer\"",
+        "assistant.test.jac:114: test \"the chat answers through the tools and prints the answer as it comes\"",
+        "main.test.jac:90: test \"add reads photos, keeps them in the folder, and the commands find them\""
+      ],
+      "note": "Receipt reading and the chat are both tested without the network."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml:7-11: [llm] plugin = \"openai\" / [llm.openai] model = \"gpt-5.4-mini\""
+      ],
+      "note": "Model in jac.toml."
+    },
+    "C8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/main.impl.jac:3: argparse.ArgumentParser(...)",
+        "reader.jac:55: def read_photo(photo: File) -> ReadReceipt by READER;",
+        "assistant.jac:54: glob TALKER: dyn ByStreams = llm(tools=TOOLS, conversation=HISTORY);",
+        "reader.test.jac:3: obj Canned(By) / assistant.test.jac:4: obj Scripted(ByStreams) / assistant.test.jac:26: obj Broken(ByStreams)",
+        "impl/assistant.impl.jac:74: impl use_talker(answerer: dyn ByStreams) { TALKER = answerer; }"
+      ],
+      "note": "AI: photo is a File arg of a by function; 6 tools @reads via llm(tools=TOOLS); history is glob list[Message] via conversation=; streaming via ByEvent; ByError and CodecError caught (impl/reader.impl.jac:73-76, impl/assistant.impl.jac:117-124). Tests swap By/ByStreams answerers through READER/TALKER. Hand-written table() column layout has no stdlib equivalent; not counted (rb4 has the same)."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:23-43: node Shop {name} / Thing {name, category} / Receipt {number, date, photo, digest} / Line {qty, price, amount}",
+        "book.jac:45-49: edge At / Holds / Of"
+      ],
+      "note": "No id links on nodes; digest is the photo's own hash."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:45-49: edge At: Receipt --> Shop {} / edge Holds: Receipt --> Line {} / edge Of: Line --> Thing {}",
+        "impl/book.impl.jac:73-74: ln = r +>:Holds:+> Line(qty=b.qty, price=b.price, amount=b.amount); ln +>:Of:+> thing;"
+      ],
+      "note": "Named edges; link data on a Line node joined by named edges. Plain ++> only from root."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:29: category: Category = Category.OTHER;"
+      ],
+      "note": "Category is shown and filtered on only."
+    },
+    "G4": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/book.impl.jac:107: return [r ->:At:->][0];",
+        "impl/book.impl.jac:227: paid = [(shop_of([ln <-:Holds:<-][0]).name, ln.price) for ln in [t <-:Of:<-]];",
+        "impl/book.impl.jac:29-33: for s in [root --> [?:Shop]] { if key_of(s.name) == wanted { return s; } }"
+      ],
+      "note": "Hops are edge refs. Listed, not counted: find_shop/find_thing (lines 27-45) and matching_things (215) find a node by name with a loop."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No traversal of unknown depth: receipt -> line/thing -> shop is fixed depth."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply; no walkers."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/book.impl.jac:2: found = [root --> [?:Book]];",
+        "impl/book.impl.jac:48: found = [root --> [?:Receipt, number == wanted]];"
+      ],
+      "note": "Top nodes (including the Book counter node) hang off root, found by query."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:51-102: row objs"
+      ],
+      "note": "Flat rows stay objs."
+    }
+  }
+}

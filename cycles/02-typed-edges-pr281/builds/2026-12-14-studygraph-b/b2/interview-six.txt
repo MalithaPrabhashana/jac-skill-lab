@@ -1,0 +1,60 @@
+[tools it used]
+   Bash: cd /private/tmp/claude-501/s/106590413414/scratchpad 2>/dev/null && ls skill-*.md docs 2>/dev/null | head -20; grep -n "ByEvent\b\|import fr
+   Bash: cd /private/tmp/claude-501/s/106590413414/scratchpad && grep -rn "Ref\[" docs skill-*.md | head -8; grep -rln "auth/login\|auth/register" do
+The first three steps happened before the conversation was compacted. I have them only as a summary, which records the errors but not which skill or docs pages were open or how they were read. Below, "summary-only" marks those items. Everything else comes from messages I can still see. I used 2 of the 5 commands: greps over the skill and docs copies saved in the old scratchpad folder.
+
+## 1. Wrong (copied from a skill or docs page, then failed)
+
+None I can show. The closest cases turned out to be my own mistakes:
+- **E2018 `unknown type 'ByEvent'`** (`brain.jac:202`, in `neojac check studygraph`): I wrote `-> Iterator[ByEvent]` without importing it. The skill has the import at `skill-language-models-and-agents.md:80` (`import from stdjac { ByError, ByEvent, ByEventKind, Message }`), so the skill was right and I left the line out.
+- **The `Ref` build failure** (item 2): `docs/component.md:295` and `:318` correctly show `has timer: Ref[any] = Ref(None);`.
+
+## 2. Missing (needed and not in anything I opened)
+
+- **The checker misses a `Ref` declared without `has`, and the error that does appear points somewhere else.** I wrote `logRef: Ref[any] = Ref(None);` (no `has`) in `TutorTab`.
+  - `neojac check studygraph` and `check --space site` both passed.
+  - The build failed when the server started (in `server.log`): `Rollup failed to resolve import "@jac/runtime/lib/jsx" from .../ui/tutor_tab.mjs`.
+  - Nothing I opened connects that build error to a missing `has`.
+  - What I did instead: I read the generated `tutor_tab.mjs`, found `$j.make($lib_jsx.Ref, ...)`, grepped my own `ui/` files for `Ref\[`, saw they all use `has`, and changed it.
+- **No other cases I can show.** Pre-summary items with no record of which pages were open (summary-only):
+  - the `browse` selector rules
+  - the `.gitignore` entries that neojac appended twice
+
+## 3. Examples (main pattern → the example it was based on)
+
+| Pattern | Based on | Where |
+|---|---|---|
+| Streaming tutor endpoint (`def:prot ... -> Iterator[ChatPiece]`, loop over `ByEventKind.TEXT`, `except ByError` yields an error piece) | The `say` example | `skill-language-models-and-agents.md` step 5, about lines 155–189 (its code block is marked "not checked") |
+| Streaming `by llm` call | The `Echo` / `shout` example | `neojac docs llm`, section "A `by` function that streams", lines 361–402 |
+| `system_prompt=` option | The `llm` options table | `neojac docs llm` line 649 |
+| Reading the stream with `curl -N` (`data:` events, then `event: end`) | The `work/steps` example | `apps/server.md` "Streams", lines 181–193 (seen in a grep of the earlier transcript) |
+| Data storage and links (nodes and typed edges under the caller's `root`) | Summary-only: probably `skill-modelling-with-graphs.md`, unconfirmed | Step 4–5 nodes (`ChatTurn`/`Said`, `Digest`/`Sums`) copied my own `store.jac` |
+| Pages and component state | My own `ui/impl/quiz_tab.impl.jac` (read in full) | For `TutorTab`/`ProgressTab`: `has` state, `can with [courseId] entry`, `asyncio.create_task`, `except RemoteError` |
+| Archwire wires | My own existing `archwire.jac` | Its original source is summary-only |
+| Structured `by llm` functions with `sem` (`weekly_summary`) | My own `brain.jac` | Also matches `neojac docs llm` line 625 (`by llm(max_tokens=500, max_output_retries=2)`) |
+
+## 4. Unclear (could be read two ways, or was first read wrongly)
+
+- **`neojac browse screenshot --full`:** the help line says "the whole page, not only the window". The app scrolls inside a container, so `prog4.png` showed only the window. I scrolled and took a second screenshot instead. "Whole page" doesn't say what happens with inner scroll containers.
+- **`browse` element refs:** after a `reload`, `click @e5` failed with `@e5 is no longer in the page: take a new snapshot`. It wasn't clear to me beforehand that a reload makes the old refs stale.
+- **E1146 on `ChatPiece`:** `async for piece in ask_tutor(...)` uses `ChatPiece` values without naming the type. I wired the type in, and the checker said `ui.tutor_tab` "never uses it". It isn't documented whether a type you only use by inference counts as used.
+
+## 5. Hard to find (not where I looked first)
+
+- **The sign-up/login API for curl tests:** I first grepped the earlier session transcript for `__jac/auth/register`. The same facts are in `docs/apps_server.md` and `skill-building-an-app.md`, which I found only now. I guessed `__jac/auth/login`, and it worked.
+- **The import that `ByEvent` needs:** after E2018, I first looked in `neojac docs llm` (grep for `byevent|stream`) and found `import from stdjac { ByCall, ByEvent, ... }` at line 374. The skill had it all along at line 80.
+- **The `Ref` fix:** I first looked at the build log and the generated `.mjs`, then found the answer in my own code. The docs have it at `component.md:295`, which I didn't open during the build.
+
+## 6. Partial reads
+
+- **`neojac docs llm`:**
+  - `grep -n -i -B2 -A8 "byevent|stream" | head -60`: I saw lines 10–21 and 356–402.
+  - `grep -n -i "system|llm(" | head -30`: matching lines only, including 649.
+  - `sed -n 403,440p`: the `ByEventKind` and `ByEnd` tables.
+- **`skill-language-models-and-agents.md`:** only lines 141–208 (step 4's end, step 5, "What a correct result looks like"), seen inside the output of a grep over the earlier transcript, not by opening the file. Line 80 (the import) wasn't in that slice.
+- **`apps/server.md`:** only lines 181–199 (the streams example), the same way.
+- **`neojac browse --help`:** only the lines matching `viewport|resize|scroll|full`.
+- **`neojac docs E2018`:** it was suggested in the error output and never run.
+- **Pre-summary reads:** unknown; the summary doesn't record how the skill files in the scratchpad were read.
+
+[cost $16.86, 3 turns]

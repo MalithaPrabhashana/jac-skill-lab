@@ -1,0 +1,11 @@
+gate Wed Dec 16 01:35:42 +0530 2026 weekly 0 five-hour 0.59 free 28
+wave 1 start Wed Dec 16 01:35:42 +0530 2026
+wave 1 done Wed Dec 16 01:51:31 +0530 2026 free 27
+gate Wed Dec 16 01:51:35 +0530 2026 weekly 0.02 five-hour 0.76 free 27
+wave 2 start Wed Dec 16 03:23:37 +0530 2026
+wave 2 done Wed Dec 16 03:47:48 +0530 2026 free 27
+gate Wed Dec 16 03:47:51 +0530 2026 weekly 0.05 five-hour 0.22 free 27
+wave 3 start Wed Dec 16 03:47:51 +0530 2026
+wave 3 done Wed Dec 16 04:00:24 +0530 2026 free 27
+107 builds -> ~/Work/testing-apps/idiom-experiment/scores/build-index.tsv
+all done Wed Dec 16 04:00:27 +0530 2026

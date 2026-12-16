@@ -1,4 +1,0 @@
-# Phase 7: held-out tasks (written by a separate agent, never opened before this batch). 3 x 3 x 2 = 18 runs.
-multifile/heldout/*    none              2
-multifile/heldout/*    today-multifile   2
-multifile/heldout/*    new-multifile     2

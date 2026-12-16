@@ -1,9 +1,0 @@
-{
- "ok": true,
- "lines": [
-  "reference: 10/10",
-  "active-filter-shows-done: fails [6], expected 6, caught",
-  "cancel-also-deletes: fails [7], expected 7, caught"
- ],
- "cost_usd": 2.819212
-}

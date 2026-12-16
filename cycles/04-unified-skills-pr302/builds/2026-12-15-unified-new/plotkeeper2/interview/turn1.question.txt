@@ -1,0 +1,9 @@
+A short review of the neojac skills you read during this build. I am not asking what you were thinking; I am asking about the text and what happened. Answer from this session; you may run at most 3 commands. Quote the line and name the skill and section for every point; say "none" where you have nothing.
+
+1. Wiring modules. Did you read `starting-a-project`, "Wire the modules"? List every archwire or wiring error you still hit (code and message), and for each say whether that section told you the fix, or where you found it.
+2. Wrong: any line in a skill that turned out wrong when you used it.
+3. Unclear: any line you read two ways or had to try out.
+4. Missing: anything you had to find in a docs page because no skill you read had it. Name the page and what you needed.
+5. Pointers: did any "see X" or "(`skill`, step N)" pointer send you somewhere that did not have what you needed?
+
+A few lines per item.

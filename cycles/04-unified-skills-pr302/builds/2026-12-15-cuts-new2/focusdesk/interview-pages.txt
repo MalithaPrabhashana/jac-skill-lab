@@ -1,0 +1,27 @@
+I opened only one of the four pages, `language/modules-layers`. I never opened `language/by-and-sem`, `language/modules-wiring` or `language/edges`: the app calls no language model, I learned wiring from the `starting-a-project` skill, and for edges I read `language/connecting` instead. I ran no new commands for this review; the quotes come from the output I read during the build.
+
+## `language/modules-layers`
+
+**1. What I opened it to find.** Whether a project of 8–9 modules needs layers in `graph layers`, or can list its modules at the top. I found it in **"A project with no layers"**: "The top holds ten boxes at most with or without the block (E2380), so a project of more than ten modules has layers." The `starting-a-project` skill had already said nearly the same ("Up to ten modules may stand at the top; more need layers (E2380)"), so the page only confirmed it. In the end I wrote `model | svc | web | ui.kit | ui.tasks | ui.timer | ui.history | ui.settings | pages.index;` at the top, and `neojac check` passed.
+
+**2. How much I read.** About the first 120 lines (`neojac docs language/modules-layers | head -120`): the intro, the grammar, the first example, **"A box is a module or a layer"**, **"A project with no layers"**, and the start of **"What a box says it is for"**. I stopped because I had the answer (ten boxes at the top, no layer needed). After that, the page went on to docstrings and edge rules, which I didn't need.
+
+**3. Wrong.** None. What I relied on held: nine modules at the top with no layer checked clean.
+
+**4. Unclear or hard to find.**
+- The page opens with a 17-box project with nested layers ("The project has 17 boxes, which is what lets `machine` stand inside another layer"). The simple case, a small project needing no layer, comes only after the grammar, that example and the box rules, in **"A project with no layers"**. I found it by scrolling, not from the opening.
+- In **"A box is a module or a layer"**, the line "Such a pattern has no name to be drawn by, so it is written only inside a layer… at the top of the block it is E2374" made me unsure whether I could write `ui.*` at the top. So I listed every `ui.` and `pages.` module by name. The page doesn't say directly that a small project should list its modules one by one instead of using a pattern.
+
+**5. Too long or not needed.**
+- **"What a box says it is for"** repeats the whole first example `graph layers { ... }` with only a longer docstring added ("Nothing here prints or draws. A module goes in `machine` when what it does differs from one system to another."). A second copy of the same block didn't help.
+- The `graph import` part of the first example (`edge Core: platform --> screen | main;` and the rest) covers edge rules, which a project without layers doesn't use.
+
+**6. If it had to be half as long.**
+- **Keep:** the grammar; the rules in "A box is a module or a layer" (placed once, names, patterns only inside a layer, E2098/E2203/E2378); the ten-box limit and "A project with no layers", moved near the top; one example.
+- **Cut or move:** the second copy of the example (keep just the docstring rule as a line); the nested-layer details and the 17-box count (move to a "shape of a project" section or page); the edge rules in the example (move to `modules-wiring`, where edge rules are defined).
+
+## `language/by-and-sem`, `language/modules-wiring`, `language/edges`
+
+Not opened, so I have nothing to report on them.
+
+[cost $9.06, 1 turns]

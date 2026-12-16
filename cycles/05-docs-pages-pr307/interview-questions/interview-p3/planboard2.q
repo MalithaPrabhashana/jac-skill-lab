@@ -1,0 +1,1 @@
+You hit E0013 "'entry' is a keyword and cannot be used as a variable name" 30 times. Where did the name come from, why did it take so many checks, and did any skill or page warn you? Also, E2018 "unknown type 'WaitsFor'" and 'Plan': what was missing?

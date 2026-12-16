@@ -1,0 +1,14 @@
+[tools it used]
+   Bash: N=.tools/neojac; D=$($N docs --path); grep -n -i argparse $D/start/primer.md $D/skills/*/SKILL.md 2>/dev/null | head; echo ---; grep -n "nev
+**A. The command line**
+
+1. **No, I saw neither.** I never ran `neojac docs library/argparse`. The primer I read in this session listed the native modules as "`os`, `json`, `re`, `math` and many more", which doesn't name argparse. A search just now finds no "argparse" anywhere in `start/primer.md`. The only mention in the skills is `skills/porting-from-python/SKILL.md:54`, which lists argparse under "CPython's standard library only", and I never opened that skill.
+2. **No example led to the hand parser.** The one command-line example I read was in `neojac docs sys`: `names = sys.argv[1:]; if len(names) == 0 { print("usage: greet NAME...", file=sys.stderr); sys.exit(2); }`. That example reads arguments by hand, but it is a two-line greeter. It doesn't explain a parser with a command table. I wrote that parser out of habit and never looked up whether the library already had one.
+
+**B. A person's items**
+
+- **Yes, I read that line.** I printed the whole modelling-with-graphs skill. The line is step 4 (`SKILL.md:34`): "`[a <-:Member:<-]` goes backward, so what points at `a` is one hop, never a scan of every node".
+- **No example has my shape.** The skill's examples use typed edge references (`[eng ->:Member:->]`, `[edge eng ->:Member:->]`). None of them loops over every node and tests each one against a person.
+- **I used the one-hop form elsewhere.** `do_team` at `impl/main.impl.jac:884` uses `[who ->:Leads:->]`. In `do_person` (lines 860–865) I went through `plan.items()` and reused my `role_on` helper instead of following the three edge types from the person. So that scan was my own choice, not something a doc showed me.
+
+[cost $7.19, 2 turns]

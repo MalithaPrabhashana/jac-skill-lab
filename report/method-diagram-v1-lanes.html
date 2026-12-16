@@ -1,0 +1,55 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>body{margin:0;background:#fff}svg{display:block}
+text{font-family:"IBM Plex Sans",system-ui,sans-serif;fill:#191919}
+.t{font-size:26px;font-weight:600}.st{font-size:16px;fill:#5f6368}
+.lane{font:500 13px "IBM Plex Mono",monospace;letter-spacing:.1em;fill:#5f6368}
+.b{font-size:17px;font-weight:600}.s{font-size:14px;fill:#5f6368}
+.n{font:500 13px "IBM Plex Mono",monospace;fill:#fff}
+.ob{fill:#eaf2fd;stroke:#257de0;stroke-width:1.8}.bb{fill:#fff4ee;stroke:#f47230;stroke-width:1.8}
+.lo{fill:#f6f9fe}.lb{fill:#fffaf7}
+.a{stroke:#191919;stroke-width:1.8;fill:none}.al{font-size:13px;fill:#5f6368}
+.ex{fill:#fbfbfa;stroke:#e2e3e0}.exl{font:500 12px "IBM Plex Mono",monospace;letter-spacing:.08em;fill:#5f6368}.ext{font-size:15px}
+</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#191919"/></marker></defs>
+<text class="t" x="40" y="48">How we improve neojac's skills and docs for idiomatic Jac</text>
+<text class="st" x="40" y="76">The agent that built the app is asked about its own code. Its answers decide what we change.</text>
+
+<rect class="lo" x="30" y="100" width="1140" height="150" rx="10"/><text class="lane" x="1152" y="124" text-anchor="end">ORCHESTRATOR AGENT</text>
+<rect class="lb" x="30" y="300" width="1140" height="150" rx="10"/><text class="lane" x="1152" y="400" text-anchor="end">BUILD AGENT</text><text class="lane" x="1152" y="422" text-anchor="end">(FRESH, NEVER SEEN JAC)</text>
+
+<g><rect class="bb" x="50" y="340" width="240" height="90" rx="8"/><circle cx="72" cy="362" r="12" fill="#f47230"/><text class="n" x="72" y="367" text-anchor="middle">1</text>
+<text class="b" x="92" y="368">Builds the app</text><text class="s" x="66" y="394">from the request and neojac's</text><text class="s" x="66" y="413">skills and docs only</text></g>
+
+<g><rect class="ob" x="50" y="140" width="240" height="90" rx="8"/><circle cx="72" cy="162" r="12" fill="#257de0"/><text class="n" x="72" y="167" text-anchor="middle">2</text>
+<text class="b" x="92" y="168">Scores the code</text><text class="s" x="66" y="194">against the Jac idiom rules;</text><text class="s" x="66" y="213">marks the lines that break one</text></g>
+
+<g><rect class="ob" x="350" y="140" width="240" height="90" rx="8"/><circle cx="372" cy="162" r="12" fill="#257de0"/><text class="n" x="372" y="167" text-anchor="middle">3</text>
+<text class="b" x="392" y="168">Asks the same builder</text><text class="s" x="366" y="194">questions made from its own</text><text class="s" x="366" y="213">failing lines</text></g>
+
+<g><rect class="bb" x="350" y="340" width="240" height="90" rx="8"/><circle cx="372" cy="362" r="12" fill="#f47230"/><text class="n" x="372" y="367" text-anchor="middle">4</text>
+<text class="b" x="392" y="368">Answers from the docs</text><text class="s" x="366" y="394">the rule was missing, wrong,</text><text class="s" x="366" y="413">or in a place it did not read</text></g>
+
+<g><rect class="ob" x="650" y="140" width="240" height="90" rx="8"/><circle cx="672" cy="162" r="12" fill="#257de0"/><text class="n" x="672" y="167" text-anchor="middle">5</text>
+<text class="b" x="692" y="168">Fixes the skills and docs</text><text class="s" x="666" y="194">edits what exists first; adds</text><text class="s" x="666" y="213">or removes only where needed</text></g>
+
+<g><rect class="bb" x="650" y="340" width="240" height="90" rx="8"/><circle cx="672" cy="362" r="12" fill="#f47230"/><text class="n" x="672" y="367" text-anchor="middle">6</text>
+<text class="b" x="692" y="368">Builds the app again</text><text class="s" x="666" y="394">new builders: some with the old</text><text class="s" x="666" y="413">docs, some with the fixed docs</text></g>
+
+<g><rect class="ob" x="950" y="140" width="200" height="90" rx="8"/><circle cx="972" cy="162" r="12" fill="#257de0"/><text class="n" x="972" y="167" text-anchor="middle">7</text>
+<text class="b" x="992" y="168">Compares</text><text class="s" x="966" y="194">same rules, old against</text><text class="s" x="966" y="213">new; then opens a PR</text></g>
+
+<line class="a" x1="170" y1="338" x2="170" y2="234" marker-end="url(#m)"/><text class="al" x="160" y="290" text-anchor="end">the code</text>
+<line class="a" x1="292" y1="185" x2="346" y2="185" marker-end="url(#m)"/>
+<line class="a" x1="470" y1="232" x2="470" y2="336" marker-end="url(#m)"/><text class="al" x="460" y="282" text-anchor="end">"here is your line,</text><text class="al" x="460" y="300" text-anchor="end">here is the rule"</text>
+<path class="a" d="M592 385 H620 V185 H646" marker-end="url(#m)"/>
+<line class="a" x1="770" y1="232" x2="770" y2="336" marker-end="url(#m)"/><text class="al" x="760" y="290" text-anchor="end">fixed docs</text>
+<path class="a" d="M892 385 H920 V185 H946" marker-end="url(#m)"/>
+
+<rect class="ex" x="30" y="490" width="1140" height="200" rx="10"/><text class="exl" x="48" y="516">ONE REAL EXAMPLE</text>
+<text class="ext" x="48" y="548"><tspan font-weight="600">2  Score:</tspan> in all ten builds a quiz question keeps <tspan font-family="IBM Plex Mono,monospace" font-size="14">concept_id</tspan> as text, and the code searches every concept to find it.</text>
+<text class="ext" x="48" y="580"><tspan font-weight="600">3  Ask:</tspan> "Your line stores an id. Our rule says a link is an edge. What do the skills and docs show for this case?"</text>
+<text class="ext" x="48" y="612"><tspan font-weight="600">4  Answer:</tspan> "I searched. No page covers a record in a list that points at another node."</text>
+<text class="ext" x="48" y="644"><tspan font-weight="600">5  Fix:</tspan> one rule and the skill's own example edited, in the skill the builders actually read.</text>
+<text class="ext" x="48" y="676"><tspan font-weight="600">6, 7  Rebuild and compare:</tspan> an earlier fix found this way took typed edges from 2 to 7 per build.</text>
+</svg></body></html>

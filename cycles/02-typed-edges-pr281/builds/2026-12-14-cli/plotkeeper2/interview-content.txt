@@ -1,0 +1,63 @@
+[tools it used]
+   Bash: N=./.tools/neojac; for s in writing-jac starting-a-project building-an-app testing-and-formatting language-models-and-agents modelling-with-
+I used 1 of the 10 commands. The other quotes come from text I printed earlier in this session.
+
+**1. Repeated**
+- **"Never write `human_mode = true`":** `human_mode` comes up in writing-jac (1 mention), starting-a-project (5), building-an-app (2), testing-and-formatting (6) and language-models-and-agents (2). Each has a "switch the project over" block of three steps. The useful copy is writing-jac's Steps, step 1. The others add nothing.
+- **The "clean" rules (no comments, bodies in `impl/`, one module docstring):** these appear in writing-jac step 2, starting-a-project steps 1–2, building-an-app "Before you start", testing-and-formatting step 4, and the primer's "The working loop". The useful copy is starting-a-project step 2, because it shows the `store.jac` and `impl/store.impl.jac` pair.
+- **"`root` is new in every run":** this is in the primer under "Walkers, spawn and visit", in modelling-with-graphs "The rules that matter in practice" (line 126), and in docs `language/root` "A native program: nothing persists". Only the modelling-with-graphs line says what to do about it, so it is the useful one.
+- **`with entry:__main__` versus `with entry`:** this is in writing-jac rule 2, testing-and-formatting step 1, and modelling-with-graphs "What a correct result looks like". The writing-jac copy is enough.
+- **A streamed chat that keeps its history:** this is in the language-models-and-agents step 3 `agent.jac` example and in by-and-sem "Conversations". The skill's example is the useful one. I based `assistant.jac` on it.
+
+**2. Wrong or contradicting**
+- **by-and-sem, "The model plugins", line 705:** "`openai`'s default … `gpt-5-mini`". When I used it, the API answered 404, "The model `gpt-5-mini` has been deprecated". The same model appears again at line 772.
+- **by-and-sem line 741:** "`effort` is sent as `reasoning_effort`, which only a reasoning model takes." This was incomplete for my use. gpt-5.4-mini rejected it with a 400: "Function tools with reasoning_effort are not supported … set reasoning_effort to 'none'." So `effort` plus tools fails on the openai plugin.
+- **language-models-and-agents, step 4:** "The key is `ANTHROPIC_API_KEY`" (and "else `model` under `[llm.anthropic]`", line 131). Only by-and-sem's table says that openai reads `OPENAI_API_KEY`. The skill reads as if Anthropic is the only provider.
+- **Docstrings:** the primer, "A module", shows a docstring before a declaration (`"""The greeting for one name."""`). Inside a project that is W3051, which the same primer mentions only at its end. I did not trip on this, but the two places pull in opposite directions.
+
+**3. Missing from the skills**
+- `library/argparse`: that `parse_args` returns an `any` Namespace, and that a bad command line raises `SystemExit`. I needed both for exit status 2.
+- `library/datetime`: `date.fromisoformat` and `timedelta`.
+- `language/root`, "A native program: nothing persists": I went there to decide where the garden lives.
+- `language/connect`: `del` of a node, to remove beds and plantings.
+- `language/by-and-sem`, "The model plugins": `[llm] plugin = "openai"`, `[llm.openai] model`, and `OPENAI_API_KEY`. The skill shows openai only under "more than one model".
+- `language/by-and-sem`, "Writing an answerer" table: `ByTool.call` and `Shown`, which I needed to test the tools without a model.
+- `toolchain/test`, "A test's own directory", line 139: "it is the same directory each run … `neojac test` empties nothing in it."
+- `language/impl`: how to write a walker ability's impl ("For an ability, the same event"). I read it but found only that one row. I then wrote `impl Affected.begin with Garden entry`, guessing the form.
+
+**4. Unclear**
+- **testing-and-formatting line 63:** "A test that writes files writes them under `os.environ["NEOJAC_TEST_DIR"]`, a directory `neojac test` gives each test." I read this as "a fresh directory". A test then failed with "There is already a bed named 'bed 1'" left over from an earlier run. Only `toolchain/test` says the directory is kept between runs.
+- **by-and-sem line 672:** "A tool that raises gives the model its failure as that call's result." I could not tell whether calling `ByTool.call` directly also catches the error. I had to try it. It raises, and my `except Exception` test passed.
+- **language-models-and-agents line 136:** "`[llm.models.Fast]` with `plugin = "openai"`". This made me think a class was needed to use openai at all. by-and-sem shows `[llm] plugin = "openai"` instead.
+- **Wires, starting-a-project step 4 ("store ++> main { Shelf }"):** this does not say that a test annex can only use names wired into its module, or that a wire used only by a test fails the whole build with E1146. I learned both from errors (E2346, E1146). I also got "E1098 'Holds' is not an edge" for an edge type that was not wired, and no page I read explained that.
+
+**5. Too long for what it gives**
+- **by-and-sem (45.9 KB):** too large to print, so I grepped it for "openai" and read only "Tools", "Streaming", "Conversations" and "The model plugins".
+- **`neojac docs` index (266 pages):** I stopped after the "Object-spatial programming" heading.
+- **building-an-app steps 3–8 (curl calls, crossings, deploy):** I skimmed these. They are about servers, and this app is a single command-line program.
+- **The starting-a-project "Mistakes to expect" table:** about 25 rows, and many repeat writing-jac's table. I skimmed it.
+
+**6. Not needed for this app**
+1. building-an-app, steps 3–8 (running a server, curl, a client program calling the server, deploy).
+2. language-models-and-agents, step 5 "Serve it to a page".
+3. by-and-sem, "A file among the arguments".
+4. by-and-sem, "More than one model".
+5. by-and-sem, "Tools that only read: `@reads`".
+6. The primer, "Numbers, strings and collections", for `u8`, `+%` and `+|`; and "Control flow" for `switch` falling through.
+7. library/argparse, the `getopt` and `configparser` parts.
+8. library/datetime, the `zoneinfo` and time-zone parts.
+
+**7. If the skills had to be one third shorter**
+- **Cut first:**
+  - The repeated `human_mode` and clean-rules paragraphs. Keep one copy, in writing-jac.
+  - building-an-app steps 3–8 for anyone not building a server. Move them to a separate "serving" skill.
+  - language-models-and-agents step 5.
+  - The rows in the "Mistakes to expect" tables that repeat writing-jac's table.
+- **Must stay as they are:**
+  - writing-jac "The rules" 1–13 and its mistakes table.
+  - starting-a-project step 2 (module plus impl annex) and step 4 (archwire wires).
+  - modelling-with-graphs' full example and "The rules that matter in practice". Line 126, about loading the file's data into nodes under `root`, should move to the top. I read it and still did not follow it.
+  - language-models-and-agents' `agent.jac` example.
+- **Should be added, short:** how to pick the openai plugin and its key, and that test directories are kept between runs.
+
+[cost $7.53, 2 turns]

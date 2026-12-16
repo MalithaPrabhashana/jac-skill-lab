@@ -1,0 +1,41 @@
+### Q: After adding workdays.jac and schedule.jac you got E2201 "placed nowhere" for both, and E2346 six times for names of plan used in main. You did not open `neojac docs language/modules-layers` or `language/modules-wiring`. Where did you learn how to fix these, and why did you not open those pages? Also, what caused E1098 "'Waits' is not an edge" in main.impl.jac, and how did you fix it?
+[tools it used]
+   Bash: NJ=/private/tmp/claude-501/s/886367143329/scratchpad/bin/neojac; [ -x $NJ ] || NJ=neojac; $NJ --version; $NJ docs E1098 | head -40
+First a correction, since the order matters for what I learned when. Taking the errors in the order they appeared:
+
+1. **Adding `assign`, `unassign` and `wait` (step 2):** one check gave 7 errors. Five were E2346, for `LEAD`, `HELPER`, `assign`, `unassign` and `add_wait` used in `main`. Two were E1098, at the two places `main.impl.jac` used `Waits`.
+2. **Adding `workdays.jac` and `schedule.jac` (step 4):** I got E2201 for both. After placing them I got E2018 (unknown type `Schedule` in `views.jac`). Then I got E2346 twice for `schedule_lines`, which is a name of `views`, not `plan`.
+
+So there were never six E2346 for `plan` names at once, but the question still stands.
+
+**Where I learned the fixes for E2201 and E2346**
+
+I had two sources, and neither was the pages you name:
+
+- **The `starting-a-project` skill**, which I read at the start. Its "Wire the modules" section explains `graph layers`, the `provider ++> consumer { names }` form, and that a wire must list every name the consumer spells. Its table of errors also has a row for each code:
+  - E2201: "a module… that `graph layers` places nowhere → name it in a layer, or at the top of `graph layers`".
+  - E2346: "add the name to the wire the message gives".
+- **The error messages themselves**, which name the fix:
+  - E2346 says, for example, "add `plan ++> main { LEAD }` to archwire.jac".
+  - E2201 says "`graph layers` places every module archwire.jac governs, by name or in a layer".
+
+**Why I didn't open `language/modules-layers` or `language/modules-wiring`**
+
+I judged that the skill plus the message was enough to fix these, so I went straight to the edit and re-ran `check`. I didn't run `neojac docs E2201` or `E2346` either, even though the output suggested it.
+
+That worked here, but it skipped what `writing-jac` asks for ("look up, do not guess"). It also left the layer limits unchecked. The skill mentions them: E2380 when more than ten modules stand at the top of `graph layers`, and E2381 for a layer in a small project. My seven modules at the top happen to be within them, but I didn't confirm that against the layers page.
+
+**E1098 "'Waits' is not an edge"**
+
+- **The cause:** in the new `unwait` code in `main.impl.jac`, I wrote `[waiter ->:Waits:->]` and `waiter del ->:Waits:-> on`. At that point the `plan ++> main` wire did not list `Waits`.
+  - `neojac docs E1098` says the code means the type written in a typed edge reference or connect is not an `edge` archetype.
+  - `Waits` is declared as an edge in `plan.jac`. So the likely reading is that without the wire, `main` couldn't resolve `Waits` as the edge type, and the compiler reported it as "not an edge" rather than as a missing wire (E2346).
+- **The fix:** I added `Waits` to the `plan ++> main` wire, in the same edit that added `HELPER`, `LEAD`, `assign`, `unassign` and `add_wait`. The next `check` was clean.
+- **How I got there:** at the time I didn't look E1098 up. I guessed it was the same missing-wire problem, because every other error in that run was one. The clean check confirmed the fix, but not the reason.
+
+Two caveats on that explanation:
+- I looked E1098 up just now. The 0.6.11 binary has since been cleared from the old scratchpad, so the entry above came from your installed 0.6.14, not the version the project is built with.
+- That entry doesn't describe this case: a real edge type reached without a wire. So the cause above is my inference from the clean check, not something the docs state.
+
+[cost $6.23, 2 turns]
+

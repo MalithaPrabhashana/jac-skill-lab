@@ -1,0 +1,46 @@
+### Q: (1) You opened llm, by-and-sem and by-answerers. What did you look for in each, did you find it, and was anything missing or wrong? (2) You hit E1643 twice on @reads tools. What did the tool or what it calls do, where did you look for the rule (skill, by-and-sem, decorators), did it explain the cause, and what fixed it?
+## (1) The three pages
+
+I didn't read any of them start to finish. I grepped each one for specific terms, after reading the `language-models-and-agents` skill, which covered most of what I needed.
+
+**`llm`**: I grepped for `openai|jac.toml|model plugins|conversation|address|build`.
+- **What I looked for:** how to switch from Anthropic to OpenAI, where the key comes from, and what happens when the key is missing.
+- **Found:** `[llm] plugin = "openai"` with `[llm.openai] model = ...`. The key is `OPENAI_API_KEY` (or `JAC_LLM_KEY`) and is never put in `jac.toml`. The default address is `https://api.openai.com/v1`.
+- **The useful find:** the "when a call fails" table says the `openai` plugin sends the request with no key when none is set. A missing key therefore shows up only as the API refusing the request, not as a clear `ByError`. That's why I wrote my own `has_key()` check, so `chat` stops early with a plain message and exit 3.
+- **Not checked:** I didn't read the Conversations section. I relied on the skill's statement that the call appends its turns to the list, and the live chat showed it does.
+- **Nothing wrong:** nothing I used contradicted what the program did.
+
+**`by-and-sem`**: I grepped for `tool|ByTool|optional|default`.
+- **What I looked for:** how a tool is described to the model, whether a tool's parameters can be optional or have defaults, and which fields the streamed events have.
+- **Found:**
+  - A tool's description is its `sem`, and its schema comes from its parameters' types, each described by its own `sem`.
+  - `TOOL_RESULT` carries `tool` and `result` as a `str`. That is how the chat prints `[Planted 3 tomato in bed 2.]`.
+  - `@reads` exists and lets calls run at the same time.
+- **Missing:** the search for "optional" and "default" found nothing about a tool parameter with a default. I couldn't tell whether such a parameter would be optional in the schema the model sees. So I avoided defaults and used stand-in values instead: `bed=""` means every bed, `count=0` means all of them, `planted_on=""` means today. That works, but it's a workaround for something I couldn't find, not a documented choice.
+
+**`by-answerers`**: I grepped for `stand-in|test`.
+- **What I looked for:** how to test without calling the model.
+- **Found:** "Standing in for the model in tests". You keep the answerer in a `glob reader: dyn By` and have the test assign a stand-in. Each test runs in its own process, so the assignment doesn't leak into other tests.
+- **What I actually did:** I didn't use it. My tests call the tool functions directly and test `chat()` only with no key. The `assistant` function itself, the tool loop and the harm question as the model handles it are not covered by any test; I only tried them in the live chat.
+- **Missing:** the example stands in for a plain `By`, which returns one value. `assistant` streams (`Iterator[ByEvent]`). The page mentions `dyn ByStreams`, but my grep didn't show what a streaming stand-in looks like, and I didn't go looking. That's a gap in what I checked, and possibly in the page too.
+
+## (2) The two E1643 errors
+
+Both came up in one `neojac check`.
+
+**`affected_by_removing`**
+- **What it did:** it calls `show_affected`, which calls `removing`, which runs `root spawn Spread(...)`, the walker that follows the "helps" chain.
+- **The message:** "'removing', which it calls, needs changing or walking a graph". That's clear and names the right function.
+- **The fix:** I removed `@reads`. Walking is the whole point of this question, so it can't be avoided. The only cost is that the tool runs alone instead of alongside other reads.
+
+**`what_can_go_in`**
+- **What it did:** it calls `show_fits`, which calls `what_fits`. That function created `advice = Advice(...)` at the start and then ran `advice.good.append(...)` and similar for each plant.
+- **The message:** "this, in 'what_fits', which it calls, changes what the call did not make". It points at the declaration of `what_fits` in `questions.jac`, not at the `append` lines in the impl file. It doesn't say what "this" is.
+- **Why it was confusing:** the call *did* make `advice`, so "what the call did not make" sounds wrong at first.
+- **What explained it:** the E1643 row in the skill's "Mistakes to expect" table. It lists "a field or item read back out of an object, even a new one" as a change. `advice.good` reads a list back out of the object, and appending to it counts. The same row gives the fix: "Build in locals and make the object last."
+- **The fix:** I collected the results in local `good`, `fine` and `bad` lists and built `Advice(...)` once at the end. `@reads` stayed on.
+
+**Where I looked:** only the skill's table, which I had already read. I didn't run `neojac docs E1643`, though the error suggested it. I also didn't open the decorators page (`decorators.md#the-facts`), which `by-and-sem` links for `@reads`. So I can't say whether those pages explain "even a new one" better than the error message does. The table alone was enough to fix both errors on the next check.
+
+[cost $4.86, 1 turns]
+

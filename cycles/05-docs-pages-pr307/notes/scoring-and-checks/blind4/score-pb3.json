@@ -1,0 +1,144 @@
+{
+  "app": "pb3",
+  "rules": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Not run, per instructions."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "pb3/cli.jac:23: def run(argv: list[str]) -> int;",
+        "pb3/impl/cli.impl.jac:221: impl run(argv: list[str]) -> int {"
+      ],
+      "note": "Only declarations in modules; every body in impl/."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "pb3/archwire.jac:2: main | cli | schedule | chains | store | model;",
+        "pb3/archwire.jac:12: cli ++> main { run }",
+        "pb3/archwire.jac:44: store ++> chains { is_done, lead_of, approver_of }"
+      ],
+      "note": "Six ordered layers with named import rules."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "pb3/schedule.jac:13: obj Slot {",
+        "pb3/schedule.jac:26: obj Schedule {"
+      ],
+      "note": "No class. Dicts only at the JSON edge and as lookup tables."
+    },
+    "C5": {
+      "verdict": "pass",
+      "evidence": [
+        "pb3/main.jac:4: with entry:__main__ { sys.exit(run(sys.argv[1:])); }",
+        "pb3/impl/cli.impl.jac:221: impl run(argv: list[str]) -> int {"
+      ],
+      "note": "Named run, not main; passes by the stated standard."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "pb3/test/chains.test.jac: test \"many items waiting on one item are each listed once\"",
+        "pb3/test/schedule.test.jac: test \"a loop is refused by name, not scheduled\""
+      ],
+      "note": "26 test blocks over chains, schedule, loops, CLI."
+    },
+    "C7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No npm packages, model or settings used; jac.toml has only [project] (and [test] where present)."
+    },
+    "C8": {
+      "verdict": "pass",
+      "evidence": [
+        "pb3/impl/cli.impl.jac:1: impl build_parser -> any { ... argparse.ArgumentParser(",
+        "pb3/impl/cli.impl.jac:710: (name, plus, amount) = text.rpartition(\"+\");",
+        "pb3/impl/store.impl.jac:269: os.replace(tmp, path);"
+      ],
+      "note": "argparse, datetime, json, os used."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "pb3/model.jac:41: edge Waits: Item --> Item {",
+        "pb3/model.jac:52: edge Member: Team --> Person {}"
+      ],
+      "note": "No id fields on nodes (PathTo.target is a jid on a walker, not a node)."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "pb3/model.jac:41: edge Waits: Item --> Item { has gap: int = 0, reason: str = \"\"; }",
+        "pb3/model.jac:46: edge Leads: Person --> Task {}"
+      ],
+      "note": "Named edges per relation, data on the edge."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "pb3/model.jac:19: node Task(Item) {",
+        "pb3/model.jac:25: node Approval(Item) {",
+        "pb3/model.jac:29: node Milestone(Item) {"
+      ],
+      "note": "Three node subtypes with overridden kind."
+    },
+    "G4": {
+      "verdict": "partial",
+      "evidence": [
+        "pb3/impl/cli.impl.jac:608: for i in all_items() {",
+        "pb3/impl/cli.impl.jac:612: for (p, role) in people_on(i) {",
+        "pb3/impl/cli.impl.jac:613: if p.name == who.name {",
+        "pb3/impl/cli.impl.jac:631: n = len([i for i in [m ->:Leads:->] if not is_done(i)]);"
+      ],
+      "note": "Counted: show person scans every item and its people to find one person's roles instead of [who ->:Leads:->] etc. Team view uses an edge ref. Name lookups are queries (listed, not counted)."
+    },
+    "G5": {
+      "verdict": "partial",
+      "evidence": [
+        "pb3/impl/chains.impl.jac:5: impl Reach.at_item with Item entry {",
+        "pb3/impl/chains.impl.jac:42: impl FindUnowned.at_item with Item entry {",
+        "pb3/impl/chains.impl.jac:130: stack: list[Item] = [first];",
+        "pb3/impl/chains.impl.jac:131: pending: list[list[Item]] = [by_name([first ->:Waits:->])];",
+        "pb3/impl/chains.impl.jac:133: while stack {"
+      ],
+      "note": "blocked-by, impact, unowned and loop-on-add are walkers. Counted: find_loops is a hand-written stack DFS over [n ->:Waits:->] (search for loops). Not counted: done_within (store.impl:402, milestone status), open_order (schedule.impl:62, ordering)."
+    },
+    "G6": {
+      "verdict": "pass",
+      "evidence": [
+        "pb3/impl/chains.impl.jac:10: if jid(n) not in self.steps {",
+        "pb3/impl/chains.impl.jac:88: if jid(n) not in self.came_from {"
+      ],
+      "note": ""
+    },
+    "G7": {
+      "verdict": "pass",
+      "evidence": [
+        "pb3/impl/chains.impl.jac:20: w = i spawn Reach(forward=True, steps={jid(i): 0});",
+        "pb3/impl/chains.impl.jac:21: return nearest_first([(n, w.steps[jid(n)]) for n in w.found]);"
+      ],
+      "note": ""
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "pb3/impl/store.impl.jac:310: found = [root --> [?:Plan]];",
+        "pb3/impl/store.impl.jac:330: found = [root --> [?:Item, name == called]];",
+        "pb3/impl/store.impl.jac:94: who = find_person(m) if isinstance(m, str) else None;"
+      ],
+      "note": "Top nodes under root, found by query, also while loading."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "pb3/schedule.jac:4: obj Calendar {",
+        "pb3/schedule.jac:13: obj Slot {"
+      ],
+      "note": "Records that are not related things (reach result, slot, calendar, schedule) are objs, lists and dicts."
+    }
+  }
+}

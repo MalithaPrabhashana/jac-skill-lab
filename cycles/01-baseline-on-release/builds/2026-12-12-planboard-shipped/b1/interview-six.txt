@@ -1,0 +1,63 @@
+[tools it used]
+   Bash: D=$(~/Work/testing-apps/idiom-experiment/runs/2026-12-12-planboard-shipped/b1/app/.tools/neojac docs --path); cd $D;
+Answers below come only from what happened in this session. I ran one extra command, to measure page sizes and tell full reads from cut ones.
+
+## 1. Wrong (followed as written, then failed)
+
+- **Following an error message's fix caused a second error.** The test annexes used `Task` and `Milestone` in `loops` and `schedule`. `neojac test` reported `error[E2346]: 'Task' is a name of 'plan', and no wire brings it into 'loops': add plan ++> loops { Task } to archwire.jac`. I added exactly that wire. `neojac check` then reported `error[E1146]: 'Task' is wired into 'loops', which never uses it`. The module itself never uses the name; only its test annex does. The two messages contradict each other. This came from diagnostic messages, not a page. The nearby docs line is in starting-a-project, step 3: "It sees the module's names without importing them". What I did: added `Plan.add_task` and `Plan.add_milestone` so the tests no longer name those types.
+- **A failing test did not show what it printed.** toolchain/test, line 115, says: "Everything a test prints is captured; it is shown only for a test that fails, under the failure." testing-and-formatting shows an `output:` section under each failure. My throwaway test `zz` called `print("status", ...)` and then `assert False`. `neojac test cli.jac -k zz` showed the failure with no `output:` section at all.
+
+## 2. Missing (needed, not in anything opened)
+
+- **The artifact's file name.** apps/building says an app becomes "one artifact in `dist/`" but does not give its name. I ran the program as `dist/planboard` and every call failed with exit 127. The build had written `dist/planboard-macos-aarch64`. What I did: built with `-o dist/planboard`.
+- **Whether `print` follows `contextlib.redirect_stdout` and `redirect_stderr`.** It does not. In my test, `o.getvalue()` stayed `''`. Assigning `sys.stdout` directly does capture it. I found this by a small experiment (`neojac run t.jac`). A grep of the docs for `redirect_stdout` found nothing.
+- **How a test annex gets a project name its module does not use** (see the E2346/E1146 case in item 1). Nothing I opened covered it. What I did: added the factory methods.
+- **That a type parameter cannot be the right side of a connect.** `def add_item[T: Item](item: T) -> T { return self +>:Holds:+> item; }` gave `E1097 ... is a node, not T`. What I did: made the parameter a plain `Item` with no return value.
+- **That `list[Team]` is not accepted where `list[Named]` is expected**, even though Team is a subtype of Named. The error was `E1053 names()'s parameter 'things' expects list[Named], found list[Team]`. I did not open language/types. What I did: passed a `list[str]` of names instead.
+- **That `has` cannot name a function.** Rule 8 of writing-jac and the primer's list of reserved words do not include `has`. Writing `def has(...)` in a test gave `E0013 'has' is a keyword`. What I did: renamed it `mentions`.
+- **That `NEOJAC_TEST_DIR` is the same directory on every run and keeps its files.** The second run failed with `planboard: …/.jac/test/macos-aarch64/cli.tests/9a2c6fe71c8c1e0a/plan.json is there already`. What I did: the test annex deletes the file in a `with entry` block.
+
+## 3. Examples each main pattern was based on
+
+- **Data storage and links:** nodes and typed edges hung off a `Plan` node, with lookup by name as `[self ->:Holds:-> [?:Person, name == called]]`. Based on modelling-with-graphs (the Payroll program and its `team(called)` find-or-create) and graph-queries ("Find by a field", `user(who)`).
+  - The walkers' `steps` dictionary keyed by `jid` came from graph-queries, "Per-node state" (the Outline example).
+  - Stopping `Unowned` with `disengage` came from walker-control, "Stopping a search early" (FindKey).
+  - `has reports: list[Link]` came from walker-control, "Typed reports" (Route).
+  - Computing room in an exit ability came from graph-queries, "Compute bottom-up" (Eval), and the exit order on the abilities page.
+  - Saving the plan as JSON came from the library/json example (`data: dict[str, any] = json.loads(text)`). I chose a file over a kept graph because of modelling-with-graphs: "root is new in every run of a native program".
+- **Endpoints:** none. The command line was based on library/argparse: its first example, and the `SystemExit` status 2 example.
+- **Pages and state:** none.
+- **AI calls:** none.
+- **Archwire:** the archwire example in starting-a-project step 4, plus the edge rules between layers in the modules-layers example (`edge Core: platform --> screen`).
+- **Impl annexes and tests:** starting-a-project steps 2 and 3, and the `test` blocks and `NEOJAC_TEST_DIR` sentence in testing-and-formatting.
+
+## 4. Unclear
+
+- **A node type as a generic bound.** `def names[T: Named](things: list[T])` gave `E1168 a type parameter's bound is a class`. Named is a `node`. The primer says "`node`, `edge`, `walker` ... are declared the same way" as `obj`, which I read as "a node is a class". The E1168 entry does not say whether node types count.
+- **"a directory `neojac test` gives each test"** (testing-and-formatting, step 1). I took this to mean a fresh, empty directory on each run. It is a fixed directory that keeps its files between runs (see item 2).
+- **"Each has the Python module's names and behavior: the same calls print the same output"** (coming-from-python, "The standard library"). I took this to mean `redirect_stdout` would work as in CPython. It did not. The page does not say whether `contextlib` is native or comes from CPython.
+
+## 5. Hard to find
+
+- **Artifact name:** first looked in apps/building (the part I read). Found in the path `neojac build` printed.
+- **Capturing output in tests:** first looked at contextlib from Python habit, then grepped the docs (no match). Found by experiment.
+- **`has` is reserved:** first looked at writing-jac rule 8. Found through the E0013 error.
+- **Test directory reuse:** first looked at testing-and-formatting and toolchain/test line 115. Found through the failing test's error message.
+- **Generic bound rule:** first looked at the primer, "What to read next". Found in `neojac docs E1168`.
+- **Wiring a name only tests use:** looked in starting-a-project and the error messages. Not found anywhere; worked around in the code.
+
+## 6. Partial reads
+
+- **language/modules-wiring:** the output was saved to a file and I only saw the ~2 KB preview (intro, syntax, the start of "What an archwire.jac governs"). The page is 22.7 KB.
+- **library/exceptions, interop/python-values:** asked for in the same command, never seen (that saved file was never opened).
+- **toolchain/projects:** a grep for `exclude` with 6 lines after each match, in that same saved output. Never seen.
+- **language/types-any:** the `head -c 9000` in that command was never seen. A later `sed -n 1,200p` showed it up to "Operators and item assignment through an `any`" (`n += a;`). The page is 7.3 KB, but it was cut at line 200.
+- **language/visit:** `head -c 9800` of 17.2 KB. Cut in the "visit ... by" table (`| name | The`).
+- **language/connecting:** `head -c 9800` of 10.5 KB. Cut in "Differences" (`a +>:E:+> b`).
+- **language/inheritance:** `head -c 9000` of 14.3 KB. Cut in "isinstance, issubclass and narrowing".
+- **apps/building:** `head -c 8000` of 37.7 KB. Cut in "What a build does", step 4.
+- **language/variables:** grep matches only (lines 2–16, 54–68, 202–216).
+- **language/tests, toolchain/test:** grep matches only (tests.md lines 36, 45, 96; test.md lines 72, 96, 98, 115).
+- **Read in full:** the primer, coming-from-python, graph-queries, edge-references, modules-layers, abilities, argparse, datetime, json, walker-control, edges, and the five skills. Each page fit under its `head -c` limit; the skills were read whole from their saved files.
+
+[cost $6.16, 2 turns]

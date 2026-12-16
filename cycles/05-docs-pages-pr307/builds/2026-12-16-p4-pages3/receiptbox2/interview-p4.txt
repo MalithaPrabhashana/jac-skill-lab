@@ -1,0 +1,41 @@
+[tools it used]
+   Bash: NJ=/private/tmp/claude-501/s/146351767191/scratchpad/nj/bin/neojac; $NJ docs keyword 2>&1 | grep -n -i -w "number" | head; $NJ docs E0157 2>
+Both answers come from the transcript. The neojac 0.6.11 binary I downloaded was in the old scratchpad, and that scratchpad has been cleared, so I couldn't check anything new against the docs just now.
+
+## (1) The stand-ins for the model
+
+**What I followed**
+- **Reading receipts:** `language/by-answerers`, section "Standing in for the model in tests". I copied its pattern:
+  - keep the answerer in a global typed `dyn By`, set to `llm(...)`, and write the function as `by <that global>`;
+  - write a `Fixed(By)` class whose `invoke` either returns `call.decode(reply)` or raises `ByError` the way the model's API would;
+  - assign the stand-in to the global inside each test.
+- **Tests in another module:** the same section's bullet on an `include` wire (`include reader ++> main { receipt_reader }`).
+- **The streamed chat:** three places.
+  - The bullet in that same section: a streamed function is kept in a `dyn ByStreams` global, and a stand-in sees the conversation only if it is made with the same list, and adds to it only if it does so itself.
+  - The section "An answerer that streams: `ByStreams`" (the `Echo` example), for the shape of `stream()` and its TEXT and DONE events.
+  - The "Conversations" section of `language/llm`, for `Message`, `Part` and `PartKind`, which have to be imported from `llm.contract`.
+- **How a stand-in calls a tool:** the first `Canned` example in `by-answerers`, which uses `tool.call({...}).value`.
+
+**Did it work first time?**
+- **Reader tests: yes.** All 9 passed on the first run. Before writing them I renamed the global from `reader` (the doc's name) to `receipt_reader`. I guessed it would clash with the module `reader` in the `include` wire. Nothing told me that, and I never checked whether it would.
+- **Chat tests: no.** The first build failed with E1001 on `self.tool("get_where").call(args)`. The first `args` dict literal was inferred as `dict[str, str]`, but `ByTool.call` takes `dict[str, any]`. I annotated it and used a separate name for the second dict. The same build also failed on a bug of mine in `store.impl.jac`: I reused the loop name `r` in `load_box`, which had nothing to do with the stand-in. After those fixes, 6 passed.
+- **Command-line tests:** one failure from opening a file in text mode instead of `"wb"`, and one test assertion that depended on column widths. Both were my mistakes.
+- **A run with no key and the model pointed at a dead address:** two tests failed. My key check skips itself when `JAC_LLM_ADDRESS` is set, and the tests didn't clear those variables. The tests now clear them. This was a gap in my tests, not a docs problem.
+
+**What's missing or wrong**
+- **Docs:** I found nothing wrong. One thing is missing. The `tool.call({...})` example doesn't mention that a dict literal of strings is inferred as `dict[str, str]` and won't be accepted where `dict[str, any]` is expected. You have to annotate it.
+- **My tests are weaker than they look in four places:**
+  - **Error messages:** the stand-ins raise `ByError` messages I copied from the table in `language/llm`. If neojac's real wording changes, the tests still pass but the one-line explanations could come out wrong. I did confirm the real 401, unreachable and 404 messages by hand with the binary.
+  - **Read-only tools:** "every tool only reads" only checks `ByTool.alone` while the program runs. The actual guarantee is the compiler refusing (E1643) any `@reads` tool that changes something, and no test shows that refusal.
+  - **Failed answers:** "a failed answer adds nothing to the conversation" is true of my stand-in, which only appends on success. It doesn't test what the real `llm` does.
+  - **Tool results:** my `Scripted` stand-in never emits TOOL_RESULT events. The chat doesn't print them, so nothing in the tests covers them.
+
+## (2) The backtick on `number`
+
+**Why I wrote it:** rule 8 of the `writing-jac` skill says the type words, including "the number types", are reserved and need a backtick. I read "the number types" as possibly covering the word `number` itself. It means `int`, `float`, `i32` and so on. Nothing told me `number` was reserved. I guessed to be safe, even though the same skill says "look up, do not guess" and gives `neojac docs keyword` to list the reserved words. Running that once would have prevented all of these errors.
+
+**Why there were two codes:** the same rule 8 says a reserved word is written bare after `.` and as a keyword argument. So even if `number` had been reserved, `r.`​`number` was wrong. That is E0157 ("needs no backtick here"). At those spots each backtick got both E0014 and E0157.
+
+**Why so many reports:** it wasn't several rounds of fixing. I had written `` `number `` in about 14 places across three files: two field declarations, keyword arguments, attribute reads, a filter and an f-string. Each place gets its own report, some get two codes, and both `fmt --fix` and `check` printed the full list in the same run. I removed every backtick with one `sed` on the next command, and `fmt` and `check` were both quiet after that.
+
+[cost $5.59, 2 turns]

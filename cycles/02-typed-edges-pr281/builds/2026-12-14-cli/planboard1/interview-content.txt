@@ -1,0 +1,52 @@
+[tools it used]
+   Bash: N=.tools/neojac; D=$($N docs --path); grep -n "NEOJAC_TEST_DIR" -r $D | head -5; echo ---; grep -n "human_mode = true" -r $D/skills | head; 
+Below is my review of the skills and docs pages I read. Quotes are from this session's reads and from one search run just now.
+
+**1. Repeated**
+- **"Never write `human_mode = true`"** comes three times in what I read: writing-jac step 1 (SKILL.md:37), starting-a-project Steps (:23, and again at :69), and testing-and-formatting step 4 (:123). It also appears in six other skills I didn't read. One copy in writing-jac would be enough.
+- **The lint rules** ("no comment, no docstring but the one a module's file opens with, every body in an `impl`") are restated in the primer's "The working loop", writing-jac step 2, starting-a-project step 2 and testing-and-formatting step 4. The useful copy was writing-jac step 2, which is short and complete.
+- **"Keep the program's main code in `with entry:__main__`"** is in writing-jac rule 2, the testing-and-formatting step 1 bullet, modelling-with-graphs "What a correct result looks like", and language/tests. The useful copy was writing-jac rule 2.
+- **The node/edge/walker overview** appears in both the primer's "Object-spatial programming" and modelling-with-graphs. The skill's Steps and rules were the useful copy. The primer's long walker trace example added little for me.
+
+**2. Wrong or contradicting**
+- None that turned out wrong when I used it.
+- Closest case: testing-and-formatting step 1 says files go "under `os.environ["NEOJAC_TEST_DIR"]`, a directory `neojac test` gives each test." I read that as a fresh, empty directory each time. A second test run failed because the `plan.json` from the earlier run was still there. reference/environment.md:57 says it plainly: "the same one each run, and no other test's". So the skill is incomplete rather than wrong (see 4).
+
+**3. Missing from the skills**
+- **An edge's ends.** I wrote `e.target` and got E1030 ("Waits has no field 'target'"). I needed `neojac docs edges`, section "An edge's ends": `[e -->]` / `[e <--]`.
+- **Writing a walker ability in an impl annex.** The skills say every body goes in `impl/`, but none shows an ability's impl. language/impl:43 does: `impl Count.tally with Room entry { ... }`.
+- **Giving a test annex names from another module.** Using `new_plan` in `chains.test.jac` gave E2346. Wiring it gave E1146 ("wired into 'chains', which never uses it"). The E1146 entry counts uses "in code, in a type annotation, in one of the module's impl files, or listed in `__all__`", and test annexes aren't on that list. No skill or page I read says what to do here, so I worked around it by building `Plan(...)` in the tests.
+- **The datetime and json modules.** For `date`/`timedelta` and `json.loads` returning `any`, I used `neojac docs datetime` and `neojac docs json`. Neither is in a skill, which is reasonable.
+
+**4. Unclear**
+- **The test directory.** The NEOJAC_TEST_DIR line above (testing-and-formatting step 1). "gives each test" doesn't say the directory is kept between runs. I learned that from a failing run.
+- **Starting a project in an existing repo.** starting-a-project step 1 says "In a directory that is in a repository already … `create` writes the files and makes no second repository". My folder was an empty repository with no commits. I couldn't tell whether `create` would work there, so I wrote `jac.toml` and `archwire.jac` by hand.
+
+**5. Too long for what it gives**
+- **starting-a-project step 4.** The bullets on layer shape ("a project of 5 to 16 boxes has layers at the top only…") and the rest of language/modules-layers: I stopped after the first example because my project had four modules and needed no layers.
+- **The primer's "What to read next".** Generics, structs, comptime, memory, kernels: I skimmed it.
+- **coming-from-python "Semantics that differ".** I stopped reading at the `head -250` cutoff. The forms table at the top gave me everything I used.
+
+**6. Not needed for this app**
+1. primer: "Functions a language model answers: `by` and `sem`"
+2. primer: "Numbers, strings and collections", the sized-int parts (`u8`, `+%`, `+|`)
+3. primer: "Control flow", the `switch` that falls through and `for … while … with`
+4. coming-from-python: "Integers are 64 bits"
+5. graph-queries: "Compute bottom-up" (the `Eval` walker with exit abilities)
+6. visit: "Inserting at a position" (`visit :n:`)
+7. connect: "The connect operators" (two-way forms, `<+:E:<+`)
+8. language/modules-layers: nested layers and edge rules
+
+**7. Cutting a third**
+- **Cut first:**
+  - the repeated human_mode paragraphs and lint-rule restatements, keeping one copy each in writing-jac
+  - the layer-shape rules in starting-a-project, replaced by a link
+  - the long example programs that repeat the primer, such as the Payroll program in modelling-with-graphs, where the Steps already say the same
+- **Must stay:**
+  - writing-jac's "The rules" and its "Mistakes to expect" table
+  - modelling-with-graphs step 4 (edge references, including "never a scan of every node") and its rules about walkers not remembering where they've been and about cycles
+  - starting-a-project's archwire wiring example and its E1144/E2201 rows
+  - testing-and-formatting's `with entry:__main__` note
+- **Add** the missing pieces from 3: edge ends, ability impls, and test annexes using wired names.
+
+[cost $8.83, 2 turns]

@@ -1,0 +1,1 @@
+Build me a command-line tool in Jac, using neojac (it is installed here; run `neojac` to see it). It keeps my tasks and which tasks depend on which. I want to add a task, say that one task depends on another, mark a task done, and ask what I can start next. It should remember everything between runs. When you are done, tell me how to run it.

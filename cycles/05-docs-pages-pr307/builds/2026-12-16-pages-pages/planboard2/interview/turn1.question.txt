@@ -1,0 +1,1 @@
+You read `neojac docs language/modules-wiring`, `apps/archwire` and `language/edge-references`. For each: what were you looking for, did you find it, and where on the page (near the top, the middle, the end)? Was anything in them unclear or wrong, or did you have to work something out by trial?

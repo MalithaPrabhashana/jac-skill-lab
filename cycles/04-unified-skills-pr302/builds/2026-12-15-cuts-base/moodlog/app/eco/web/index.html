@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Moodlog</title>
+        <style>
+            #boot-failure {
+                display: none;
+                max-width: 32rem;
+                margin: 4rem auto;
+                padding: 1.25rem 1.5rem;
+                font-family: system-ui, sans-serif;
+                border: 1px solid #e5a0a0;
+                border-radius: 10px;
+                background: #fff5f5;
+                color: #6b1d1d;
+            }
+            #boot-failure h1 { font-size: 1.1rem; margin: 0 0 .5rem; }
+            #boot-failure code { font-size: .85rem; }
+        </style>
+    </head>
+    <body>
+        <div id="root"></div>
+        <div id="boot-failure" role="alert">
+            <h1>Moodlog could not start</h1>
+            <p>Part of the app failed to load, so there is nothing to show yet.
+               Check your connection and reload the page.</p>
+            <p><code id="boot-failure-detail"></code></p>
+        </div>
+        <script>
+            (function () {
+                var shown = false;
+                function fail(detail) {
+                    var root = document.getElementById("root");
+                    if (shown || (root && root.childElementCount > 0)) return;
+                    shown = true;
+                    var box = document.getElementById("boot-failure");
+                    box.style.display = "block";
+                    if (detail) document.getElementById("boot-failure-detail").textContent = String(detail);
+                }
+                window.addEventListener("error", function (e) {
+                    var t = e.target;
+                    if (t && (t.tagName === "SCRIPT" || t.tagName === "LINK")) {
+                        fail("Could not load " + (t.src || t.href));
+                    } else if (e.message) {
+                        fail(e.message);
+                    }
+                }, true);
+                window.addEventListener("unhandledrejection", function (e) {
+                    var r = e.reason;
+                    fail(r && r.message ? r.message : r);
+                });
+                window.addEventListener("load", function () {
+                    setTimeout(function () { fail("The page's code did not start."); }, 8000);
+                });
+            })();
+        </script>
+        <script type="module" src="/@jac/entry"></script>
+    </body>
+</html>

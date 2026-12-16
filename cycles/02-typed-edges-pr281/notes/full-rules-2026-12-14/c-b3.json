@@ -1,0 +1,185 @@
+{
+  "build": "c/b3",
+  "rules": {
+    "C1": {
+      "verdict": "pass",
+      "evidence": [
+        "neojac-0.6.11 check: exit 0, no output",
+        "neojac-0.6.11 fmt --check .: exit 0, no output"
+      ],
+      "note": "Both commands were quiet; the output was empty, so I could not read a count of files checked."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "store.jac:108: def find_course(cid: str) -> Course;",
+        "impl/store.impl.jac:34: impl find_course(cid: str) -> Course {",
+        "ui/quiz_tab.jac:10: def QuizTab(course: CourseInfo, on_changed: Callable[[], None]) -> JsxElement;",
+        "ui/impl/quiz_tab.impl.jac:20: impl QuizTab(course: CourseInfo, on_changed: Callable[[], None]) -> JsxElement {"
+      ],
+      "note": "Modules hold declarations, obj shapes, globs and sem strings; all bodies are in impl files (test files hold only test blocks)."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:3: layer core { model | store | ai; }",
+        "archwire.jac:5: layer endpoints { courses | notes | concepts | quiz | tutor | progress; }",
+        "archwire.jac:7: layer screens { web | pages.* | ui.*; }",
+        "archwire.jac:18: edge Base: core --> endpoints | screens;",
+        "archwire.jac:19: edge Calls: endpoints --> screens;"
+      ],
+      "note": "Three real layers with two rules between them."
+    },
+    "C4": {
+      "verdict": "partial",
+      "evidence": [
+        "ui/impl/map_tab.impl.jac:254: drag.current = { \"kind\": \"node\", \"id\": cid, \"sx\": p[0], \"sy\": p[1], \"ox\": spot[0], \"oy\": spot[1], \"moved\": False, };",
+        "ui/impl/map_tab.impl.jac:267: drag.current = { \"kind\": \"pan\", \"sx\": p[0], \"sy\": p[1], \"ox\": view[0], \"oy\": view[1], \"moved\": False, };",
+        "ui/impl/map_tab.impl.jac:289: d[\"moved\"] = True;",
+        "ui/impl/map_tab.impl.jac:291: if d[\"kind\"] == \"node\" {",
+        "ui/impl/map_tab.impl.jac:306: if d[\"kind\"] == \"node\" and not d[\"moved\"] {",
+        "progress.jac:13: def streaks(days: list[str], today: str, yesterday: str) -> list[int];"
+      ],
+      "note": "No class anywhere and records are obj, including small local ones (Job, Segment, Passage), but the map's drag state is a fixed-key dict read in two functions and streaks returns a 2-item list as a record."
+    },
+    "C5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The app has no command-line program and no `with entry` block."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "store.test.jac:1: test \"concept keys merge plurals, case and articles\" {",
+        "store.test.jac:9: test \"mastery bands\" {",
+        "quiz.test.jac:1: test \"a good answer raises mastery and pushes the review out\" {",
+        "quiz.test.jac:12: test \"a wrong answer makes the concept due again\" {",
+        "progress.test.jac:1: test \"streaks count consecutive days up to today or yesterday\" {",
+        "tutor.test.jac:1: test \"question terms drop stop words and plurals\" {"
+      ],
+      "note": "Six test blocks in four files cover the pure logic; I did not run `neojac test` (not allowed), so whether they pass is not determined."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml:9: model = \"gpt-5.4-mini\"",
+        "jac.toml:17: [npm.\"eco/web\".dependencies]",
+        "jac.toml:26: [auth.accounts]"
+      ],
+      "note": "Model, npm packages and the auth setting are in jac.toml; no package.json at the app root and no model name in the code."
+    },
+    "C8": {
+      "verdict": "partial",
+      "evidence": [
+        "store.jac:27: has id: str,  (node Course; also Note :33, Concept :46, Quiz :59) with impl/store.impl.jac:2: return uuid.uuid4().hex[:12];  (own ids where jid() exists)",
+        "impl/store.impl.jac:44: return [n for n in [c ->:HasNote:->]];  (identity comprehension around an edge reference; also :30, :48, :70, :74, :136, :146, :150, :158)",
+        "ui/impl/progress_tab.impl.jac:3: months = [\"Jan\", \"Feb\", \"Mar\", ...]; return months[int(parts[1]) - 1] + \" \" + str(int(parts[2]));  (hand-written date label; Date.toLocaleDateString is used in ui/impl/common.impl.jac:58)",
+        "ui/impl/map_tab.impl.jac:102: copy: dict[str, list[float]] = {}; for (key, p) in pos.items() { copy[key] = p; }  (dict(pos))",
+        "impl/concepts.impl.jac:82: seen: list[str] = [];  (a list used as a set; also done :4, outs :28, ins :40, used at impl/quiz.impl.jac:146)",
+        "tutor.jac:14: glob STOP: list[str] = [  (membership list, a set would do)",
+        "impl/notes.impl.jac:53: by_key: dict[str, Concept] = {}; for k in course_concepts(c) { by_key[k.key] = k; }  (dict comprehension; repeated at :109, impl/quiz.impl.jac:142, impl/concepts.impl.jac:65 and :69)",
+        "ui/impl/tutor_tab.impl.jac:1: impl segments(text: str) -> list[Segment] {  (hand-written bold and citation parser, lines 1-28)"
+      ],
+      "note": "The server side uses re, datetime, sum, set and math where they fit, but the app keeps its own uuid ids beside the built-in node id and has several small re-implementations."
+    },
+    "G1": {
+      "verdict": "partial",
+      "evidence": [
+        "store.jac:8: has concept_id: str,  (obj QuizItem, kept in Quiz.items)",
+        "store.jac:9: concept: str,",
+        "store.jac:63: items: list[QuizItem] = [];  (node Quiz)",
+        "store.jac:67: has entries: list[ChatEntry] = [];  (node ChatLog)",
+        "model.jac:137: citations: list[NoteRef] = [],  (ChatEntry; NoteRef.id is a Note id, model.jac:34)",
+        "model.jac:138: sources: list[NoteRef] = [],",
+        "impl/quiz.impl.jac:206: if x.id == it.concept_id {",
+        "impl/tutor.impl.jac:142: ref = NoteRef(id=p.note_id, title=p.title, label=labels[p.note_id]);"
+      ],
+      "note": "Course, Note and Concept are joined by edges, but a Quiz points at its Concepts and the chat log at its Notes by stored id inside a list on the node."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "store.jac:82: edge HasNote: Course --> Note {}",
+        "store.jac:84: edge HasConcept: Course --> Concept {}",
+        "store.jac:86: edge FromNote: Concept --> Note {}",
+        "store.jac:88: edge Relates: Concept --> Concept { has kind: str = \"related to\"; }",
+        "store.jac:92: edge HasQuiz: Course --> Quiz {}",
+        "store.jac:94: edge HasChat: Course --> ChatLog {}",
+        "store.jac:96: edge HasSummary: Course --> Summary {}",
+        "impl/courses.impl.jac:14: root ++> c;  (root to Course, ownership)",
+        "impl/store.impl.jac:163: root ++> a;  (root to Activity, ownership)"
+      ],
+      "note": "Every relationship is a named edge and the relation kind sits on the Relates edge; the only plain ++> are root ownership."
+    },
+    "G3": {
+      "verdict": "partial",
+      "evidence": [
+        "store.jac:35: kind: str,  (node Note) branched on: impl/notes.impl.jac:141: if n.kind == \"text\" {",
+        "store.jac:10: kind: str,  (obj QuizItem, not a node) branched on: impl/quiz.impl.jac:212: if it.kind == \"mc\" {",
+        "store.jac:89: has kind: str = \"related to\";  (edge Relates) only stored and shown; checked against KINDS at impl/concepts.impl.jac:115",
+        "model.jac:134: has role: str,  (obj ChatEntry) only filtered: impl/tutor.impl.jac:127: context = \" \".join([e.text for e in before[-2:] if e.role == \"user\"]);",
+        "store.jac:37: status: str = \"processing\",  (node Note) filtered at impl/tutor.impl.jac:66: if n.status == \"ready\" or n.text.strip() != \"\" {",
+        "store.jac:50: difficulty: str = \"medium\",  (node Concept) only passed through and shown"
+      ],
+      "note": "Note.kind decides how a note is read (text file vs AI transcription) through one if branch on a single node type; the other kind and role fields are labels or filters."
+    },
+    "G4": {
+      "verdict": "partial",
+      "evidence": [
+        "good: impl/notes.impl.jac:95: return len([edge a ->:Relates:-> b]) > 0 or len([edge b ->:Relates:-> a]) > 0;",
+        "good: impl/store.impl.jac:74: return [k for k in [n <-:FromNote:<-]];",
+        "impl/quiz.impl.jac:205: for x in course_concepts(c) { if x.id == it.concept_id { k = x; } }  (scan of every concept)",
+        "impl/store.impl.jac:61: for k in course_concepts(c) { if k.id == kid { return k; } }  (find_concept; a filter on the edge reference would do; same shape in find_note :52, find_course :35, find_quiz impl/quiz.impl.jac:81)",
+        "impl/quiz.impl.jac:72: for q in course_quizzes(c) { if not q.finished { return q; } }",
+        "impl/quiz.impl.jac:31: [k for k in ks if k.next_review <= t],  (filter in a comprehension, not in the edge reference)",
+        "impl/progress.impl.jac:59: quizzes = [q for q in course_quizzes(c) if len([it for it in q.items if it.answered]) > 0];"
+      ],
+      "note": "One-hop reads use typed edge references and edge-to-target lookups, but no edge reference carries a filter except [?:Course]/[?:Activity]; lookups by the app's own id field are loops with an if."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No traversal of unknown depth exists: every read is one or two hops, with no queue, stack or recursion over edges, and no walker."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply; the app has no walker."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/store.impl.jac:30: [c for c in [root --> [?:Course]]], key=lambda (c: Course) -> float { c.created }",
+        "impl/store.impl.jac:35: for c in [root --> [?:Course]] {",
+        "impl/store.impl.jac:158: found = [a for a in [root --> [?:Activity]]];"
+      ],
+      "note": "Courses and the Activity node hang off root and are found by a query; globs hold constants only."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "store.jac:7: obj QuizItem {",
+        "store.jac:67: has entries: list[ChatEntry] = [];",
+        "store.jac:79: has stamps: list[float] = [];",
+        "tutor.jac:6: obj Passage {"
+      ],
+      "note": "Quiz items, chat entries, activity stamps and note passages stay as obj and lists; nodes are used only for things kept under a course or root."
+    }
+  },
+  "node_types": ["Course", "Note", "Concept", "Quiz", "ChatLog", "Summary", "Activity"],
+  "edge_types": [
+    "HasNote: Course --> Note",
+    "HasConcept: Course --> Concept",
+    "FromNote: Concept --> Note",
+    "Relates: Concept --> Concept",
+    "HasQuiz: Course --> Quiz",
+    "HasChat: Course --> ChatLog",
+    "HasSummary: Course --> Summary"
+  ],
+  "walkers": []
+}

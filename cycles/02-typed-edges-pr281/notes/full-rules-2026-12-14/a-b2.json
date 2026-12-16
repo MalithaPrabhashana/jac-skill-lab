@@ -1,0 +1,183 @@
+{
+  "build": "a/b2",
+  "rules": {
+    "C1": {
+      "verdict": "pass",
+      "evidence": [
+        "neojac-0.6.11 check: exit 0, no output",
+        "neojac-0.6.11 fmt --check .: exit 0, no output"
+      ],
+      "note": "Both commands quiet with packages installed (eco/ present)."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "server/store.jac:90: def owned_course(course_id: str) -> Course;",
+        "server/impl/store.impl.jac:17: impl owned_course(course_id: str) -> Course {",
+        "web.jac:5: def:pub app(children: any) -> JsxElement;  + impl/web.impl.jac"
+      ],
+      "note": "Every module (model, web, server/*, ui/*, pages/*) holds only declarations; all bodies are in impl files."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:2: model | web;",
+        "archwire.jac:5: layer backend { server.*; }",
+        "archwire.jac:8: layer site { pages.* | ui.*; }",
+        "archwire.jac:19: edge Shapes: model --> backend | site;",
+        "archwire.jac:20: edge Calls: backend --> site;"
+      ],
+      "note": "Two real layers plus model and web with two named rules; pages and ui components share one layer, so nothing constrains components against pages."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "server/store.jac:35: obj QuizItem {",
+        "server/tutor.jac:78: obj Chunk {",
+        "library edge only: ui/conceptmap.jac:18: def graph_elements(cmap: ConceptGraph) -> list[dict[str, any]];  (cytoscape input)",
+        "library edge only: ui/impl/auth.impl.jac:28: given: dict[str, str] = {\"username\": name, \"password\": password};",
+        "minor: ui/shell.jac:5: glob TABS: list[list[str]] = [ [\"notes\", \"Notes\"], ..."
+      ],
+      "note": "No class; records are obj; the fixed-key dicts are only what cytoscape and sign_in_with take, which the rule allows at edges. TABS is a list-of-pairs used as records."
+    },
+    "C5": {
+      "verdict": "na",
+      "evidence": [
+        "scripts/run.sh:1: #!/usr/bin/env bash"
+      ],
+      "note": "No command-line program in Jac: the app is a server plus browser site started by a shell launcher."
+    },
+    "C6": {
+      "verdict": "fail",
+      "evidence": [
+        "grep for '^\\s*test ' over all app .jac files: 0 matches",
+        "server/impl/quiz.impl.jac:51: impl apply_review(c: Concept, score: float) {",
+        "server/impl/progress.impl.jac:52: impl run_lengths(days: set[str], today: str) -> tuple[int, int] {",
+        "server/impl/store.impl.jac:1: impl concept_key(name: str) -> str {"
+      ],
+      "note": "No test blocks at all although there is pure logic worth testing (spaced repetition, streak lengths, concept keys); I could not see whether the request asked for tests."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml:8-9: [llm.openai] model = \"gpt-4.1-mini\"",
+        "jac.toml:20-24: [npm.\"eco/web\".dependencies] ... cytoscape = \"^3.30.0\"",
+        "grep 'gpt-' in .jac files: 0 matches"
+      ],
+      "note": "Model and npm packages (including cytoscape) are declared in jac.toml; no model name in code."
+    },
+    "C8": {
+      "verdict": "partial",
+      "evidence": [
+        "server/impl/ai.impl.jac:5: if \"401\" in said or \"api key\" in low or \"invalid_api_key\" in low or \"403\" in said {  (sniffs error text; stdjac has a typed ByError that this app never catches)",
+        "server/impl/concepts.impl.jac:125: } except Exception as e {  (also :153, quiz.impl.jac:225, :295, tutor.impl.jac:192, progress.impl.jac:214)",
+        "ui/impl/progress.impl.jac:390-398: impl ymd(d: any) -> str { ... + (\"0\" if m < 10 else \"\") ...  (hand zero-padding; a format spec or Date method does it)",
+        "ui/impl/progress.impl.jac:5-8: months = [\"Jan\", ...]; return f\"{months[int(parts[1]) - 1]} {int(parts[2])}\";  (own date label; ui/impl/common.impl.jac:42 already uses toLocaleDateString)",
+        "server/concepts.jac:8-12: glob KINDS: dict[str, str] = { \"PREREQUISITE_OF\": \"prerequisite_of\", ...  (same as l.kind.name.lower(), which line 37 of concepts.impl.jac does for difficulty)",
+        "ui/impl/notes.impl.jac:3-5: dot = base.rfind(\".\"); if dot > 0 { base = base[0:dot]; }  (own extension strip)",
+        "ui/impl/progress.impl.jac:1 and ui/impl/quiz.impl.jac:1: impl pct(x: float) -> str {  (same helper written twice)",
+        "server/impl/store.impl.jac:9: out.append(w[0:len(w) - 1]);  (w[:-1]); ui/impl/tutor.impl.jac:1-40 character-loop parser"
+      ],
+      "note": "Good use of jid, remove, sum, re and cytoscape, but it classifies AI errors by matching text instead of the typed error and hand-rolls date strings. Judge call."
+    },
+    "G1": {
+      "verdict": "partial",
+      "evidence": [
+        "server/store.jac:81: edge Covers: Note --> Concept {}  (good)",
+        "server/store.jac:83: edge Relation: Concept --> Concept {  (good)",
+        "server/store.jac:36-37: has concept_id: str, concept_name: str,  (QuizItem inside QuizSession.items points at a Concept by id)",
+        "server/impl/quiz.impl.jac:287-289: for k in course_concepts(c) { if jid(k) == it.concept_id { concept = k;  (also :307-309, :329-331, :352-355)",
+        "server/impl/progress.impl.jac:183: week_scores.setdefault(it.concept_id, []).append(round(it.score, 2));",
+        "server/store.jac:64: cited: list[str] = [],  (ChatTurn in ChatLog.turns stores Note ids)",
+        "server/impl/tutor.impl.jac:90-92: for n in course_notes(course) { if jid(n) in ids {",
+        "server/store.jac:74-75: strong: list[str] = [], weak: list[str] = [],  (WeeklyReport stores Concept names)"
+      ],
+      "note": "Note-Concept and Concept-Concept are edges, but quiz question to concept, chat answer to cited notes and report to concepts are stored as ids or names."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "server/store.jac:81: edge Covers: Note --> Concept {}",
+        "server/store.jac:83-86: edge Relation: Concept --> Concept { has kind: str = \"related_to\", reason: str = \"\"; }",
+        "server/impl/concepts.impl.jac:74: a +>:Relation(kind=KINDS.get(l.kind.name, \"related_to\"), reason=l.reason[0:200]):+> b;",
+        "plain ++> (ownership only): server/impl/courses.impl.jac:8 root ++> c; :59,:86 c ++> n; server/impl/concepts.impl.jac:46 course ++> made; server/impl/quiz.impl.jac:234 c ++> q; server/impl/tutor.impl.jac:84 course ++> made; server/impl/progress.impl.jac:230 c ++> r;"
+      ],
+      "note": "Both real relationships are named edges with their data (kind, reason) on the edge; every plain ++> is ownership. The three relation kinds are one edge type with a kind field."
+    },
+    "G3": {
+      "verdict": "partial",
+      "evidence": [
+        "server/store.jac:13: kind: str,  (Note) branched on: server/impl/concepts.impl.jac:88: if n.kind != \"text\" and f is not None {  (model reads the file)",
+        "server/store.jac:38: kind: str,  (QuizItem obj) branched on: server/impl/quiz.impl.jac:271: if it.kind == \"mcq\" {  (grading path)",
+        "server/store.jac:84: has kind: str = \"related_to\",  (Relation edge) shown and validated only: server/impl/concepts.impl.jac:192",
+        "server/store.jac:61: has role: str,  (ChatTurn) filtered only: server/impl/tutor.impl.jac:137, server/impl/progress.impl.jac:44",
+        "model.jac:143: has kind: str,  (ChatPiece) wire tag read by the page"
+      ],
+      "note": "Note.kind decides whether the model reads the file and QuizItem.kind decides how an answer is graded; the other kind/role fields are only shown or filtered."
+    },
+    "G4": {
+      "verdict": "partial",
+      "evidence": [
+        "good: server/impl/concepts.impl.jac:15: return len([a ->:Relation:-> b]) > 0 or len([b ->:Relation:-> a]) > 0;",
+        "good: server/impl/concepts.impl.jac:52: if len([note ->:Covers:-> hit]) == 0 {",
+        "good: server/impl/store.impl.jac:119: ... for n in [c <-:Covers:<-]],",
+        "bad: server/impl/concepts.impl.jac:6-8: for c in course_concepts(course) { if c.key == key { return c;  (a [?:Concept, key == key] filter would do)",
+        "bad: server/impl/quiz.impl.jac:111-113: for q in [course --> [?:QuizSession]] { if not q.finished { return q;",
+        "bad: server/impl/quiz.impl.jac:287-289: for k in course_concepts(c) { if jid(k) == it.concept_id {  (also :307-309, :329-331)",
+        "bad: server/impl/tutor.impl.jac:90-91: for n in course_notes(course) { if jid(n) in ids {",
+        "not counted: server/impl/store.impl.jac:18-19, :27-28, :36-37 loops comparing jid(x) to an id (the jobj-or-search question the rules leave open)"
+      ],
+      "note": "Related nodes are reached with typed edge references and node-to-node edge refs, but several lookups are loops with an if where an attribute filter or an edge would do."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [
+        "grep for walker/spawn/visit in app .jac files: 0 matches"
+      ],
+      "note": "No traversal of unknown depth exists, and there is no hand-written queue or recursion over edges."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply; the app has no walkers."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "server/impl/courses.impl.jac:8: root ++> c;",
+        "server/impl/courses.impl.jac:2: found = [course_info(c) for c in [root --> [?:Course]]];",
+        "server/impl/tutor.impl.jac:79-84: found = [course --> [?:ChatLog]]; if len(found) > 0 { return found[0]; } made = ChatLog(); course ++> made;",
+        "globs are constants only: server/concepts.jac:6 NOTE_LIMIT, :8 KINDS; server/quiz.jac:8 QUIZ_SIZE; server/tutor.jac:7 STOP"
+      ],
+      "note": "Courses hang off root and are found again by query; no glob indexes nodes."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "server/store.jac:35: obj QuizItem {",
+        "server/store.jac:57: items: list[QuizItem] = [];",
+        "server/store.jac:60: obj ChatTurn {",
+        "server/impl/progress.impl.jac:119: counts: dict[str, DayCount] = {};"
+      ],
+      "note": "Quiz items, chat turns and day counts stay as obj, list and dict; activity is derived from timestamps instead of extra nodes."
+    }
+  },
+  "node_types": [
+    "Course",
+    "Note",
+    "Concept",
+    "QuizSession",
+    "ChatLog",
+    "WeeklyReport"
+  ],
+  "edge_types": [
+    "Covers: Note --> Concept",
+    "Relation: Concept --> Concept"
+  ],
+  "walkers": []
+}

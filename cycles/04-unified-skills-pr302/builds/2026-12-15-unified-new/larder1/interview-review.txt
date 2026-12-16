@@ -1,0 +1,39 @@
+Answered from this session's transcript, without running any commands.
+
+**1. Wiring modules**
+
+Yes, I read `starting-a-project`, "Wire the modules", in full before I wrote any archwire. Before my first check I also rewrote one wire into the bracket form, because of this line: "Consumers that take the same names share a wire, `store ++> main | report { Shelf }`; different names, `core ++> [main { now }, view { Tick }]`."
+
+These are the archwire and wiring errors I still hit:
+- **E2201** `'cookbook' is placed nowhere: graph layers places every module archwire.jac governs, by name or in a layer`. My own Write of archwire.jac had been refused because the file had changed since I read it, so the old archwire stayed in place. The section's table gave the fix: "E2201 | A module ... that `graph layers` places nowhere | Name it in a layer, or at the top of `graph layers`".
+- **E1146** `'AllergenPicker' is wired into 'pages.recipes', which never uses it`. I had put a name only one of two consumers used into their shared wire. The section's table gave the fix: "E1146 | A wire lists a name its consumer never spells | Remove the name from that consumer's wire". I split the wire into two.
+- **E2346** `'loop_through' is a name of 'cookbook', and no wire brings it into 'planner': add cookbook ++> planner { loop_through }`. This came from tests I had put in `planner.test.jac`. Step 3 of the same skill covers it: a test annex "Of the project's other modules ... sees only what `archwire.jac` wires into its module". I fixed it by moving those tests to `cookbook.test.jac`, not by adding the wire the message suggested.
+
+**2. Wrong**
+
+None. Every skill line I acted on held. Two of my errors came from missing a skill's rule, not from the rule being wrong:
+- E0013 on `switch` and on `entry`: both words are in the reserved list of `writing-jac`, rule 8.
+- My browse call with `'text=Edit'`: the skill says to use a ref "or use a CSS selector", and that isn't a CSS selector.
+
+The only stale fact was outside a skill, on the `by-and-sem` docs page, "The model plugins". It gives `openai`'s default model as `gpt-5-mini`, and the API answered `404 ... has been deprecated` for this key. The `language-models-and-agents` skill, step 4, was right to say `model = "<a model your key can use>"`.
+
+**3. Unclear**
+
+- `starting-a-project`, "Wire the modules": "Consumers that take the same names share a wire". I took that to allow one shared wire whose names were used by only some of its consumers. The E1146 error showed every consumer must use every name on the wire. I had to find that out by trying it.
+- `pages-and-components`: "An event handler's parameter is `e: any`". Nothing I read says whether Jac values like `float` get JavaScript methods in a browser space. I tried `amount.toFixed(2)`, got E1030 `float has no method 'toFixed'`, and switched to `f"${amount:.2f}"` by trial.
+
+**4. Missing**
+
+These are things I had to get from docs pages because no skill I read had them:
+- `apps/pages`, "A page's own sign-in": `sign_in_asks` and `sign_in_with`, so my own sign-up/login card could call them. The skill only mentions `sign_in()`. The same page's `@jac/runtime` table gave me `useLocation`.
+- `apps/server`, "The accounts plugin": the action names `register` and `login`, the 8-character password minimum, and the username rule.
+- `edge-references`: `[edge a ->:E:-> b]` with a target node, which I used to find or update one use edge. The `modelling-with-graphs` skill shows only the form without a target.
+- `by-and-sem`, "The model plugins": `timeout`, `retries`, and `JAC_LLM_ADDRESS`. I used `JAC_LLM_ADDRESS` to force the AI failure path when testing.
+- `apps/data`: that `jid`/`jobj` ids survive restarts, and that a node with no edge into it is dropped when the graph is written.
+- `crossings`, "What crosses": that a union with `None` is sendable, which I needed for `draft: DraftRecipe | None`.
+
+**5. Pointers**
+
+None failed. `pages-and-components` step 2 sends you to "`neojac docs apps/index` (section "The smallest project")", and that section had the exact `jac.toml` tables, `vite.config.ts` and `index.html`. The pointers from `building-an-app` and `language-models-and-agents` to (`starting-a-project`, "Wire the modules") also had what I needed.
+
+[cost $10.93, 1 turns]

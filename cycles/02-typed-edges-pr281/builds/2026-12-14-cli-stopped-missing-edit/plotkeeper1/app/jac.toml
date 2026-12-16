@@ -1,0 +1,14 @@
+[project]
+name = "plotkeeper"
+exclude = ["tools"]
+
+[test]
+directories = ["."]
+
+[llm]
+plugin = "openai"
+
+[llm.openai]
+model = "gpt-5-mini"
+timeout = 120
+retries = 2

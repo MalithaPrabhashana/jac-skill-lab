@@ -1,0 +1,135 @@
+{
+ "app": "la3",
+ "rules": {
+  "C1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Not run, by instruction."
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "store.jac:65: def allergen_paths(r: Recipe) -> list[list[str]];",
+    "impl/store.impl.jac:122: impl allergen_paths(r: Recipe) -> list[list[str]] {"
+   ],
+   "note": ""
+  },
+  "C3": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:5: layer server { store | kitchen | ai | week; }",
+    "archwire.jac:8: layer site { web | pages.* | ui.*; }",
+    "archwire.jac:19-20: edge Shared: model --> server | site; edge Served: server --> site;"
+   ],
+   "note": ""
+  },
+  "C4": {
+   "verdict": "partial",
+   "evidence": [
+    "store.jac:65: def allergen_paths(r: Recipe) -> list[list[str]];",
+    "impl/store.impl.jac:126: found.append([a, i.name]);",
+    "impl/ai.impl.jac:166: if p[0] != allergen {"
+   ],
+   "note": "Allergen traces are positional lists (allergen first, then path) passed between store, ai and views instead of an obj."
+  },
+  "C5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Web app, no command-line program."
+  },
+  "C6": {
+   "verdict": "pass",
+   "evidence": [
+    "store.test.jac: 4 test blocks",
+    "week.test.jac: 1",
+    "ai.test.jac: 2"
+   ],
+   "note": ""
+  },
+  "C7": {
+   "verdict": "pass",
+   "evidence": [
+    "jac.toml:7-8: [llm.openai] model = \"gpt-5.4-mini\"",
+    "jac.toml:16: [npm.\"eco/web\".dependencies]"
+   ],
+   "note": ""
+  },
+  "C8": {
+   "verdict": "pass",
+   "evidence": [
+    "ai.jac:52-54: -> ReadRecipe by llm(max_tokens=16000, effort=Effort.LOW, max_output_retries=2);",
+    "impl/ai.impl.jac:116-120: } except ByError as e { ... short_reason(str(e))",
+    "impl/ai.impl.jac:204: if \"can't be reached\" in message or \"timed out\" in message {"
+   ],
+   "note": "AI: no tools passed (none needed). ByError caught, library retries. Error kind by message-text sniffing (same in all four). Hand-made Outcome(ok, error) for endpoint errors; noted, not counted."
+  },
+  "G1": {
+   "verdict": "partial",
+   "evidence": [
+    "store.jac:39-41: node Basket { has got: list[str] = []; }",
+    "impl/week.impl.jac:136: b.got = rest + [id] if got else rest;"
+   ],
+   "note": "Recipe/Ingredient/Meal links are edges, but the Basket node keeps ingredient ids in a list instead of edges to Ingredient."
+  },
+  "G2": {
+   "verdict": "pass",
+   "evidence": [
+    "store.jac:24-30: edge UsesIngredient {has quantity}, edge UsesRecipe {has servings}",
+    "store.jac:37: edge Cooks: Meal --> Recipe {}"
+   ],
+   "note": "Meal day/servings on a Meal node; acceptable."
+  },
+  "G3": {
+   "verdict": "pass",
+   "evidence": [
+    "store.jac:3: node Ingredient {",
+    "store.jac:18: node Recipe {"
+   ],
+   "note": "Ingredient and Recipe are separate node types; no kind field on any node. kind strings appear only on wire objs/params."
+  },
+  "G4": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/kitchen.impl.jac:92: planned = [m.day for m in [r <-:Cooks:<-]];"
+   ],
+   "note": "Find-by-id/name loops listed, not counted: store.impl:19-76, week.impl:1-8; week.impl:98 builds an id->ingredient dict; ai.impl:181 uses jobj (open question)."
+  },
+  "G5": {
+   "verdict": "partial",
+   "evidence": [
+    "store.jac:43: walker UsedIn {",
+    "impl/store.impl.jac:89-96: impl path_between(...) { ... rest = path_between(nxt, goal, seen);",
+    "impl/store.impl.jac:122-131: impl allergen_paths(...) { ... for p in allergen_paths(sub) {"
+   ],
+   "note": "Used-in is a walker. Loop check and allergen collection are recursive functions. total_cost, add_ingredients and ingredient_names (shopping list) are totals, not counted."
+  },
+  "G6": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/store.impl.jac:169: if jid(p) in self.seen {"
+   ],
+   "note": ""
+  },
+  "G7": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/store.impl.jac:182-183: w = r spawn UsedIn(start=jid(r), seen={jid(r)}); return w.found;"
+   ],
+   "note": ""
+  },
+  "G8": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/week.impl.jac:126-130: found = [root --> [?:Basket]]; ... return root ++> Basket();"
+   ],
+   "note": ""
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [
+    "model.jac: wire records are obj; UNITS/ALLERGENS/DAYS are constant lists"
+   ],
+   "note": "No nodes for flat data."
+  }
+ }
+}

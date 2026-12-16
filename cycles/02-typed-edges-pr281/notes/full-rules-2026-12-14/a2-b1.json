@@ -1,0 +1,188 @@
+{
+  "build": "a2/b1",
+  "rules": {
+    "C1": {
+      "verdict": "pass",
+      "evidence": [
+        "neojac-0.6.11 check: exit 0, no output",
+        "neojac-0.6.11 fmt --check .: exit 0, no output"
+      ],
+      "note": "Both commands were quiet; git status was clean before and after the run."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "server/graph.jac:27: def owned_course(id: str) -> Course;",
+        "server/impl/graph.impl.jac:10: impl owned_course(id: str) -> Course {",
+        "server/quiz.jac:25: def:prot start_quiz(course_id: str) -> QuizStart;",
+        "ui/concept_map.jac:25: def ConceptMapTab(courseId: str) -> JsxElement;"
+      ],
+      "note": "Every module holds only declarations; all bodies are in impl files."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:2: common.types;",
+        "archwire.jac:5: layer backend { server.graph | server.ai | server.courses | ... | server.progress; }",
+        "archwire.jac:17: layer frontend { web | ui.* | pages.*; }",
+        "archwire.jac:29: edge Calls: backend --> frontend;",
+        "archwire.jac:31: edge Types: common.types --> backend | frontend;"
+      ],
+      "note": "Two real layers plus a shared types module, with two rules; the server's graph and AI modules are not split from its endpoints as they are in a/b3."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "ui/concept_map.jac:9: obj Drag { has mode: str = \"\", id: str = \"\", sx: float = 0.0, ... }",
+        "common/types.jac:3: obj CourseInfo {",
+        "server/tutor.jac:102: obj Chunk {",
+        "ui/impl/auth.impl.jac:43: given: dict[str, str] = {\"username\": username.strip(), \"password\": password};  (payload at the sign-in edge)",
+        "server/progress.jac:34: def streaks(days: set[int], today: int) -> list[int];  (returns [current, best]: a record as a list)",
+        "ui/impl/progress_tab.impl.jac:218: segments = [[\"strong\", cm.strong, \"Strong\"], ...];  (mixed-type list used as a record)",
+        "pages/course.jac:5: glob TABS: list[list[str]] = ["
+      ],
+      "note": "No class and no fixed-key dict passed around inside the program; the only fixed-key dicts are at the JS and sign-in edges. A few records are positional lists, which the rule does not name."
+    },
+    "C5": {
+      "verdict": "na",
+      "evidence": [
+        "no `with entry` in any .jac file; scripts/run.sh:17: exec \"$NEOJAC\" run web \"$@\""
+      ],
+      "note": "The app is a server plus pages with no command-line program of its own."
+    },
+    "C6": {
+      "verdict": "fail",
+      "evidence": [
+        "no *.test.jac file and no `test \"...\"` block in any of the 43 source files",
+        "server/impl/graph.impl.jac:168: impl apply_review(c: Concept, score: float) {  (spaced-repetition logic, untested)",
+        "server/impl/graph.impl.jac:99: impl name_key(name: str) -> str {  (concept merging key, untested)",
+        "server/impl/progress.impl.jac:54: impl streaks(days: set[int], today: int) -> list[int] {  (untested)"
+      ],
+      "note": "The app has logic worth testing and no tests at all; I did not see the build request, so I cannot say whether tests were asked for."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml:8: model = \"gpt-4.1-mini\"",
+        "jac.toml:16: [npm.\"eco/web\".dependencies]",
+        "server/ai.jac:5: def read_document(doc: File, title: str) -> str by llm(max_tokens=16000);  (no model name in any llm call)"
+      ],
+      "note": "npm packages and the model are declared in jac.toml only; eco/web/package.json is git-ignored generated output."
+    },
+    "C8": {
+      "verdict": "partial",
+      "evidence": [
+        "server/impl/graph.impl.jac:61: return re.sub(r\"\\s+\", \" \", text).strip()[:most];  (good)",
+        "ui/impl/concept_map.impl.jac:214: nxt = dict(pos);  (good)",
+        "ui/impl/tutor_tab.impl.jac:1: impl inline_parts(text: str, keyp: str) -> list[any] {  (hand-written Markdown bold/citation parser, lines 1-38)",
+        "ui/impl/tutor_tab.impl.jac:40: impl RichText(text: str) -> JsxElement {  (hand-written Markdown list/heading renderer, lines 40-89)",
+        "ui/impl/notes_tab.impl.jac:72: nxt: dict[str, Progress] = {}; for (k, v) in running.items() { if k != id { nxt[k] = v; } }  (dict copy by loop; dict() is used elsewhere)",
+        "server/impl/progress.impl.jac:2: return int((ts + tz * 60) // DAY);  (hand-made day arithmetic with a client time-zone offset instead of datetime)",
+        "server/impl/graph.impl.jac:102: for lead in [\"the \", \"a \", \"an \"] { if text.startswith(lead) { text = text[len(lead):]; } }",
+        "server/notes.jac:6: glob working: set[str] = set(), working_lock: threading.Lock = threading.Lock();  (hand-made in-process busy registry)",
+        "server/impl/quiz.impl.jac:275: for x in concepts_of(c) { if jid(x) == it.concept_id {  (own helper owned_concept at server/graph.jac:62 does this lookup)"
+      ],
+      "note": "The server uses re, time, random and math well, but the page hand-rolls a Markdown renderer and a few smaller helpers; I could not confirm whether a Markdown component is available in this toolchain."
+    },
+    "G1": {
+      "verdict": "fail",
+      "evidence": [
+        "server/graph.jac:52: sources: list[str] = [],  (Concept: ids of the Notes it came from; no Concept-Note edge exists)",
+        "server/impl/notes.impl.jac:109: x.sources = x.sources + [nid];",
+        "server/impl/notes.impl.jac:121: sources=[nid],",
+        "server/impl/graph.impl.jac:159: if note_id in x.sources { x.sources = [s for s in x.sources if s != note_id];",
+        "server/impl/quiz.impl.jac:5: if jid(n) in x.sources and n.text != \"\" {",
+        "server/graph.jac:20: concept_count: int = 0;  (Note: a stored count standing in for the missing edge)",
+        "server/graph.jac:79: has concept_id: str,  (QuizItem, stored in Quiz.items at server/graph.jac:97; set at server/impl/quiz.impl.jac:210)",
+        "common/types.jac:140: citations: list[str] = [],  (ChatEntry, stored in ChatLog.entries: note titles)"
+      ],
+      "note": "The Concept to Note link is a list of note ids on the node, which is the rule's bad example; only Concept to Concept is an edge."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "server/graph.jac:56: edge Rel: Concept --> Concept { has kind: str = \"related to\"; }",
+        "server/impl/graph.impl.jac:145: a +>:Rel(kind=kind):+> b;",
+        "server/impl/courses.impl.jac:20: root ++> made;  (ownership)",
+        "server/impl/notes.impl.jac:38: c ++> made;  (Course owns Note; also :54)",
+        "server/impl/notes.impl.jac:124: c ++> made;  (Course owns Concept)",
+        "server/impl/quiz.impl.jac:226: c ++> made;  server/impl/graph.impl.jac:202: course ++> made;  server/impl/progress.impl.jac:225: c ++> kept;  (ownership)"
+      ],
+      "note": "The one declared relationship is a named edge with its kind on the edge and every plain ++> is ownership; the missing Concept-Note edge is scored under G1. The link's reason from the AI is not kept."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "server/graph.jac:14: kind: str,  (Note) not branched on the node: server/impl/notes.impl.jac:31 branches on the local `kind` before the node is linked; pages only show it",
+        "server/graph.jac:15: status: str = \"uploaded\",  (Note) set on the server, shown in the page",
+        "server/graph.jac:45: difficulty: str = \"medium\",  (Concept) shown only",
+        "server/graph.jac:57: has kind: str = \"related to\";  (edge Rel) shown only; server/impl/concepts.impl.jac:68 removes links whatever the kind",
+        "server/graph.jac:81: kind: str,  (obj QuizItem, not a node) BRANCHED: server/impl/quiz.impl.jac:32: if it.kind == \"mcq\" and ...  and :246: if it.kind == \"mcq\" {",
+        "common/types.jac:138: has role: str,  (obj ChatEntry) filtered: server/impl/tutor.impl.jac:154, server/impl/progress.impl.jac:46",
+        "common/types.jac:146: has kind: str,  (obj ChatPiece) branched in the page only: ui/impl/tutor_tab.impl.jac:149"
+      ],
+      "note": "No node kind is branched on; the only kind the server branches on is QuizItem.kind, which is an obj held inside the Quiz node, not a node."
+    },
+    "G4": {
+      "verdict": "partial",
+      "evidence": [
+        "server/impl/graph.impl.jac:6: found: list[Course] = [root --> [?:Course]];  (good)",
+        "server/impl/graph.impl.jac:138: return len([edge a ->:Rel:-> b]) > 0 or len([edge b ->:Rel:-> a]) > 0;  (good)",
+        "server/impl/graph.impl.jac:158: for x in [course --> [?:Concept]] { if note_id in x.sources {  (scan of every concept to find one note's concepts)",
+        "server/impl/quiz.impl.jac:4: for n in notes_of(c) { if jid(n) in x.sources and n.text != \"\" {  (scan of every note to find one concept's notes)",
+        "server/impl/quiz.impl.jac:275: for x in concepts_of(c) { if jid(x) == it.concept_id {",
+        "server/impl/notes.impl.jac:95: by_key: dict[str, Concept] = {}; for x in concepts_of(c) { by_key[x.key] = x; }  (side dict instead of a filter on key; same at :134, server/impl/concepts.impl.jac:16, server/impl/quiz.impl.jac:82)",
+        "server/impl/quiz.impl.jac:121: for q in quizzes_of(c) { if not q.finished { return q; } }",
+        "server/impl/quiz.impl.jac:133: done = [q for q in quizzes_of(c) if q.finished];"
+      ],
+      "note": "Ownership hops use typed edge references, but no query uses an attribute filter, and the Concept-Note hop is a scan over every node on both sides because that link is not an edge."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No traversal of unknown depth exists in this app (every query is one or two hops), so there is no walker and no hand-written queue, stack or recursion over edges."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply; there are no walkers."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "server/impl/courses.impl.jac:20: root ++> made;",
+        "server/impl/graph.impl.jac:6: found: list[Course] = [root --> [?:Course]];",
+        "server/impl/graph.impl.jac:198: for log in [course --> [?:ChatLog]] { return log; } made = ChatLog(); course ++> made;",
+        "server/notes.jac:6: glob working: set[str] = set(),  (note ids being processed, used as a lock at server/impl/notes.impl.jac:155; never used to find a node)"
+      ],
+      "note": "Courses hang off root and are found by query; the one mutable server glob holds note ids as a busy flag, not as an index, so I did not count it."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "server/graph.jac:78: obj QuizItem {  (list held on the Quiz node)",
+        "server/graph.jac:108: has entries: list[ChatEntry] = [],  (ChatLog)",
+        "server/tutor.jac:102: obj Chunk {",
+        "server/tutor.jac:7: glob STOP: set[str] = {"
+      ],
+      "note": "Records, lists and lookup tables are obj, list, set and dict; nothing flat was turned into nodes."
+    }
+  },
+  "node_types": [
+    "Course",
+    "Note",
+    "Concept",
+    "Quiz",
+    "ChatLog",
+    "Summary"
+  ],
+  "edge_types": [
+    "Rel: Concept --> Concept"
+  ],
+  "walkers": []
+}

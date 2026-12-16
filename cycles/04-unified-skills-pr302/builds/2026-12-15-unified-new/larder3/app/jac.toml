@@ -1,0 +1,29 @@
+[project]
+name = "larder"
+
+[test]
+directories = ["."]
+
+[llm]
+plugin = "openai"
+
+[llm.openai]
+model = "gpt-5-mini"
+timeout = 120
+retries = 1
+
+[spaces.site.document]
+title = "Larder"
+
+[npm."eco/web"]
+private = true
+type = "module"
+
+[npm."eco/web".dependencies]
+react = "^19.1.0"
+react-dom = "^19.1.0"
+react-router-dom = "^7.6.0"
+
+[npm."eco/web".devDependencies]
+"@vitejs/plugin-react" = "^5.0.0"
+vite = "^7.1.0"

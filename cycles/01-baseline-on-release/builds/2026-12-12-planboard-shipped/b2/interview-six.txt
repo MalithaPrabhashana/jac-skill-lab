@@ -1,0 +1,70 @@
+I've answered from what happened in this session only, without running any commands.
+
+## 1. Wrong
+
+None. Nothing I took from a skill or docs page failed as written. Every failure in the build came from my own mistakes or my own reading of a passage. The E1146 unused-wire errors and the 90-second `check` were my mistakes. The two cases where I misread a passage are under 4.
+
+## 2. Missing
+
+- **A test that never ends.** `neojac help test` lists no per-test time limit, and nothing I opened says what happens when a test loops forever. In my test-breaking run (where I break code on purpose to make sure the tests catch it), I removed the visited-set check in `Chain.onward`. Two tests in `chains_test` then ran for over 10 minutes, and the `neojac test` call was moved to the background. I stopped the processes by PID and from then on wrapped every `neojac test` in `timeout 100` or `timeout 200`.
+- **Whether `NEOJAC_TEST_DIR` is emptied between runs.** No page I opened says. Details are under 4. I made the test delete `plan.json` at its start.
+- **Standard-library details I used without opening their pages.** I used `os.replace`, `os.path.realpath`, `os.getpid`, `os.path.lexists`, `shutil.copymode` and `io.StringIO` from what I know of Python, and relied on `neojac check` passing. I never opened `library/os` or `library/files`. They all worked, but no page I read confirmed them first.
+
+## 3. Examples
+
+- **Data storage and links:**
+  - Node types per kind, typed edges with endpoints, and lookup by filter came from the `Team`/`Person`/`Member`/`Leads` program in the `modelling-with-graphs` skill. My `Plan.item` uses the filter form `[...][?:Item, name == called]` from `language/edge-references`, section "Filters".
+  - `Waits.waiter()` and `Waits.needed()` came from "An edge's ends" in `language/edges` (`[e <--][0]`, `[e -->][0]`).
+  - Reading an edge's fields came from `[edge a ->:E:->]`, also in `language/edges`.
+  - `[edge item ->:Waits:gap > 0:->]` came from the table in `language/edge-references` (`->:E:w > 2:->`).
+  - The plan file uses the first example in `library/json` (`data: dict[str, any] = json.loads(text)`).
+- **Walkers:**
+  - The `seen` set keyed by `jid` came from `Payroll` in `modelling-with-graphs`.
+  - The per-node dict came from `Outline` in `graph-queries`, "Per-node state".
+  - The early stop came from `HasNeg` and `disengage`, also in `graph-queries`.
+  - The visit filter came from `visit [n for n in [-->] if jid(n) not in self.seen]` in `language/visit`, "Choosing what to visit".
+  - `Release`, the walker that puts items in dependency order, and the loop-finding search in `knots` came from no example.
+- **Endpoints:** none. It's a command-line tool with no server. The command line came from the first example in `library/argparse`, and its "SystemExit with status 2" example.
+- **Pages and state:** none.
+- **AI calls:** none.
+- **Archwire:**
+  - The layers, spaces and import blocks came from step 4 of the `starting-a-project` skill.
+  - Edge rules between several layers came from the first example in `language/modules-layers` (`edge Core: platform --> screen;`).
+  - The `tests.*` layer pattern came from `app.*` in the same page.
+- **Impl annexes:** I wrote bodies inline and let `neojac fmt --fix` move them, as step 2 of `starting-a-project` says.
+- **Tests:**
+  - Step 1 of `testing-and-formatting` gave me `NEOJAC_TEST_DIR` and the "to test that something raises, catch it" pattern.
+  - `cli_test` captures output with the `io.StringIO` example in `library/sys`, "The standard streams".
+
+## 4. Unclear
+
+- **`neojac help build`:** "a name with no extension or path in it is an app's … each built into dist/, and where each one is is printed". I took it to mean the file is `dist/planboard`. My step-1 script then got "no such file or directory: …/dist/planboard" on every command. The real file was `dist/planboard-macos-aarch64`. From then on I built with `-o dist/planboard`.
+- **The `testing-and-formatting` skill:** "A test that writes files writes them under `os.environ["NEOJAC_TEST_DIR"]`, a directory `neojac test` gives each test." I took it to mean a fresh, empty directory on every run. After I stopped the hung run, the next `neojac test` failed 3 `cli_test` tests with "planboard: …/.jac/test/macos-aarch64/tests/cli_test.tests/323f8a85697d94d4/plan.json is already there". So the directory is a fixed path that keeps files from earlier runs. I can't tell whether that also happens after a run that finishes normally, or only after an interrupted one.
+
+## 5. Hard to find
+
+- **The executable's file name.** I looked first in `neojac help build` and step 4 of `starting-a-project`. I found it in the build's own output and in `ls dist` after the failed step-1 script.
+
+That is the only case. Everything else was in the first place I looked.
+
+## 6. Partial reads
+
+- **`neojac docs connect; edges; walker-control; visit; abilities`:** the output was 54 KB and was cut to a 2 KB preview. I saw the start of `language/connecting`: its syntax, the table of connect forms, and the first two steps of "What a connect expression does". Later reads:
+  - `language/edges`: `head -230`, up to the second "What is rejected" example. Nearly all of it.
+  - `language/visit`: `head -260`, up to the middle of the `visit ... by` example. I never saw "Visiting a node twice, and cycles", which `graph-queries` points to for graphs with cycles.
+  - `language/abilities`: `head -260`, up to the start of "A body written separately".
+  - `language/walker-control`: never seen.
+  - `language/connecting`: never seen beyond the preview.
+- **`neojac docs language/modules-wiring; modules-layers; impl; toolchain/lint; toolchain/test`:** the output was 112 KB and was cut to a 2 KB preview, which showed the start of `modules-wiring`. Later reads:
+  - `language/modules-wiring`: `sed -n 40,330p`, from "What an archwire.jac governs" to the start of "Example". I didn't see the example archwire.
+  - `language/modules-layers`: `sed -n 1,170p`. It looked complete, ending at the table of rejected forms.
+  - `toolchain/lint`: `sed -n 1,140p`, up to the first row of the rules table (`combine-has`). The other rules weren't seen.
+  - `language/impl`: `sed -n 1,110p`, up to the heading "What an impl restates".
+  - `toolchain/test`: the page itself was never seen, only `neojac help test`.
+- **`library/argparse`:** `head -150`. The output ended inside the getpass section, so I probably saw all of it, but I can't confirm that.
+- **`library/sys`:** `head -120`, up to the end of "Exiting". "Not there yet" wasn't seen.
+- **`language/nodes`:** `sed -n 1,140p`, up to the middle of the output of the node-abilities example.
+
+These I saw whole: all five skills I opened, `start/primer`, `graph-queries`, `edge-references`, `library/json`, `library/datetime`, and the `help` output for `create`, `test`, `build`, `docs`, `fmt`, `check`, `telemetry` and `skills`.
+
+[cost $5.26, 1 turns]

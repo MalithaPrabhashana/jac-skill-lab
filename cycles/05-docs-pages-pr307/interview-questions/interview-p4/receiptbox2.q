@@ -1,0 +1,1 @@
+(1) For the tests' stand-in for the model, which page and section did you follow, for both reading receipts and the streamed chat? Did it work first time, and is anything missing or wrong? (2) You hit E0014 "'number' is not a keyword -- remove the backtick" 28 times and E0157. Why did you put a backtick before 'number', what told you to, and why did it take several checks?

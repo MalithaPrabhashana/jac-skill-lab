@@ -1,0 +1,45 @@
+### Q: (1) You hit E0013 "'entry' is a keyword and cannot be used as a variable name" 80 times. Where did the name come from, why did it take so many checks to clear, and did any skill or page warn you? (2) You hit E2097 "'pages.recipe' is not a module under this archwire.jac" and E2098 "pattern 'web' matches no module". What had you written, you read the layer page: did it explain these, and what fixed them?
+## (1) E0013 on `entry`
+
+**Where the name came from.** The node type was `PlanEntry`, so I called a single item `entry`:
+- In `week.jac`: `entry = PlanEntry(day=day, servings=servings); root ++> entry; entry +>:Cooks:+> r; ...jid(entry)`. That was 4 errors.
+- In `pages/week.jac`: `async def change(entry: PlanEntryView, by: float)`, `take_off(entry: PlanEntryView)`, and the uses of `entry.id`. That was 5 errors.
+
+So there were 9 errors per check. In that same signature I also used `by` as a parameter name, which is reserved too. It wasn't among the reported errors, but I renamed it to `step` anyway.
+
+**Why it took so many checks.** There were two causes, both my own:
+1. **Each round printed the errors more than once.** Every round ran `fmt --fix`, `check --space api` and `check --space site` back to back, and they reported the same errors again: the 4 from `week.jac` showed up three times and the 5 from the page twice. I didn't stop at the first report.
+2. **My first fix did nothing.** I used macOS `sed -E` with `\b`. BSD sed doesn't support `\b` as a word boundary, so nothing matched and the files were unchanged. The `grep` I ran in the same command showed `entry = PlanEntry(...)` still there, but the checks ran anyway and repeated all the errors. The second fix, a Python regex rename to `meal`, worked on the next check.
+
+I only saw that rename pass and that one round of three commands go to waste. I can't account for 80 exactly from what was shown to me, but the duplicate reports and the failed rename are the reasons the count went up.
+
+**Was there a warning?** Yes, and I had read it. Rule 8 of `writing-jac` says:
+- Many everyday words are reserved and can't name a variable, parameter, field or function (E0013).
+- Its list explicitly includes `entry`, `exit` and `by`.
+- It gives the fix: choose another word, or put a backtick before the name.
+
+`building-an-app` repeats the warning for app, space and function names. I didn't apply the rule while writing.
+
+## (2) E2097 and E2098
+
+**What I had written.** In step 1 I wrote `archwire.jac` before most of the modules it names. It placed `model | larder | web | ui.parts | pages.layout | pages.index | pages.login | pages.larder` and wired into `pages.larder`, but only `model.jac` and `larder.jac` existed yet:
+- **E2098** ("pattern 'web' matches no module") came from each placed name with no file. A plain module name is treated as a pattern there, hence the wording.
+- **E2097** came from the two wires into `pages.larder`.
+
+In step 2 the same thing happened again in a different form:
+- By then the layers used the `pages.*` pattern, which matched the existing pages, so there was no E2098.
+- I had added wires into `pages.recipes` and `pages.recipe` before writing those two pages, so E2097 appeared again.
+
+**Did the layers page explain it?** No. `neojac docs layer` covers:
+- how to place boxes and patterns;
+- edge rules;
+- the shape limits (E2378 to E2381, E2204, E2210, E2375).
+
+It says nothing about a placed name or a wire target that has no file.
+
+The closest help was the error table in `starting-a-project`: "E2098 | `graph layers` names a module that has no file | Write the module, or take its name out." Nothing I read covered E2097, but its message says what is wrong. I didn't run `neojac docs E2097` or `E2098`.
+
+**What fixed them.** Writing the missing modules. Both times I left `archwire.jac` alone and created the files it named (`web.jac`, `ui/parts.jac`, the step-1 pages, then `pages/recipes.jac` and `pages/recipe.jac`), and the errors went away. Writing each module before its wires, or adding the wire in the same step as the file, would have avoided both errors.
+
+[cost $9.68, 1 turns]
+

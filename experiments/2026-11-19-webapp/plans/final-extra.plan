@@ -1,4 +1,0 @@
-# Operator, 2026-11-19 morning: 2 more runs per cell for the two compared arms (the overseer planned
-# this before the network outage stopped it), so today and new reach 4 runs per held-out task.
-webapp/heldout/*   today-webapp   2
-webapp/heldout/*   new-webapp     2

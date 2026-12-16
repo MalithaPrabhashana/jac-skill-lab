@@ -1,0 +1,185 @@
+{
+  "build": "2026-12-14-cli/plotkeeper1",
+  "rules": {
+    "C1": {
+      "verdict": "pass",
+      "evidence": [
+        "neojac check: exit 0 (given by the caller)"
+      ],
+      "note": "Known clean, as stated by the caller; not re-run."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:15-131: node methods and functions are declarations only; bodies in impl/garden.impl.jac:1-385",
+        "questions.jac:22-49 declarations incl. walker abilities; bodies impl/questions.impl.jac:1-168",
+        "assistant.jac:22-56,167-176 declarations; impl/assistant.impl.jac:1-222",
+        "main.jac:15-29; impl/main.impl.jac:1-350"
+      ],
+      "note": "Every body, walker abilities included, is in impl/."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:1-3: graph layers { main | assistant | questions | garden; }",
+        "archwire.jac:11-18: per-pair import lists, e.g. :12 garden ++> questions { Garden, Bed, Plant, Planting }, :17 assistant ++> main { run_chat }"
+      ],
+      "note": "Four ordered layers with named import lists between them."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:5-20: obj Effect, Candidate, BedFit with typed fields",
+        "garden.jac:9-13: typed error objs GardenError, WrongName, Refused",
+        "dicts only at the JSON edge: impl/garden.impl.jac:249-268, 354-383",
+        "minor: impl/main.impl.jac:234 args: any (argparse Namespace)"
+      ],
+      "note": "No class; internal records are objs; dicts only at the file edge."
+    },
+    "C5": {
+      "verdict": "partial",
+      "evidence": [
+        "main.jac:29: def run(argv: list[str], folder: str = \"\") -> int;",
+        "main.jac:31-33: with entry:__main__ { sys.exit(run(sys.argv[1:])); }"
+      ],
+      "note": "Right shape and exit status, but the function is named run, not main (same as the scout)."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "test/garden.test.jac: 10 test blocks",
+        "test/questions.test.jac: 6, incl. :70-81 the carrot<->onion help loop",
+        "test/main.test.jac: 5 over run() exit codes",
+        "test/assistant.test.jac: 7, :92-104 chat driven by a scripted stub, no model call"
+      ],
+      "note": "28 test blocks run by neojac test; none calls the AI."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml:4-10: [llm] plugin = \"openai\"; [llm.openai] model = \"gpt-5.4-mini\"",
+        "no model name in .jac files"
+      ],
+      "note": "Model and provider declared in jac.toml."
+    },
+    "C8": {
+      "verdict": "partial",
+      "evidence": [
+        "good: assistant.jac:70-91: def reply(...) -> Iterator[ByEvent] by llm(tools=[15 plain functions], conversation=history, system_prompt=RULES, max_react_iterations=12)",
+        "good: impl/assistant.impl.jac:171,186: history: list[Message] = []; answer(said, ..., history)  (library history)",
+        "good: impl/assistant.impl.jac:187-189: ByEventKind.TEXT written and flushed as it arrives  (library streaming); :196 except ByError",
+        "good: impl/garden.impl.jac:273 os.replace atomic save; :347 os.path.join; :3 date.fromisoformat",
+        "hand-rolled: impl/garden.impl.jac:56-77: own plural stripper (ies/es/s) for plant lookup",
+        "names where nodes are in hand: impl/assistant.impl.jac:98-99 resolve b, p then :107 g.put(b.name, p.name, ...); same at :120, :128, :144 and impl/main.impl.jac:309-312, 324-326, 332-333 (each node looked up by name twice)",
+        "names where nodes could be: impl/garden.impl.jac:159: {p.plant().name: p.plant() ...} dedupes plants by name",
+        "tool context through mutable globs: assistant.jac:8,10 glob GARDEN / TODAY set by impl/assistant.impl.jac:1-4 use_garden"
+      ],
+      "note": "AI part uses the library properly (tools, conversation, streaming, typed errors), but Garden methods take names, so callers holding nodes pass names back down, and the tools reach the garden through a mutable glob; plural stripping is hand-rolled."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:34-66: Bed, Plant, Planting hold no id or other-node name fields",
+        "garden.jac:68-78: edges HasBed, HasPlant, Helps, Harms, Holds, Of",
+        "impl/garden.impl.jac:197-198: b +>:Holds:+> planting; planting +>:Of:+> p;"
+      ],
+      "note": "Every link is an edge."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:68-78: six named edge types; Helps and Harms are two types between Plant and Plant",
+        "impl/garden.impl.jac:95,121: self +>:HasBed:+> / +>:HasPlant:+>",
+        "impl/garden.impl.jac:140,150: a +>:Helps:+> b; a +>:Harms:+> b;"
+      ],
+      "note": "All relations are named edges; no side dict of link data."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:15-66: node types Garden, Bed, Plant, Planting; no kind field",
+        "impl/garden.impl.jac:133,143: if how in [\"help\",\"helps\"] (command argument picking which edge, not a node kind)"
+      ],
+      "note": "No node branches on a kind string."
+    },
+    "G4": {
+      "verdict": "partial",
+      "evidence": [
+        "good: impl/garden.impl.jac:288-302: [self ->:Helps:->], [self ->:Harms:->], [self <-:Helps:<-], [self <-:Harms:<-] (backward reads used for helped_by/harmed_by)",
+        "good: impl/garden.impl.jac:134,137,162,165: b in a.helps(), there in plant.harms()  (node membership, not name loops)",
+        "good: impl/questions.impl.jac:24: other.plant() in helped",
+        "bad: impl/questions.impl.jac:84: starts = [t for t in g.plantings() if t.plant() is p];  (scan of every planting where [p <-:Of:<-] is one hop)",
+        "bad: impl/questions.impl.jac:150: planted = [t for t in g.plantings() if t.plant() is p];  (same scan)",
+        "minor: impl/garden.impl.jac:21-27: Garden.plantings loops beds and extends, where [self ->:HasBed:-> ->:Holds:->] is two fixed hops",
+        "listed, not counted (lookup by name): impl/garden.impl.jac:35-45 Garden.bed, :66-77 Garden.plant, :90-94, :116-120"
+      ],
+      "note": "Plant-to-plant reads use edge refs and membership correctly, but the plantings of a plant are found by scanning every planting instead of the backward Of edge."
+    },
+    "G5": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:22-31: walker Affected { can begin with Garden entry; can spread with Planting entry; }",
+        "impl/questions.impl.jac:1-3: visit self.starts;",
+        "impl/questions.impl.jac:19: visit helped_in_bed(here);",
+        "impl/questions.impl.jac:86: g spawn Affected(...)"
+      ],
+      "note": "The any-depth 'affected' question is a walker; no hand queue or recursion."
+    },
+    "G6": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:25: seen: set[str] = set()",
+        "impl/questions.impl.jac:6-10: key = jid(here); if key in self.seen { return; } self.seen.add(key);",
+        "garden.jac:102-103 carrot<->onion and :104-106 bean->corn->squash->bean are cycles",
+        "test/questions.test.jac:70-81 drives the carrot/onion loop and asserts each planting once"
+      ],
+      "note": "Visited set by jid on a graph with cycles, and a test drives a cycle."
+    },
+    "G7": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:26: found: list[Effect] = []",
+        "impl/questions.impl.jac:12: self.found.append(Effect(planting=here, via=self.helper[key]));",
+        "impl/questions.impl.jac:86-87: w = g spawn Affected(...); return w.found;",
+        "no print or glob write in walker abilities"
+      ],
+      "note": "Typed result field read by the spawning function."
+    },
+    "G8": {
+      "verdict": "partial",
+      "evidence": [
+        "no `root` anywhere in the project (grep: 0 matches)",
+        "impl/garden.impl.jac:333,360: g = Garden(path=path);  a free-standing holder node built fresh from plotkeeper.json each run, never connected to root",
+        "beds and plants hang off that holder: impl/garden.impl.jac:362,365 g +>:HasBed:+> / g +>:HasPlant:+>, found by edge queries at :13-19",
+        "holder kept in a mutable glob for the tools: assistant.jac:8 glob GARDEN: Garden | None; impl/assistant.impl.jac:1-11",
+        "no glob dict or list indexing nodes"
+      ],
+      "note": "Nodes are found by queries, but from a detached Garden holder node passed around in variables and a glob, not from root."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:5-20: answers as objs",
+        "garden.jac:80-123: seed data as constant tuple lists"
+      ],
+      "note": "Only related things are nodes."
+    }
+  },
+  "node_types": [
+    "Garden",
+    "Bed",
+    "Plant",
+    "Planting"
+  ],
+  "edge_types": [
+    "HasBed: Garden --> Bed",
+    "HasPlant: Garden --> Plant",
+    "Helps: Plant --> Plant",
+    "Harms: Plant --> Plant",
+    "Holds: Bed --> Planting",
+    "Of: Planting --> Plant"
+  ],
+  "walkers": [
+    "Affected (questions.jac:22; begin with Garden entry, spread with Planting entry; result in found: list[Effect])"
+  ]
+}

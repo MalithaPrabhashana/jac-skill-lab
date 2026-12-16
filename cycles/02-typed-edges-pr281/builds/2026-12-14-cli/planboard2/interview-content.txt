@@ -1,0 +1,56 @@
+Everything below is quoted from the output I read during the build, which is still in this conversation. I didn't re-run any commands.
+
+**1. Repeated**
+- **`human_mode`:** "Never write `human_mode = true`", with the same three-step switch-over, appears three times: writing-jac › Steps step 1, starting-a-project › Steps (top), and testing-and-formatting › 4. Satisfy the lint rules. The useful copy was the one line in writing-jac; I never needed the steps.
+- **No comments, one docstring per module, bodies in `impl/`:** this appears four times: writing-jac › Steps step 2, starting-a-project › 2. Write a module…, testing-and-formatting › 4, and start/primer › The working loop. The useful copy was writing-jac step 2.
+- **Where main code goes:** "A program's main code goes in `with entry:__main__`…" appears in writing-jac › The rules 2, testing-and-formatting › 1. Write test blocks, and modelling-with-graphs › What a correct result looks like. The useful copy was testing-and-formatting, because it says that a plain `with entry` runs before each test. My test setup depends on that.
+- **Untyped edge references:** "`[a -->]` is a `list[Node]`" appears in start/primer › Nodes, edges and connecting, modelling-with-graphs › Mistakes to expect (E1030), and language/edge-references › The type of a reference. The useful copy was the modelling-with-graphs table.
+- **Walkers revisiting nodes:** start/primer says "Nothing stops a walker visiting a node twice"; modelling-with-graphs › The rules… says "A walker does not remember where it has been." The useful copy was the skill's, because it gives the `jid` set to use.
+
+**2. Wrong or contradicting**
+- **Test directory:** testing-and-formatting › 1 says "`os.environ["NEOJAC_TEST_DIR"]`, a directory `neojac test` gives each test". The directory kept `plan.json` from the previous run, so my `init` test failed with "there is a plan at …/2d15a9e8f24c7927/plan.json already". Nothing says the directory is reused between runs.
+- **Small projects and layers:** starting-a-project › 4 says "A project of four boxes or fewer has no layer". language/modules-layers › The shape of a project says "A layer at the top that holds a pattern of many modules is none, whatever the project's size". My four-module project was accepted with `layer checks { tests.*; }`, so the page is right and the skill's line is too absolute.
+
+**3. Missing from the skills**
+- **library/argparse:** that "`args.count` is an `any`", and that a wrong command line raises `SystemExit` with status 2.
+- **library/json:** "Decoded values are `any`", and the `data: dict[str, any] = json.loads(...)` form.
+- **language/types-any:** `v as list[any]`, and how an `any` converts when it reaches a typed place.
+- **language/edges › An edge's ends:** `[e <--][0]` gives an edge's source. I needed it to get the person from an assignment edge.
+- **language/connecting › Deleting a node or an edge:** that `del n;` removes the node's edges too.
+- **language/impl:** the form of an ability's impl, `impl Count.tally with Room entry`. writing-jac shows only method impls.
+- **language/modules-layers:** the edge rule needed for a wire into a layer.
+- **Missing everywhere:** how a test that needs names from several modules gets them wired.
+
+**4. Unclear**
+- **One type per local:** writing-jac › The rules 6 says "A local has one type, its first binding's". I didn't expect two separate `for e in …` loops in the same block to count as one local. A probe hit E1452 before I understood.
+- **E1146 and test annexes:** the E1146 entry says a wired name must be used "in code, in a type annotation, in one of the module's `impl` files, or listed in the module's `__all__`". It doesn't say whether a test annex counts. In practice, `neojac test test/chains.test.jac` accepted wires used only by the annex. A later run that built the test runner for schedule.jac failed on them: "in module 'schedule.jac'".
+
+**5. Too long for what it gives**
+- **`neojac build --help`, the `--explain` paragraph** ("`unit <unit> took <whence>`…"): I skimmed it. It's a long log format I never used.
+- **`neojac test --help`, the Python/npm/cargo suites paragraph:** skimmed, because the project has none.
+- **starting-a-project › Mistakes to expect (about 20 rows):** skimmed. Most rows repeat the steps above the table.
+- **language/modules-layers › The shape of a project:** I stopped reading once I had found the edge-rule part.
+
+**6. Not needed for this app**
+1. language/impl › Asm bodies
+2. start/primer › Functions a language model answers: `by` and `sem`
+3. start/primer › Numbers, strings and collections (the sized types, `+%` and `+|`)
+4. language/edges › Edge abilities
+5. library/argparse › getopt, configparser, getpass
+6. library/json › Encoding objects
+7. language/types-any › Functions and iterators through an `any`
+8. starting-a-project › 2, the `[fmt] notes = true` notes-annex parts
+
+**7. Cutting a third**
+- **Cut first:**
+  - the second and third copies of the `human_mode` block and of the notes-annex text;
+  - the parts of the Mistakes tables that repeat their own steps;
+  - most of the 40-line sample failure output in testing-and-formatting › 2;
+  - the "Where to look things up" tables that overlap between skills.
+- **Keep as they are:**
+  - writing-jac › The rules 1–13 and its Mistakes to expect table;
+  - modelling-with-graphs › its complete program and The rules that matter in practice;
+  - the `with entry:__main__` and `NEOJAC_TEST_DIR` bullets in testing-and-formatting › 1. These should be fixed to say the directory persists between runs.
+  - the archwire wiring example in starting-a-project › 4.
+
+[cost $7.22, 1 turns]

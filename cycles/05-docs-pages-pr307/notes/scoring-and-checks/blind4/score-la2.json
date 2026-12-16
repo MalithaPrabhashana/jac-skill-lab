@@ -1,0 +1,133 @@
+{
+ "app": "la2",
+ "rules": {
+  "C1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Not run, by instruction."
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "kitchen.jac:52: def find_recipe(id: str) -> Recipe | None;",
+    "impl/kitchen.impl.jac:73: impl find_recipe(id: str) -> Recipe | None {",
+    "web.jac:7: with entry {"
+   ],
+   "note": "Only inline logic is a 4-line with-entry theme block in web.jac (cannot live in an impl)."
+  },
+  "C3": {
+   "verdict": "partial",
+   "evidence": [
+    "archwire.jac:3: layer screens { pages.*; }",
+    "archwire.jac:5: model | kitchen | pantry | cookbook | chef | planner | ui.kit | web;",
+    "archwire.jac:18: edge Served: pantry | cookbook | chef | planner --> screens;"
+   ],
+   "note": "One layer only: server modules, model, ui.kit and web are listed loose, not grouped into a server layer; rules exist only into screens."
+  },
+  "C4": {
+   "verdict": "pass",
+   "evidence": [
+    "model.jac:71: obj DraftItem { has name: str, kind: str = \"ingredient\", qty: float = 0.0, ...",
+    "model.jac:42: obj AllergenSource {"
+   ],
+   "note": "Typed objs throughout."
+  },
+  "C5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Web app, no command-line program."
+  },
+  "C6": {
+   "verdict": "pass",
+   "evidence": [
+    "kitchen.test.jac: 5 test blocks",
+    "chef.test.jac: 1 test block"
+   ],
+   "note": ""
+  },
+  "C7": {
+   "verdict": "pass",
+   "evidence": [
+    "jac.toml:21-22: [llm.openai] model = \"gpt-5.4-mini\"",
+    "jac.toml:7-8: [spaces.site.ui] plugin = \"dom\""
+   ],
+   "note": "No npm packages used."
+  },
+  "C8": {
+   "verdict": "pass",
+   "evidence": [
+    "chef.jac:54-56: -> ReadRecipe by llm(max_tokens=6000, max_output_retries=2);",
+    "impl/chef.impl.jac:87-89: } except ByError as e { ... return DraftReply(ok=False, error=ai_trouble(e));",
+    "impl/chef.impl.jac:3: if \"401\" in detail or \"invalid_api_key\" in detail {"
+   ],
+   "note": "AI: no tools passed (none needed). ByError caught, library retries. Error kind by message-text sniffing (same in all four). Endpoint errors via hand-made Saved(ok, message) rather than RemoteRejected; noted, not counted."
+  },
+  "G1": {
+   "verdict": "pass",
+   "evidence": [
+    "kitchen.jac:16: edge UsesIngredient: Recipe --> Ingredient {",
+    "kitchen.jac:26: edge Planned: Week --> Recipe {"
+   ],
+   "note": "No ids on nodes."
+  },
+  "G2": {
+   "verdict": "pass",
+   "evidence": [
+    "kitchen.jac:26-28: edge Planned: Week --> Recipe { has day: str = \"Monday\", servings: float = 1.0; }"
+   ],
+   "note": "Link data on edges."
+  },
+  "G3": {
+   "verdict": "pass",
+   "evidence": [
+    "kitchen.jac:3: node Ingredient {",
+    "kitchen.jac:10: node Recipe {"
+   ],
+   "note": "Ingredient and Recipe are separate node types; no kind field on any node. kind strings appear only on wire objs/params."
+  },
+  "G4": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/kitchen.impl.jac:53: used_by=len([i <-:UsesIngredient:<-])"
+   ],
+   "note": "Find-by-id/name loops listed, not counted: kitchen.impl:5-22, 73-90; cookbook.impl:120-153 and planner.impl:22 find an edge by jid."
+  },
+  "G5": {
+   "verdict": "partial",
+   "evidence": [
+    "kitchen.jac:31: walker FindUsers {",
+    "impl/kitchen.impl.jac:118-125: impl path_between(...) { ... rest = path_between(nxt, goal, seen);",
+    "impl/kitchen.impl.jac:142-149: impl gather_allergens(...) { ... gather_allergens(used, via + [used.name], found);"
+   ],
+   "note": "Used-in is a walker. Loop check and allergen collection are recursive functions. batch_cost and gather_needs are totals, not counted."
+  },
+  "G6": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/kitchen.impl.jac:59: if key in self.seen {"
+   ],
+   "note": ""
+  },
+  "G7": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/kitchen.impl.jac:180-181: walk = r spawn FindUsers(); ... for u in walk.reports"
+   ],
+   "note": ""
+  },
+  "G8": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/kitchen.impl.jac:251-256: found = [root --> [?:Week]]; ... return root ++> Week();"
+   ],
+   "note": ""
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [
+    "model.jac: wire records are obj; UNITS/ALLERGENS/DAYS are constant lists"
+   ],
+   "note": "No nodes for flat data."
+  }
+ }
+}

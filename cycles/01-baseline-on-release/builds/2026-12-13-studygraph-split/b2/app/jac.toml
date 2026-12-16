@@ -1,0 +1,25 @@
+[project]
+name = "studygraph"
+exclude = [".tools/*"]
+
+[llm]
+plugin = "openai"
+
+[llm.openai]
+model = "gpt-5.4-mini"
+timeout = 240
+retries = 2
+
+[npm."eco/web"]
+private = true
+type = "module"
+
+[npm."eco/web".dependencies]
+cytoscape = "^3.35.1"
+react = "^19.1.0"
+react-dom = "^19.1.0"
+react-router-dom = "^7.6.0"
+
+[npm."eco/web".devDependencies]
+"@vitejs/plugin-react" = "^5.0.0"
+vite = "^7.1.0"

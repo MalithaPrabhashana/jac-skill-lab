@@ -1,0 +1,68 @@
+Work before the context reset survives only as a summary I wrote. That summary records errors and fixes but not which skill or docs pages were open, or which lines. So for that earlier part I can't name a page or line. Where an item comes from the summary, I say so. Everything else comes from the part of the session I can still see. I ran no commands for this answer.
+
+## 1. Wrong (copied from a skill or docs page, then failed)
+
+From the visible part: **none.** Every failure I can see came from my own code or a guess, not from copied text.
+
+From the summary only (I can't confirm what source I copied it from):
+- **LLM model table:** I added a `[llm.models.X]` table to `jac.toml`. The browser-space check then failed with "llm binds classes that derive from 'LLM'…". I removed the table and used `by llm(model="gpt-4.1")` instead. Page and line: not recorded.
+
+## 2. Missing (needed, but not in anything I opened)
+
+- **`report` is a reserved word.**
+  - Showed up in: `neojac check --space api` → `error[E0013]: 'report' is a keyword and cannot be used as a variable name` (`impl/progress.impl.jac:121`).
+  - Instead: renamed the variable to `written`.
+  - Nothing I opened lists the reserved words. The summary records the same gap for `graph` earlier.
+- **Snapshot refs need an `@` prefix.**
+  - Showed up in: `neojac browse click e14` → `cannot act on e14: no element matches it: a ref that snapshot gives is written @e14`.
+  - The help only says `neojac browse click | dblclick | hover | focus <element>` and `-i  snapshot: only what can be acted on, with its refs`. It never shows the `@` form.
+  - Instead: followed the error message and used `@e14`.
+- **The server doesn't rebuild the page bundle when files change.**
+  - Showed up in: after editing `ui/impl/progress.impl.jac`, `neojac check` passed and `browse reload` still served the old chart labels.
+  - Instead: restarted the server, after which the new labels appeared.
+- **Who can read a file at `f.url()`.**
+  - The File docs say only `f.url()` gives "Where its bytes are read from: a path of the app that keeps it". They say nothing about sign-in.
+  - Instead: tested it myself. `GET /__jac/files/<id>` returned 200 with no login.
+- **An effect has to be `async` to call an async loader.**
+  - Showed up in: `neojac check` → `error[E1278]: this makes a coroutine and lets it go` on `load();` inside `can with [courseId] entry`.
+  - Instead: copied `async can with [courseId] entry { await load(); }` from my own `ui/impl/quiz.impl.jac`. Nothing I opened in the visible part says this.
+
+## 3. Examples (what each main pattern was based on)
+
+In the visible part, every Step 5 pattern was copied from my own earlier modules, not from a docs example:
+
+| Pattern | Based on |
+|---|---|
+| Storage and links | `kept.jac`: `WeeklyNote` follows the `Profile` node; `c ++> note` and `[c --> [?:WeeklyNote]]` follow the existing helpers |
+| Endpoints | `concepts.jac` / `quizzes.jac`: `def:prot`, `my_course` ownership, `RemoteRejected` on `ByError` |
+| Pages and state | `ui/impl/quiz.impl.jac`, which I grepped: `has` state, `async def load`, `RemoteError`, `async can with … entry` |
+| AI calls | the existing `by llm(...)` lines and `sem` strings in `ai.jac` |
+| Archwire | the existing `++>` wires and the layer and space lines in `archwire.jac` |
+
+Which docs examples those earlier modules came from was decided before the reset, and the summary doesn't record it. The one docs example I saw in the visible part is `node Photo { has image: File … }` plus `add_photo`, in `neojac docs File`. Uploads were already built by then, so nothing new was based on it.
+
+## 4. Unclear (could be read two ways, or was first read wrong)
+
+- **`browse click <element>`:** I read `<element>` as the bare ref the snapshot prints (`[ref=e14]`). The command needs `@e14`.
+
+## 5. Hard to find (not in the first place I looked)
+
+- **The `screenshot` command:**
+  - First looked: `neojac browse --help | head -30`, which doesn't include it. Then `neojac browse screenshot --help`, which only printed the general usage again.
+  - Found: the same help output, read with `sed -n 30,60p`.
+- **The `@` ref form:**
+  - First looked: `neojac browse --help`.
+  - Found: the error message from `browse click`.
+- **The async-effect form:**
+  - First looked: the E1278 message itself, which says "`await` it, or give it to what will".
+  - Found: my own `ui/impl/quiz.impl.jac`, line 135.
+
+## 6. Partial reads (pages seen only in part)
+
+- **`neojac browse --help`:** read as `head -30`, then `sed -n 30,60p`. I saw the whole usage list and the options down to `--path`. Anything after line 60 I didn't see.
+- **`neojac docs File`:** read as `head -60`, then `sed -n 60,140p`.
+  - Seen: the intro, "In a space", the member table, "When a file is kept", "In a program that keeps no files", and the start of "In a page".
+  - Not seen: the rest of "In a page", what an endpoint accepts (`@accepts` details), and "When a file goes".
+- **`ai.jac` (my own file):** read with `grep` and `sed -n 120,145p` / `183,196p` slices. It isn't a docs page.
+
+[cost $15.89, 1 turns]

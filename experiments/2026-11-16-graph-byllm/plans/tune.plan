@@ -1,5 +1,0 @@
-# Phase 2: baseline on the tuning tasks. 6 tasks x 2 arms x 2 = 24 runs.
-graph/tuning/*     none         2
-graph/tuning/*     today-graph  2
-byllm/tuning/*     none         2
-byllm/tuning/*     today-byllm  2

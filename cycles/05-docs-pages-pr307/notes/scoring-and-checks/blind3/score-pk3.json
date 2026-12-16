@@ -1,0 +1,147 @@
+{
+  "app": "pk3",
+  "rules": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Not run, by instruction."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:121: def find_bed(g: Garden, called: str) -> Bed;",
+        "impl/garden.impl.jac:78: impl find_bed(g: Garden, called: str) -> Bed {"
+      ],
+      "note": "All bodies in impl files."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:2: main | assistant | display | questions | garden;",
+        "archwire.jac:57: questions ++> main { needs_water, ready_to_harvest, what_fits, affected_by }"
+      ],
+      "note": "Five ordered layers with per-symbol import edges."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:44: obj PlantingView {",
+        "garden.jac:52: obj BedView {",
+        "questions.jac:22: obj BedFit {"
+      ],
+      "note": "Typed view objs throughout; dicts only for the JSON file."
+    },
+    "C5": {
+      "verdict": "pass",
+      "evidence": [
+        "main.jac:18: sys.exit(run(sys.argv[1:], GARDEN_FILE));",
+        "main.jac:13: def run(argv: list[str], path: str) -> int;"
+      ],
+      "note": "argv in, int status to sys.exit from with entry:__main__."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.test.jac: 13 test blocks",
+        "questions.test.jac: 8 test blocks"
+      ],
+      "note": "35 test blocks; the chat test uses the no-key path only."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml:10: [llm.openai]",
+        "jac.toml:11: model = \"gpt-5.4-mini\""
+      ],
+      "note": "Model declared in jac.toml."
+    },
+    "C8": {
+      "verdict": "partial",
+      "evidence": [
+        "impl/garden.impl.jac:230: {plant_of(x).name: plant_of(x) for x in [b ->:Holds:->]}.values(),",
+        "impl/questions.impl.jac:64: there = {plant_of(x).name: plant_of(x) for x in [b ->:Holds:->]};",
+        "impl/questions.impl.jac:67: if p.name in there {",
+        "impl/main.impl.jac:2: p = argparse.ArgumentParser(",
+        "impl/assistant.impl.jac:118: } except ByError as e {"
+      ],
+      "note": "argparse used; tools=TOOLS passed to by llm; history list[Message] via conversation=; streaming via ByEvent/ByEventKind.TEXT; ByError caught. Neighbours are deduped and matched by name (dict keyed by plant name) where the nodes could be compared, in harmed_neighbours and what_fits; elsewhere nodes are compared directly."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:30: node Planting { has count: int, planted: str, watered: str = \"\"; }"
+      ],
+      "note": "No id fields on nodes."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:36: edge Holds: Bed --> Planting {}",
+        "garden.jac:40: edge Helps: Plant --> Plant {}",
+        "garden.jac:42: edge Harms: Plant --> Plant {}"
+      ],
+      "note": "Named edges; plain ++> only from Garden to top nodes."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:17: node Garden {}",
+        "garden.jac:19: node Bed",
+        "garden.jac:24: node Plant",
+        "garden.jac:30: node Planting"
+      ],
+      "note": "No kind field on node types."
+    },
+    "G4": {
+      "verdict": "partial",
+      "evidence": [
+        "impl/questions.impl.jac:97: for b in beds {",
+        "impl/questions.impl.jac:98: starts.extend([x for x in [b ->:Holds:->] if plant_of(x) == p]);"
+      ],
+      "note": "Plantings of a plant (one hop, [p <-:Of:<-]) found by scanning every bed's plantings with an if. Name lookups by loop listed, not counted: impl/garden.impl.jac:80 (find_bed), 173 (add_bed)."
+    },
+    "G5": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:30: walker Affected {",
+        "impl/questions.impl.jac:11: visit [x for x in [bed_of(here) ->:Holds:->] if plant_of(x) in helped];"
+      ],
+      "note": "Unknown-depth help chain is a walker."
+    },
+    "G6": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/questions.impl.jac:3: if key in self.seen {",
+        "impl/questions.impl.jac:6: self.seen.add(key);"
+      ],
+      "note": "Visited set by jid."
+    },
+    "G7": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/questions.impl.jac:102: s spawn w;",
+        "impl/questions.impl.jac:104: return [view(x) for x in w.found];"
+      ],
+      "note": "Result in walker field read by spawner."
+    },
+    "G8": {
+      "verdict": "fail",
+      "evidence": [
+        "assistant.jac:9: glob GARDEN: Garden = Garden(),",
+        "impl/garden.impl.jac:19: g = Garden();",
+        "impl/garden.impl.jac:2: g = Garden();",
+        "impl/assistant.impl.jac:2: GARDEN = load_garden(path);",
+        "impl/main.impl.jac:139: g = load_garden(path);"
+      ],
+      "note": "The graph hangs off a free-standing Garden holder node that is never connected to root; the assistant keeps it in a glob and the CLI passes it around as a local. Beds and plants are found under that holder, not under root."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:71: glob BUILT_IN_PLANTS: list[tuple[str, int, int]] = [",
+        "garden.jac:65: obj PairView {"
+      ],
+      "note": "Flat data stays in objs and lists."
+    }
+  }
+}

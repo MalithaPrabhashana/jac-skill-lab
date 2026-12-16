@@ -1,0 +1,8 @@
+.jac/
+dist/
+.tools/
+.env
+eco/web/node_modules/
+/eco/web/package.json
+/eco/web/package-lock.json
+/eco/web/node_modules/

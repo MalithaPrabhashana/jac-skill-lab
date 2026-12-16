@@ -1,0 +1,3 @@
+"""menu."""
+
+def menu -> str;

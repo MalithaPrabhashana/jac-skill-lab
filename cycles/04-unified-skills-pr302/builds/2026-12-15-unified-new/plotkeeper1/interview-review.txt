@@ -1,0 +1,46 @@
+Everything below comes from this session's transcript. I ran no commands.
+
+## 1. Wiring modules
+
+Yes, I read `starting-a-project`, step 4, "Wire the modules". I hit four wiring errors:
+
+- **E2098**: `the project's top level: pattern 'questions' matches no module` (also for `assistant` and `cli`). I had listed modules in `graph layers` before writing their files. That section's error table doesn't cover E2098; it lists E2346, E1146, E1144, E2201, E2204, E2205, E2375, E2381/E2379. The message was enough: I wrote the files.
+
+- **E1098**: `'Helps' is not an edge`, in `impl/questions.impl.jac`, from `[giver ->:Helps:->]`. The section did say this: "it lists every name the consumer spells of the provider: … including an edge written only inside `+>:E:+>` or `[->:E:->]`". But the code was E1098, not E2346, and the message didn't mention a wire. I made the link from that line.
+
+- **E2346**: `'plant_in' is a name of 'garden', and no wire brings it into 'questions': add `garden ++> questions { plant_in }` to archwire.jac`. The test annexes caused it. The section covers the case in step 3: "Of the project's other modules it sees only what `archwire.jac` wires into its module (step 4)". The fix came from the message itself.
+
+- **E1146**: `'load_garden' is wired into 'assistant', which never uses it` (also for `beds`, `plant_of` and `plantings`). This came straight after I added the names that only the tests use. The section's fix is "E1146 | A wire lists a name its consumer never spells | Remove the name from that consumer's wire", and that brings E2346 straight back. The section doesn't give the fix. I found it in the docs page `language/modules-wiring`, under Declared wires: "An `include` wire with a payload gives the consumer those names as its own … and the consumer need not use them itself (no E1146)." `neojac docs E1146` says the same.
+
+## 2. Wrong
+
+None that I can show was wrong. The nearest case is in item 3.
+
+## 3. Unclear
+
+- **The test directory.** `testing-and-formatting`, step 1: "A test that writes files writes them under `os.environ["NEOJAC_TEST_DIR"]`, a directory `neojac test` gives each test."
+  - I read "gives each test" as a fresh, empty directory for every test.
+  - What happened: a second `neojac test` run failed with `there is a bed called 'A' already`. The garden file from the previous run was still there.
+  - I worked around it twice: each test got its own file name, then each test deleted its file first. The line doesn't say whether the directory is per test or per module, or whether it is kept between runs. I didn't test which.
+
+- **Impl of an ability.** `writing-jac`, rule 11: "write `impl Point.scaled(k: float) -> Point { ... }` with the same signature". I wrote `impl Affected.begin {` and got W3010, `its event differs`. It needed `impl Affected.begin with Root entry {`. The rule is right, but it shows only a method, so for an ability I had to try it to learn that the event is part of the signature.
+
+## 4. Missing
+
+These are what I took from docs pages because no skill I read had them:
+
+- **`by-and-sem`:** the `ByEvent` fields by kind, in particular that `TOOL_RESULT` carries `tool` and `result`. `language-models-and-agents`, step 3, only says "a `TOOL_CALL` and a `TOOL_RESULT` for each tool it runs".
+- **`by-and-sem`:** the `openai` plugin settings `timeout` and `retries`, and its default model, `gpt-5-mini`. That model turned out to be deprecated for this key. The skill rightly said "set `model` to a model your key can use", but gives no settings table.
+- **`language/connecting`:** removing edges of one type, `a del ->:E:-> b`.
+- **`language/edge-references`:** the type of a typed reference such as `[a ->:E:->]`.
+- **`sys`, `datetime`, `json`:** that `sys.exit(n)` works, `date.fromisoformat`, and that `json.loads` returns `any`, which needs an annotated name.
+- **The builtins page:** that `print(..., flush=True)` is supported, which I needed for streaming.
+- **`language/modules-wiring`:** the `include` wire for names only tests use (item 1).
+
+## 5. Pointers
+
+- `starting-a-project`, step 3, "(step 4)" sent me to "Wire the modules". That section has no case for a name used only by a test annex, and its E1146 fix contradicts what test annexes need. The answer was in `language/modules-wiring`.
+- `testing-and-formatting`, step 1, says "an annex sees the module's names without importing them". It has no pointer to the wiring a test annex needs for other modules' names.
+- Every other pointer I followed (`neojac docs by-and-sem`, `neojac docs <code>`) had what I needed.
+
+[cost $5.56, 1 turns]

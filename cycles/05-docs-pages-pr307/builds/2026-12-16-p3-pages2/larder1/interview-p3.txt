@@ -1,0 +1,35 @@
+### Q: You hit E2098 "layer 'site': pattern 'web' / 'ui.*' / 'pages.*' matches no module". What had you written and in what order? Did you read `neojac docs language/modules-layers`, and if so did it say anything about a name or pattern with no module yet? What fixed it?
+[tools it used]
+   Bash: N=/private/tmp/claude-501/s/589374382145/scratchpad/bin/neojac; $N --version; $N docs language/modules-layers | head -3; echo ---; $N docs l
+   Bash: D=~/Work/testing-apps/idiom-experiment/carried/pages2/docs; ls $D | head; F=$(find $D -name 'modules-layers*'); echo
+**What I wrote, and in what order**
+
+1. I created the project, deleted `main.jac`, and wrote `jac.toml` and the two bundler files.
+2. I wrote the server modules: `model.jac`, `store.jac` with its impl annex, and `kitchen.jac` with its impl annex.
+3. I wrote `archwire.jac` for the whole app at once, including the browser side:
+   - `layer site { web | pages.* | ui.*; }` in `graph layers`
+   - `space site: browser { entry web; pages.* | ui.*; }` in `graph spaces`
+
+   At that point `web.jac`, `pages/` and `ui/` didn't exist.
+4. I ran `neojac check --space api` to check only the server. It reported the three E2098 errors and three E0013 errors for using `skip` as a parameter name.
+
+I fixed `skip` and deliberately left E2098 alone. Narrowing the check to `--space api` doesn't stop the archwire's layer patterns from being checked.
+
+**Did I read `language/modules-layers`?**
+
+Partly. I ran `neojac docs layer`, which prints that page, but I cut it off with `head -150`. The part I read has one relevant line, in "A project with no layers" (line 18): add each module to `graph layers` when you write its file, "since a name with no module is E2098". That covers a module name, not a pattern. I took the error to mean "these files don't exist yet", which was right, though I hadn't read anything that said so about patterns.
+
+The page does cover patterns, further down than I read:
+- Line 189: "Each name and each pattern matches at least one module (E2098)."
+- Line 341, in its table of errors: E2098 is "A name or a pattern that matches no module".
+
+So the page does say it, but past where I stopped reading. Nothing in it describes a "not yet written" state: a placement must match a file as soon as it's in the archwire.
+
+**What fixed it**
+
+I wrote the modules, and changed nothing in the archwire for this. I added `web.jac`, `ui/parts.jac`, `ui/theme.jac`, and `pages/layout.jac`, `index.jac`, `login.jac` and `larder.jac`, along with their wires. The next full `neojac check` reported only an unrelated E1225, so E2098 was gone.
+
+The better order would have been to add the `site` layer and space to `archwire.jac` in the same change that created the first browser module, as the page's line 18 advises. I couldn't rerun 0.6.11 to confirm the wording, because the old scratchpad holding that binary has been cleared. The line numbers above come from the copy of the docs in `idiom-experiment/carried/pages2/docs`.
+
+[cost $9.69, 3 turns]
+

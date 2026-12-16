@@ -1,0 +1,37 @@
+[tools it used]
+   Bash: D=/private/tmp/claude-501/s/702368156472/scratchpad; ls -R $D/skills $D/docs 2>&1 | head -60
+   Bash: D=/private/tmp/claude-501/s/702368156472/scratchpad; cd $D; grep -n -i "kind\b\|kind:\|subtype\|different node type\|inherit\|(Question)\|be
+   Bash: D=/private/tmp/claude-501/s/702368156472/scratchpad; cd $D; sed -n 110,135p skills/building-an-app.md; echo ----; grep -n "is a filter\|\[?:
+   Bash: T=~/.claude/projects/-Users-malithaprabhashana-Work-testing-apps-idiom-experiment-runs-2026-12-14-studygraph-e-b2-ap
+   Bash: D=/private/tmp/claude-501/s/702368156472/scratchpad; cd $D; wc -l skills/building-an-app.md; grep -n -i "test" skills/building-an-app.md ski
+   Bash: D=/private/tmp/claude-501/s/702368156472/scratchpad; cd $D; grep -n -E "for [a-z_]+ in [^]]*\] if |\] if [a-z_.]+ ==|if [a-z]+\.[a-z]+ ==.*\
+I used 6 of the 8 commands: I grepped the saved copies of the skill and doc pages and listed every skill and doc read in this session's transcript. Pages below are files under `/private/tmp/claude-501/s/702368156472/scratchpad/skills/` and `/private/tmp/claude-501/s/702368156472/scratchpad/docs/`.
+
+**A. Kinds**
+1. No skill or doc example has a node with a `kind: str` that code branches on. The closest is in `language-models-and-agents.md:151`: `obj Piece { has kind: str; has text: str = ""; }`, used with `event.kind == ByEventKind.TEXT` (lines 111 and 170). That is a stream record, not a node. My shape came from the AI's `QuestionKind` output enum and Python habit, not from an example.
+2. Yes, I saw it. `building-an-app.md:119` says: "**A node type per kind of thing** (`Note`, `Tag`), not a `kind` field on one type." I read that file in full, twice, and did not follow it. `modelling-with-graphs.md:27` says it more strongly ("Kinds are types, not a `kind` field … with no `if kind == ...`"), but I downloaded that page and never opened it.
+
+**B. Filters**
+1. Yes. Lines 128–130 of `building-an-app.md` were in the file I read. I didn't follow them.
+2. No graph example has that shape. The only comprehension with an `if` I found is `apps_pages.md:458`: `[a for a in asks.actions if a.name == "register"][0]`, over a plain list. The rest is Python habit.
+3. Yes, it's unclear. The rule says "*One* node by a field", and every example filters on a single `==`. Nothing I read says whether a filter returns several nodes, how to join two conditions, or whether it allows `>` (as in `finished > 0.0`). `language_graph-queries.md` may cover this, but I never opened it.
+
+**C. Links in records**
+1. No example has a list of ids on a node. The nearest records are `Piece` and the chat `Message`/`Part` history in `language-models-and-agents.md`. The rule itself was in front of me: `building-an-app.md:124–126` says "A link is an edge, never an id: not a list of ids on a node…"
+2. The rule was enough on its own. What would have made me follow it is a worked chat example where each turn is a node, with `turn +>:Cites:+> note` for every note the model's answer cites, `[turn ->:Cites:->]` to read them back, and a view type carrying those notes to the page.
+
+**D. Tests**
+- `writing-jac.md:39`: "7. **Test:** `neojac test <module.jac>` for the module you changed (`testing-and-formatting`)."
+- `writing-jac.md:90`: the example `test "farthest picks the longest" { … assert … }`.
+- `writing-jac.md:35`: `neojac check` also runs the main module's own tests.
+
+I never opened `testing-and-formatting.md` and never ran `neojac test`. I tested through Python scripts calling the HTTP endpoints instead.
+
+**E. Sections I read but never used**
+1. `apps_data.md`: "Several instances on one store"
+2. `apps_data.md`: "Data that no longer fits"
+3. `apps_files.md`: "By host"
+4. `apps_crossings.md`: "Spawning a walker"
+5. `apps_crossings.md`: "The deployment's key"
+
+[cost $15.32, 7 turns]

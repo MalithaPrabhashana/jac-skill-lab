@@ -1,9 +1,0 @@
-{
- "verdict": "usable",
- "problems": [
-  "judge/known-bad/chart-no-tooltip:1-41 is a misleading directory name left over from another area's template \u2014 the diff against reference/pages/(auth)/workouts/index.jac:31 is only the missing `renderTick = Date.now();` line (a forced re-render bug), unrelated to charts or tooltips."
- ],
- "changes": [
-  "Rename judge/known-bad/chart-no-tooltip to a name that matches its actual bug (missing forced re-render on tick, EXPECT=5), e.g. no-rerender-on-tick."
- ]
-}

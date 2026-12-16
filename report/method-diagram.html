@@ -1,0 +1,61 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>body{margin:0;background:#fff}svg{display:block}
+text{font-family:"IBM Plex Sans",system-ui,sans-serif;fill:#191919}
+.t{font-size:27px;font-weight:600}.st{font-size:16px;fill:#5f6368}
+.role{font:500 13px "IBM Plex Mono",monospace;letter-spacing:.1em}
+.h{font-size:24px;font-weight:600}.k{font-size:15px;fill:#5f6368}
+.li{font-size:16.5px}.n{font:500 13px "IBM Plex Mono",monospace;fill:#fff}
+.ob{fill:#eaf2fd;stroke:#257de0;stroke-width:2}.bb{fill:#fff4ee;stroke:#f47230;stroke-width:2}
+.a{stroke-width:2.2;fill:none}.say{font-size:15.5px}
+.foot{fill:#fbfbfa;stroke:#e2e3e0}.fl{font:500 12px "IBM Plex Mono",monospace;letter-spacing:.08em;fill:#5f6368}.ft{font-size:16px}
+</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+<defs>
+<marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f47230"/></marker>
+<marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#257de0"/></marker>
+</defs>
+<text class="t" x="40" y="50">Two agents improve neojac's skills and docs</text>
+<text class="st" x="40" y="78">One builds with the docs. The other knows the Jac idiom rules, and asks the builder where the docs let it down.</text>
+
+<rect class="bb" x="40" y="110" width="380" height="390" rx="12"/>
+<text class="role" x="64" y="146" fill="#c2551d">BUILD AGENT</text>
+<text class="h" x="64" y="182">The builder</text>
+<text class="k" x="64" y="212">Has never seen Jac. Gets only the request</text>
+<text class="k" x="64" y="232">and neojac's skills and docs.</text>
+<line x1="64" y1="254" x2="396" y2="254" stroke="#f4723055"/>
+<text class="role" x="64" y="284" fill="#5f6368">ITS JOB</text>
+<circle cx="76" cy="318" r="12" fill="#f47230"/><text class="n" x="76" y="323" text-anchor="middle">1</text><text class="li" x="98" y="324">Build the app</text>
+<circle cx="76" cy="366" r="12" fill="#f47230"/><text class="n" x="76" y="371" text-anchor="middle">4</text><text class="li" x="98" y="372">Say what the docs showed for</text><text class="li" x="98" y="394">the lines it got wrong</text>
+<circle cx="76" cy="440" r="12" fill="#f47230"/><text class="n" x="76" y="445" text-anchor="middle">6</text><text class="li" x="98" y="446">Build again with the fixed docs</text>
+
+<rect class="ob" x="780" y="110" width="380" height="390" rx="12"/>
+<text class="role" x="804" y="146" fill="#1c63b5">ORCHESTRATOR AGENT</text>
+<text class="h" x="804" y="182">The reviewer</text>
+<text class="k" x="804" y="212">Knows the Jac idiom rules. Never builds;</text>
+<text class="k" x="804" y="232">it reads, asks, and edits the docs.</text>
+<line x1="804" y1="254" x2="1136" y2="254" stroke="#257de055"/>
+<text class="role" x="804" y="284" fill="#5f6368">ITS JOB</text>
+<circle cx="816" cy="318" r="12" fill="#257de0"/><text class="n" x="816" y="323" text-anchor="middle">2</text><text class="li" x="838" y="324">Score the code against the rules</text>
+<circle cx="816" cy="362" r="12" fill="#257de0"/><text class="n" x="816" y="367" text-anchor="middle">3</text><text class="li" x="838" y="368">Ask the builder about its failing lines</text>
+<circle cx="816" cy="406" r="12" fill="#257de0"/><text class="n" x="816" y="411" text-anchor="middle">5</text><text class="li" x="838" y="412">Fix the skills and docs</text>
+<circle cx="816" cy="450" r="12" fill="#257de0"/><text class="n" x="816" y="455" text-anchor="middle">7</text><text class="li" x="838" y="456">Compare old and new builds; open a PR</text>
+
+<text class="say" x="600" y="158" text-anchor="middle" font-weight="600">"Here is the app I built."</text>
+<line class="a" x1="432" y1="176" x2="768" y2="176" stroke="#f47230" marker-end="url(#mo)"/>
+
+<text class="say" x="600" y="238" text-anchor="middle" font-weight="600">"This line breaks a Jac rule.</text>
+<text class="say" x="600" y="260" text-anchor="middle" font-weight="600">What did the docs show you for it?"</text>
+<line class="a" x1="768" y1="278" x2="432" y2="278" stroke="#257de0" marker-end="url(#mb)"/>
+
+<text class="say" x="600" y="340" text-anchor="middle" font-weight="600">"Nothing. No page covers this case."</text>
+<line class="a" x1="432" y1="358" x2="768" y2="358" stroke="#f47230" marker-end="url(#mo)"/>
+
+<text class="say" x="600" y="420" text-anchor="middle" font-weight="600">Fixed docs, for the next build</text>
+<line class="a" x1="768" y1="438" x2="432" y2="438" stroke="#257de0" marker-end="url(#mb)"/>
+
+<rect class="foot" x="40" y="530" width="1120" height="140" rx="12"/>
+<text class="fl" x="64" y="560">WHY TWO AGENTS</text>
+<text class="ft" x="64" y="592">The builder does not know its code is non-idiomatic, so it cannot report that alone. The reviewer can see it, but cannot</text>
+<text class="ft" x="64" y="616">know which page caused it. Together: the reviewer finds the line, the builder says what the docs showed.</text>
+<text class="ft" x="64" y="650"><tspan font-weight="600">First result:</tspan> a fix found this way took typed edges in the data model from 2 to 7 per build (neojac PR #281).</text>
+</svg></body></html>

@@ -1,0 +1,23 @@
+[tools it used]
+   Bash: bin/neojac skills 2>&1 | head -40; echo ----; bin/neojac docs 2>&1 | head -60
+   Bash: bin/neojac skills modelling-with-graphs > /private/tmp/claude-501/s/363427719454/scratchpad/mg.txt 2>&1; grep -n -i "uid\|\[?\|filter\|store
+   Bash: S=/private/tmp/claude-501/s/363427719454/scratchpad; sed -n 20,40p $S/mg.txt; echo ----; sed -n 125,160p $S/mg.txt
+   Bash: bin/neojac docs edge-references 2>&1 > /private/tmp/claude-501/s/363427719454/scratchpad/er.txt; head -3 /private/tmp/claude-501/s/363427719
+   Bash: D=$(bin/neojac docs --path); grep -rn -i "an edge, not\|instead of an id\|not an id\|store.*id\b.*edge\|edge.*instead of.*id\|_id: str" $D $
+   Bash: D=$(bin/neojac docs --path); grep -rn -i "list\[[A-Z][a-z]*\] = \[\]" $D | grep -i "node\|has" | head -8; echo ----; grep -rn -i "relationsh
+   Bash: D=$(bin/neojac docs --path); grep -rln -i "obj .*{" $D/language | head -0; grep -rn -E "has [a-z_]+: list\[[A-Z]" $D/language/object-spatial
+I used 7 of the 8 commands. Short answers:
+
+**A. A question kept in a list on a node, linked to a concept**
+
+1. **Exact case: not found.** The closest line is a general rule in `neojac skills modelling-with-graphs`, Steps, line 26: "**Declare an edge type per relationship**, with its endpoints and any fields: `edge Member: Team --> Person { has since: int = 2020; }`." No page I searched covers an item held in a list on a node (an `obj` inside `Quiz.questions`) that also points at another node. It doesn't say to make the question its own node, and it doesn't say to avoid storing `concept_id`. My searches for "stored id", "instead of an id" and `has x: list[Node]` in the language pages returned nothing relevant.
+2. **Source of my shape: I can't tell.** The pages I read before the context was summarized are no longer visible to me, so I can't point to one. Nothing I can still see stores an id and loops to find the node again. The only list in the skill is a walker's `has reports: list[Person] = []` (line 63), and that holds nodes, not ids.
+3. **Suggested fix:** in `modelling-with-graphs`, under step 2, add: "A thing that points at a node is a node with an edge, even when it lives in a list: `node Question {...}; edge Asks: Question --> Concept {}`. Read it back as `[q ->:Asks:->][0]` and never as `has concept_id: str` plus a loop."
+
+**B. A filter on a field inside an edge reference**
+
+1. **Found, with one gap.** `neojac docs edge-references`, line 220: `[ann ->:Knows:-> [?age > 25]]`. That's a typed hop with a field filter. Line 179 has the type-and-field form: `[a --> [?:T, x > 1]]`. The skill's step 4 (line 30) shows `[root --> [?:Team, name == called]]`. None of them shows the exact combination of a typed edge, a node type and an equality test, like `[c ->:HasNote:-> [?:Note, uid == note_id]]`. Two hops (root → course → note) aren't shown with a filter either.
+2. **Source of my shape: I can't see one.** Nothing visible in this session matches my nested `for c … for n … if n.uid == note_id` loop. I can't tell where it came from.
+3. **Suggested fix:** in `modelling-with-graphs` step 4 (or the "find-or-create" note after its example), add: "To find one node by a field two hops away, filter inside the reference: `[root ->:HasCourse:-> ->:HasNote:-> [?:Note, uid == note_id]]`. Never loop and compare with `if`."
+
+[cost $17.24, 8 turns]

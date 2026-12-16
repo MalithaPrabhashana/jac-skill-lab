@@ -1,0 +1,64 @@
+I opened two of the four pages: `language/modules-layers` and `language/modules-wiring`. I never opened `language/by-and-sem` or `language/edges`, so I have nothing to report on them. I ran no commands for this review; every quote below comes from what those pages printed during the build.
+
+---
+
+## `language/modules-layers`
+
+**1. What I opened it to find.** I wanted the syntax of `graph layers` in `archwire.jac`. Specifically:
+- how to write a layer;
+- where a layer's docstring goes;
+- whether one layer can hold both modules by name and patterns like `pages.*`.
+
+I found all of it. The syntax is in the opening grammar and example. The mixing rule is in "A box is a module or a layer": "It holds modules by name, patterns of many modules and other layers, in any mix". The docstring rule is in "What a box says it is for": "Every layer has one (E2376)".
+
+**2. How much I read.** I read the first ~230 lines (I ran `head -230`). That took me to the start of "Rules where an end is a layer". I stopped there because the cut-off ended the output, and I already had the syntax and the shape rules I needed.
+
+**3. Wrong.** None. I did hit E2201 ("placed nowhere") twice. Both times it was my mistake: my script's text replacement silently missed, because `neojac fmt --fix` had already rewritten the layer line from `{ web; pages.*; ui.*; }` to `{ web | pages.* | ui.*; }`. The page's statement held. It is in "Every module is placed exactly once": "and for a file in Python, JavaScript, TypeScript, Rust, C or C++ as for a Jac module".
+
+**4. Unclear or hard to find.**
+- **What a TypeScript file is called in a layer.** This page doesn't say. "A box is a module or a layer" only says "The name is the module's whole dotted path from the archwire's directory". I found the answer for files in other languages on `modules-wiring`, in "Declared wires": "A file's module name is its path from the archwire, without its extension".
+- **`;` versus `|` between modules.** I wrote `{ model; journal; }`. It was accepted, and `fmt` rewrote it to `{ model | journal; }`. The page only shows `|` ("Names that follow each other are one line, `main | tools;`"), so I couldn't tell whether `;` was valid or the preferred form.
+
+**5. Too long or not needed for this app.** I skimmed these without using them:
+- the 17-box example with the nested layer `machine`, which appears twice in full (at the top and again in "What a box says it is for");
+- the E2381 depth table beyond its first two rows;
+- the paragraph on quoted paths and E2310.
+
+**6. If it had to be half as long.**
+- **Keep:** the grammar; one example; the list in "A box is a module or a layer"; the "Every module is placed exactly once" bullets; the shape rules (two to ten boxes per level, and the first two rows of the depth table).
+- **Cut:** the second full copy of the big example (a single docstring line is enough to show the rule).
+- **Move:** the quoted-path rules and the deeper rows of the depth table to the reference.
+- **Add:** one line saying that a `.ts`, `.js` or `.py` file is placed by its path without the extension.
+
+---
+
+## `language/modules-wiring`
+
+**1. What I opened it to find.** I wanted to know how a TypeScript file of my own (`loaders.ts`, which loads the npm packages with `import()`) is wired to Jac modules and to another TS file. I got here from `neojac docs search "import("`, which pointed at line 211. I found the answer in "Declared wires: `-->`":
+- "`provider --> consumer { names }` injects nothing: it declares an import that the consumer's own source writes";
+- "Only imports between the project's own files are wires. An import of a package ... stays in the file and is no wire."
+
+`loaders --> moodchart { loadChart }` and `loaders ++> ui.markdown { ... }` both worked as written.
+
+**2. How much I read.** Lines 150–280 (I ran `sed -n '150,280p'`): the end of "Wires for one target", all of "Declared wires", and the start of "Edge rules". I stopped once the `-->` rules and the per-language table had answered my question.
+
+**3. Wrong.** None.
+
+**4. Unclear or hard to find.**
+- **The table row on `import()`** ("none for `import * as m`, `import "./m"`, `require` and `import()`"). I first read it as "`import()` gets no wire". It actually means that kind of wire carries no names. The sentence that settled it was the separate bullet "An import of a package ... is no wire".
+- **The build failure on `import("marked")`.** The page is right that a package import needs no wire. But the build still failed with Vite's "failed to resolve import "marked" from .../loaders.ts", because the file sits outside the `eco/web` npm tree. Nothing I read on this page, or anywhere else, covered that case. I worked around it with a resolver plugin in `vite.config.ts`.
+- **An earlier E2098 I never explained.** With the file at `ui/libs.ts`, I got E2098 ("space 'site': pattern 'ui.libs' matches no module"). This page didn't explain it, and I avoided it by moving the file rather than understanding it.
+
+**5. Too long or not needed for this app.** I skipped:
+- "Wires for one target" (`host.windows.jac` and similar);
+- the C/C++ and Rust rows of the per-language table, and the paragraph on extension modules;
+- most of "A rule says only what the wires do" (E2205–E2208).
+
+I used one edge rule (`edge Shown: keeping --> showing;`), and I got its shape from the layers page.
+
+**6. If it had to be half as long.**
+- **Keep:** what `++>` versus `-->` means; the rule that a file in another language keeps its own imports and declares them with `-->`; the module-name-equals-path rule; the "a package import is no wire" bullet; the edge-rule grammar and E2099.
+- **Move:** the per-target wires, the C/C++/Rust table rows, extension modules and the E2205–E2208 details to their own pages (the C and Rust module pages, and the reference).
+- **Add:** one line, or a link, on how a project file outside the npm tree resolves packages in a browser space.
+
+[cost $8.08, 1 turns]

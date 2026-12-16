@@ -1,0 +1,48 @@
+[tools it used]
+   Bash: .tools/neojac docs E1643 2>&1 | head -60; .tools/neojac docs language/decorators | grep -n -i -A25 "^## .*reads\|^### .*reads" | head -50
+   Bash: ls -a; D=~/Work/testing-apps/idiom-experiment/carried/pages3/docs; ls $D/reference/diagnostics | grep e16; grep -n -
+**(1) The stand-ins for the model**
+
+**Where I followed it.** For both, I used the page `language/by-answerers`, section "Standing in for the model in tests". The `language-models-and-agents` skill points there in its "Where to look things up" list.
+
+- **Reading receipts:** I copied the section's pattern directly.
+  - The answerer is kept in a global: `glob reader: dyn By = llm(max_output_retries=2);`, and `read_receipt` is declared `by reader`.
+  - The stand-in, `Fixed(By)`, answers with `call.decode(reply)`. When it should fail, it raises `ByError("the model's API can't be reached: ...")`, as the page does.
+  - The page's bullet on `include` wires gave me `include reader ++> main { reader }`, so `main.test.jac` can replace the global.
+  - To check that the photo really goes to the model as a file, I used `call.files` from the `ByCall` table on the same page.
+- **The streamed chat:** two other parts of the same page.
+  - The bullet "A streamed function is kept the same way" gave me `glob talker: dyn ByStreams = llm(tools=TOOLS, conversation=history)`. It also gave me the warning that a stand-in only sees the conversation if it is made with the same list.
+  - The section "An answerer that streams: ByStreams" (the `Echo` example) showed how a stand-in yields its events.
+  - The `tools` field on `Scripted` came from the line on that page that says an answerer taking tools declares `has tools: list[ByTool]`.
+
+**Did it work first time?** Yes. `reader.test.jac` (4 tests) and `assistant.test.jac` (4) passed on their first run, and the `include` wires were accepted first time. `main.test.jac` failed to build on its first run, but the three errors were mine and unrelated to the stand-ins:
+- I reused the name `f` for a text file and then a binary file (E1452 / E1053).
+- I passed a list as an `assert` message (E1001).
+
+After fixing those, all 12 passed.
+
+**What's missing or unclear on the page.** I found nothing wrong, but some things are left unsaid:
+- **No stand-in that uses tools.** The page's streamed example, `Echo`, calls no tool and emits no `TOOL_CALL` event. I guessed that `ByEvent(kind=TOOL_CALL, tool="spending")` was how to emit one, based on how the skill's chat loop *reads* `event.tool` and `event.args`. It compiled, but the page never shows building that event.
+- **Two different conversation patterns.** The page keeps the conversation in a global given once (`conversation=history`). The skill passes it as a parameter of the `by` function. Neither says which to choose. Neither says whether `llm` appends to a list given once in a global's initialiser. It does: the real chat understood "and in June?", and my test checks that `history` reaches 4 messages.
+- **A stand-in's decode failure arrives differently.** It reaches the caller as `CodecError`, not `ByError`. The page says so, but it's easy to miss, so `main` catches both.
+- **What the stand-ins don't test.** They replace `llm` completely. So `llm`'s own tool loop is not tested: running `@reads` calls at the same time, the system prompt it sends, and how it sends the `File`. Only the real runs covered those.
+
+**(2) E1643 on `spent` and `where`**
+
+**What the flagged lines changed.** Neither touched anything shared. Both changed a value they had read back out of a local dict:
+- **`spent`:** `counts.setdefault(k, set[int]()).add(row.number)`. Both `counts` and the set were made in the call, but the set was changed after being read back out through `setdefault`.
+- **`where`:** `p = at.get(shop)`, then `p.lowest = ...` and three more field assignments. The `Price` was made in the call and stored in a local dict, then changed after being read back out.
+
+**Where I looked.** At the time, I didn't look anything up. I worked from the message and from the E1643 row in the `language-models-and-agents` skill's mistakes table, which I'd read at the start. That row says what "the call did not make" includes: "a field or item read back out of an object, even a new one". It also gives the fix: "Build in locals and make the object last". I didn't open `neojac docs E1643`, `decorators` or the `@reads` section of `by-and-sem` then. I've now read the E1643 entry. Its paragraph "An object is the call's own when every value bound to its local is made there … an item read back out of a container [is] not" explains exactly these two cases.
+
+**Did the message explain the cause?** Only partly. It said "assigns a name outside the call or changes an object the call did not make". On its own that looks wrong, because the dict and the set *were* made in the call. The message points at the right statement but doesn't say "item read back out of a container". You need the skill row or the diagnostic entry to see why.
+
+**What fixed it.** Making each new value whole and assigning it into the local dict, rather than changing a value read back out:
+- **`spent`:** `counts[k] = counts.get(k, set[int]()) | {row.number};`
+- **`where`:** each line now builds a fresh `Price` from the previous one's values and stores it in `at[shop]`.
+
+**The first E1643.** It came just before these, on the assistant's tools, because they called `Book` methods that weren't declared `@reads`. That message was clear on its own ("calls 'shops', which may be overridden and is neither declared @reads…"). Marking the store's reading methods `@reads` fixed it, and that is what then surfaced the two errors above.
+
+One thing about the project folder: `.tools/` (the neojac 0.6.11 binary) and `dist/` are no longer there, so I read the E1643 entry from the docs folder instead. If you removed them on purpose, nothing else is affected: they weren't committed.
+
+[cost $6.03, 3 turns]

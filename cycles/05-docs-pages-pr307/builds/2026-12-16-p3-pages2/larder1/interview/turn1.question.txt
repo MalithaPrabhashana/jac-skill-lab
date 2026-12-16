@@ -1,0 +1,1 @@
+You hit E2098 "layer 'site': pattern 'web' / 'ui.*' / 'pages.*' matches no module". What had you written and in what order? Did you read `neojac docs language/modules-layers`, and if so did it say anything about a name or pattern with no module yet? What fixed it?

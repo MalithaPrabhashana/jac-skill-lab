@@ -1,0 +1,1 @@
+You hit E2346 six times ("'step_lines' is a name of 'views', and no wire brings it into 'main'") and E2018 "unknown type 'Item'" fourteen times. You read `neojac docs language/modules-wiring` once. What did you look for in it, did you find it, and where on the page? What caused the E2018s and what fixed them?

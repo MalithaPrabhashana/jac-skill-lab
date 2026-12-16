@@ -1,0 +1,52 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 980 >>
+stream
+BT
+/F1 11 Tf
+50 790 Td
+14 TL
+(Lecture 4: DNA and Genetics) Tj T*
+(DNA structure) Tj T*
+(- DNA is a double helix made of two strands of nucleotides.) Tj T*
+(- Each nucleotide has a phosphate group, a deoxyribose sugar and a nitrogenous base.) Tj T*
+(- Base pairing: adenine pairs with thymine, guanine pairs with cytosine.) Tj T*
+(DNA replication) Tj T*
+(- Semi-conservative: each new DNA molecule keeps one original strand.) Tj T*
+(- Helicase unzips the strands; DNA polymerase adds new nucleotides.) Tj T*
+(Gene expression) Tj T*
+(- Transcription: in the nucleus, RNA polymerase copies a gene into mRNA.) Tj T*
+(- Translation: ribosomes read mRNA codons and build a protein from amino acids.) Tj T*
+(- tRNA brings amino acids to the ribosome, matching anticodons to codons.) Tj T*
+(Mutations) Tj T*
+(- A mutation is a change in the DNA sequence; it can be a substitution, insertion or deletion.) Tj T*
+(- Mitochondria also contain their own small circular DNA.) Tj T*
+() Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001272 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1342
+%%EOF

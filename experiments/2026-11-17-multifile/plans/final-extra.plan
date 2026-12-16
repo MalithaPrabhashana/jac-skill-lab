@@ -1,4 +1,0 @@
-# Operator check after the overseer finished (not part of the overseer's run):
-# 2 more runs per held-out task for today and new, to see if the final gap holds with 4 runs per cell.
-multifile/heldout/*    today-multifile  2
-multifile/heldout/*    new-multifile    2

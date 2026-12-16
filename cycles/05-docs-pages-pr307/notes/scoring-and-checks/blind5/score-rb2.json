@@ -1,0 +1,130 @@
+{
+  "app": "rb2",
+  "rules": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Not run, per the brief."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "store.jac:47-73: obj Store { ... def add(...) -> int; ... }",
+        "impl/store.impl.jac:29: impl Store.add(...) {",
+        "model.jac:73: def __str__ -> str; / impl/model.impl.jac:1"
+      ],
+      "note": "All bodies in impl files."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:1-3: graph layers { main | assistant | reader | store | model; }",
+        "archwire.jac:11-44: graph import { model ++> store {...} ... }"
+      ],
+      "note": "Five layers with explicit import rules."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "model.jac:10-64: obj ReadLine / ReadReceipt / ShopRow / ReceiptRow / LineRow / Total / PriceAt / ThingPrices",
+        "impl/store.impl.jac:74: return [ShopRow(name=str(r[0]), ...) for r in rows];"
+      ],
+      "note": "SQL tuples are turned into typed objs at the store edge."
+    },
+    "C5": {
+      "verdict": "pass",
+      "evidence": [
+        "main.jac:43: def run(argv: list[str], folder: str) -> int;",
+        "main.jac:45-47: with entry:__main__ { sys.exit(run(sys.argv[1:len(sys.argv)], os.getcwd())); }"
+      ],
+      "note": "argv in, int out to sys.exit (an extra folder arg is fine)."
+    },
+    "C6": {
+      "verdict": "partial",
+      "evidence": [
+        "reader.test.jac:116: test \"reading a receipt gives the model the photo and keeps its answer\" (reader = Fixed(...))",
+        "assistant.test.jac:133: assert answer_turn(pieces([\"Milk is \", ...]))",
+        "assistant.jac:75: def chat(...) -> Iterator[ByEvent] by llm(tools=TOOLS, conversation=history, system_prompt=context);"
+      ],
+      "note": "Receipt reading is tested through a By stand-in. The chat is not: the by-function chat() and chat_loop() (history kept across turns) are never run in a test; only tools, tool_note and answer_turn over a hand-made generator."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml:7-11: [llm] plugin = \"openai\" / [llm.openai] model = \"gpt-5.4-mini\""
+      ],
+      "note": "Model in jac.toml."
+    },
+    "C8": {
+      "verdict": "partial",
+      "evidence": [
+        "assistant.test.jac:55-60: def pieces(texts: list[str]) -> Iterator[ByEvent] { ... yield ByEvent(...) }",
+        "assistant.test.jac:62-65: def cut_off -> Iterator[ByEvent] { ... raise ByError(...) }",
+        "assistant.jac:75-77: def chat(...) by llm(tools=TOOLS, conversation=history, system_prompt=context);",
+        "impl/main.impl.jac:9: argparse.ArgumentParser(...)",
+        "reader.test.jac:5: obj Fixed(By) {...} / impl/reader.impl.jac:130: impl use_answerer(answerer: dyn By) { reader = answerer; }"
+      ],
+      "note": "AI: photo is a File arg of a by function; 5 tools @reads passed via by llm(tools=TOOLS); history is a local list[Message] passed as conversation=; streaming via ByEvent; ByError and CodecError caught (impl/reader.impl.jac:125, impl/assistant.impl.jac:98). Receipt test swaps a By answerer through a variable (library way). Chat test passes plain generators into answer_turn instead of a ByStreams answerer, and chat's by llm(...) is inline with no variable to swap: counted. argparse used; text-matching of errors is common to all four, not counted."
+    },
+    "G1": {
+      "verdict": "fail",
+      "evidence": [
+        "store.jac:21: shop_id INTEGER NOT NULL REFERENCES shops(id),",
+        "store.jac:27-28: receipt_id INTEGER NOT NULL REFERENCES receipts(id), thing_id INTEGER NOT NULL REFERENCES things(id),"
+      ],
+      "note": "The data is shops, receipts, lines and things joined by relationships (the same data the other three keep as nodes and edges), but every link is an id column in SQLite; there are no nodes or edges at all."
+    },
+    "G2": {
+      "verdict": "fail",
+      "evidence": [
+        "store.jac:25-32: CREATE TABLE IF NOT EXISTS lines (receipt_id, thing_id, qty REAL, unit INTEGER, total INTEGER)"
+      ],
+      "note": "The receipt-to-thing link carries data (qty, unit price, total) and is kept as a join-table row, not an edge (or a node joined by edges)."
+    },
+    "G3": {
+      "verdict": "na",
+      "evidence": [
+        "store.jac:17: category TEXT NOT NULL"
+      ],
+      "note": "No node types; category is only filtered and grouped on."
+    },
+    "G4": {
+      "verdict": "na",
+      "evidence": [
+        "impl/store.impl.jac:36-41: LINE_SELECT ... JOIN receipts r ON r.id = l.receipt_id JOIN shops s ...",
+        "impl/store.impl.jac:91-97: for r in self.receipts() { if r.id == receipt_id { return r; } }"
+      ],
+      "note": "No node graph to hop; hops are SQL joins (the missing graph is counted under G1, G2, G8). Listed, not counted: Store.receipt finds a receipt by id with a loop."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No traversal of unknown depth: receipt -> line/thing -> shop is fixed depth."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply; no walkers."
+    },
+    "G8": {
+      "verdict": "fail",
+      "evidence": [
+        "impl/store.impl.jac:11-13: db = sqlite3.connect(path); db.executescript(SCHEMA);",
+        "assistant.jac:8: glob kept: Store | None = None;"
+      ],
+      "note": "Receipts, shops and things are kept and looked up by name in SQLite tables, not as nodes under root found by query."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "model.jac:24-64: row objs"
+      ],
+      "note": "Flat rows stay objs."
+    }
+  }
+}

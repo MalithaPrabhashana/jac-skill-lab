@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Moodlog</title>
+        <style>
+            .boot-cover { position: fixed; inset: 0; z-index: 1000; overflow: auto; background: #f6f3ee; }
+            .boot-problem { max-width: 34rem; margin: 4rem auto; padding: 1.5rem 1.75rem; border-radius: 14px;
+                background: #fff4f2; border: 1px solid #f1b8ae; color: #5a1f16;
+                font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+            .boot-problem h1 { font-size: 1.25rem; margin: 0 0 .5rem; }
+            .boot-problem code { font-size: .85em; word-break: break-word; }
+            .boot-problem button { margin-top: .75rem; padding: .45rem 1rem; border-radius: 8px; border: 0;
+                background: #5a1f16; color: #fff; font: inherit; cursor: pointer; }
+            .boot-problem a { margin-left: 1rem; color: #5a1f16; }
+        </style>
+    </head>
+    <body>
+        <div id="root"></div>
+        <noscript><div class="boot-problem"><h1>Moodlog needs JavaScript</h1>Turn JavaScript on for this site, then reload.</div></noscript>
+        <script>
+            (function () {
+                var started = false;
+                var shown = null;
+                function looksLikeLoad(text) {
+                    return /dynamically imported module|Importing a module script failed|Unable to preload|Could not load|Loading chunk/i.test(String(text));
+                }
+                function show(detail, afterStart) {
+                    if (shown) return;
+                    var box = document.createElement("div");
+                    box.className = "boot-problem";
+                    box.setAttribute("role", "alert");
+                    var h = document.createElement("h1");
+                    var p = document.createElement("p");
+                    if (!afterStart || looksLikeLoad(detail)) {
+                        h.textContent = "Moodlog could not load";
+                        p.textContent = "A part of the app failed to download or start, so this page cannot be shown. " +
+                            "Your journal is safe on the server. Check your connection, then reload the page.";
+                    } else {
+                        h.textContent = "Something went wrong on this page";
+                        p.textContent = "Moodlog hit an unexpected error while showing this page. " +
+                            "Your journal is safe on the server. Reload the page to try again.";
+                    }
+                    box.appendChild(h);
+                    box.appendChild(p);
+                    if (detail) {
+                        var c = document.createElement("code");
+                        c.textContent = String(detail).split("\n")[0];
+                        box.appendChild(c);
+                    }
+                    box.appendChild(document.createElement("br"));
+                    var b = document.createElement("button");
+                    b.textContent = "Reload";
+                    b.onclick = function () { location.reload(); };
+                    box.appendChild(b);
+                    var home = document.createElement("a");
+                    home.href = "/";
+                    home.textContent = "Go to your entries";
+                    box.appendChild(home);
+                    shown = document.createElement("div");
+                    shown.className = "boot-cover";
+                    shown.appendChild(box);
+                    document.body.appendChild(shown);
+                }
+                window.addEventListener("error", function (e) {
+                    var t = e.target;
+                    if (t && (t.tagName === "SCRIPT" || t.tagName === "LINK") && !started) {
+                        show("Could not load " + (t.src || t.href), false);
+                    } else if (!started && e.message) {
+                        show(e.message, false);
+                    }
+                }, true);
+                window.addEventListener("unhandledrejection", function (e) {
+                    if (!started) show(e.reason && e.reason.message ? e.reason.message : e.reason, false);
+                });
+                var root = document.getElementById("root");
+                new MutationObserver(function () {
+                    if (root.childElementCount > 0) started = true;
+                    var only = root.firstElementChild;
+                    if (only && root.childElementCount === 1 && only.tagName === "PRE") {
+                        show(only.textContent, true);
+                    }
+                }).observe(root, { childList: true });
+                setTimeout(function () {
+                    if (!started) show("The app did not start within 20 seconds.", false);
+                }, 20000);
+            })();
+        </script>
+        <script type="module" src="/@jac/entry"></script>
+    </body>
+</html>

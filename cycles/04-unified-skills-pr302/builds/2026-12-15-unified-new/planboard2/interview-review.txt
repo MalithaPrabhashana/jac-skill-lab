@@ -1,0 +1,47 @@
+Everything below comes from this session's transcript. I ran no commands.
+
+**1. Wiring modules**
+
+Yes, I read `starting-a-project`, step 4 "Wire the modules". These are the wiring errors I still hit:
+
+- **E1146** `'read_raw' is wired into 'main', which never uses it`. This came after I moved `load_plan` into `model`. The section told me the fix, in its error table: "E1146 | A wire lists a name its consumer never spells | Remove the name from that consumer's wire".
+- **E2018** `unknown type 'Item'`, along with `'Person'`, `'Waits'` and `'Link'`, in `main.jac`. I had cut the archwire down to `model ++> main { PlanError }`.
+  - The section gave the rule I needed: "it lists every name the consumer spells of the provider: … a type written only in an annotation".
+  - But I expected the missing-wire code it describes (E2346, or E1144 with "prints the exact wire"). Instead I got a plain unknown-type error with no wire in the message.
+  - I wrote the wires out by hand from that rule.
+- **E2346** `'project' is a name of 'model', and no wire brings it into 'main': add model ++> main { project } to archwire.jac`. The section's table lists E2346, and the message itself gave the exact wire.
+- **E1146** `'Task' is wired into 'chains', which never uses it`. I had added `Task` to the `chains` wire because only `chains.test.jac` used it.
+  - The section did not tell me the fix.
+  - Step 3 says an annex "sees only what archwire.jac wires into its module", so I assumed that a name the annex uses would count as used. It doesn't.
+  - I found no page that says this. My fix was to make the test use `Item` instead of `Task`.
+
+**2. Wrong**
+
+None. I did break the reserved-word rule (`entry` as a variable name, E0013), but that was my mistake. `writing-jac` rule 8 lists `entry`.
+
+**3. Unclear**
+
+- **`testing-and-formatting`, step 1:** "A test that writes files writes them under `os.environ["NEOJAC_TEST_DIR"]`, a directory `neojac test` gives each test."
+  - I read "gives each test" as a fresh, empty directory on every run. It isn't: `plan.json` from an earlier run was still there.
+  - That made `init` fail with "exists already" in 14 tests. I had to clear the directory myself on first use.
+- **`starting-a-project`, step 3:** "Of the project's other modules it sees only what `archwire.jac` wires into its module (step 4)."
+  - I read this as "wire what the annex needs". I tried that and got E1146 (see item 1).
+
+**4. Missing**
+
+These are things I needed from docs pages because no skill I read had them:
+
+- `library/argparse`: that `parse_args` returns a `Namespace` whose attributes are `any`, and that a bad command line raises `SystemExit` with status 2. Both were needed for the exit codes.
+- `library/json`: that `loads` returns `any`, and how to give the result a type.
+- `library/datetime`: `date.fromisoformat`, `weekday`, `timedelta`.
+- `visit`: queue order, visiting a single node, and that a walker reaches a node once per path.
+- `edge-references`: that `->:E:->` and `[?:T]` match subtypes, which my `Task`/`Approval`/`Milestone(Item)` design relied on.
+- `language/modules-wiring`: the wire grammar, to write a long name list.
+- `language/modules`, "Annexes": what a test annex loads. It said nothing about the E1146 question.
+
+**5. Pointers**
+
+- **`starting-a-project`, step 3:** "(step 4)", in "sees only what `archwire.jac` wires into its module (step 4)". Step 4 doesn't mention annexes at all, so it couldn't answer whether a wire used only by an annex is allowed.
+- **`writing-jac`, rule 12:** "(E1144; `starting-a-project`, "Wire the modules")". That pointer did lead to what I needed.
+
+[cost $7.16, 1 turns]

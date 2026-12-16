@@ -1,0 +1,145 @@
+{
+  "app": "pb1",
+  "rules": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Not run, per instructions."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "plan.jac:110: def parse_day(text: str) -> date;",
+        "impl/plan.impl.jac:191: impl parse_day(text: str) -> date {"
+      ],
+      "note": "Modules hold declarations only; every body is in impl/*.impl.jac."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:2: main | cli | schedule | chains | plan;",
+        "archwire.jac:13: schedule ++> cli { Schedule, make_schedule }"
+      ],
+      "note": "Five layers with named import edges between them."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "chains.jac:3: obj Step { has item: Item, steps: int; }",
+        "cli.jac:5: obj Outcome {",
+        "impl/plan.impl.jac:660: impl plan_document -> dict[str, any] {"
+      ],
+      "note": "Records are objs; dict[str, any] only at the JSON edge."
+    },
+    "C5": {
+      "verdict": "partial",
+      "evidence": [
+        "main.jac:5: result = execute(sys.argv[1:]);",
+        "main.jac:6: for line in result.out { print(line); }",
+        "main.jac:12: sys.exit(result.code);",
+        "cli.jac:34: def execute(argv: list[str]) -> Outcome;"
+      ],
+      "note": "argv goes in, but an Outcome object comes out, not an int; with entry prints its out/err lists and exits with result.code."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "test/chains.test.jac:25: test \"blocked-by lists everything upstream once, nearest first, with its steps\" {",
+        "test/schedule.test.jac:78: test \"a plan with a loop is refused and the loop is named\" {"
+      ],
+      "note": "29 test blocks in test/ covering chains, schedule and loops."
+    },
+    "C7": {
+      "verdict": "na",
+      "evidence": [
+        "jac.toml:4: [test] directories = [\"test\"]"
+      ],
+      "note": "No npm packages, model or settings are used; jac.toml holds only project/test entries."
+    },
+    "C8": {
+      "verdict": "pass",
+      "evidence": [
+        "cli.jac:2: import argparse;",
+        "impl/cli.impl.jac:28: impl build_parser -> argparse.ArgumentParser {",
+        "impl/cli.impl.jac:522: return parse_day(text).strftime(\"%a %Y-%m-%d\");"
+      ],
+      "note": "argparse, json, os.replace, date.fromisoformat, strftime; nothing hand-rolled that the library provides."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "plan.jac:51: edge WaitsFor: Item --> Item {",
+        "plan.jac:58: edge Leads: Person --> Item {}"
+      ],
+      "note": "No id fields on nodes; all links are edges."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "plan.jac:51: edge WaitsFor: Item --> Item { has gap: int = 0, reason: str = \"\"; }",
+        "plan.jac:56: edge Member: Team --> Person {}",
+        "plan.jac:58-62: edge Leads / Helps / Approves: Person --> Item {}"
+      ],
+      "note": "Gap and reason sit on WaitsFor; each person-item relation is its own named edge; root ++> only for top nodes."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "plan.jac:23: node Task(Item) {",
+        "plan.jac:31: node Approval(Item) {",
+        "plan.jac:37: node Milestone(Item) {"
+      ],
+      "note": "Item kinds are node subtypes with their own kind()/duration()."
+    },
+    "G4": {
+      "verdict": "partial",
+      "evidence": [
+        "impl/cli.impl.jac:677: for it in items() { role = role_on(p, it); if role and is_open(it) {",
+        "impl/cli.impl.jac:701-702: for p in members { led = len([it for it in items() if lead_of(it) == p and is_open(it)]);"
+      ],
+      "note": "show_person and show_team scan every item to answer a one-hop question from the person ([p ->:Leads:->] etc). Not counted: item_named/person_named root queries; ready_items scans all items because the question is over all items."
+    },
+    "G5": {
+      "verdict": "pass",
+      "evidence": [
+        "chains.jac:8: walker Chain {",
+        "chains.jac:19: walker FindUnowned {",
+        "impl/chains.impl.jac:137: down = it spawn Chain(upstream=False);"
+      ],
+      "note": "blocked-by, impact, unowned and loop finding are walkers. Not counted (NOTE 2026-12-14): done_within recursion for milestone status (impl/plan.impl.jac:159) and the topological queue in open_order (impl/schedule.impl.jac:61)."
+    },
+    "G6": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/chains.impl.jac:11: if key in self.distance {",
+        "impl/chains.impl.jac:41: if key not in self.distance {"
+      ],
+      "note": "Both walkers keep a distance map keyed by jid and never revisit."
+    },
+    "G7": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/chains.impl.jac:54: return it spawn Chain(upstream=True);",
+        "impl/chains.impl.jac:62-63: w = it spawn FindUnowned(); found = w.found;"
+      ],
+      "note": "Results are walker fields read by the spawning function."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/plan.impl.jac:41: found = [root --> [?:Project]];",
+        "impl/plan.impl.jac:61: found = [root --> [?:Item, name == called]];"
+      ],
+      "note": "Top nodes hang off root and are found by query."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "schedule.jac:4: obj Calendar {",
+        "schedule.jac:14: obj Slot {",
+        "schedule.jac:27: obj Schedule {"
+      ],
+      "note": "Calendar and schedule rows are objs and lists."
+    }
+  }
+}

@@ -1,0 +1,61 @@
+### Q: You opened `neojac docs by-and-sem` five times. What were you looking for each time, did you find it, and did you ever see the end of the page? Separately, you hit E1643 on functions declared @reads in assistant.jac and questions.jac. Where did you look for the @reads rules, and what fixed it?
+Here's what happened, from the transcript.
+
+## `neojac docs by-and-sem`: five runs
+
+| # | Binary | What I ran | What I was looking for | Found it? |
+|---|---|---|---|---|
+| 1 | 0.6.14 (installed) | `grep -A30 "model plugins" \| head -80` | How to set up the `openai` plugin: its settings, model and key variable | Partly. I saw the plugin section down to about line 707 (`model`, `address`, `timeout`), and `head` cut off the rest of the table. |
+| 2 | 0.6.14 | `sed -n '1,120p'` | The basics: `by`, `sem`, what a `by` function sends, how tools are declared | Yes, for lines 1–120. It stopped near the start of the Tools section. |
+| 3 | 0.6.11 | `grep -n "^#"` | The page's headings, to check the 0.6.11 page against the newer one I'd been reading | Yes, I got the outline. |
+| 4 | 0.6.11 | `grep -i "openai\|OPENAI_API_KEY\|conversation=\|system"` | Whether 0.6.11's `openai` plugin and key variable match 0.6.14's | Yes. The key setting is `OPENAI_API_KEY` and the default model is `gpt-5-mini`. |
+| 5 | 0.6.11 | `sed -n '361,456p;591,676p;846,945p'` | Streaming (`Iterator[ByEvent]`, event kinds), the arguments `llm()` takes (`system_prompt`, `max_react_iterations`, `conversation`), and how conversations are kept | Yes, all three. |
+
+Runs 3 and 4 were in one command. Runs 1 and 2 were against the newer 0.6.14 docs, not the 0.6.11 version I was building with. I checked the parts I relied on again in 0.6.11 afterwards.
+
+**I never saw the end of the page.** The furthest I read was line 945. The heading list showed it runs past line 1138, to "See also". I never read lines 946 onward, which hold "What is rejected" with its error examples, including an E1643 example at about line 1062. In 0.6.11 I also never read lines 1–360, and that range includes the section that defines `@reads` ("Tools that only read: `@reads`", lines 162–227).
+
+## The E1643 errors
+
+**One correction first:** `@reads` was only ever declared in `assistant.jac`. Both errors were on tools there. One error was reported at `questions.jac:58` because that's where the code it objected to lives: `what_fits`, which the `@reads` tool `what_can_go_in` calls. The other was on `removal_effects` in `assistant.jac`, which calls `removal_affects`. That function starts a walker over the graph.
+
+**Where I looked for the rules:** only in the `language-models-and-agents` skill, which I read before writing any code, and that was the 0.6.14 copy. Its step 2 says a `@reads` tool that "assigns a global, changes an object it was given or changes the graph is E1643", and its mistakes table says "Drop `@reads`". When the errors came up I didn't run `neojac docs E1643`, and I didn't read the `@reads` section of by-and-sem. I went on the error messages and that one table row.
+
+**What fixed it:** I deleted `@reads` from `what_can_go_in` and `removal_effects`, and the check passed. That gets rid of the error rather than explaining it:
+- The `removal_effects` message ("needs changing or walking a graph") is clear: starting a walker isn't allowed under `@reads`.
+- For `what_can_go_in`, I said in my summary that the checker "can't prove it made" the result object. That was my guess from the wording "changes what the call did not make". I didn't check it. `what_fits` only adds to lists on a `BedAdvice` it creates itself. One possibility is that the default list in a field (`= []`) counts as something the call didn't make, but I don't know.
+
+**What it costs:** those two tools now run one at a time instead of alongside other read-only calls. That changes speed, not whether the answers are right. The other `@reads` tools still pass the check.
+
+If you want, I can read the 0.6.11 `@reads` section and the E1643 entry now and find out the real cause for `what_fits`. If it's the default list in the field, a small change might let that tool keep `@reads`.
+
+[cost $5.39, 1 turns]
+
+### Q: Here is a rewritten version of the docs. Read the section "### reads" in ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/decorators.md and the section "## Tools" in ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/by-and-sem.md. Would they have stopped the E1643 you hit, or saved you a look-up? Say plainly if not, and what is still missing or unclear. Do not change any file.
+[tools it used]
+   Grep: ^#+ 
+   Grep: ^#+ 
+   Read: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/decorators.md
+   Read: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/by-and-sem.md
+   Read: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/by-and-sem.md
+The new docs would have prevented one of my two E1643 errors. For the other, they point to the likely cause but don't settle it. I haven't changed any files.
+
+## The two errors
+
+**`removal_effects`: yes, it would have been stopped.** It calls `removal_affects`, which runs `root spawn Ripple(...)`. The `### reads` list in decorators.md names this case: "changes or walks a graph: `++>`, `del`, `spawn`, `visit`". It also says the rules apply to "it or what it calls", so it covers a tool whose graph walk happens two calls down. Had I read it first, I wouldn't have marked that tool `@reads`.
+
+**`what_can_go_in`: probably not prevented, but the look-up afterwards would have been quicker.** The error was "changes what the call did not make", which matches the docs' second rule. The definition of the call's own objects is the useful new part. The only thing `what_fits` changes that might not count as its own is `advice.good.append(...)` (and `.avoid`, `.fine`). `advice` comes from a constructor call, so it is the call's own. But `advice.good` is a field read back out of it, and the docs say "an item read back out of a container" is not the call's own, "even a container the call made". If a field counts like an item, that is the cause. The fix would then be to build the three lists as locals and pass them into `BedAdvice(...)` at the end, so the tool could keep `@reads`. I'm inferring that, not reading it in the docs, and I haven't tested it.
+
+## What is still missing or unclear
+
+1. **Fields of an object the call made.** This decides my `what_fits` case, and neither section addresses it. The rule covers items in a container, but says nothing about a field such as `advice.good` on an object made by a constructor call in the same function. One sentence and an example would settle it.
+2. **What "walks a graph" covers.** My other `@reads` tools read edges (`[b ->:Holds:->]`, `[p <-:Grows:<-]`) and passed the check. From the docs, "walks" seems to mean only `spawn` and `visit`. They should say outright that edge references and filters are allowed, since nearly every graph-reading tool uses them.
+3. **The Tools section's short version drops rules.** by-and-sem.md says the check is "assigns a name outside the call, changes an object it did not make or changes the graph". It leaves out "walks", which was my actual case, and the stdin and file rules. Someone who reads only that section would conclude a `spawn` that changes nothing is allowed. It should list all four rules or just link to the decorators section.
+4. **Where the error is reported.** The docs say E1643 is "reported at the statement". With 0.6.11, I got it at a declaration instead: the one for `what_fits` in `questions.jac`, whose body is in the impl file, and the `@reads` line of `removal_effects`. Neither pointed at the statement responsible. That may be a difference between versions, but if the docs describe 0.6.11, they don't match what I saw. Either way, the docs should say how to find the statement when the call chain crosses modules.
+5. **How to fix it, other than dropping `@reads`.** Both pages end with "leaving `@reads` off is always safe", which is exactly the workaround I used. A line on the usual fix (build results in locals and construct the result object last) would help people keep the parallel speedup.
+6. **The E1643 example** in "What is rejected" shows only a global and a change through `self`. A graph walk and a field of an object the call made, my two cases, aren't among the examples.
+
+I can confirm point 1 with a small `@reads` function compiled from the scratchpad, not the project, if you want the cause settled rather than inferred.
+
+[cost $5.65, 6 turns]
+

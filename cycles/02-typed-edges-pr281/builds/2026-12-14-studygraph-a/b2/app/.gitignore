@@ -1,0 +1,9 @@
+.jac/
+dist/
+.tools/
+eco/web/node_modules/
+eco/web/package.json
+.DS_Store
+/eco/web/package.json
+/eco/web/package-lock.json
+/eco/web/node_modules/

@@ -1,0 +1,25 @@
+### Q: You hit E2018 "unknown type 'Item'" (ten times), 'Person' and 'Team'. What caused it, did you read `neojac docs language/modules-wiring` before or after, did it explain that a type used in a module must come in through a wire, and what fixed it?
+The count was lower than ten: **7 errors on the first check, plus 1 later**, 8 in all. `Item` appeared 5 times, `Person` twice and `Team` once.
+
+**What caused it**
+
+Following the project rules, I wrote the modules with no imports of each other. But the first `archwire.jac` had only one wire, `cli ++> main { run }`. Nothing brought `model`'s types into `cli`, so every annotation in `cli.jac` that named `Item`, `Person` or `Team` was unknown. The 7 errors were all in `cli.jac`, in the signatures of `item_line`, `wait_line`, `show_item`, `show_person`, `open_work` and `show_team`. Only types were reported, not the `model` functions `cli` also calls (`find_item`, `is_done` and the rest). I assume the check stopped after resolving declarations, but I didn't confirm that.
+
+The 8th error came later, at `schedule.jac:14`. Same cause: I wrote `schedule.jac` before writing a wire from `model` into it.
+
+**Did I read `neojac docs language/modules-wiring`, and when?**
+
+Not before. I never read that page in full, and I didn't run `neojac docs E2018` either. I only looked at it afterwards, when writing the tests: I grepped it for "include" and saw about 75 lines around the `include` wire section. In that excerpt, the closest statement was that a wire "lists names" and that "Every name a wire binds is used where it lands". I didn't see the page state that a type must come in through a wire, so I can't tell you whether it does elsewhere.
+
+What I had read beforehand was the `starting-a-project` skill. It does say it plainly: a wire "lists every name the consumer spells of the provider: functions, `obj`, `node` and `edge` types… including… a type written only in an annotation." It also suggests writing the import first and letting E1144 print the exact wire. So the rule was in front of me before the error. I wrote the archwire incompletely and let the checker show me what was missing, instead of listing the names up front.
+
+**What fixed it**
+
+I added wires from `model` to each module that uses it, listing every type and function that module names:
+- `model ++> cli { PlanError, UsageError, Item, Task, Approval, Milestone, Person, Team, Works, Approves, Member, Waits, kind_of, lead_of, … }`
+- matching wires into `store` and `chains`, plus `store ++> cli { … }` and `chains ++> cli { … }`
+
+After that, `neojac check main.jac` came back clean. For the `schedule.jac` error, I added `model ++> schedule { Item, Waits, PlanError, UsageError, project, all_items, is_done, duration, waits_for, waited_by }`.
+
+[cost $5.27, 1 turns]
+

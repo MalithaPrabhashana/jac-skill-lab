@@ -1,0 +1,74 @@
+Everything below comes from this session as I have it. I ran no commands for these answers.
+
+## 1. Wrong
+
+None. Every pattern I took from a skill or docs page worked as written. That includes `fmt --fix` moving bodies into `impl/`, typed walker reports, `disengage`, `visit` on a single node, the destination form `[a ->:E:-> (expr)]`, `a del ->:E:-> b`, `NEOJAC_TEST_DIR`, argparse's `ArgumentTypeError` and its exit status 2, and assigning `sys.stdout`.
+
+Every error I hit was my own fault, and the docs had already covered each one:
+- **Reserved words.** I used `wait` as a variable and parameter name, and later `by`, and got E0013. The primer's "Jac reserves words..." line and rule 8 of the writing-jac skill both name `wait` and `by`.
+- **Unused wired names.** I wired names that nothing used and got E1146 four times. Examples are `Team` into `views`, `inspect` and `Plan` into `main`, `steps_text`, and `Plan` and `add_task` into the tests. The modules-wiring page says "Every name a wire binds must be used".
+
+## 2. Missing
+
+- **The file name a build writes.** `neojac build planboard` wrote `dist/planboard-macos-aarch64`, but I expected `dist/planboard`. The `build` help says only "built into dist/, and where each one is is printed"; I never saw the platform suffix described. From then on I built with `-o dist/planboard`.
+- **How to type an empty `{}` inside a mixed list literal.** In `tests/loops.jac`, the literal `[[1], "plan", {"items": 3}, {"people": [[]], "teams": [{}], ...}]` failed with `W1051: cannot infer the type of {}`. The writing-jac table covers `x = None` and a `{}` that is never used. The types-any page covers `held: dict[str, any] = {...}`. Neither says how to type a nested `{}` in place. I wrote the cases as JSON strings and passed them through `json.loads` instead.
+- **Abstract methods on `node`, `edge` and `walker` types.** I wrote `def kind -> str abst;` on `node Item`, `def role -> str abst;` on `edge OnItem`, and `def ahead(...) abst;` on `walker Reach`, each overridden in a subtype. The only `abst` example I saw was the primer's interface on an `obj`. I tried it, and it compiled and worked.
+- **Running past the calendar in native `datetime`.** The datetime page doesn't say whether `date + timedelta` raises `OverflowError` when it passes year 9999. I assumed CPython's behaviour, caught `OverflowError`, and a test confirmed it.
+- **Several native `os` and file calls.** I never looked up `os.replace`, `os.getpid`, or whether `open(path, "x")` raises `FileExistsError`. I assumed CPython's behaviour, and the program confirmed it at run time.
+- **Tests kept in their own folder.** The pages say a test annex is `X.test.jac` beside its module, or `test/X.test.jac`, and that it "sees the module's names". Nothing I opened said how test-only modules in a separate `tests/` folder get the project's names. I made them ordinary modules in a `proofs` layer and gave them wires and edge rules in `archwire.jac`, which worked.
+
+## 3. Examples
+
+- **Data storage and links:**
+  - Nodes and typed edges follow the Team/Person/Member/`Payroll` program in the modelling-with-graphs skill and the primer's Person/Knows example.
+  - Edge subtypes such as `Leads(OnItem)`, and reading them through `[edge x <-:OnItem:<-]`, come from the edge-references table line "outgoing edges of type `E` or a subtype". I saw no worked example of this.
+  - Per-node state in a `dict` keyed by `jid` comes from graph-queries, "Per-node state".
+  - The early stop in `Unowned` comes from `FindKey` in walker-control, "Stopping a search early".
+  - Typed `reports` come from the `Route`/`Leg` example in walker-control.
+  - The topological walk (`Forward`) and the slack pass on exit (`Scheduler`) were not copied from an example. I built them from visit.md ("The target can be any node") and the abilities.md exit order.
+  - Saving to a file follows json.md, `data: dict[str, any] = json.loads(text)`.
+- **Endpoints:** none, since there is no server. The command line follows the first argparse.md example; sub-commands are named there but not shown in an example.
+- **Pages and state:** none.
+- **AI calls:** none.
+- **Archwire:**
+  - Layers, edge rules and the bracketed list of consumers follow the "Example" section of the modules-wiring page (core/app/program).
+  - The `graph spaces` block follows step 4 of the starting-a-project skill, `space shelf: native { entry main; }` with `app shelf { run shelf; }`.
+  - The impl annexes follow step 2 of the same skill, and the tests follow the testing-and-formatting skill.
+
+## 4. Unclear
+
+- **Where `neojac build <app>` writes.** The build help says "each built into dist/". I first took that to mean `dist/<app>`, and running `dist/planboard` failed. The real name is `dist/<app>-<platform>`.
+- **Bottom-up work on a graph that is not a tree.** graph-queries, under "Graphs that are not trees", says bottom-up exit abilities rely on children arriving after parents, and that elsewhere you should "order the work explicitly instead". This can be read as forbidding exit abilities on a DAG, or as allowing them when the walk itself sets the order. I relied on the second reading for `Scheduler.measure`: a topological visit order makes the exits run successors first. The fuzz run confirmed it.
+
+## 5. Hard to find
+
+- **The built file's name.** I looked first in the `neojac build --help` text and found it in the path the build printed (`dist/planboard-macos-aarch64`).
+
+Nothing else. Every other fact was in the first place I looked.
+
+## 6. Partial reads
+
+- **`neojac docs` (the map):** I saw `head -80`. Then `sed -n 80,330p` went to a saved file with a 2 KB preview, so I saw up to about `library/codecs`. I never saw the rest, including the apps, toolchain and reference sections.
+- **start/primer:** my first read was hidden in the saved file. The second was `head -c 29000`, which reached "The working loop", so it looks whole.
+- **language/connecting:** cut at `Item() +>:La` in "What is rejected". It was printed together with graph-queries and edge-references, which I saw whole.
+- **language/visit:** cut in the "visit ... by" section at "This choos". language/nodes was in the same command and I never saw any of it. I saw abilities and walker-control whole.
+- **language/modules-layers:** cut at "no module of th" under "Layers do not take from each other". language/tests was in the same command and I didn't see it then; later I saw only grep lines 36–45 and 96–97.
+- **library/json:** first 12,000 bytes, which looks whole.
+- **library/datetime:** first 7,000 bytes, ending in "Differences from CPython".
+- **library/argparse:** first 8,000 bytes, ending in the getpass section.
+- **start/coming-from-python:** first 14,000 bytes, cut at "Three differences hold in eve".
+- **language/types-any:** first 9,000 bytes, which looks whole.
+- **toolchain/lint:** first 6,000 bytes, cut in the `human_mode` example at `exclude =`.
+- **toolchain/projects:** only grep output, the "What is not the project's source" section (lines 153–178) and the lines mentioning test annexes (2 and 211–213).
+- **language/inheritance:** first 9,000 bytes, cut at "The other direction needs a test:".
+- **language/impl:** first 5,000 bytes, cut in the W3010 section at "names the se".
+- **library/sys:** only the grep lines for SystemExit and stderr (3, 19, 38–40, 74, 81, 95–96, 108, 189, 224).
+- **language/edges:** first 9,000 bytes, which looks whole.
+- **toolchain/test:** first 9,000 bytes, cut in the `fcntl` lock example.
+- **language/exceptions:** `sed 1,200` then `head -c 4000`, cut at the `try ... awaiting` line.
+- **language/modules:** only grep lines 2, 3, 725 and 726.
+- **install.sh** (not a docs page): only grep lines.
+
+I read all the skills I opened in full: writing-jac, starting-a-project, modelling-with-graphs and testing-and-formatting.
+
+[cost $5.86, 1 turns]

@@ -1,0 +1,1 @@
+You rewrote archwire.jac 15 times and hit E1146 fourteen times ("'Spinner' is wired into 'pages.login', which never uses it"), plus E0001, E2089 and E2093 in archwire.jac. You read `neojac docs language/modules-layers` once. Walk me through what went wrong with archwire.jac and what finally fixed it. Did the page explain any of it, and how much of it did you read?

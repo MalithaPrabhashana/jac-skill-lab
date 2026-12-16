@@ -1,3 +1,0 @@
-{"id": "tests-mixed-1", "role": "tests", "area": "mixed", "cost_usd": 1.9617917999999999, "turns": 85}
-{"id": "adversary-mixed-1", "role": "adversary", "area": "mixed", "cost_usd": 0.2510738, "turns": 16}
-{"id": "reviewer-mixed-1", "role": "reviewer", "area": "mixed", "cost_usd": 0.32254520000000003, "turns": 28}

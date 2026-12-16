@@ -1,0 +1,109 @@
+### Q: You rewrote archwire.jac 15 times and hit E1146 fourteen times ("'Spinner' is wired into 'pages.login', which never uses it"), plus E0001, E2089 and E2093 in archwire.jac. You read `neojac docs language/modules-layers` once. Walk me through what went wrong with archwire.jac and what finally fixed it. Did the page explain any of it, and how much of it did you read?
+Some of the framing isn't quite right, so here is what actually happened.
+
+## The "'Spinner' is wired into 'pages.login'" error happened once
+
+That was the first `neojac check` of step 1. I had written `ui.kit ++> pages.index | pages.login { Spinner, ErrorBox }`, but the login page only uses `ErrorBox`. A shared wire has to list only names that every consumer on it spells. I split it into `pages.index { Spinner, ErrorBox }` and `pages.login { ErrorBox }`, and the check passed. It never came back.
+
+## The other E1146s were a different problem
+
+Most of the later E1146 errors named other things: `Ingredient`, `UsedInView`, `ALLERGENS`, `DraftItem`, `Recipe`, `Substitute`, `my_recipe`, `read_recipe` and so on. They came while I was bisecting the compiler crash. I removed or stubbed function bodies, so names the archwire still wired in were no longer used, and the check reported them as wired but unused.
+
+The archwire wasn't wrong in those cases; my experiments made it look wrong. The real cost was worse than the error count suggests. The unused-name check fails before the stage where the crash happens, so some of those builds told me nothing about the crash. I misread them at least twice:
+- Once I decided the backward edge query in `larder` was the trigger. My output filter (`tail -3`) had hidden that the build actually stopped on an E1146.
+- Later, while stubbing the AI endpoints one at a time, every result was an E1146, which proved nothing.
+
+What fixed this was making each stub still use every wired name, for example `x = my_ingredient("q"); print(clean_name("a","b"))`, so the build ran through to the crash stage. I got there late.
+
+## E0001, E2089 and E2093 came from a scratch copy
+
+Those three appeared only in a copy of the server I made in the scratchpad for bisecting, never in the project's own `archwire.jac`. I generated that copy's archwire with a shell pipeline: `sed` to cut out the `graph import` block, then `grep -v "pages\.\|ui\."` to drop the page wires. Wires that `neojac fmt` had spread over several lines broke. The grep removed the opening line `svc.recipes ++> pages.recipe {` but kept the continuation lines, such as `get_recipe,` and `list_ingredients,`. That produced:
+- E0001 at `get_recipe,` ("expected '-->'")
+- E2089 ("'list_ingredients' does not belong here")
+- E2093, the summary error saying the file had syntax errors
+
+The fix was to stop generating the file and write the scratch archwire out by hand.
+
+## How many rewrites
+
+Counting `Write`, `Edit`, Python and `sed` edits, the project's `archwire.jac` changed about 14 times. Most were planned additions, adding wires as each step's modules arrived. The fixes for real mistakes were:
+- the Spinner split
+- adding the `Planned` edge to the `svc.plan` wire after E1098 ("'Planned' is not an edge")
+- rewiring `svc.recipes` to use `is_ingredient` and `is_recipe` for the crash workaround
+
+The rest of the churn was bisect edits and putting the file back afterwards. On top of that, `neojac fmt --fix` reformatted the file after each change, and there were many edits to the scratch copies.
+
+## Did the page explain it, and how much did I read?
+
+I read `language/modules-layers` once, piped through `head -250`, so it was cut off in the middle of the "A rule at every level" table. That page covers boxes, layers, the shape of a project and edge rules. It is not where E1146 is explained, and nothing I read there would have prevented these errors.
+
+The explanation for E1146 was already in front of me:
+- The `starting-a-project` skill, which I did read, has a table row for it: "A wire lists a name its consumer never spells: remove the name from that consumer's wire."
+- The error message itself says exactly that.
+
+The page that covers wires properly is `language/modules-wiring`, and I never opened it. I also never ran `neojac docs E1146`, `E2089` or `E2093`. For E0001, E2089 and E2093 the docs weren't the issue: my shell pipeline produced the broken file.
+
+To be fair to myself, the first fix and the later wiring fixes each took one try. The real waste was the bisecting: I didn't plan for E1146 failing first and hiding the crash stage. I also built test archwires with text filters instead of writing them out.
+
+[cost $16.62, 1 turns]
+
+### Q: Here is a rewritten version of two docs pages: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/modules-layers.md and ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/modules-wiring.md. Read the first 140 lines of each. Would they have stopped the archwire errors you hit, or saved you look-ups? Point to the lines that would have helped, and say plainly what is still missing, wrong or unclear. Do not change any file.
+[tools it used]
+   Read: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/modules-layers.md
+   Read: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/modules-wiring.md
+I read the first 140 lines of each page. My errors were:
+- **E1146 on `Spinner`:** one shared wire fed `pages.login` a name it never used.
+- **About a dozen more E1146s:** these came while I was bisecting, because stubbed code stopped using names the archwire still wired in.
+- **E0001, E2089 and E2093:** in a scratch archwire I built with `grep`, which left multi-line wires with their first line cut off.
+- **E1098 "'Planned' is not an edge":** I forgot to wire the edge type into `svc.plan`.
+
+The layers I got right on the first try, partly by guessing.
+
+## Would they have stopped the errors?
+
+**The Spinner E1146: probably yes, though the page never connects the two facts.**
+- `modules-wiring.md:36-38` says `|` names consumers "that take the same payload", and that a bracketed list gives each consumer its own: `core.clock ++> [main { now }, app.view { Tick }]`. I didn't know the bracketed form existed. It is the cleanest fix for my case: `ui.kit ++> [pages.index { Spinner, ErrorBox }, pages.login { ErrorBox }]`.
+- `modules-wiring.md:41` says every name a wire binds is used where it lands (E1146).
+
+Taken together, those two lines imply that a `|` wire requires every consumer to use every name. Neither line says so. "Take the same payload" reads as "receive", not "must each use". The skill puts it better: "Consumers that each spell all of the same names share a wire." That sentence belongs at line 36.
+
+**The E1146s while bisecting: no.** Line 41 states the rule but not when it is checked. Two things are missing:
+- E1146 is reported by `check` and stops a build before code generation. So any edit that stops using a wired name, even a stub, gives a build failure that tells you nothing about anything later in the build.
+- What counts as a use: the impl annex does, the test annex doesn't (lines 43-47 cover tests), and a type spelled only in an annotation does.
+
+The first point would have saved me the two times I misread a bisect result.
+
+**E0001, E2089 and E2093: no, and mostly not the page's fault.** I caused them by filtering a file with `grep`.
+- `modules-wiring.md:14-15` does explain E2089 (an archwire holds only `graph` blocks) and gives E0001 for a docstring before a wire.
+- Line 15 makes E0001 look specific to docstrings. In fact it is the generic parse error, and mine was "expected '-->'" on a stray `get_recipe,`.
+- My E2089 named a stray wired name (`'list_ingredients' does not belong here`), not a statement or a comment. The page only describes the latter.
+- The page never shows the form `neojac fmt` writes for a long payload: one name per line, with a trailing comma. Seeing it would have warned me that a wire can span lines, so line-based filters break it.
+- E2093 isn't mentioned at all.
+
+**E1098 on `Planned`: no.** Nothing in either page's first 140 lines says that an edge type used only inside `+>:Planned:+>` must be listed in the wire. Nor does it say that forgetting it shows up as E1098 "'Planned' is not an edge" rather than as a wiring error. The skill has the first half: "including an edge written only inside `+>:E:+>`". That line, plus the code you get, belongs next to line 41.
+
+## Look-ups it would have saved
+
+- **`modules-wiring.md:32-33`, "Write the import; E1144 prints the exact wire":** I hand-wrote every wire. Writing the import first would have caught the missing `Planned` without a guess.
+- **`modules-layers.md:72-77`:** a module placed by name is a box like a layer, a wire between it and a layer needs a rule, and one rule names all of a box's targets. That is exactly what `edge Shared: model --> server | site;` needed. I got it right without having read this, so it would have replaced a guess with knowledge.
+- **`modules-layers.md:93-106`:** box counting, and "a layer that holds a pattern is never E2381". This confirms my layout with `model` plus `layer server { svc.*; }` and `layer site { web | pages.* | ui.*; }`, which I chose without checking.
+- **The new layers example at `modules-layers.md:58-77`:** it puts wires and edge rules next to the layers. The old page only showed wiring for more complex projects, so this example is the most useful single addition for a first archwire.
+
+## Still missing, wrong or unclear
+
+1. **Line 36 should state the `|` consequence outright:** every consumer must use every name, or use the bracketed form.
+2. **What counts as a use for E1146:** the module, its impl annex and annotations do; a type you only get back from a call doesn't.
+3. **When E1146 is checked:** at check time, before the build goes further.
+4. **The fix for E1146:** remove the name from that consumer's wire, or split the wire. The skill's table says so; the page doesn't.
+5. **The reverse error (E2346)** isn't in the first 140 lines: a consumer uses a name its wire doesn't list.
+6. **Edge types used only inside connect or reference syntax must be wired**, or you get E1098.
+7. **Line 15's E0001 is misleading.** It is the generic parse error.
+8. **The multi-line payload form `fmt` writes should be shown.**
+9. **Line 103, "One wire joins each provider to each consumer",** sits in prose under an example. It doesn't say whether that is a rule with an error code or just a description of the example.
+10. **`modules-layers.md:16` contradicts line 42.** Line 16 says a project of up to ten modules "has no layer"; line 42 says "from five boxes, a project may group its modules in layers". The first reads as a prohibition. Something like "may name each at the top" would remove the conflict.
+11. **"Used where it lands" (line 41) is a metaphor.** "Spelled in the consumer module or its impl annex" says the same thing literally.
+
+In short, of my errors, the rewritten pages would have prevented the Spinner E1146, and only if I had put lines 36 and 41 together myself. They would not have helped with the bisect E1146s, the scratch-file parse errors or the E1098. The layers page would have turned my correct guesses into things I actually knew.
+
+[cost $16.94, 3 turns]
+

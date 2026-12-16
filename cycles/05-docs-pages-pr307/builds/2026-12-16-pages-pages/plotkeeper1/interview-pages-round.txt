@@ -1,0 +1,26 @@
+### Q: (1) You read `neojac docs llm` and `by-and-sem` (twice). What did you look for in each, and was it on the page you opened first? (2) You hit E1643 on 'removal_affects', declared @reads. Where did you look for the @reads rules, did you find them, and what fixed it? (3) You hit E0026 "connect and disconnect operators need a right operand" eight times in garden.jac. What had you written, and did `neojac docs language/connecting` show the right form?
+**1. `neojac docs llm` and `by-and-sem`**
+
+I opened each page once, but the `by-and-sem` call ran two commands on it, so it shows up twice. Also, both reads used the neojac 0.6.14 on your machine, not 0.6.11, because the download hadn't finished yet.
+
+- **`llm`** (first 200 lines): I wanted to know how to point `by llm()` at OpenAI: the plugin name, the `[llm.openai]` keys, which environment variable holds the key, the default model, and how `ByError` reports failures. All of it was on that page, in "The model plugins" and the `ByError` table. The `language-models-and-agents` skill had already given me the `jac.toml` shape. The page listed `gpt-5-mini` as `openai`'s default, so I put it in `jac.toml`, and the API then said it was retired. I didn't check whether 0.6.11's page says the same.
+- **`by-and-sem`**: the first command printed the "Tools" section, to see how a function becomes a `ByTool` and how `sem`s describe it and its parameters. That was there. The second was a grep for `system_prompt` and `Message`. It found only the `conversation=history` line; `system_prompt` is documented on the `llm` page, not this one. My `sed` range stopped at "Tools that only read: `@reads`", so I never read that section.
+
+**2. E1643 on `removal_affects`**
+
+I didn't look anything up when it happened. I didn't run `neojac docs E1643`, and I had skipped the `@reads` section of `by-and-sem` (above). What I knew came from the skill, which says a `@reads` tool that "assigns a global, changes an object it was given or changes the graph is E1643." The error message itself said `affected_text` "needs changing or walking a graph." Walking was the problem: `affected()` spawns the `Spread` walker. I hadn't expected that to count, because the walker only reads.
+
+The fix was deleting `@reads` from `removal_affects`. It now runs alone, in order, rather than at the same time as other read-only tools. Nothing else changed.
+
+**3. E0026 in `garden.jac`**
+
+There were four places, not eight. Each was reported twice because `fmt --fix` and `check` both printed it. I had written `del root --> b;`, `del root --> p;`, `del root --> bed;` and `del bed --> p;`. That was a guess at how to remove an edge, made without looking it up.
+
+I ran `neojac docs E0026` and a grep of `language/connecting` in one command, using 0.6.11. Both showed the right form:
+- **The E0026 entry** gave the fix directly: `a del --> b;`.
+- **The "Disconnecting" table on `language/connecting`** listed `a del --> b`, `a del ->:E:-> b`, and the others.
+
+I changed all four to `root del --> b` and so on, and the next check passed.
+
+[cost $4.70, 1 turns]
+

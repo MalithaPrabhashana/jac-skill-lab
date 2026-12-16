@@ -1,0 +1,53 @@
+### Q: You opened `neojac docs by-and-sem` once and no other docs page. (1) For the AI features (ingredient swaps, recipe import), what did you need to know, and did you find each thing on that page? Did you need anything about what happens when a model call fails, the model settings, or the model plugins, and where did you get it? (2) You hit E1097 "the right side of a connect or disconnect is a node, not any" in kitchen.impl.jac. What had you written and what fixed it? Did a docs page help?
+## A correction first
+
+It isn't quite true that `by-and-sem` was the only docs page I read. It was the only page I opened through `neojac docs` with the 0.6.11 binary. Before that, while the binary was still downloading, I read several pages straight from the carried docs folder with `cat`/`sed`. One of those was `language/llm.md` (lines 1–175), which is where most of the AI details came from. I also read the skills, but through the `neojac` on your PATH, which is 0.6.14, not 0.6.11. I never confirmed that the carried docs or those skills match 0.6.11. Everything did compile and run on 0.6.11, but that was luck, not something I checked.
+
+## (1) What the AI features needed, and where each piece came from
+
+| What I needed | Where I got it | On `by-and-sem`? |
+|---|---|---|
+| Declaring `def f(...) -> T by llm();` | The `language-models-and-agents` skill, then `by-and-sem` | Yes |
+| `sem` syntax and its targets (function, parameter, field), and joining strings across lines | `by-and-sem` | Yes |
+| A result type needs a JSON schema, so an `obj` of plain fields, or a `list` of them | The skill, and the "what a by function does" part of `by-and-sem` | Partly |
+| `sem`s go in the module that declares the type (E2198), so model-facing types stay in `srv/assist.jac` | The skill | No |
+| A `ByEvent`/model value can't cross to the page, so I returned my own reply types | The skill | No |
+| `llm` is built in and not imported | The skill | No |
+| **What happens when a call fails:** `ByError` from `stdjac` and the exact `str(e)` messages | `llm.md`, "When a call fails". `ai_trouble()` matches on those strings ("can't be reached", "timed out", "doesn't fit", "401") | No. I only printed `by-and-sem` to line 200 and it didn't cover this |
+| `max_output_retries` | `llm.md` arguments table, and the skill | No |
+| **Model settings and plugins:** `[llm] plugin = "openai"`, `[llm.openai] model/timeout/retries`, the key read from `OPENAI_API_KEY` | `llm.md`, "The model plugins", and the skill | No |
+| `JAC_LLM_ADDRESS` (I used it to point at a dead port and force a failure) | `llm.md` settings table | No |
+| That `gpt-5-mini` (the default `llm.md` lists) is retired for your key | Not from docs. I saw the 404 in the server log, then listed the key's models with `curl` against OpenAI's `/v1/models` and picked `gpt-5.4-mini` | — |
+
+One thing the docs told me that I didn't apply correctly: `llm.md` says the `openai` plugin sends no key when it has none, rather than raising. So the `"OPENAI_API_KEY" in said` branch in `ai_trouble()` can never match. A missing key would show up as a 401 and fall into the same branch anyway, but that line is dead code.
+
+## (2) The E1097
+
+In `remove_use`, I had written:
+
+```jac
+target = jobj(target_id);
+if isinstance(target, Ingredient) {
+    r del ->:UsesIngredient:-> target;
+} elif isinstance(target, Recipe) {
+    r del ->:UsesRecipe:-> target;
+}
+```
+
+`jobj` returns `any`. The checker didn't treat the `isinstance` test as narrowing `target` for the right side of `del ->:...:->`, so it still saw `any` and raised E1097.
+
+The fix was to use the helpers I already had, which return typed values:
+
+```jac
+ing = own_ingredient(target_id);
+if ing is not None { r del ->:UsesIngredient:-> ing; }
+sub = own_recipe(target_id);
+if sub is not None { r del ->:UsesRecipe:-> sub; }
+```
+
+`own_ingredient` and `own_recipe` return `Ingredient | None` and `Recipe | None`, and `is not None` narrows those. This also checks that the node is under the caller's root, which the bare `jobj` call didn't.
+
+No docs page helped with this one. I didn't run `neojac docs E1097`; the message made the cause clear, and the typed helpers were already there. The `apps/data.md` page I'd read earlier actually suggests `isinstance` on `jobj`'s result, which is what I first did. That narrowing works for reading a field like `n.text`, but apparently not as a connect or disconnect operand. That may be a gap in neojac worth checking with `neojac docs E1097` or reporting. I haven't verified which it is.
+
+[cost $9.78, 1 turns]
+

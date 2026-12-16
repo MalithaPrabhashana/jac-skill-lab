@@ -1,0 +1,40 @@
+[tools it used]
+   Bash: cd ~/Work/testing-apps/idiom-experiment/runs/2026-12-14-studygraph-e/b1/app; grep -o 'neojac \(skills\|docs\)[^"\\|;
+   Bash: J=~/.claude/projects/-Users-malithaprabhashana-Work-testing-apps-idiom-experiment-runs-2026-12-14-studygraph-e-b1-ap
+   Bash: J=~/.claude/projects/-Users-malithaprabhashana-Work-testing-apps-idiom-experiment-runs-2026-12-14-studygraph-e-b1-ap
+   Bash: J=~/.claude/projects/-Users-malithaprabhashana-Work-testing-apps-idiom-experiment-runs-2026-12-14-studygraph-e-b1-ap
+   Bash: cd ~/Work/testing-apps/idiom-experiment/runs/2026-12-14-studygraph-e/b1/app; N=./.bin/neojac; for s in building-an-a
+   Bash: cd ~/Work/testing-apps/idiom-experiment/runs/2026-12-14-studygraph-e/b1/app; N=./.bin/neojac; echo "== starting-a-pr
+   Bash: cd ~/Work/testing-apps/idiom-experiment/runs/2026-12-14-studygraph-e/b1/app; N=./.bin/neojac; S=/private/tmp/claude-
+Here is what happened and what the skills showed me. I used 7 commands, all reading the session transcript, the saved doc pages and `neojac skills`.
+
+**A. Kinds**
+1. No example puts a `kind` field on a node. The closest shape is in `language-models-and-agents`:151: `obj Piece { has kind: str; has text: str = ""; }`, followed by `if event.kind == ByEventKind.TEXT` (lines 111 and 170). I copied that record-with-`kind` shape for `ChatPiece` and then used it on the `Question` node too.
+2. Yes, I saw it and didn't apply it. Both pages were returned to me in full in this session:
+   - `building-an-app`:119: "**A node type per kind of thing** (`Note`, `Tag`), not a `kind` field on one type."
+   - `modelling-with-graphs`:27: "Kinds are types, not a `kind` field: a walker then picks its ability by type, with no `if kind == ...`. A shared base node (`node Expr {}`, `node Num(Expr) {...}`) lets one ability handle every kind."
+
+**B. Filters**
+1. Yes. That line (`building-an-app`:128) was in the output of my `neojac skills building-an-app` command.
+2. None. A grep of every skill and doc page I read finds no comprehension of the form `[x for x in [a ->:E:->] if …]`. It's a Python habit, not something a page showed me.
+3. Partly unclear, on two points:
+   - Every filter example has exactly one condition (`name == self.tag`, `name == "inbox"`). No page I read shows two conditions; my grep for `[?:T, a == x, b …]` found nothing.
+   - The rule is worded "**One node** by a field", which can be read as being about finding a single node rather than filtering many.
+
+**C. Links in records**
+1. None has my shape. The nearest is `apps/data` (data.md:197), `def:pub note_ids -> list[str]`, an endpoint that returns ids. Storing ids inside the turn record was my own choice.
+2. The rule is already there, and I read it. `building-an-app`:125–127 says: "not an id inside a record kept in a list on a node. A record that points at a node is a node itself, with an edge to it." What would have helped is a worked example of ordered records like chat turns: turn nodes hung off a log, with an edge to each note they cite, and a way to keep their order (an index or timestamp on the edge). I kept the turns as a list partly to keep their order.
+
+**D. Tests**
+I can't tell from the transcript which line triggered it. These are the two lines I read that match what I did:
+- `starting-a-project`:130–132, "### 3. Write the tests in a test annex": "`store.test.jac` beside the module, or `test/store.test.jac`. It sees the module's names without importing them, and a build leaves it out." My file follows the `test/<module>.test.jac` form exactly.
+- `writing-jac`:39: "7. **Test:** `neojac test <module.jac>` for the module you changed".
+
+**E. Sections I read but didn't use**
+1. `modelling-with-graphs`, "The rules that matter in practice" (about walkers; I wrote no walkers).
+2. `language-models-and-agents`, "Steps", the part on handling tool calls (`ByEventKind.TOOL_CALL`).
+3. `building-an-app`, "Steps", the part on the shared root (`root.shared`).
+4. `apps/files`, "In a program that keeps no files".
+5. `writing-jac`, "Steps", the part on the notes annex (`[fmt] notes = true`).
+
+[cost $14.58, 8 turns]

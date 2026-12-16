@@ -1,3 +1,0 @@
-# Phase 1: open jobs, no grader. 10 jobs (3 L1, 4 L2, 3 L3) x 2 arms x 1 = 20 runs.
-multifile/explore/*    none              1
-multifile/explore/*    today-multifile   1

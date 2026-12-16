@@ -1,0 +1,37 @@
+Answered from this session; I ran no commands.
+
+**1. Wiring modules**
+
+Yes, I read `starting-a-project`, "4. Wire the modules". These are the wiring errors I still hit:
+
+- **E1146** `'Spinner' is wired into 'pages.login', which never uses it` (also for ErrorNote, Notice and AllergenChips). The section told me the fix. Its table says "E1146 | A wire lists a name its consumer never spells | Remove the name from that consumer's wire".
+- **E2018** `unknown type 'RecipeInfo'` in `api.jac` (also `RecipeDetail`, and later `ShoppingList` in `kitchen.jac` and `SwapResult` in `pages.recipe`). A wire was missing, sometimes because my own scripted edit didn't match after `fmt` had re-laid the archwire. The section covers the cause: a wire "lists every name the consumer spells … including … a type written only in an annotation". But its error table lists only E2346 for this case, not E2018. I worked out the fix from that rule.
+- **E1098** `'Cooks' is not an edge` in `impl/api.impl.jac`. The section covers this too: "including an edge written only inside `+>:E:+>` or `[->:E:->]`". The message itself never mentions a wire.
+- **E2018 + E2346** for `pages.import`: `'DraftItem' is a name of 'model', and no wire brings it into 'pages.import': add `model ++> pages.import { DraftItem }``. The real cause was that `import` is a keyword: after `fmt --fix`, the `model ++> pages.import {…}` wire was gone. The section didn't tell me this, and the message's suggested wire couldn't work. I found it by reading `archwire.jac` and renamed the page to `pages.paste`.
+
+**2. Wrong**
+
+- `writing-jac`, step 3: "it leaves a file that does not parse as it was, and prints its errors." My `archwire.jac` held a wire naming `pages.import`. After `fmt --fix`, that wire was gone and nothing was printed about it. I didn't re-run this to confirm it, so treat it as likely rather than proven.
+- `starting-a-project`, error table: "E2346 | The consumer spells a name of a module whose wire does not list it". For a missing type wire I got E2018 instead, and for a missing edge wire E1098. The table isn't false, but it's incomplete for these cases.
+
+**3. Unclear**
+
+- `starting-a-project`, "Layers": "A project of four modules or fewer lists them at the top … Up to ten modules may stand at the top; more need layers (E2380)." I read this two ways: are layers optional between 5 and 10 modules, or expected? I used layers and got no error, so I never found out.
+- Otherwise none.
+
+**4. Missing** (found only in docs pages)
+
+- **`apps/pages`, "A page's own sign-in":** `sign_in_asks` and `sign_in_with`, for my own login and register form. `pages-and-components` only mentions `sign_in()` via the docs.
+- **`apps/pages`, "@jac/runtime" table:** `useLocation`, `navigate`, `Navigate` and `sign_out`.
+- **`by-and-sem`, "The model plugins":** that `openai`'s default model is `gpt-5-mini`. No skill says this, and that model turned out to be retired for the key. No page lists which models actually work; I had to query OpenAI.
+- **`apps/stdjac`, "The kept graph":** `jobj` and `remove`. I ended up using a `jid` lookup among the caller's own root's nodes instead.
+- **Keyword module names:** no skill or page I read says a module, such as a page file, can't be named after a keyword like `import`. `writing-jac` rule 8 covers only "a variable, a parameter, a field, a function, or an app, space or layer in `archwire.jac`".
+
+**5. Pointers**
+
+None. Every pointer I followed had what I needed:
+- `pages-and-components` → `neojac docs apps/index`, "The smallest project"
+- `language-models-and-agents` → `neojac docs by-and-sem`
+- `building-an-app` → `starting-a-project`, "Wire the modules"
+
+[cost $13.46, 1 turns]

@@ -1,0 +1,65 @@
+[tools it used]
+   Bash: N=.tools/neojac; for s in writing-jac starting-a-project building-an-app pages-and-components language-models-and-agents modelling-with-grap
+   Bash: N=.tools/neojac; echo "== by-and-sem"; $N docs by-and-sem | grep -n -E 'gpt-5-mini|^### The model plugins|OPENAI_API_KEY'; echo "== componen
+   Bash: cd ~/Work/testing-apps/idiom-experiment/runs/2026-12-14-scout/larder/app 2>&1; pwd; ls -a; which neojac; ls ~/.local
+   Bash: neojac --version; N=neojac; for s in writing-jac starting-a-project building-an-app pages-and-components language-models-and-agents modellin
+   Bash: ls /private/tmp/claude-501/s/880697683281/scratchpad/ 2>&1; cd /private/tmp/claude-501/s/880697683281/scratchpad 2>/dev/null && grep -n -E '
+   Bash: for s in building-an-app pages-and-components starting-a-project; do echo "== $s"; neojac skills $s | grep -n -E 'boxes or fewer|E2099|sign_
+The 0.6.11 binary is gone: `app/.tools/` was removed after the build. The `neojac` on PATH is 0.6.3, so its skill line numbers may not match what I read. Where I quote 0.6.11 docs with a line number, it comes from copies I saved during the build in `/private/tmp/claude-501/s/880697683281/scratchpad/` (`by.md`, `comp.md`, `data.md`, `server.md`, `cross.md`). Skill quotes come from this session's transcript; where I give a 0.6.3 line number, I say so.
+
+**1. Repeated**
+- **"Never write `human_mode = true`":** this paragraph appears in four skills I read: writing-jac, Steps 1; starting-a-project, Steps (at 0.6.3 lines 19 and 65); building-an-app, Before you start; language-models-and-agents, Before you start. It never applied to this project. The useful copy is the one sentence in writing-jac.
+- **The "clean" rules:** building-an-app, Before you start, says check, build, run and test "report every comment, every docstring but the one a module's file opens with, and every body written inline". starting-a-project says the same, and so do writing-jac Steps 2 and pages-and-components "When to use this". The useful copy was building-an-app's "run `neojac fmt --fix` before `check`", because that is what I actually did.
+- **Node and edge rules:** modelling-with-graphs, Steps 1–2 ("Declare an edge type per relationship") and building-an-app, step 2 ("An edge type per relationship…"). The building-an-app copy was the more useful one: it adds "A link between two of the app's own nodes is an edge, not an id".
+- **The smallest project's setup:** the jac.toml npm tables, vite.config.ts and index.html are in docs apps/index, "The smallest project". pages-and-components step 2 points there. The docs copy was the useful one.
+- **Stopping a server by its process id:** building-an-app, step 3 (`kill $API_PID`) and step 6. The step 3 copy was the one I used.
+
+**2. Wrong or contradicting**
+- **Default OpenAI model:** by-and-sem, "The model plugins", line 705, gives `openai`'s default model as `gpt-5-mini`, and the example at line 772 uses it too. When the app called it, the API answered 404, "The model `gpt-5-mini` has been deprecated". That is wrong for this account; I switched to `gpt-5.4-mini`.
+- **Which key:** language-models-and-agents, step 4, says "The key is `ANTHROPIC_API_KEY`" (0.6.3 line 126) as if it were the only option. by-and-sem line 714 shows `openai` reads `OPENAI_API_KEY`. That is not a contradiction once you read both, but the skill alone reads as Anthropic-only.
+- Otherwise none.
+
+**3. Missing from the skills**
+- **OpenAI setup:** `[llm] plugin = "openai"` and its `model`, `timeout` and `retries` settings came from docs by-and-sem, "The model plugins" (lines 677–714).
+- **Deleting nodes and edges:** `remove(n)` came from docs apps/data, the id table (line 185). Removing an edge of one type, `a del ->:E:-> b`, came from docs connect, "Disconnecting".
+- **Following an edge to its node:** `[e -->][0]` came from docs edges, "An edge's ends".
+- **A sign-in form of my own:** `sign_in_asks` and `sign_in_with` came from docs apps/pages, "A page's own sign-in" (0.6.3 line 381). The `/__jac/auth/register` endpoint I used for curl testing came from apps/server, "The accounts plugin" (line 464). The skill names only `sign_in`.
+- **The current route:** `useLocation` came from docs apps/pages, the `@jac/runtime` table.
+- **Walker ability impls:** that an impl of a walker ability must repeat `with Recipe entry` came from no page. W3010 told me.
+
+**4. Unclear**
+- **"A local has one type"** (writing-jac, rule 6). I read a `for e in` loop's variable as local to that loop. Two loops binding `e` to different edge types gave E1452, and only then did I learn it means one local for the whole function.
+- **Reading state after assigning it:** components, State, line 224, says "a read after an assignment in the same function still gives the value as last shown". I read it twice and wrote around it with locals; I never tested it directly.
+- **When layers need edge rules:** pages-and-components step 1 says "a wire between modules placed by name needs no edge rule". Once I put pages in a layer I got E2099 for wires from `model` and `larder`, and the error message gave the rule to add. I only understood it by trying.
+- **The incremental-rebuild warning:** pages-and-components, step 6, says "Avoid relying on an incremental rebuild to find a page file you just added" (0.6.3 line 188). It doesn't say how to tell when you have hit the problem. I never did.
+
+**5. Too long for what it gives**
+- **apps/server (1062 lines):** I read Endpoints through "The accounts plugin" (lines 93–562). I stopped at "Signing in through GitHub", because the rest is GitHub/Google sign-in, mail, @limit, @restspec, @schedule and @job, none of which this app needed.
+- **by-and-sem (1143 lines):** I read lines 1–200 and 600–820. I skipped files, streaming events and writing a model plugin.
+- **docs layer:** the 17-box platform/store/screen example is repeated twice before the rules this project needed.
+- **apps/pages:** I skimmed "The app's arrangement" (0.6.3 line 448) and "A page served apart from its app" (0.6.3 heading "A page served apart…"), because they are desktop-app topics.
+
+**6. Not needed for this app**
+1. by-and-sem: "Tools" and "Tools that only read: `@reads`"
+2. language-models-and-agents: step 3, streaming and keeping the conversation, and step 5, serving a chat
+3. apps/server: "Streams" (line 157) and "Calls at once" (line 266)
+4. apps/data: "Several instances on one store" (line 119)
+5. components: "Refs" (line 309) and "Hooks" (line 333)
+6. apps/pages: "The app's arrangement" and "A space with no bundler" (0.6.3 line 213)
+7. building-an-app: steps 5–6, a command-line client and the deployment key
+8. crossings: "The deployment's key"
+
+**7. Making the skills a third shorter**
+- **Cut first:**
+  - the human_mode paragraph from every skill except one;
+  - the repeated "clean" rules paragraphs;
+  - building-an-app steps 5, 6 and 8 (CLI client, deployment key, deploy), moved to a skill of their own;
+  - the full terminal agent example in language-models-and-agents step 3;
+  - the desktop and arrangement pointers in pages-and-components.
+- **Must stay as they are:**
+  - writing-jac's numbered rules and its "Mistakes to expect" table (rule 8's keyword list would have saved me the `here`, `switch`, `match` and `entry` errors);
+  - modelling-with-graphs' complete Team/Person/Payroll program and its "rules that matter in practice";
+  - building-an-app step 2's modelling bullets and step 3's run-and-stop-by-PID block;
+  - pages-and-components step 1's archwire example, the form and await rules in step 5, and its mistakes table.
+
+[cost $13.79, 7 turns]

@@ -1,6 +1,0 @@
-today-r3 {"served":true,"serve_rc":null,"passed":13,"total":13,"fails":[]}
-today-r4 {"served":true,"serve_rc":null,"passed":13,"total":13,"fails":[]}
-pronet-r4 {"served":false,"serve_rc":4,"passed":0,"total":0,"fails":[]}
-haiku-r1 {"served":true,"serve_rc":null,"passed":1,"total":13,"fails":[2,3,4,5,6,7,8,9,10,11,12,13]}
-haiku-r4 {"served":false,"serve_rc":4,"passed":0,"total":0,"fails":[]}
-gate-stale-2 {"served":true,"serve_rc":null,"passed":15,"total":16,"fails":[7]}

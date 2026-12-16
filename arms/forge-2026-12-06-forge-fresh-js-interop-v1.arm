@@ -1,8 +1,0 @@
-# new-all-v3-preload plus the forge's jac-js-interop v1
-@preload
-areas/webapp/skills/v3/jac-webapp
-areas/webapp/skills/v3/jac-webapp-auth-pages
-areas/graph/skills/v3/jac-graph
-areas/byllm/skills/v5/jac-byllm
-areas/multifile/skills/new/jac-multifile
-areas/forge-js-interop/skills/2026-12-06-forge-fresh/v1/jac-js-interop

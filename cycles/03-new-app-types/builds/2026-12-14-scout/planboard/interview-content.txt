@@ -1,0 +1,59 @@
+I ran no commands for this. Every quote below is from text I read during the build, and that text is still in this session.
+
+**1. Repeated**
+- **`human_mode`:** the warning "Never write `human_mode = true`" and the three switch-over steps appear nearly word for word in writing-jac (Steps, step 1), starting-a-project (Steps, top) and testing-and-formatting (step 4). This app never needed it. If one copy stays, starting-a-project's is the place for it.
+- **The "clean" lint rules:** "no comment, and no docstring but the one a module's file opens with" and "every body in an `impl`" appear in writing-jac step 2, starting-a-project steps 1–2, testing-and-formatting step 4, the primer ("The working loop", last paragraph) and lexical-structure ("Comments"). Useful copy: writing-jac step 2, because it says "`neojac fmt --fix` moves the bodies there", which is what I did.
+- **The `[fmt] notes = true` notes annex:** explained in full in all three of those skills. Useful copy: none for this app.
+- **Reserved words:** writing-jac rule 8, the primer ("A module"), and lexical-structure ("Keywords"). Useful copy: lexical-structure, because it has the complete list.
+- **`with entry:__main__` vs plain `with entry`:** writing-jac rule 2, testing-and-formatting step 1, the paragraph after the modelling-with-graphs example, and language/tests. Useful copy: testing-and-formatting step 1, which says "Each test runs in a process of its own: the module's own code ... runs first".
+- **A walker on cycles:** the primer says "a graph with cycles needs its own record of where the walker has been", and modelling-with-graphs ("The rules that matter") says "keep a `set` of `jid(here)`". Useful copy: the skill's `Payroll` example.
+
+**2. Wrong or contradicting**
+- **argparse:** the primer ("Imports and the standard library") says "A module it does not have natively (`decimal`, `argparse`, an installed PyPI package) comes from CPython". library/argparse says "All four are native". I only found this contradiction afterwards, in the previous answer.
+- **The test directory:** testing-and-formatting step 1 says files go under `NEOJAC_TEST_DIR`, "a directory `neojac test` gives each test". What I saw: on a later run, `plan.json` from an earlier run was still there, and six CLI tests failed because `init` refused. The tests only passed once I deleted the file in the annex's `with entry`.
+- **Running `fmt --fix` on the whole tree:** testing-and-formatting step 3 says "Do not run it over a whole tree you did not change". starting-a-project says "If you write the impls in the module first, `neojac fmt --fix .` moves them". The two pull in opposite directions.
+
+**3. Missing from the skills**
+- **language/edges, "An edge's ends":** `[e -->]` gives an edge's destination. My guess `e.target` was E1030.
+- **connect, `a del ->:E:-> b`:** removing an edge. No skill I read shows disconnecting.
+- **Writing the impl of a `can` ability:** no skill shows it, and I did not open a docs page for it either. I learned it from the error W3010 ("its event differs"): the impl must restate `with Item entry`.
+- **library/datetime:** `date.fromisoformat`, `weekday()`, `timedelta`, `strftime`.
+- **library/sys, "The standard streams":** printing to `sys.stderr`, `sys.exit`, and capturing output with `io.StringIO` (my CLI tests rely on this).
+- **lexical-structure, "Keywords":** the full reserved list.
+- **language/tests:** "A test annex's `with entry` runs under `neojac test` too".
+
+**4. Unclear**
+- **"a directory `neojac test` gives each test"** (testing-and-formatting step 1): I couldn't tell whether that means a fresh directory per test or one kept across runs. I found out by a failure (point 2).
+- **"the module's own code (globals and plain `with entry` blocks) runs first"** (same step): I couldn't tell whether that includes the test annex's own `with entry`. language/tests answered it.
+- **"one inherited from a base walker before the walker's own"** (modelling-with-graphs, "The rules that matter"): it says nothing about a method a sub-walker overrides and a base ability calls. I tried that out with `Chain.onward`.
+
+**5. Too long for what it gives**
+- **start/coming-from-python:** I stopped at line 250. The opening table was the useful part; "Semantics that differ" is long worked examples.
+- **library/datetime:** I needed a few `date` methods. I skimmed "Time zones" and the full method list.
+- **modules-wiring:** I stopped at about line 90. Starting-a-project step 4 had already given me the wires, and "What a command judges" is dense.
+- **language/interfaces:** I read about 60 lines and used none of it.
+
+**6. Not needed for this app**
+- primer, "Functions a language model answers: `by` and `sem`"
+- primer, "Numbers, strings and collections" (sized types, `+%`, `+|`)
+- primer, "Enums"
+- primer, "What to read next"
+- language/interfaces, "What makes an interface" and "Conforming"
+- library/datetime, "Time zones"
+- coming-from-python, "Integers are 64 bits"
+- starting-a-project, the `[fmt] notes` bullets and `notes/store.md`
+
+**7. Cutting a third**
+Cut first:
+- Keep one copy of the `human_mode` block and one of the notes-annex text, not three of each.
+- Drop each skill's "Where to look things up" table where it repeats "Before you start".
+- Drop mistakes-table rows that appear in two skills.
+- Drop starting-a-project's edge cases for `create` (git name and email, an existing repository).
+
+Keep as they are:
+- writing-jac, "The rules" 1–13 and its "Mistakes to expect" table.
+- modelling-with-graphs: the complete program, and "The rules that matter" (breadth-first queue, the `seen` set, `disengage`, `root` is new every run).
+- testing-and-formatting step 1: `with entry:__main__`, the test directory, catching an exception in a test, and the exit-status table.
+- starting-a-project step 4: the archwire example with `graph import`.
+
+[cost $8.25, 1 turns]

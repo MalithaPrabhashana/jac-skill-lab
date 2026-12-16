@@ -1,0 +1,45 @@
+Before the answers, one limit: most of this build happened before the conversation was compacted. What I still have is a summary of that early part, plus the full record of everything after it (the Progress tab, image notes, the README). The summary keeps the error codes and their fixes. It does not record which neojac skill or docs pages I opened, or which lines they had. So for the early events I can give what happened and the error, but not the page and line. I won't make up page names to fill that gap. I ran no commands for this answer.
+
+## 1. Wrong (copied from a skill or docs page, then failed)
+
+- **`text=` selectors in `neojac browse`.** A `text=` selector was rejected as invalid; I switched to the `@eN` refs from `snapshot -i` instead. The summary doesn't say where I got the `text=` form, so I can't tie it to a page or line.
+- **`Part` / `PartKind` for tutor chat history.** I tried to keep chat history as messages using these types. The check failed with E1145: they are contract types a program can't import. I passed past turns as my own `PastTurn` list instead. The summary doesn't say which page suggested the message-history approach.
+- Nothing in the part I can see in full was copied from a docs page and then failed.
+
+## 2. Missing (needed, and not in anything opened)
+
+- **Browser code must import `asyncio` to use `asyncio.create_task`.** `neojac check web` failed with `ui/impl/progress.impl.jac:30:17: error[W2001]: unknown name 'asyncio'`. My notes only said "in sync handlers use `asyncio.create_task(...)`", with no import. I found `import asyncio;` in my own `ui/conceptmap.jac` and copied it.
+- **Calling an endpoint with curl.** My call to `/__jac/call/api/progress/progress` returned `{"detail": "no such endpoint"}`. Two facts were missing: the module part is the dotted name (`svc.progress`), and the body must be wrapped as `{"args": {...}}`. I copied both from my own scratchpad script `upload.py`.
+- **`neojac fmt --fix` splits long string literals across lines.** That broke my text replacements twice. The first time (before compaction) it corrupted `svc/ai.jac` and I had to repair it by hand. The second time my Python script failed an `assert`, because the `sem StudySummary.strong` string had been wrapped into two lines. I worked around it by editing the wrapped lines.
+- **`@eN` refs stop working after navigation.** I got `browse: @e5 is no longer in the page: take a new snapshot` and fixed it by taking a fresh snapshot before each click.
+
+## 3. Examples (what each main pattern was based on)
+
+The summary doesn't record which docs or skill examples the first modules came from. For the Step 5 code, which I can see, the models were my own earlier files:
+
+- **Data storage and links:** `svc/progress.jac` reuses the helpers in `svc/data.jac` (`my_course`, `profile`, and walking `HasConcept` / `HasQuiz` edges).
+- **Endpoints:** `def:prot` and `RemoteRejected` follow the pattern in my own `svc/quiz.jac` and `svc/concepts.jac`.
+- **Pages and state:** `ui/impl/progress.impl.jac` copies the `has` state, the `async def load`, and the `async can with [courseId] entry` effect from `ui/impl/quiz.impl.jac`.
+- **AI calls:** `summarize_week ... by llm(...)` plus `sem` strings follows the earlier functions in `svc/ai.jac`.
+- **Archwire:** the new wires copied the existing lines in `archwire.jac`.
+
+What those earlier files were based on: not recorded in the summary.
+
+## 4. Unclear (could be read two ways, or was first read wrong)
+
+- **The endpoint URL rule.** My own summary note, "called at `/__jac/call/api/<module>/<name>`", led me to use `progress` where `svc.progress` was needed. I don't know which docs line the note came from.
+- **`neojac browse viewport`.** I guessed `viewport 390 844`. The real command is `set viewport <width> <height>`.
+
+## 5. Hard to find (not in the first place looked)
+
+- **Endpoint URL and body format:** first looked at my summary note; found in `scratchpad/upload.py`.
+- **Viewport command:** first tried `nb viewport` (it failed and said to run `neojac help browse`); found in `neojac help browse` as `neojac browse set viewport <width> <height>`.
+- **`asyncio` import:** first looked at the `check` error; found in my own `ui/conceptmap.jac`.
+
+## 6. Partial reads
+
+- **`neojac help browse`:** I filtered it with `grep -i "size\|viewport\|resize\|mobile\|device"`, so I saw only one line: `neojac browse set viewport <width> <height>`.
+- **A large tool output saved to `tool-results/bqjscsnwr.txt`:** this happened before compaction, and only its file name is in my context. I can't say which page it was or which part I saw.
+- I don't know of any other partial reads of docs or skills.
+
+[cost $14.75, 1 turns]

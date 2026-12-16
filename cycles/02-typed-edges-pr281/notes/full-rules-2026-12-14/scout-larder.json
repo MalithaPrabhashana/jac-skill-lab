@@ -1,0 +1,181 @@
+{
+  "build": "scout/larder",
+  "rules": {
+    "C1": {
+      "verdict": "pass",
+      "evidence": [
+        "neojac check: exit 0, no output (given)",
+        "neojac fmt --check: exit 0, no output (given)"
+      ],
+      "note": "Known clean; not re-run."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "kitchen.jac:70: def path_between(start: Recipe, goal: Recipe) -> list[Recipe];",
+        "impl/kitchen.impl.jac:71: impl path_between(start: Recipe, goal: Recipe) -> list[Recipe] {",
+        "kitchen.jac:53: can step with Recipe entry; / impl/kitchen.impl.jac:47: impl Downstream.step with Recipe entry {",
+        "pages/recipe.jac:5: def:pub page(id: str) -> JsxPage; / pages/impl/recipe.impl.jac:1"
+      ],
+      "note": "Every module (server, ui, pages, walkers' abilities) holds declarations only; all bodies are in impl files."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:5: layer server { kitchen | larder | recipes | assistant | planner; }",
+        "archwire.jac:8-19: layer site { web | ui.kit | pages.* }",
+        "archwire.jac:31: edge Model: model --> server | site;",
+        "archwire.jac:33: edge Server: server --> site;",
+        "archwire.jac:35-120: explicit per-module import lists"
+      ],
+      "note": "Real server/site layers plus a shared model module, two rules between them and explicit import lists."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "model.jac:3-130: Outcome, IngredientInfo, RecipeDetail, UseLine, ShoppingList ... all obj with typed fields",
+        "assistant.jac:7-32: LarderEntry, ReadItem, ReadRecipe, SubIdea objs for LLM I/O",
+        "impl/planner.impl.jac:97-99: dict[str, float] / dict[str, Ingredient] keyed by node id (dynamic keys, not fixed records)",
+        "pages/impl/recipe.impl.jac:205: return [[way, ', '.join(found[way])] ...] (list[list[str]] pair, minor)"
+      ],
+      "note": "No class and no fixed-key dicts; the dicts used are id-keyed lookup maps. One small list-as-pair in a UI helper."
+    },
+    "C5": {
+      "verdict": "na",
+      "evidence": ["no with entry:__main__ anywhere; web app only"],
+      "note": "No command-line program."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "kitchen.test.jac:1: test \"cost per batch adds nested recipes by the servings used\"",
+        "kitchen.test.jac:13: test \"allergens are traced through every path\"",
+        "kitchen.test.jac:33: test \"a path is found down the uses, and none back up\"",
+        "kitchen.test.jac:44: test \"users are found at every depth\"",
+        "kitchen.test.jac:55: test \"amounts scale by servings and add up across nested recipes\""
+      ],
+      "note": "Request did not ask for tests; the graph logic has 5 test blocks. No test of the loop refusal in add_use or of the endpoints."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml:9-16: [npm.\"eco/web\".dependencies] react, react-dom, react-router-dom; vite devDependencies",
+        "jac.toml:18-24: [llm] plugin = \"openai\"; [llm.openai] model = \"gpt-5.4-mini\"",
+        "assistant.jac:34,39: by llm(max_tokens=..., effort=...) with no model name in code"
+      ],
+      "note": "npm packages and the model are declared in jac.toml; no hand-written package.json in the app root."
+    },
+    "C8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/kitchen.impl.jac:2: \" \".join(raw.split())",
+        "impl/recipes.impl.jac:146-147: r del ->:UsesIngredient:-> ing; r +>:UsesIngredient(qty=qty):+> ing;",
+        "larder.jac:3: import from stdjac { remove }",
+        "pages/larder.jac:5, pages/paste.jac:5, pages/impl/recipe.impl.jac:216: allergen list re-typed in the site (copy of kitchen.jac:4 ALLERGENS); pages/plan.jac:5 WEEK copies kitchen.jac:5 DAYS"
+      ],
+      "note": "Uses built-in string, edge and stdjac operations; nothing hand-rolled. Constants are copied into the site instead of shared through model.jac, which is duplication, not a C8 breach."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "kitchen.jac:16-21: node Ingredient { name, unit, price, allergens }",
+        "kitchen.jac:23-27: node Recipe { name, servings, steps }",
+        "kitchen.jac:37-43: node Day { name }, node PlanItem { servings }",
+        "model.jac:101-107: PlanEntry.recipe_id (wire-only obj, not counted)"
+      ],
+      "note": "No id fields on nodes or on objs held in nodes; every link is an edge."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "kitchen.jac:29-31: edge UsesIngredient: Recipe --> Ingredient { has qty: float }",
+        "kitchen.jac:33-35: edge UsesRecipe: Recipe --> Recipe { has qty: float }",
+        "kitchen.jac:45,47: edge Holds: Day --> PlanItem; edge Cooks: PlanItem --> Recipe",
+        "impl/recipes.impl.jac:96: root ++> Recipe(...) (plain ++> from root, fine)"
+      ],
+      "note": "Every relationship is a named edge and the quantity sits on the edge."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "kitchen.jac:16,23: Ingredient and Recipe are separate node types",
+        "model.jac:33: UseLine.kind (wire obj); pages/impl/recipe.impl.jac:305: if u.kind == \"ingredient\" (listed, not counted)",
+        "impl/recipes.impl.jac:141,176,182: add_use/remove_use branch on a kind string parameter (wire input, not a node field)"
+      ],
+      "note": "No node has a kind field; ingredient vs recipe is a type and an edge type."
+    },
+    "G4": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/planner.impl.jac:2: [root --> [?:Day, name == called]]",
+        "impl/planner.impl.jac:24-26: [root --> [?:Day, name == day_name]], [d ->:Holds:->], [item ->:Cooks:->]",
+        "impl/recipes.impl.jac:9-10: [r ->:UsesIngredient:->], [r <-:UsesRecipe:<-]",
+        "impl/larder.impl.jac:8: [ing <-:UsesIngredient:<-]",
+        "listed, not counted: impl/kitchen.impl.jac:9-16 find_ingredient, 28-35 find_recipe, impl/planner.impl.jac:9-18 find_entry (loops matching jid)",
+        "impl/kitchen.impl.jac:18-25,37-44: ingredient_named/recipe_named loop with lower-case compare (case-insensitive match, filter cannot express it directly)"
+      ],
+      "note": "Fixed hops use edge references with type and field filters; the only loops are id/name lookups."
+    },
+    "G5": {
+      "verdict": "partial",
+      "evidence": [
+        "kitchen.jac:49-62 + impl/kitchen.impl.jac:47-69: walkers Downstream and Upstream for loop check and \"used in\"",
+        "impl/kitchen.impl.jac:107-123: add_amounts recurses by hand over [edge r ->:UsesRecipe:->] (cost, unpriced, shopping list, substitutes)",
+        "impl/kitchen.impl.jac:143-180: allergen_sources recurses by hand over [edge r ->:UsesRecipe:->] (allergens at any depth)",
+        "impl/kitchen.impl.jac:81-84, 94-97: while loops rebuild paths from walker maps (post-processing, fine)"
+      ],
+      "note": "Two of the four any-depth traversals are walkers; the two that drive cost, allergens and the shopping list are hand-written recursive functions over edges."
+    },
+    "G6": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/kitchen.impl.jac:51: if key not in self.found { ... visit nxt; } (Downstream)",
+        "impl/kitchen.impl.jac:63: if key != self.start and key not in self.found { ... visit user; } (Upstream)",
+        "impl/kitchen.impl.jac:75: start spawn Downstream(found={jid(start): start})",
+        "impl/recipes.impl.jac:157-163: add_use refuses a UsesRecipe edge that would close a loop",
+        "impl/kitchen.impl.jac:110: add_amounts depth cap MAX_DEPTH=64 (kitchen.jac:14); allergen_sources has no guard or cap",
+        "no test with a cycle or a shared sub-recipe through the walkers; kitchen.test.jac:13 has a diamond only for allergen_sources (Flour under Sauce and Dough)"
+      ],
+      "note": "The graph is a DAG with shared nodes; both walkers keep a seen map so a shared recipe is visited once. The hand recursions revisit shared sub-recipes on purpose (amounts must add up), add_amounts has a depth cap, allergen_sources relies only on the add-time loop refusal."
+    },
+    "G7": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/kitchen.impl.jac:75-77: w = start spawn Downstream(...); if key not in w.found",
+        "impl/kitchen.impl.jac:89-93: w = r spawn Upstream(start=jid(r)); for (key, user) in w.found.items() ... w.leads_to[key]"
+      ],
+      "note": "Results live in walker fields (found, came_from, leads_to) and are read by the spawning function; no prints, no globs."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/planner.impl.jac:1-7: found = [root --> [?:Day, name == called]]; create with root ++> Day if empty",
+        "impl/larder.impl.jac:13: [root --> [?:Ingredient]]",
+        "impl/recipes.impl.jac:70: [root --> [?:Recipe]]",
+        "kitchen.jac:3-14: globs are constants only (UNITS, ALLERGENS, DAYS, MAX_DEPTH)"
+      ],
+      "note": "Top nodes hang off root and are found by query; no glob index."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "model.jac:1-130: wire records are objs",
+        "kitchen.jac:3-13: unit, allergen and day lists are plain lists",
+        "kitchen.jac:41: PlanItem node justified by Holds/Cooks relationships"
+      ],
+      "note": "Only related things are nodes; records, lists and allergens stay flat."
+    }
+  },
+  "node_types": ["Ingredient", "Recipe", "Day", "PlanItem"],
+  "edge_types": [
+    "UsesIngredient: Recipe --> Ingredient {qty}",
+    "UsesRecipe: Recipe --> Recipe {qty}",
+    "Holds: Day --> PlanItem",
+    "Cooks: PlanItem --> Recipe",
+    "plain ++> root --> Ingredient/Recipe/Day"
+  ],
+  "walkers": [
+    "Downstream (kitchen.jac:49): down UsesRecipe from a recipe, found + came_from; used by path_between for loop refusal and the loop path",
+    "Upstream (kitchen.jac:56): up UsesRecipe, found + leads_to; used by users_of for \"used in\" with paths"
+  ]
+}

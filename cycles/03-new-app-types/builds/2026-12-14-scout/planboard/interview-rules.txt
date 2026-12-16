@@ -1,0 +1,39 @@
+[tools it used]
+   Bash: N=/private/tmp/claude-501/s/097567494401/scratchpad/bin/neojac; ls -la $N && $N skills modelling-with-graphs | grep -n -i "root\|kinds are t
+   Bash: N=/private/tmp/claude-501/s/097567494401/scratchpad/bin/neojac; $N docs graph-queries | grep -n -i "^#\|cycle\|loop\|order\|topolog\|seen\|d
+   Bash: N=/private/tmp/claude-501/s/097567494401/scratchpad/bin/neojac; echo "== argparse"; $N docs search argparse | head -20; echo "== argv"; $N d
+   Bash: N=/private/tmp/claude-501/s/097567494401/scratchpad/bin/neojac; $N docs graph-queries | sed -n '252,262p'; echo ==; $N docs root | sed -n '5
+I used 4 of the 8 commands. Two of them looked up pages I hadn't opened during the build (graph-queries and argparse); I say so wherever that applies.
+
+During the build I read these skills: writing-jac, starting-a-project, modelling-with-graphs and testing-and-formatting. I read these docs pages: start/primer in full; the first 250 lines of start/coming-from-python; datetime; sys; the first 120 lines of language/edges; a search for `del` in connect; the first 90 lines of modules-wiring; the keyword list; the start of interfaces; and the annex section of tests. I did not open graph-queries, visit, root or library/argparse.
+
+**A. Where the graph came from**
+- **Subtypes of Item:** modelling-with-graphs line 27: "Kinds are types, not a `kind` field: a walker then picks its ability by type, with no `if kind == ...`. A shared base node (`node Expr {}`, `node Num(Expr) {...}`)". I followed the subtype half only. I also gave Item a `kind()` method that returns a string, and my code branches on `isinstance` instead of using abilities.
+- **Edge with fields:** the same skill's example, `edge Member: Team --> Person { has since: int = 2020; }`. Also language/edges, `edge Wrote: Author --> Book { has year: int = 0; ... }`, and the primer's `Knows` with `since`.
+- **Walkers:** the skill's `Payroll` example. Its `seen` set appears at lines 65–71, 116 and 121. Line 125 says to key per-node values "by `jid`"; I keyed mine by name. Unowned's "set a field and disengage" comes from the primer: "a search sets a field and disengages". The base Chain walker with an overridden `onward` method matches no example; it was my own design.
+
+**B. Where the nodes live**
+1. What the docs showed:
+   - modelling-with-graphs line 29: "hang top-level nodes off it so they can be found again".
+   - Lines 53–59: `team()` finds or creates a node under root with `[root --> [?:Team, name == called]]`.
+   - Line 126: "`root` is new in every run of a native program."
+
+   Nothing I read was specific to a command-line program that loads a JSON file.
+2. No example has the dict-of-nodes shape. The nearest are line 13 ("a lookup table → `obj`, `list`, `dict`: no graph"), which is about data with no relationships, and line 125, which is about a walker's per-node state.
+
+**C. Hand-written traversals**
+- During the build nothing I read showed finding a loop or ordering items with a walker. What I saw was the `seen` set (line 121), and line 123, which says exit abilities are "the place for bottom-up work" and points to graph-queries "Compute bottom-up". I did not open that page.
+- I opened it now. graph-queries lines 258–260: "Bottom-up computation with exit abilities relies on children arriving after parents. That holds for a tree. On a graph where a node can be reached before one of its parents, order the work explicitly instead."
+- No page I saw was the source for the recursion in `Plan.settle`.
+- `loop_if_waits` does use the Upstream walker.
+
+**D. Scans**
+No example has my shape. The skill shows typed references (line 30: `[a ->:Member:->]`, and `<-:...:<-` for going backward). `lead_of`, `helpers_of` and `approver_of` use those references one item at a time. In `show_person` and `show_team` I chose to loop over every item instead.
+
+**E. The command line**
+- During the build, docs/sys showed a hand-written check: `names = sys.argv[1:]`, a usage line printed to stderr, then `sys.exit(2)`.
+- The primer, around line 540, lists `argparse` among the modules that come "from CPython, which the program then embeds".
+- I never opened library/argparse. Its line 3 says it "parses a command line as CPython's does", and its line 6 says "All four are native". That contradicts the primer.
+- coming-from-python mentions `argparse` at line 321. That is past the 250 lines I read.
+
+[cost $6.71, 5 turns]

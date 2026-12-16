@@ -1,0 +1,38 @@
+### Q: You hit E0013 "'entry' is a keyword and cannot be used as a variable name" 30 times. Where did the name come from, why did it take so many checks, and did any skill or page warn you? Also, E2018 "unknown type 'WaitsFor'" and 'Plan': what was missing?
+[tools it used]
+   Bash: B=/private/tmp/claude-501/s/838614145278/scratchpad/bin/neojac; [ -x $B ] || B=neojac; $B --version; $B docs E2018 2>&1 | head -40; echo ---
+The 0.6.11 binary was in the old scratchpad, which has been cleared, so I looked up the two error codes in your installed 0.6.14 docs. The answers below come from the session itself, not from re-running 0.6.11.
+
+## E0013: `entry` used as a variable name
+
+**The count was 15, not 30.** My log shows two `neojac check` runs that reported it: the first listed 8 errors (lines 208–243 of `impl/plan.impl.jac`) and the second listed 7. A third run was clean. If your 30 comes from another log, such as the stream file, it may count each error twice; I can't see 30 in what I ran.
+
+**Where the name came from:** a Python habit. In `plan_data`, which turns each item into a JSON record for saving, I called the per-item dict `entry`. It was one variable used on 8 lines, so the first check reported 8 errors.
+
+**Why it took three checks:** my fix was broken, not neojac. I renamed the variable with `sed` using `\b` (word boundary), which macOS's BSD sed doesn't support. The pattern matched nothing, and only a separate literal replacement (`items.append(entry)` → `items.append(rec)`) took effect, so 7 errors were left. The second `sed`, anchored on leading spaces, fixed the rest. I should have checked that the edit changed anything (`grep -c entry`) before re-running check, or just used the Edit tool.
+
+**Was I warned? Yes, clearly, and I didn't follow it.**
+- Rule 8 of the `writing-jac` skill lists `entry` by name among the words that "cannot name a variable, a parameter, a field…", gives E0013 as the error, and offers a way to keep the name if you want it (a leading backtick: `` `entry ``).
+- The primer, which I also read, lists `entry` among the reserved words in its "A module" section.
+- The skill's "Mistakes to expect" table also lists E0013.
+
+I had read all three before writing the code.
+
+## E2018: unknown type `WaitsFor`, then `Plan`
+
+Both times the same thing was missing: **the name wasn't in the `plan ++> main { … }` wire in `archwire.jac`.** In a neojac project, one module can't import another. Every name the consuming module writes has to be listed in that module's wire.
+
+**`WaitsFor`:** in step 2 I declared `def link_line(it: Item, e: WaitsFor, width: int)` in `main.jac`. I did try to add `WaitsFor` to the wire first, but the edit silently did nothing. My Python script searched for the names on one line (`…add_holiday, Member`), but `neojac fmt .` had already reformatted the wire to one name per line. `str.replace` found nothing, and I had no `assert` to catch it. The next check reported E2018, and I added the names in the new layout.
+
+**`Plan`:** until step 4, `main` only got `Plan` objects back from calls (`load_plan(...)`) and never wrote the type itself. Under the wiring rules that means it must *not* be in the wire. My first wire listed it and got E1146 ("wired into 'main', which never uses it"), so I took it out. Then `schedule_lines(plan: Plan, …)` wrote the type for the first time, and the wire no longer had it.
+
+**Was I warned?** The rule itself, yes. The `starting-a-project` skill says the wire "lists every name the consumer spells… including… a type written only in an annotation", and that a type the consumer "only gets back from a call, never writing its name, is not listed". `Plan` is exactly that boundary case.
+
+**The message itself was little help.**
+- For a function or value with no wire, neojac gives E2346, which names the module the name comes from and prints the exact line to add to the wire.
+- For a type written in an annotation, I got E2018 "unknown type" instead. Its docs entry only says "declare the class, import it, or correct the spelling". It never mentions wires, even though an import is itself an error inside a project (E1144).
+
+So E2018 sent me toward the wrong fix, where E2346 would have given the answer outright. That gap is worth reporting to neojac. The way the skill puts it, an unwired annotation type should get E2346.
+
+[cost $5.85, 2 turns]
+

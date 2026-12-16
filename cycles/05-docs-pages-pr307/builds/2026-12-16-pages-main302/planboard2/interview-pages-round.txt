@@ -1,0 +1,58 @@
+### Q: You hit E2098 "the project's top level: pattern 'main' matches no module" (and 'cli'), and E2346 for names of plan used in schedule.test.jac. You did not open the modules-layers or modules-wiring pages. Where did you learn the fix for each, and why not those pages?
+Both fixes came from the `starting-a-project` skill, which I read at the start, plus the error messages themselves. Neither came from a docs page.
+
+**E2098 (`'main'` and `'cli'` match no module).** I didn't fix anything here. I had written `archwire.jac` listing `main | cli | plan` before `cli.jac` and `main.jac` existed. Running `fmt --fix plan.jac` checked the archwire too and reported the two missing files. The skill's error table has the row "E2098 | `graph layers` names a module that has no file | Write the module, or take its name out". The next thing I was going to do was write those two modules anyway, so I did, and the error went away.
+
+**E2346 (`load_text` and `find_item` in `schedule.test.jac`).** The message gave a fix: "add `plan ++> schedule { load_text }`". I didn't use it as written. Step 3 of the skill says a name only the tests use goes in an `include` wire, and an ordinary wire would list names the module itself never uses (E1146). The skill's step 4 shows one wire serving several consumers with `|`, so I wrote:
+
+```
+include plan ++> schedule | chains { load_text, find_item }
+```
+
+I added `chains` without seeing its errors. My `tail -60` cut them off, and I only saw "chains.jac (did not build)". I assumed it had the same two names because its test file calls them. After the change all 29 tests passed and `check` reported nothing, which shows the wire is right. My assumption about the hidden errors was right too, but I didn't confirm it beforehand.
+
+**Why not the pages.** The skill gave the meaning and the fix for both codes, and the compiler messages were specific. Once the fixes worked I counted that as enough and moved on. That was a shortcut. The skill's own advice is to look up any code you don't fully know with `neojac docs <code>`, and the pages hold details the skill only summarises. One example is whether `include` with several consumers is meant to be written that way, or just happens to be accepted. I didn't check that. I can read `language/modules-layers` and `language/modules-wiring` now and confirm the archwire matches what they describe, if you'd like.
+
+[cost $5.16, 1 turns]
+
+### Q: Here is a rewritten version of two docs pages: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/modules-layers.md and ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/modules-wiring.md. Read the first 140 lines of each. Would they have stopped the archwire errors you hit, or saved you look-ups? Point to the lines that would have helped, and say plainly what is still missing, wrong or unclear. Do not change any file.
+[tools it used]
+   Read: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/modules-layers.md
+   Read: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/modules-wiring.md
+**Short answer:** neither page would have prevented the E2098 errors. The wiring page would have saved my look-up for the E2346 fix and explained why the fix is needed, but it leaves the exact form I wrote unconfirmed. I read lines 1–140 of each page and changed nothing.
+
+## E2098 (`main` and `cli` match no module)
+
+My mistake was listing modules in `graph layers` before their files existed.
+
+- **What helps a little:**
+  - modules-layers.md:8–10 says the block places every module "exactly once".
+  - modules-layers.md:17 says "add each new module to that line", which implies you add the name once the module exists.
+- **What's missing:**
+  - Nowhere in these 140 lines does it say that a name in `graph layers` must have a file, or name E2098.
+  - The obvious workflow is to plan the layout first and write the modules after. A sentence like "a name with no file is E2098: write the module first, or add its name when you write it" would have stopped me.
+  - Lines 37–38 offer a way out (no `graph layers` block means each module is its own box), but they don't present it as a choice for a project that is still growing.
+- **What's unclear about project size:**
+  - My project has five modules, all at the top level, and `check` accepts that.
+  - Line 16 ("up to ten … has no layer") and line 42 ("From five boxes, a project *may* group") agree with each other.
+  - The table at lines 97–100, though, reads "5 to 16 | 2 | Layers at the top", which looks like a requirement. It should say this is the most levels allowed, not the number required.
+
+## E2346 (`load_text` and `find_item` in `schedule.test.jac`)
+
+- **What would have helped most:**
+  - modules-wiring.md:43–47 is exactly the fix: use an `include` wire for a name only the tests use. It also explains the reason: a plain wire is E1146 when the program is built, because the build leaves the test annex out. I had that rule only from the skill, without the reason.
+  - modules-wiring.md:36–38 confirms that `|` names several consumers.
+  - Line 30 shows `include … ++> main { … }` with a payload.
+- **What's still missing or unclear:**
+  1. **No link from the error.** The page never names E2346, and the E2346 message tells you to add a plain wire, which is the wrong fix for a test-only name (line 45). A line such as "when E2346 points into a test annex, use `include`, not the wire the message gives" would close that gap.
+  2. **The form I used isn't shown.** Every `|` example is a plain wire, and every `include` example has one consumer. Nothing shows the two together, as in `include plan ++> schedule | chains { … }`. It compiles, but the page doesn't confirm it's intended.
+  3. **A side effect I didn't know about.** Lines 46–47 say an `include` gives the consumer the name "as its own", and that modules importing the consumer take it from there. So `load_text` and `find_item` are now part of what `schedule` and `chains` export to the built program, for a test-only need. The page doesn't say whether that re-export also reaches a consumer through a wire that lists its names, like my `chains ++> cli { … }`. It also doesn't say whether it clashes with the same name wired in directly from `plan`. My build passed, but I'm not sure whether that's by design.
+  4. **Only one test-file location.** Line 44 shows only `main.test.jac` beside the module. My tests are in `test/schedule.test.jac`, and the page should say that location sees the module's wires the same way.
+
+## Other lines that would have saved time
+
+- modules-wiring.md:32–33: write the import and E1144 prints the exact wire. That would have spared me working out the long `plan ++> cli { … }` payload by hand. I only got W2001 ("unknown name"), which gives no wire.
+- modules-wiring.md:41: every name a wire binds must be used (E1146). This is the reason my wires list only what each module actually uses.
+
+[cost $5.38, 3 turns]
+

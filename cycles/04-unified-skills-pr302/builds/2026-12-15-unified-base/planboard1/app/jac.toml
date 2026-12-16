@@ -1,0 +1,6 @@
+[project]
+name = "planboard"
+exclude = [".tools"]
+
+[test]
+directories = ["tests"]

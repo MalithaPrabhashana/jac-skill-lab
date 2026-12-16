@@ -1,0 +1,5 @@
+.jac/
+dist/
+.tools/
+/planboard
+plan.json

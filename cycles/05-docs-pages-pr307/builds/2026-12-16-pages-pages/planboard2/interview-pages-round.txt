@@ -1,0 +1,43 @@
+### Q: You read `neojac docs language/modules-wiring`, `apps/archwire` and `language/edge-references`. For each: what were you looking for, did you find it, and where on the page (near the top, the middle, the end)? Was anything in them unclear or wrong, or did you have to work something out by trial?
+I didn't read any of the three pages in full. For two I searched for a few lines, and for one I read only the first 80 lines.
+
+## `language/modules-wiring`
+
+- **What I was looking for:** how a test file gets a name that only the tests use. The starting-a-project skill mentions an `include` wire for that, and I wanted the exact form.
+- **How I read it:** I searched the page for the word `include` and read only the matching lines.
+- **Did I find it:** yes, near the top. The table of wire forms is around lines 24–25, and the rule "a name only the module's tests use is an `include` wire" is at lines 38–42. There was one more mention around line 91 and an error code entry near the end (line 381).
+- **Unclear or wrong:** nothing that I saw. In the end I didn't need an `include` wire, because every name my tests use was already wired into the module they test. So I never tried the form out.
+- **Where wiring took trial:** the wiring I did write came from the skill's example and from error messages, not from this page. `neojac check` reported E1146 for `Member`, which I had wired into `main` but never used. The message said exactly what to remove.
+
+## `apps/archwire`
+
+- **What I was looking for:** the `graph spaces` form for a single command-line program: one native space and one app.
+- **How I read it:** I printed the first 80 lines.
+- **Did I find it:** yes, at the top. The grammar is in the first ~25 lines, followed by a complete example and the table of hosts.
+- **Unclear or wrong:** nothing. The starting-a-project skill had already given me the exact block, so this was a check rather than something new. It worked on the first build.
+
+## `language/edge-references`
+
+- **What I was looking for:** three things:
+  - how to filter by a field on the edge, to find a task's lead through the edge's `role` field
+  - how to get the node at each end of an edge
+  - whether a node reached by more than one edge is listed once
+- **How I read it:** I searched for "filter", `[e <--]` and `<-:`, with a few lines of context, and read the first 60 matching lines.
+- **Did I find it:**
+  - **Field filters:** yes, at the top. The grammar is at lines 17–27 and the one-step table around line 47.
+  - **Each node once:** yes, around lines 57–60. That paragraph also says a filter on the edge's fields lists a node once for each edge that passes it, which matters when you need "never list twice".
+  - **Result types:** in the middle, around lines 119–132. `[a -->]` gives plain nodes with no fields, so you need a type filter to read them.
+  - **Edge endpoints:** near the end, around line 236. `[e -->]` gives an edge's destination and `[e <--]` its source.
+- **Anything I worked out myself:**
+  - I first wrote `[it <-:Works:role == "lead" or role == "approver":<-]`. Reading the grammar, the conditions in an edge filter are a comma-separated list, so as far as I could tell there's no `or`. I changed it to `role != "helper"` before compiling. I never tested whether `or` would have been accepted. The page could state outright that commas mean "and" and that there is no "or".
+  - I wrote `[e --> [?:Item]]` so the result would have the `Item` type, based on the result-types section. It worked first time.
+
+## Gaps these pages didn't cover
+
+- **Comparing nodes:** I couldn't tell whether `==` and `in` compare two nodes by identity or by their fields. The primer says an `obj`'s `==` compares fields. To be safe, I compared nodes by `jid` everywhere and never checked the real behaviour.
+- **Two problems found by trial, on other topics:**
+  - Annotating a loop variable that already had a type in the same function gave error E1196.
+  - Reusing a local name (`who`) with a different type got past `neojac check` and failed only when the program ran: `TypeError: expected Person, found str`. That one cost a rebuild. It belongs to the variables page, not these three.
+
+[cost $4.89, 1 turns]
+

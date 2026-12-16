@@ -1,3 +1,0 @@
-# Phase 5: V1 (rules + snippets) vs V2 (same rules + one complete example project). 3 x 2 x 2 = 12 runs.
-multifile/tuning/*    v1-multifile   2
-multifile/tuning/*    v2-multifile   2

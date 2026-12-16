@@ -1,0 +1,60 @@
+### Q: You read `neojac docs language/modules-layers` once, then hit E2206 "edge rule 'Model': no wire or import it admits matches target pattern 'parts'" and E1146 in archwire.jac. What had you written, did the page explain it, and what fixed it? How much of the page did you read?
+[tools it used]
+   Bash: N=./.tools/neojac; $N docs language/modules-layers | wc -l; $N docs language/modules-layers | grep -n 'E2206\|E2205\|E1146'; echo ---; $N do
+   Bash: ls -a; ls -a .tools 2>&1 | head
+   Grep: E2206
+   Bash: D=~/Work/testing-apps/idiom-experiment/carried/main302/docs; wc -l $D/language/modules-layers.md; sed -n 275,290p $D
+**What I had written**
+
+- **E1146:** my first `archwire.jac` wired `svc.store ++> svc.larder { Ingredient, Recipe, UsesIngredient, … }`. `svc/larder.jac` never uses the name `Recipe`, so the wire listed a name its consumer doesn't use.
+- **E2206:** when I added the browser space, I wrote `edge Model: model --> server | screens | parts;`. At that point nothing in `ui.*` (the `parts` layer) took anything from `model`: `ui.kit` and `ui.auth` used no model types. So the rule had a target that no wire reached.
+
+**What fixed them**
+
+- **E1146:** I removed `Recipe` from that wire.
+- **E2206:** I removed `| parts` from the rule. In step 3, `ui.swaps` started using `SubstituteResult` from `model` and `suggest_substitutes` from `svc.ai`. At that point I put `parts` back on `Model` and also added it to `Calls`. Both times I worked from the error message alone. I never ran `neojac docs E2206` or `neojac docs E1146`.
+
+**Did the page explain it?** No. The layers page mentions neither E2206 nor E1146. Its only related line (265) is about a related error, E2205 ("an upper rule that no wire reaches is E2205"). E2206 is explained on a different page, `language/modules-wiring`, around line 281: "An end of a rule that nothing it admits reaches (E2206): `edge Core: core --> app | cli;` when no wire lands in `cli`." That is exactly my mistake, but I never opened that page. For E1146, the explanation I had actually read was in the `starting-a-project` skill's error table ("A wire lists a name its consumer never spells"), and the error message said the same thing.
+
+**How much of the page I read:** I ran it through `| head -250`, so I saw 250 of its 329 lines. I stopped partway into "A rule at every level", inside its table of example wires. I never saw the last ~80 lines, but they contain nothing about E2206 or E1146.
+
+I made the E2206 mistake even though I'd read "write the rule with its first wire" in the skill. I wrote the rule ahead of the wires that would use it.
+
+**Something you should know:** while checking this just now, I found that `.tools/neojac` (the 0.6.11 binary) is no longer in the project folder. I didn't remove it, and I haven't restored it. `run.sh` and the README's commands need it back in `.tools/neojac` before they will work. To answer this I searched the docs folder 0.6.11 used, which is still on disk.
+
+[cost $10.56, 5 turns]
+
+### Q: Here is a rewritten version of two docs pages: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/modules-layers.md and ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/modules-wiring.md. Read the first 140 lines of each. Would they have stopped the archwire errors you hit, or saved you look-ups? Point to the lines that would have helped, and say plainly what is still missing, wrong or unclear. Do not change any file.
+[tools it used]
+   Read: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/modules-layers.md
+   Read: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/modules-wiring.md
+   Grep: E2206|E2205|E1146
+I read lines 1–140 of both pages, plus one search of the whole of both files for E2206, E2205 and E1146. I changed nothing.
+
+**Short answer:** the rewrite would have caught E1146 and come close on E2206, but it wouldn't have prevented E2206. Neither page names E2206 within its first 140 lines.
+
+## E1146 (I wired `Recipe` into `svc.larder`, which never uses it)
+- **modules-wiring.md:41–42** says it in one line: "Every name a wire binds is used where it lands (E1146)." That's exactly my mistake. It would have saved a look-up if I'd needed one, but I didn't: the error message and the skill already said the same thing. My slip was adding a name I thought I'd need later, and a page doesn't stop that. 41 lines in is a good place for it.
+
+## E2206 (`edge Model: model --> server | screens | parts;` when no wire went into `parts`)
+- **modules-layers.md:72–75** explains why I needed the `Model` rule at all: a module placed by name is a box, so a wire from it into a layer needs a rule. That's my case (`model` into `svc.*`, `pages.*`, `ui.*`), stated more clearly than in the old page.
+- **modules-layers.md:76–77** comes closest to my mistake: "Write it with its first wire: a rule no wire uses is E2205." That covers a rule no wire uses at all. My rule was used: wires into `server` and `screens` matched it. Only one of its targets went unused. A reader takes "a rule no wire uses" to mean the whole rule, so this line wouldn't have stopped me.
+- The rule that does cover it, "a pattern of one nothing matches", is at **modules-wiring.md:231** and in the table at **406**. Both are past line 140. The layers page links to wiring's edge-rules section at **line 11**, but within the first 140 lines that section doesn't appear. Those lines are all about wires plus a long example with no layers.
+
+**What would fix it:** extend line 77 to something like "Write a rule, and each target it names, with the first wire that needs it: a rule no wire uses is E2205, and a target no wire reaches is E2206." With that, I'd have left `parts` out until `ui.swaps` needed `model`, which is what I ended up doing.
+
+## Still missing, wrong or unclear
+1. **E2206 is missing from the layers page entirely.** That page is where people write edge rules.
+2. **The layers page contradicts itself on when layers are allowed.**
+   - Line 16 says a project "of up to ten modules names each at the top… and has no layer". That reads as a rule.
+   - Line 42 ("From five boxes, a project may group its modules in layers") and the table at lines 97–100 say layers are allowed from 5 boxes.
+   - Line 104 says a layer holding a pattern is always allowed.
+   
+   My project had five boxes (three patterns, plus `model` and `web`). Under line 16 my layers look forbidden. Under lines 99/104 they're fine.
+3. **"Admits" is used from line 11 on but not defined early.** A first reader can't tell a rule that allows too much from one that allows too little. Defining it once ("a rule admits a wire whose source is in one end and whose consumer is in a target") would help.
+4. **modules-wiring.md:14–15** says `archwire.jac` holds "no … docstring of its own (E2089)". Meanwhile layers line 43 requires a docstring on every layer, inside `archwire.jac`. The wiring page means docstrings outside `graph` blocks, but it doesn't say so.
+5. **Neither first-140-lines example looks like an app.** In an app, layers hold patterns like `pages.*` and `ui.*`, and a module placed by name feeds several layers. Wiring's example (lines 83–99) has no layers. Layers' example (lines 48–66) uses only modules placed by name. A short example shaped like `server` / `screens` / `parts` plus `model` would show the multi-target rule where it actually goes wrong.
+6. **The wiring page puts its edge-rule material too late.** Most of its first 140 lines are an example of four small modules. Edge rules, the part the layers page sends you to, start after line 140.
+
+[cost $10.90, 4 turns]
+

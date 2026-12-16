@@ -1,0 +1,137 @@
+{
+  "app": "rb3",
+  "rules": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Not run, by instruction."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:134: def add_receipt(...) -> Receipt;",
+        "impl/book.impl.jac:66: impl add_receipt(...) {"
+      ],
+      "note": "Declarations in modules, bodies in impl/. Inline method bodies in test-file objs not scored."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:2: main | assistant | commands | reader | disk | book | trouble;",
+        "archwire.jac:11: graph import { ... }"
+      ],
+      "note": "Seven ordered layers with explicit imports."
+    },
+    "C4": {
+      "verdict": "partial",
+      "evidence": [
+        "trouble.jac:6: class Refused(Exception) {}",
+        "trouble.jac:8: class ModelTrouble(Exception) {}"
+      ],
+      "note": "Two exception types declared with class; all records are objs. Dicts only at the JSON edge (disk.receipt_record)."
+    },
+    "C5": {
+      "verdict": "pass",
+      "evidence": [
+        "main.jac:29: with entry:__main__ {",
+        "main.jac:30: sys.exit(run(sys.argv[1:len(sys.argv)]));"
+      ],
+      "note": "run(argv) -> int. Note: argparse SystemExit is not caught in run, so usage/help exits leave through argparse rather than run's return."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "reader.test.jac:34: obj Fixed(By) {",
+        "reader.test.jac:103: test \"the model's reply becomes the shop, the date and the lines\" {"
+      ],
+      "note": "Reading tested offline via a By answerer in glob reader."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml:10: [llm.openai]",
+        "jac.toml:11: model = \"gpt-4.1-mini\""
+      ],
+      "note": "Model in jac.toml; local server via library env var."
+    },
+    "C8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/main.impl.jac:11: p = argparse.ArgumentParser(",
+        "assistant.jac:48: glob stand_in: Callable[[list[Message]], dyn ByStreams] | None = None;",
+        "assistant.test.jac:4: obj Scripted(ByStreams) {"
+      ],
+      "note": "argparse; chat test double is a ByStreams answerer returned through a variable; reader is a By answerer. String-matched error kinds, magic-byte check, hand-built JSON dicts: shared by all builds, not counted."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:32: edge AtShop: Receipt --> Shop {}",
+        "book.jac:34: edge Line: Receipt --> Item {"
+      ],
+      "note": "Links are edges; Receipt.num/digest are own data."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:34: edge Line: Receipt --> Item {",
+        "book.jac:35: has qty: float = 1.0, price: int = 0, amount: int = 0;"
+      ],
+      "note": "Line data sits on the named edge."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:22: category: Category = Category.OTHER;"
+      ],
+      "note": "Category used for grouping/filtering only."
+    },
+    "G4": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/book.impl.jac:24: for s in [root --> [?:Shop]] { if norm(s.name) == wanted {",
+        "impl/book.impl.jac:34: for i in [root --> [?:Item]] { if norm(i.name) == wanted {"
+      ],
+      "note": "Listed, not counted: find-by-name loops. Hops use edge refs ([edge r ->:Line:->], [edge it <-:Line:<-])."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Every traversal is fixed depth (receipt -> line -> thing, receipt <-> shop); delete is a fixed cascade. No collect/search/stop-early/prune over unknown depth."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply; no walkers."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/book.impl.jac:43: found = [root --> [?:Receipt, num == n]];",
+        "impl/book.impl.jac:62: nums = [r.num for r in [root --> [?:Receipt]]];"
+      ],
+      "note": "Top nodes under root found by query; next number derived from the graph."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:40: obj Bought {"
+      ],
+      "note": "Flat data is objs/lists."
+    }
+  },
+  "ai": {
+    "photo_as_File_by_arg": "yes: reader.jac:42 def read_photo(photo: File) -> ReadReceipt by reader;",
+    "tools_to_by_llm": "via helper: assistant.jac:52 by answerer(conversation=history); impl/assistant.impl.jac:29 llm(tools=TOOLS, conversation=..., max_tokens=1500)",
+    "reads_on_tools": "yes, all 6 @reads; test asserts not t.alone",
+    "history_as_messages": "yes: list[Message] as conversation",
+    "streaming_events": "yes: ByEventKind.TEXT",
+    "ByError_caught": "yes: ByError and CodecError mapped to ModelTrouble",
+    "test_stand_in": "Scripted(ByStreams) via glob stand_in Callable; Fixed(By) assigned to glob reader (library way)"
+  }
+}

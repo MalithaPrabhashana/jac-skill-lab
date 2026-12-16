@@ -1,0 +1,146 @@
+{
+  "app": "pb4",
+  "rules": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Not run, per instructions."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "pb4/plan.jac:56: def parse_date(text: str) -> date;",
+        "pb4/impl/plan.impl.jac:1: impl parse_date(text: str) -> date {"
+      ],
+      "note": "Only declarations in modules; every body in impl/."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "pb4/archwire.jac:2: main | views | schedule | chains | check | plan;",
+        "pb4/archwire.jac:68: check ++> main { raw_problems }",
+        "pb4/archwire.jac:85: schedule ++> views { Schedule, critical, ... }"
+      ],
+      "note": "Six ordered layers with named import rules."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "pb4/chains.jac:3: obj Step { has item: Item, steps: int; }",
+        "pb4/schedule.jac:14: obj Slot {"
+      ],
+      "note": "No class. Dicts only at the JSON edge and as lookup tables."
+    },
+    "C5": {
+      "verdict": "pass",
+      "evidence": [
+        "pb4/main.jac:35: with entry:__main__ { sys.exit(run(sys.argv[1:])); }",
+        "pb4/impl/main.impl.jac:377: impl run(argv: list[str]) -> int {"
+      ],
+      "note": "Named run, not main; passes by the stated standard."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "pb4/chains.test.jac: test \"every chain question ends on a plan file that has loops\"",
+        "pb4/schedule.test.jac: test \"a plan with a loop has no schedule, and says which loop\""
+      ],
+      "note": "26 test blocks over chains, schedule, loops, check, plan."
+    },
+    "C7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No npm packages, model or settings used; jac.toml has only [project] (and [test] where present)."
+    },
+    "C8": {
+      "verdict": "pass",
+      "evidence": [
+        "pb4/impl/main.impl.jac:9: p = argparse.ArgumentParser(",
+        "pb4/impl/main.impl.jac:421: (called, plus, more) = text.rpartition(\"+\");",
+        "pb4/impl/check.impl.jac:10: date.fromisoformat(v);"
+      ],
+      "note": "argparse, datetime, json, os used."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "pb4/plan.jac:51: edge Waits: Item --> Item {",
+        "pb4/plan.jac:37: edge HasItem: Plan --> Item {}"
+      ],
+      "note": "No id fields on nodes."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "pb4/plan.jac:51: edge Waits: Item --> Item { has gap: int = 0, reason: str = \"\"; }",
+        "pb4/plan.jac:43: edge Member: Team --> Person {}",
+        "pb4/plan.jac:45: edge Leads: Person --> Task {}"
+      ],
+      "note": "Named edges per relation, data on the edge; ownership under Plan by named Has* edges."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "pb4/plan.jac:29: node Task(Item) {",
+        "pb4/plan.jac:33: node Approval(Item) {}",
+        "pb4/plan.jac:35: node Milestone(Item) {}"
+      ],
+      "note": "Three node subtypes (kind_of/duration branch on isinstance, but the types are distinct)."
+    },
+    "G4": {
+      "verdict": "partial",
+      "evidence": [
+        "pb4/impl/views.impl.jac:134: for i in items_of(plan) {",
+        "pb4/impl/views.impl.jac:140: if p in [i <-:Leads:<-] {",
+        "pb4/impl/views.impl.jac:145: } elif isinstance(i, Approval) and p in [i <-:Approves:<-] {",
+        "pb4/impl/views.impl.jac:163: leading = [i for i in [p ->:Leads:->] if not is_done(i)];"
+      ],
+      "note": "Counted: show person scans every item and tests membership instead of [p ->:Leads:->] etc. Team view uses an edge ref. Name lookups are queries (listed, not counted)."
+    },
+    "G5": {
+      "verdict": "pass",
+      "evidence": [
+        "pb4/impl/chains.impl.jac:1: impl Chain.step with Item entry {",
+        "pb4/impl/chains.impl.jac:15: impl Unowned.look with Item entry {",
+        "pb4/impl/chains.impl.jac:36: impl Trace.follow with Item entry {",
+        "pb4/impl/chains.impl.jac:120: loop = path_between(i, i);"
+      ],
+      "note": "All search, stop-early and loop finding is walkers (find_loops uses Trace/Chain). Not counted: done_within (plan.impl:167, milestone status), open_order (schedule.impl:20, ordering)."
+    },
+    "G6": {
+      "verdict": "pass",
+      "evidence": [
+        "pb4/impl/chains.impl.jac:6: if jid(n) not in self.dist {",
+        "pb4/impl/chains.impl.jac:39: if jid(n) not in self.parent {"
+      ],
+      "note": ""
+    },
+    "G7": {
+      "verdict": "pass",
+      "evidence": [
+        "pb4/impl/chains.impl.jac:52: w = i spawn Chain(forward=True, dist={jid(i): 0});",
+        "pb4/impl/chains.impl.jac:53: return w.found;"
+      ],
+      "note": ""
+    },
+    "G8": {
+      "verdict": "partial",
+      "evidence": [
+        "pb4/impl/plan.impl.jac:263: plan = root ++> Plan(project=..., start=...);",
+        "pb4/impl/plan.impl.jac:55: found = [plan ->:HasItem:-> [?:Item, name == called]];",
+        "pb4/impl/plan.impl.jac:265: people: dict[str, Person] = {};",
+        "pb4/impl/plan.impl.jac:288: items: dict[str, Item] = {};",
+        "pb4/impl/plan.impl.jac:320: if lead in people { people[lead] +>:Leads:+> it; }"
+      ],
+      "note": "Commands find nodes by query from the Plan under root. Counted: build_plan keeps its own name-to-node dicts for people and items while loading instead of querying (pb1-pb3 query here)."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "pb4/schedule.jac:4: obj Calendar {",
+        "pb4/schedule.jac:14: obj Slot {"
+      ],
+      "note": "Records that are not related things (reach result, slot, calendar, schedule) are objs, lists and dicts."
+    }
+  }
+}

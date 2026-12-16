@@ -1,0 +1,55 @@
+I can only answer from the part of the session I still have in full: everything from writing `ui/tutor.jac` onward. Steps 1–3 and the tutor server code survive only as a compacted summary. That summary keeps the errors and fixes, but not which skill or docs page was open or which line was involved. Where I can't name a page or line, I say so rather than guess. I ran no commands for these answers.
+
+## 1. Wrong (copied from a skill or docs page, then failed)
+
+None that I can trace. Every failure I can see came from code I wrote myself (Python or JavaScript habits), not from a snippet I copied. The earlier errors (W3055, E0013, E0002, E1098, E1194, E1278, the `skip` keyword) are recorded only with their fixes. Nothing records copying them from a page, so I can't claim any as a docs error.
+
+## 2. Missing (needed, not in anything opened)
+
+- **`re` doesn't work in the browser space.**
+  - Error: E1540 from `neojac check studygraph`: "'split' of re needs the native runtime's own definitions, which a browser space does not provide". The same error hit `re.fullmatch` in `ui/impl/tutor.impl.jac`.
+  - Instead: I wrote a character-by-character parser for `**bold**` and `[n]`. I never opened `neojac docs E1540`.
+- **How to zero-pad a string in browser code.**
+  - Error: E1030 "str has no method 'padStart'" in `ui/impl/progress.impl.jac`.
+  - Instead: a `ymd()` helper that adds the leading "0" by hand.
+- **A bare `tuple` needs type arguments in a lambda return type.**
+  - Error: E1036 at `progress.impl.jac:116`.
+  - Instead: I changed it to `tuple[float, str]`.
+- **`except … as e` can't reuse a name that is already a local.**
+  - Error: E1453, plus a follow-on E1053 in `suggest_missing_links`, where `e` was the loop's `Relation`.
+  - Instead: I renamed it to `err`.
+- **Uploading a file through `neojac browse`.**
+  - Command: `neojac browse help | grep -i upload` returned nothing.
+  - Instead: I tested the image upload through the API (the `/__jac/files` protocol) and checked the preview in the browser.
+- **From the summary (no page recorded):**
+  - How to build a `ByError` was unclear, so I used `ValueError`.
+  - The default model `gpt-5-mini` was not available, so I set `gpt-4.1-mini` in `jac.toml`.
+  - Kept data broke after node types moved between modules, so I restarted with `--fresh`.
+
+## 3. Examples (what each main pattern was based on)
+
+I can't say which skill or docs examples steps 1–3 were based on; the summary doesn't record it. From step 4 on, every new module copied this project's own earlier code:
+
+| Pattern | Based on |
+|---|---|
+| Data storage and links | `chat_log` get-or-create (`server/impl/tutor.impl.jac:78`) for the new `WeeklyReport` node; `[c --> [?:QuizSession]]` from `quiz_history` (`server/impl/quiz.impl.jac:367`) |
+| Endpoints | The `def:prot` plus `owned_course` pattern and the `RemoteRejected` messages in `server/impl/quiz.impl.jac` (lines 225, 293) |
+| Pages and state | The `has` state, `async can with [courseId] entry`, and `ErrorBox`/`Spinner` usage in `ui/quiz.jac` and `ui/notes.jac` |
+| AI calls | Existing `sem`/`by llm()` declarations in `server/ai.jac` (`tutor_reply` at about line 233) |
+| archwire | Existing `++>` entries and the `ui.common ++> [...]` list in `archwire.jac` |
+
+## 4. Unclear (could be read two ways, or was first read wrongly)
+
+- **Stale state after assignment.** The rule that reading a `has` variable right after assigning it returns the old value was known; I had already fixed `toggle_theme` for it. But the same mistake stayed in `Shell`'s `can with entry` (`theme = current_theme(); apply_theme(theme);`). It showed up as dark mode resetting to light on every reload (the `browse eval` showed `["light","light"]`). I fixed it with a `kept` local. I can't name the page this rule came from.
+
+## 5. Hard to find
+
+None that I can show. For the step 4–5 errors, the fact came from the `check` error message itself, and no other place was searched. For earlier steps I don't know where I looked first.
+
+## 6. Partial reads
+
+- **`neojac browse help`:** piped through `grep -i upload`. Nothing matched, so I saw none of the help text.
+- **Docs pages and skill files:** after the compaction I opened no docs page or neojac skill. `neojac docs E1540`, `E1030`, `E1036` and `E1453` were named in error output but not opened. Which earlier reads were partial is not recorded. All other `head`, `sed`, `grep` and `tail` calls after the compaction were on project files or `check` output, not docs.
+- **dataviz skill (not neojac):** its SKILL.md was shown whole; none of its `references/` files were opened.
+
+[cost $16.41, 1 turns]

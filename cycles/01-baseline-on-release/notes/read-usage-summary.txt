@@ -1,0 +1,61 @@
+# 23 builds on 0.6.11
+ 18/23  skills starting-a-project                     {'full': 16, 'slice': 2}    10074 bytes/build
+ 16/23  docs language/modules-layers                  {'saved': 5, 'slice': 5, 'full': 6}     6434 bytes/build
+ 16/23  skills writing-jac                            {'full': 16}    11684 bytes/build
+ 13/23  docs reference/jac-toml                       {'grep': 10, 'saved': 3}     4225 bytes/build
+ 13/23  skills building-an-app                        {'full': 13}     9624 bytes/build
+ 13/23  skills language-models-and-agents             {'full': 11, 'saved': 2}    10651 bytes/build
+ 13/23  skills modelling-with-graphs                  {'saved': 4, 'full': 6, 'slice': 3}     7045 bytes/build
+ 12/23  docs language/edges                           {'slice': 8, 'full': 1, 'grep': 8}     2757 bytes/build
+ 12/23  docs language/modules-wiring                  {'grep': 2, 'slice': 7, 'saved': 3}     4510 bytes/build
+ 11/23  docs start/primer                             {'full': 7, 'saved': 4}    13771 bytes/build
+ 11/23  docs by-and-sem                               {'grep': 7, 'slice': 6, 'full': 3, 'saved': 5}     7369 bytes/build
+ 10/23  docs connect                                  {'grep': 9, 'slice': 2}     2697 bytes/build
+ 10/23  skills pages-and-components                   {'full': 8, 'saved': 2}    10146 bytes/build
+  7/23  docs apps/index                               {'full': 5, 'saved': 2}     6966 bytes/build
+  7/23  docs language/connecting                      {'grep': 6, 'slice': 3}     3688 bytes/build
+  7/23  skills testing-and-formatting                 {'full': 3, 'slice': 4}     7819 bytes/build
+  7/23  docs apps/files                               {'saved': 4, 'slice': 2, 'grep': 1, 'full': 2}     5315 bytes/build
+  6/23  docs crossings                                {'saved': 5, 'full': 1}     3882 bytes/build
+  6/23  docs component                                {'saved': 6}      558 bytes/build
+  6/23  docs apps/pages                               {'full': 2, 'saved': 4}     5261 bytes/build
+  6/23  docs apps/data                                {'full': 2, 'saved': 4}      639 bytes/build
+  6/23  docs apps/server                              {'grep': 1, 'saved': 6}      298 bytes/build
+  6/23  docs apps/browser-js                          {'grep': 3, 'slice': 2, 'saved': 1}     4963 bytes/build
+  6/23  docs browse                                   {'grep': 7, 'slice': 3}     6233 bytes/build
+  5/23  docs edges                                    {'grep': 3, 'slice': 5}     3768 bytes/build
+  5/23  docs language/by-and-sem                      {'grep': 1, 'saved': 3, 'full': 2}     3852 bytes/build
+  5/23  docs language/impl                            {'grep': 4, 'slice': 2}     2380 bytes/build
+  5/23  docs library/stdlib                           {'slice': 4, 'grep': 6}     7993 bytes/build
+  4/23  docs form                                     {'saved': 1, 'slice': 3}     4327 bytes/build
+  4/23  docs datetime                                 {'slice': 4}     4233 bytes/build
+  4/23  docs language/tests                           {'slice': 3, 'grep': 1}     2296 bytes/build
+  4/23  docs language/edge-references                 {'slice': 3, 'grep': 1}     4613 bytes/build
+  4/23  docs latest_turns                             {'slice': 4}     1238 bytes/build
+  4/23  docs apps/ui-bindings                         {'slice': 3, 'saved': 1}     2969 bytes/build
+  3/23  docs E1146                                    {'slice': 3}     3003 bytes/build
+  3/23  docs toolchain/test                           {'grep': 3}     4474 bytes/build
+  3/23  docs library/argparse                         {'slice': 3}     5502 bytes/build
+  3/23  docs language/modules                         {'slice': 3}     2146 bytes/build
+  3/23  docs toolchain/projects                       {'grep': 2, 'slice': 1}     5013 bytes/build
+  3/23  docs layer                                    {'slice': 3}     9064 bytes/build
+  3/23  docs apps/archwire                            {'saved': 2, 'slice': 1}     3642 bytes/build
+  2/23  docs graph-queries                            {'full': 2}     7228 bytes/build
+  2/23  docs language/visit                           {'slice': 2}     2260 bytes/build
+  2/23  docs start/coming-from-python                 {'slice': 2}     5488 bytes/build
+  2/23  docs visit                                    {'grep': 1, 'slice': 1}     3182 bytes/build
+  2/23  docs language/root                            {'slice': 2}     4331 bytes/build
+  2/23  docs language/exceptions                      {'slice': 2, 'grep': 1}     8065 bytes/build
+  2/23  docs library/datetime                         {'slice': 1, 'grep': 1}     1613 bytes/build
+  2/23  docs keyword                                  {'slice': 3}     3500 bytes/build
+  2/23  docs jid                                      {'slice': 2}     1437 bytes/build
+  2/23  skills using-npm-packages                     {'slice': 2}     5299 bytes/build
+  2/23  docs JsNull                                   {'grep': 1, 'slice': 1}     1061 bytes/build
+  2/23  skills using-python-packages                  {'slice': 2}     4964 bytes/build
+  1/23  docs jobj                                     {'saved': 1}     1704 bytes/build
+  1/23  docs enums                                    {'slice': 1}     3366 bytes/build
+  1/23  docs sys.exit                                 {'slice': 1}     4356 bytes/build
+  1/23  docs json                                     {'slice': 1}     3591 bytes/build
+  1/23  docs textwrap                                 {'slice': 1}     1480 bytes/build
+  1/23  docs library                                  {'slice': 1}     6821 bytes/build
+  1/23  docs stdlib                                   {'grep': 1}     4102 bytes/build

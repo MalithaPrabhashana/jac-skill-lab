@@ -1,0 +1,57 @@
+### Q: (1) You hit E1098 "'Helps' is not an edge" eight times in views.impl.jac. What had you written, and did `neojac docs del` or `neojac docs E1098` show you the fix? (2) You hit E1643 on 'affected_if_removed', declared @reads. Where did you look for the @reads rules, and what fixed it? (3) In `neojac docs llm` and `by-and-sem`, what did you look for, and did you find it on the page you opened first?
+## 1. E1098 "'Helps' is not an edge"
+
+It was four errors, each reported twice because I ran `check` twice before fixing it. All four were in `show_companions` in `impl/views.impl.jac`:
+
+```jac
+helps_it = [o.name for o in [k <-:Helps:<-]];
+it_helps = [o.name for o in [k ->:Helps:->]];
+bad = sorted(set([o.name for o in [k ->:Harms:->]] + [o.name for o in [k <-:Harms:<-]]));
+```
+
+`Helps` and `Harms` are declared as edges in `garden.jac`. The cause was that my wire `garden ++> views { ... }` in `archwire.jac` didn't list them, so they weren't known in `views`.
+
+- **First attempt failed.** I used `sed` to add them to the wire, but `neojac fmt --fix` had already rewritten the wire one name per line. The pattern matched nothing, so the second `check` gave the same four errors.
+- **What fixed it.** I printed `archwire.jac`, saw the new layout, and inserted `Helps,` and `Harms,` after the `Planting,` line.
+
+Neither doc showed me the fix:
+- **`neojac docs E1098`** covers a type that isn't declared as an edge (an `obj` used in `+>:Road:+>`), and its fix is "declare the type as an edge". That wasn't my case. The page says nothing about a declared edge that isn't wired in. The message itself was misleading: an unwired name usually gets a wiring error such as E2346. I found the cause myself.
+- **`neojac docs del`** I ran before writing any code, not because of this error. It printed the Variables page, not anything about deleting nodes or edges.
+
+## 2. E1643 on `@reads`
+
+I read the `@reads` rules before writing the assistant, in two places:
+- the `language-models-and-agents` skill, step 2 and its mistakes table;
+- the "Tools that only read: `@reads`" part of `neojac docs by-and-sem`.
+
+The by-and-sem page says "Leaving `@reads` off is always safe", and points to `decorators.md#reads` for the full rules. I did not open that page or `neojac docs E1643` after the error.
+
+The error messages were specific enough:
+- **`affected_if_removed`** calls `show_affected`, which "needs changing or walking a graph". It does spawn the `HelpChain` walker.
+- **`fits_in_bed`** also failed, which you didn't mention. Its call to `show_fits` "changes what the call did not make".
+
+The fix was to delete `@reads` from both declarations in `assistant.jac`. Those two tools now run one at a time, which doesn't change what they return.
+
+## 3. `neojac docs llm` and `by-and-sem`
+
+The first thing I opened was the `language-models-and-agents` skill, not either page. It already had most of what I needed:
+- a full streaming agent with tools and `conversation=history`;
+- the `ByEventKind.TEXT` loop;
+- the `[llm] plugin = "openai"` setup with `OPENAI_API_KEY`.
+
+**On `neojac docs llm`** I looked for things to confirm or fill in:
+- the openai plugin's default model and key variable (in the settings table: `gpt-5-mini`, `OPENAI_API_KEY`);
+- the `ByError` messages;
+- whether a call adds its turns to `history`. The Conversations section says it does, and that a call that fails adds nothing.
+
+I found each of these on that page. What no page could tell me was that `gpt-5-mini` is retired for your key. I only found that out by running the chat, and then listed the models the key can use.
+
+**On `by-and-sem`** I went straight to the Tools section. I wanted to know:
+- what can be a tool;
+- how the `sem`s of a tool and its parameters become its description;
+- that `@reads` sets `ByTool.alone` (I assert on that in a test).
+
+That section had all of it. I didn't read its streaming section, so I only used the event kinds the skill's example shows.
+
+[cost $5.09, 1 turns]
+

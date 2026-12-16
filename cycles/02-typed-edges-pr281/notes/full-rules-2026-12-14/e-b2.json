@@ -1,0 +1,165 @@
+{
+  "build": "e/b2",
+  "rules": {
+    "C1": {
+      "verdict": "pass",
+      "evidence": [
+        "neojac check: exit 0, no output",
+        "neojac fmt --check: exit 0, no output"
+      ],
+      "note": "Known result from the caller; not re-run."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "srv/store.jac:95: def my_course(course_id: str) -> Course;",
+        "srv/impl/store.impl.jac:21: for c in [root --> [?:Course]] { (inside impl my_course)",
+        "srv/quiz.jac:10: def apply_review(k: Concept, score: float) -> float;"
+      ],
+      "note": "Every srv, ui and pages module holds declarations; bodies are in impl files."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:3: layer server { srv.*; }",
+        "archwire.jac:6: layer screens { pages.* | ui.*; }",
+        "archwire.jac:19: edge Serves: server --> screens;",
+        "archwire.jac:20: edge Shapes: model --> server | screens;"
+      ],
+      "note": "Two real layers plus a shared model module, with named rules between them."
+    },
+    "C4": {
+      "verdict": "partial",
+      "evidence": [
+        "srv/store.jac:10: summary_json: str = \"\",  (on node Course)",
+        "srv/impl/progress.impl.jac:160: c.summary_json = json.dumps({\"overview\": d.overview, \"strong\": d.strong, \"weak\": d.weak, \"next_steps\": d.next_steps});",
+        "srv/impl/progress.impl.jac:117: d: dict[str, any] = json.loads(c.summary_json);"
+      ],
+      "note": "No class and wire records are typed objs, but the weekly summary, a known shape, is kept as a fixed-key dict serialised to a JSON string on the Course node."
+    },
+    "C5": {
+      "verdict": "na",
+      "evidence": [
+        "run.sh:1: shell launcher"
+      ],
+      "note": "No command-line program in Jac: server plus browser site started by a shell script."
+    },
+    "C6": {
+      "verdict": "fail",
+      "evidence": [
+        "grep 'test \"' over srv, ui, pages, model.jac, impl: 0 hits"
+      ],
+      "note": "No test blocks although the app has pure logic worth testing (spaced repetition, streaks, concept keys); I did not see whether the request asked for tests."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml:7-8: [llm.openai] model = \"gpt-4.1-mini\"",
+        "jac.toml:16: [npm.\"eco/web\".dependencies]"
+      ],
+      "note": "Model and npm packages declared in jac.toml."
+    },
+    "C8": {
+      "verdict": "partial",
+      "evidence": [
+        "srv/progress.jac:7: glob DAY_SECONDS: float = 86400.0;",
+        "srv/impl/progress.impl.jac:36: return int((t - float(offset_min) * 60.0) // DAY_SECONDS);",
+        "srv/impl/progress.impl.jac:101: week_ago = t - 7.0 * DAY_SECONDS;",
+        "srv/impl/ai.impl.jac:4: if \"401\" in low or \"api key\" in low or \"403\" in low {"
+      ],
+      "note": "Uses re, time, json and edge refs, but day arithmetic is done by hand in seconds instead of datetime, and AI errors are classified by sniffing text."
+    },
+    "G1": {
+      "verdict": "partial",
+      "evidence": [
+        "srv/store.jac:67: cites: list[str] = [],  (on node ChatMsg)",
+        "srv/impl/tutor.impl.jac:169: reply = ChatMsg(role=\"assistant\", text=answer, cites=cited_ids(c, answer), at=now());",
+        "srv/impl/tutor.impl.jac:6: cites=[NoteRef(id=i, title=titles.get(i, \"a deleted note\")) for i in m.cites],"
+      ],
+      "note": "Course-Note, Course-Concept, Concept-Note, Concept-Concept, Quiz-Question and Question-Concept (About) are edges, but a ChatMsg node points at its cited Notes by stored ids."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "srv/store.jac:78-81: edge Relates: Concept --> Concept { has kind: str = \"related_to\", suggested: bool = False; }",
+        "srv/impl/courses.impl.jac:30: c = root ++> Course(name=clean, created=now());  (plain root ownership, fine)"
+      ],
+      "note": "Every link is a named edge and the relation kind and suggested flag sit on the Relates edge."
+    },
+    "G3": {
+      "verdict": "fail",
+      "evidence": [
+        "srv/store.jac:50: kind: str = \"multiple_choice\",  (node Question)",
+        "srv/impl/quiz.impl.jac:252: if q.kind == \"multiple_choice\" {  (grading)",
+        "srv/impl/notes.impl.jac:103,110,120: if n.kind == \"text\" ... if n.kind == \"image\" ... if n.kind == \"pdf\" {"
+      ],
+      "note": "Question is a node and grading branches on its kind string, and Note.kind picks one of three reading paths; both are the rule's bad example."
+    },
+    "G4": {
+      "verdict": "partial",
+      "evidence": [
+        "srv/impl/courses.impl.jac:50-51: for q in [c ->:HasQuiz:->] { for item in [q ->:Asks:->] {",
+        "srv/impl/progress.impl.jac:10: return [q for q in [c ->:HasQuiz:->] if q.status == \"done\" and q.finished > 0.0];",
+        "listed, not counted (find by id): srv/impl/store.impl.jac:21-22, 30-31, 39-40; srv/impl/quiz.impl.jac:105-106; srv/impl/concepts.impl.jac:49-50, 98-99, 103-104"
+      ],
+      "note": "Hops are typed edge references, but attribute tests are comprehension ifs rather than filters in the reference, and has_link scans Relates targets by id instead of `b in [a ->:Relates:->]`."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [
+        "grep walker|visit over server files: 0 hits"
+      ],
+      "note": "No traversal of unknown depth; every walk is a fixed one or two hops."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [
+        "grep walker|visit over server files: 0 hits"
+      ],
+      "note": "No traversal of unknown depth; every walk is a fixed one or two hops."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [
+        "grep walker|visit over server files: 0 hits"
+      ],
+      "note": "No traversal of unknown depth; every walk is a fixed one or two hops."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "srv/impl/courses.impl.jac:30: c = root ++> Course(...);",
+        "srv/impl/store.impl.jac:21: for c in [root --> [?:Course]] {",
+        "glob STALE_SECONDS / DAY_SECONDS / STOP / QUIZ_SIZE are constants"
+      ],
+      "note": "Courses hang off root and are found by query; no glob indexes nodes."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "srv/ai.jac:115,187: obj QuizSource, obj NoteChunk",
+        "model.jac: wire records are objs"
+      ],
+      "note": "Flat data (retrieval chunks, AI drafts, views) stays objs and lists."
+    }
+  },
+  "node_types": [
+    "Course",
+    "Note",
+    "Concept",
+    "Quiz",
+    "Question",
+    "ChatMsg"
+  ],
+  "edge_types": [
+    "HasNote",
+    "HasConcept",
+    "FromNote",
+    "Relates",
+    "HasQuiz",
+    "Asks",
+    "About",
+    "HasMsg"
+  ],
+  "walkers": []
+}

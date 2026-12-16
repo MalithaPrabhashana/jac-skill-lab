@@ -1,0 +1,34 @@
+Answered from the session; I ran no commands.
+
+**1. Wiring modules**
+
+Yes, I read `starting-a-project`, step 4 "Wire the modules". These are the wiring errors I still hit:
+
+- **E2346**: `'check_day' is a name of 'garden', and no wire brings it into 'main': add `garden ++> main { check_day }` to archwire.jac`. I hit it again later for `show_water`, `show_harvest`, `show_fits` and `show_affected` into `main`. The section's table covers it: "E2346 | The consumer spells a name of a module whose wire does not list it | Add the name to the wire the message gives". The message also gave the exact wire.
+- **E1098**: `'Helps' is not an edge`, in `questions`, because I had not wired the `Helps` edge type. The section's table has no E1098, and the message says nothing about wiring. The fix came from this bullet: "it lists every name the consumer spells of the provider: … including an edge written only inside `+>:E:+>` or `[->:E:->]`". I added `Helps` and `harms` to the wire.
+- **E2346** again, from a test annex: `'add_bed' is a name of 'garden', and no wire brings it into 'questions'`. This came from `test/questions.test.jac`. I followed the message and added the wire.
+- **E1146**, which that fix then caused: `'put' is wired into 'questions', which never uses it` (the same for `water`). The table says "E1146 | A wire lists a name its consumer never spells | Remove the name". So E2346 told me to add the wire and E1146 told me to remove it. No section told me how to get out of that. I did not find a fix. I deleted the annex and tested the questions through `run()` in `main`'s annex instead.
+
+**2. Wrong**
+
+None in the skills that I can show. One related docs page was out of date. `by-and-sem`, "The model plugins", says the `openai` default model is "`gpt-5-mini`". The API answered "The model `gpt-5-mini` has been deprecated" (404). The skill `language-models-and-agents` step 4 had warned me: "set `model` to a model your key can use".
+
+**3. Unclear**
+
+- `testing-and-formatting`, step 1: "A test that writes files writes them under `os.environ["NEOJAC_TEST_DIR"]`, a directory `neojac test` gives each test." I read this as an empty directory on every run. On my second `neojac test` run, the garden file from the first run was still there and caused "there is already a bed called 'bed 1'". I now remove the file at the start of each test.
+- `starting-a-project`, step 3: "Of the project's other modules it sees only what `archwire.jac` wires into its module (step 4)." I read this as permission to wire names the tests need. Trying it gave the E1146 above.
+
+**4. Missing**
+
+- How a test annex can use names that the module's own code doesn't use. I looked in `language/modules-wiring`, `language/modules` "Annexes", `toolchain/projects` "Test annexes" and `neojac docs E1146`. None of them had it.
+- The parser printing usage and exiting with status 2 (`SystemExit`). Found in `library/argparse`.
+- `sys.exit`, and capturing output through `sys.stdout`/`sys.__stdout__` (used in the tests). Found in `library/sys`.
+- How `conversation=history` is appended to, and the `openai` settings `timeout` and `retries`. Found in `by-and-sem`, "Conversations" and "The model plugins".
+- `date` and `timedelta`. Found in `library/datetime`.
+
+**5. Pointers**
+
+- The "(step 4)" in `starting-a-project` step 3, quoted above, sent me to "Wire the modules". That section has nothing on names that only a test annex uses.
+- No other pointer I followed (`neojac docs by-and-sem`, `neojac docs connect`, `writing-jac`) failed me.
+
+[cost $5.61, 1 turns]

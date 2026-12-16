@@ -1,0 +1,11 @@
+A review of neojac docs pages you opened during this build, so they can be made clearer and shorter. I am not asking what you were thinking; I am asking about the text and what happened. Only answer for these pages if you opened them: `language/by-and-sem`, `language/modules-layers`, `language/modules-wiring`, `language/edges`. You may run at most 6 commands (`neojac docs <page>` or reading the page file) to look again. Quote the line and the section for every point; say "none" where you have nothing; do not invent.
+
+For each page you opened:
+1. What did you open it to find? Did you find it, and where (section)? If not, where did you find it in the end?
+2. How much of the page did you read, and why did you stop there?
+3. Wrong: any line that did not hold when you used it.
+4. Unclear or hard to find: what you read two ways, or found only after searching.
+5. Too long or not needed for this app: sections you skipped or that did not help.
+6. If the page had to be half as long, what must stay, and what could go or move to another page?
+
+A few lines per item.

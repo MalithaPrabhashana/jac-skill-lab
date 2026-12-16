@@ -1,0 +1,11 @@
+I scored your finished code against our idiom rules. I am not asking what you were thinking. I am asking what the neojac skills and docs showed you.
+A. Your course owns its notes, quizzes, concepts and chat entries through plain links: svc/impl/courses.impl.jac:104 `note = course ++> Note(...)`, svc/impl/quiz.impl.jac:236 `course ++> quiz;`, svc/impl/ingest.impl.jac:208 `c = course ++> Concept(`. Our rule: every relationship between two of the app's own nodes is a named edge (for example `course +>:Holds:+> note`); only a top node hangs off root with a plain `++>`.
+B. Your quiz questions are linked to their concepts by an edge: svc/store.jac:76 `edge Tests: Question --> Concept {}` and svc/impl/quiz.impl.jac:230 `made_q +>:Tests:+> c;`. This one follows our rule.
+For A, answer:
+1. Which example or line in the skills or docs has the shape `parent ++> Child(...)` that your ownership code uses? Quote it with its page, if you can still see it in this session. If you cannot, say so and do not guess.
+2. Did any page you read say whether ownership (a course holding its notes) should be a named edge or a plain link? Quote it, or say no.
+For B, answer:
+3. Which line in the skills or docs led you to make Question a node with its own edge instead of keeping a concept id on it? Quote it with its page if you can still see it.
+Then:
+4. What one sentence, placed where in which skill, would have made you write A as named edges?
+Use at most 6 commands. Keep it short: a few lines per item.

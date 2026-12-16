@@ -1,0 +1,35 @@
+[project]
+name = "studygraph"
+version = "0.1.0"
+
+[test]
+directories = ["shared", "server"]
+
+[auth.accounts]
+register_per_client = 30
+
+[llm]
+plugin = "openai"
+
+[llm.openai]
+model = "gpt-6-luna"
+timeout = 180
+retries = 2
+
+[spaces.site.headers]
+Content-Security-Policy = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' blob: data:; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+X-Frame-Options = "DENY"
+Referrer-Policy = "no-referrer"
+
+[npm."eco/web"]
+private = true
+type = "module"
+
+[npm."eco/web".dependencies]
+react = "^19.1.0"
+react-dom = "^19.1.0"
+react-router-dom = "^7.6.0"
+
+[npm."eco/web".devDependencies]
+"@vitejs/plugin-react" = "^5.0.0"
+vite = "^7.1.0"

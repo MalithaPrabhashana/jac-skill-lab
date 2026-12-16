@@ -1,0 +1,307 @@
+<header>
+<p class="meta">Draft for feedback, 16 December 2026, Malitha Prabhashana</p>
+<h1>Getting idiomatic Jac out of neojac's skills</h1>
+</header>
+<p class="lede">A way to find what in the skills and docs leads an agent to write non-idiomatic Jac, fix it, and prove the fix. Used four times so far: two pull requests merged, a small one and a large one, and a third open as a draft.</p>
+
+<h2><span class="num">0</span>The journey so far</h2>
+<p>Every skill and the docs pages agents rely on most, against the test apps that exercised them and the pull requests that changed them. It is regenerated from the build logs after each round, so the gaps show which app to build next.</p>
+<figure class="journey"><a href="journey-map.png"><img src="journey-map.png" alt="Journey map: for each skill and the most-read docs pages, how many builds of each test app read it, which pull requests changed it, and its status: proven, tested lightly, changed but not tested, read but unchanged, or not covered yet." loading="lazy"></a><figcaption>Updated 16 December. Open the image for full size. Skills (top) are loaded in full by an agent; docs pages (bottom) are opened only when needed.</figcaption></figure>
+
+<div class="part"><span>Part 1</span>Where we started</div>
+<h2><span class="num">1</span>The question</h2>
+<figure><svg viewBox="0 0 760 120" role="img" aria-label="A fresh agent gets the request and neojac's skills and docs, and writes the app. The question is whether that code is idiomatic Jac."><defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<rect class="node" x="0" y="6" width="190" height="46" rx="6"/><text class="nodetext b" x="95.0" y="26.0" text-anchor="middle">The request</text><text class="note" x="95.0" y="43.0" text-anchor="middle">plain words, no Jac terms</text><rect class="node" x="0" y="66" width="190" height="46" rx="6"/><text class="nodetext b" x="95.0" y="86.0" text-anchor="middle">neojac's skills and docs</text><text class="note" x="95.0" y="103.0" text-anchor="middle">it reads what it chooses</text>
+<line class="arrow" x1="192" y1="29" x2="258" y2="50" marker-end="url(#m1)"/><line class="arrow" x1="192" y1="89" x2="258" y2="68" marker-end="url(#m1)"/>
+<rect class="node" x="260" y="32" width="150" height="54" rx="6"/><text class="nodetext b" x="335.0" y="56.0" text-anchor="middle">A fresh agent</text><text class="note" x="335.0" y="73.0" text-anchor="middle">has never seen Jac</text><line class="arrow" x1="412" y1="59" x2="468" y2="59" marker-end="url(#m1)"/>
+<rect class="node" x="470" y="32" width="120" height="54" rx="6"/><text class="nodetext b" x="530.0" y="56.0" text-anchor="middle">The app</text><text class="note" x="530.0" y="73.0" text-anchor="middle">Jac code</text><line class="arrow" x1="592" y1="59" x2="628" y2="59" marker-end="url(#m1)"/>
+<rect class="node find" x="630" y="32" width="130" height="54" rx="6"/><text class="nodetext b" x="695.0" y="56.0" text-anchor="middle">Idiomatic?</text><text class="note" x="695.0" y="73.0" text-anchor="middle">the question</text>
+</svg><figcaption>One such run, from request to finished app, is what this page calls a build. Idiomatic means: things are nodes, relationships are typed edges, AI calls use <code>by llm</code>, the project is wired with archwire.</figcaption></figure>
+<h2><span class="num">2</span>Where we got stuck</h2>
+<figure><svg viewBox="0 0 760 120" role="img" aria-label="Scoring the code tells us what is wrong but not which page caused it."><defs><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<rect class="node" x="0" y="36" width="130" height="48" rx="6"/><text class="nodetext b" x="65.0" y="64.0" text-anchor="middle">The app code</text><line class="arrow" x1="132" y1="60" x2="188" y2="60" marker-end="url(#m2)"/>
+<rect class="node" x="190" y="36" width="170" height="48" rx="6"/><text class="nodetext b" x="275.0" y="64.0" text-anchor="middle">Score against rules</text><line class="arrow" x1="362" y1="52" x2="438" y2="30" marker-end="url(#m2)"/><line class="arrow" x1="362" y1="68" x2="438" y2="90" marker-end="url(#m2)"/>
+<rect class="node prove" x="440" y="6" width="320" height="46" rx="6"/><text class="nodetext b" x="600.0" y="26.0" text-anchor="middle">What is wrong in the code</text><text class="note" x="600.0" y="43.0" text-anchor="middle">we can see it</text>
+<rect class="node find" x="440" y="68" width="320" height="46" rx="6"/><text class="nodetext b" x="600.0" y="88.0" text-anchor="middle">Which page of the docs caused it</text><text class="note" x="600.0" y="105.0" text-anchor="middle">we could only guess</text>
+</svg><figcaption>We scored many builds this way. We knew what was wrong in the code, and still could not say what to change in the docs.</figcaption></figure>
+
+<div class="part"><span>Part 2</span>The approach</div>
+<h2><span class="num">3</span>Two agents, two jobs</h2>
+<figure><svg viewBox="0 0 760 286" role="img" aria-label="The build agent builds the app from the request and the docs. The orchestrator agent knows the Jac idiom rules: it scores the code, asks the builder about its failing lines, fixes the docs, and compares old and new builds.">
+<defs><marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--pg)"/></marker><marker id="tb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--nj)"/></marker></defs>
+<rect class="arm pg" x="1" y="1" width="250" height="284" rx="8"/>
+<text x="16" y="24" style="font:500 10.5px var(--mono);letter-spacing:.1em;fill:var(--pg)">BUILD AGENT</text>
+<text x="16" y="48" style="font-size:17px;font-weight:600">The builder</text>
+<text class="note" x="16" y="70">Has never seen Jac. Gets only the</text><text class="note" x="16" y="86">request and neojac's skills and docs.</text>
+<line x1="16" y1="102" x2="236" y2="102" class="grid"/>
+<circle cx="26" cy="128" r="9" style="fill:var(--pg)"/><text x="26" y="132" text-anchor="middle" style="fill:#fff;font:500 10.5px var(--mono)">1</text><text class="nodetext" x="42" y="132">Build the app</text><circle cx="26" cy="166" r="9" style="fill:var(--pg)"/><text x="26" y="170" text-anchor="middle" style="fill:#fff;font:500 10.5px var(--mono)">4</text><text class="nodetext" x="42" y="170">Say what the docs showed</text><text class="nodetext" x="42" y="186">for its failing lines</text><circle cx="26" cy="220" r="9" style="fill:var(--pg)"/><text x="26" y="224" text-anchor="middle" style="fill:#fff;font:500 10.5px var(--mono)">6</text><text class="nodetext" x="42" y="224">Build again with the fixed docs</text>
+<rect class="arm nj" x="509" y="1" width="250" height="284" rx="8"/>
+<text x="524" y="24" style="font:500 10.5px var(--mono);letter-spacing:.1em;fill:var(--nj)">ORCHESTRATOR AGENT</text>
+<text x="524" y="48" style="font-size:17px;font-weight:600">The reviewer</text>
+<text class="note" x="524" y="70">Knows the Jac idiom rules. Never</text><text class="note" x="524" y="86">builds; it reads, asks and edits.</text>
+<line x1="524" y1="102" x2="744" y2="102" class="grid"/>
+<circle cx="534" cy="128" r="9" style="fill:var(--nj)"/><text x="534" y="132" text-anchor="middle" style="fill:#fff;font:500 10.5px var(--mono)">2</text><text class="nodetext" x="550" y="132">Score the code against the rules</text><circle cx="534" cy="166" r="9" style="fill:var(--nj)"/><text x="534" y="170" text-anchor="middle" style="fill:#fff;font:500 10.5px var(--mono)">3</text><text class="nodetext" x="550" y="170">Ask the builder about</text><text class="nodetext" x="550" y="186">its failing lines</text><circle cx="534" cy="220" r="9" style="fill:var(--nj)"/><text x="534" y="224" text-anchor="middle" style="fill:#fff;font:500 10.5px var(--mono)">5</text><text class="nodetext" x="550" y="224">Fix the skills and docs</text><circle cx="534" cy="256" r="9" style="fill:var(--nj)"/><text x="534" y="260" text-anchor="middle" style="fill:#fff;font:500 10.5px var(--mono)">7</text><text class="nodetext" x="550" y="260">Compare builds; open a PR</text>
+<text class="nodetext b" x="380" y="36" text-anchor="middle">"Here is the app I built."</text><line x1="258" y1="48" x2="502" y2="48" style="stroke:var(--pg);stroke-width:1.8" marker-end="url(#ta)"/>
+<text class="nodetext b" x="380" y="92" text-anchor="middle">"This line breaks a Jac rule.</text><text class="nodetext b" x="380" y="108" text-anchor="middle">What did the docs show you?"</text><line x1="502" y1="120" x2="258" y2="120" style="stroke:var(--nj);stroke-width:1.8" marker-end="url(#tb)"/>
+<text class="nodetext b" x="380" y="168" text-anchor="middle">"Nothing covers this case."</text><line x1="258" y1="180" x2="502" y2="180" style="stroke:var(--pg);stroke-width:1.8" marker-end="url(#ta)"/>
+<text class="nodetext b" x="380" y="226" text-anchor="middle">Fixed docs, for the next build</text><line x1="502" y1="238" x2="258" y2="238" style="stroke:var(--nj);stroke-width:1.8" marker-end="url(#tb)"/>
+</svg><figcaption>The builder cannot know its code is non-idiomatic. The reviewer can see it, but cannot know which page caused it. So the reviewer finds the line and the builder says what the docs showed. We never ask what it was thinking, only what happened and what the pages say.</figcaption></figure>
+
+<h2><span class="num">4</span>One loop, seven steps</h2>
+<figure><svg viewBox="0 0 760 92" role="img" aria-label="The loop: build, interview the same builder, score the code, edit the docs, rebuild both arms, compare, open a pull request. The interview and score find problems; the two-arm rebuild proves a fix."><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<rect class="node" x="0" y="34" width="92" height="50" rx="6"/><text class="nodetext b" x="46" y="56" text-anchor="middle">Build</text><text class="note" x="46" y="73" text-anchor="middle">fresh agent</text>
+<line class="arrow" x1="94" y1="59" x2="108" y2="59" marker-end="url(#ar)"/>
+<rect class="node find" x="110" y="34" width="98" height="50" rx="6"/><text class="nodetext b" x="159" y="56" text-anchor="middle">Interview</text><text class="note" x="159" y="73" text-anchor="middle">same session</text>
+<line class="arrow" x1="210" y1="59" x2="224" y2="59" marker-end="url(#ar)"/>
+<rect class="node find" x="226" y="34" width="98" height="50" rx="6"/><text class="nodetext b" x="275" y="56" text-anchor="middle">Score code</text><text class="note" x="275" y="73" text-anchor="middle">idiom rules</text>
+<line class="arrow" x1="326" y1="59" x2="340" y2="59" marker-end="url(#ar)"/>
+<rect class="node" x="342" y="34" width="92" height="50" rx="6"/><text class="nodetext b" x="388" y="56" text-anchor="middle">Edit docs</text><text class="note" x="388" y="73" text-anchor="middle">small, checked</text>
+<line class="arrow" x1="436" y1="59" x2="450" y2="59" marker-end="url(#ar)"/>
+<rect class="node prove" x="452" y="34" width="110" height="50" rx="6"/><text class="nodetext b" x="507" y="56" text-anchor="middle">Rebuild twice</text><text class="note" x="507" y="73" text-anchor="middle">old and new docs</text>
+<line class="arrow" x1="564" y1="59" x2="578" y2="59" marker-end="url(#ar)"/>
+<rect class="node prove" x="580" y="34" width="86" height="50" rx="6"/><text class="nodetext b" x="623" y="56" text-anchor="middle">Compare</text><text class="note" x="623" y="73" text-anchor="middle">same counts</text>
+<line class="arrow" x1="668" y1="59" x2="682" y2="59" marker-end="url(#ar)"/>
+<rect class="node" x="684" y="34" width="76" height="50" rx="6"/><text class="nodetext b" x="722" y="56" text-anchor="middle">PR</text><text class="note" x="722" y="73" text-anchor="middle">numbers</text>
+<text class="note" x="110" y="20">these two find the problems</text>
+<text class="note" x="452" y="20">these two prove a fix</text>
+</svg><figcaption>Interview and score find the problems. Rebuilding with old and new docs side by side proves a fix.</figcaption></figure>
+
+
+<h2><span class="num">5</span>The proof: always build twice</h2>
+<figure><svg viewBox="0 0 760 132" role="img" aria-label="The same request, model and neojac binary build the app twice: once with the released docs and once with the changed docs. Only the text differs."><defs><marker id="m5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<rect class="node" x="0" y="40" width="200" height="52" rx="6"/><text class="nodetext b" x="100.0" y="63.0" text-anchor="middle">Same request, model, binary</text><text class="note" x="100.0" y="80.0" text-anchor="middle">same night</text><line class="arrow" x1="202" y1="56" x2="268" y2="30" marker-end="url(#m5)"/><line class="arrow" x1="202" y1="76" x2="268" y2="102" marker-end="url(#m5)"/>
+<rect class="arm pg" x="270" y="4" width="200" height="50" rx="6"/><text class="nodetext b" x="370" y="26" text-anchor="middle">Released docs</text><text class="note" x="370" y="43" text-anchor="middle">3 builds</text>
+<rect class="arm nj" x="270" y="78" width="200" height="50" rx="6"/><text class="nodetext b" x="370" y="100" text-anchor="middle">Changed docs</text><text class="note" x="370" y="117" text-anchor="middle">3 builds</text>
+<line class="arrow" x1="472" y1="29" x2="538" y2="56" marker-end="url(#m5)"/><line class="arrow" x1="472" y1="103" x2="538" y2="76" marker-end="url(#m5)"/>
+<rect class="node prove" x="540" y="40" width="220" height="52" rx="6"/><text class="nodetext b" x="650.0" y="63.0" text-anchor="middle">Score both the same way</text><text class="note" x="650.0" y="80.0" text-anchor="middle">all 17 rules, file and line</text>
+</svg><figcaption>Agents vary from run to run. Without builds on the released docs beside it, we cannot tell a real improvement from luck.</figcaption></figure>
+
+<div class="part"><span>Part 3</span>The loop, used once, start to end</div>
+<h2><span class="num">6</span>What we saw in the code</h2>
+<p>The test app is StudyGraph, a study companion: courses, notes, the concepts in them, quizzes and a tutor chat. The request never says how to model the data.</p>
+<p class="step"><span>Step 1 and 2</span>Build and score</p>
+<figure><svg viewBox="0 0 760 200" role="img" aria-label="The data model the builders wrote has two named edges and five plain links. In idiomatic Jac every relationship is a named edge.">
+<text class="smalltitle" x="0" y="14">What the builders wrote: 2 named edges</text><text class="smalltitle" x="410" y="14">Idiomatic Jac: every relationship named</text>
+<rect class="node" x="135" y="26" width="80" height="28" rx="6"/><text class="nodetext" x="175" y="45" text-anchor="middle">Course</text><line class="ed plain" x1="175" y1="54" x2="31" y2="112"/><rect class="node" x="0" y="112" width="62" height="28" rx="6"/><text class="nodetext" x="31" y="131" text-anchor="middle">Note</text><line class="ed plain" x1="175" y1="54" x2="103" y2="112"/><rect class="node" x="72" y="112" width="62" height="28" rx="6"/><text class="nodetext" x="103" y="131" text-anchor="middle">Concept</text><line class="ed plain" x1="175" y1="54" x2="175" y2="112"/><rect class="node" x="144" y="112" width="62" height="28" rx="6"/><text class="nodetext" x="175" y="131" text-anchor="middle">Quiz</text><line class="ed plain" x1="175" y1="54" x2="247" y2="112"/><rect class="node" x="216" y="112" width="62" height="28" rx="6"/><text class="nodetext" x="247" y="131" text-anchor="middle">Chat</text><line class="ed plain" x1="175" y1="54" x2="319" y2="112"/><rect class="node" x="288" y="112" width="62" height="28" rx="6"/><text class="nodetext" x="319" y="131" text-anchor="middle">Summary</text><path class="ed named" d="M31 140 Q67 178 97 141"/><path class="ed named" d="M112 140 C100 182 150 182 134 141"/><rect class="node" x="545" y="26" width="80" height="28" rx="6"/><text class="nodetext" x="585" y="45" text-anchor="middle">Course</text><line class="ed named" x1="585" y1="54" x2="441" y2="112"/><rect class="node" x="410" y="112" width="62" height="28" rx="6"/><text class="nodetext" x="441" y="131" text-anchor="middle">Note</text><line class="ed named" x1="585" y1="54" x2="513" y2="112"/><rect class="node" x="482" y="112" width="62" height="28" rx="6"/><text class="nodetext" x="513" y="131" text-anchor="middle">Concept</text><line class="ed named" x1="585" y1="54" x2="585" y2="112"/><rect class="node" x="554" y="112" width="62" height="28" rx="6"/><text class="nodetext" x="585" y="131" text-anchor="middle">Quiz</text><line class="ed named" x1="585" y1="54" x2="657" y2="112"/><rect class="node" x="626" y="112" width="62" height="28" rx="6"/><text class="nodetext" x="657" y="131" text-anchor="middle">Chat</text><line class="ed named" x1="585" y1="54" x2="729" y2="112"/><rect class="node" x="698" y="112" width="62" height="28" rx="6"/><text class="nodetext" x="729" y="131" text-anchor="middle">Summary</text><path class="ed named" d="M441 140 Q477 178 507 141"/><path class="ed named" d="M522 140 C510 182 560 182 544 141"/>
+<line class="ed plain" x1="0" y1="194" x2="30" y2="194"/><text class="note" x="36" y="198">plain link</text><line class="ed named" x1="120" y1="194" x2="150" y2="194"/><text class="note" x="156" y="198">named, typed edge</text>
+</svg><figcaption>Left: what every builder wrote with today's docs. Only two relationships are named; the rest are plain links. Right: what the rules ask for.</figcaption></figure>
+<h2><span class="num">7</span>Why it happens</h2>
+<p class="step"><span>Step 3 and 4</span>Interview, then read what the docs already have</p>
+<figure><svg viewBox="0 0 760 150" role="img" aria-label="Every builder opens the app-building skill, which has one example with a plain link. The graph rules are in the graph skill, which most builders never open. The fix puts the rules where builders already read."><defs><marker id="m7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<rect class="arm pg" x="0" y="6" width="320" height="100" rx="6"/><text class="nodetext b" x="16" y="30">App-building skill</text><text class="note" x="16" y="48">every builder opens it</text>
+<rect class="node" x="16" y="60" width="288" height="34" rx="5"/><text class="nodetext" x="28" y="82">one example: one node, one plain link</text>
+<rect class="arm nj" x="440" y="6" width="320" height="100" rx="6"/><text class="nodetext b" x="456" y="30">Graph skill</text><text class="note" x="456" y="48">most builders never open it</text>
+<rect class="node" x="456" y="60" width="288" height="34" rx="5"/><text class="nodetext" x="468" y="82">the rules: edge per relationship, no ids</text>
+<line class="arrow" x1="438" y1="77" x2="324" y2="77" marker-end="url(#m7)"/><text class="note" x="381" y="68" text-anchor="middle">the fix</text>
+<text class="note" x="0" y="134">Builders with the graph skill open wrote 10 to 11 named edges. Builders with only the app-building skill wrote 1.</text>
+</svg><figcaption>The rules already existed. They were in a skill the builders do not open.</figcaption></figure>
+<h2><span class="num">8</span>The change</h2>
+<p class="step"><span>Step 5</span>Edit in place before adding</p>
+<div class="cols">
+<div class="box"><h3>Edited</h3><p class="sub">The app-building skill's own example now keeps two kinds of thing joined by a typed edge.</p></div>
+<div class="box"><h3>Added under it</h3><p class="sub">Four short rules: a node per kind of thing, an edge per relationship, a link is never an id, find one node with a filter.</p></div>
+</div>
+<details><summary>The edited example, as it now reads in the skill</summary><div class="inner"><pre>node Note { has text: str; }
+node Tag  { has name: str; }
+
+edge Tagged: Note --&gt; Tag {}
+
+walker:pub AddNote {
+    has text: str, tag: str = "inbox";
+
+    can add with Root entry {
+        note = here ++&gt; Note(text=self.text);
+        found = [here --&gt; [?:Tag, name == self.tag]];
+        note +&gt;:Tagged:+&gt; (found[0] if found else here ++&gt; Tag(name=self.tag));
+        report [n.text for n in [here --&gt; [?:Note]]];
+    }
+}</pre><p class="sub">Before, this example had one node type and one plain link. Shortened here; the skill has the full module.</p></div></details>
+<h2><span class="num">9</span>The result</h2>
+<p class="step"><span>Step 6</span>Rebuild next to the released docs</p>
+<div class="legend"><span><i class="pg"></i>Before: the docs as released (4 builds)</span><span><i class="nj"></i>After: the docs with our change (3 builds)</span></div>
+{{CROSSCHECK}}
+<p>Each dot is one build of the same app. Before and after never overlap: with the change, builders write the right-hand picture from section 6.</p>
+<p class="sub">The example in our change is about authors and books, nothing like the test app, so the builders had nothing to copy.</p>
+<details><summary>The edge declarations in each build</summary><div class="inner"><pre>released 1:  Mentions: Note --&gt; Concept          Relates: Concept --&gt; Concept
+released 2:  Covers: Note --&gt; Concept            Relation: Concept --&gt; Concept
+released 3:  FoundIn: Concept --&gt; Note           Relates: Concept --&gt; Concept
+
+changed 1:   HasNote: Course --&gt; Note            HasChat: Course --&gt; Chat
+             HasQuiz: Course --&gt; Quiz            HasConcept: Course --&gt; Concept
+             FromNote: Concept --&gt; Note          Relates: Concept --&gt; Concept
+changed 2:   Holds: Course --&gt; Note              Covers: Course --&gt; Concept
+             Teaches: Note --&gt; Concept           Took: Course --&gt; QuizRun
+             Asks: QuizRun --&gt; QuizItem          Tests: QuizItem --&gt; Concept
+             Said: Course --&gt; ChatTurn           Sums: Course --&gt; Digest
+             Relates: Concept --&gt; Concept
+changed 3:   Holds: Course --&gt; Note              Covers: Course --&gt; Concept
+             Teaches: Note --&gt; Concept           Link: Concept --&gt; Concept
+             Took: Course --&gt; Quiz               Talks: Course --&gt; Chat</pre></div></details>
+
+
+<h2><span class="num">10</span>The pull request</h2>
+<p class="step"><span>Step 7</span>Open it with the numbers</p>
+<div class="tiles">
+<div class="tile"><b><span class="pg">2</span> to <span class="nj">9</span></b><span>named edge types per build</span></div>
+<div class="tile"><b>+39, -5</b><span>lines, in two skills</span></div>
+<div class="tile"><b><a href="https://github.com/jaseci-labs/neojac/pull/281">neojac #281</a></b><span>merged by Jason</span></div>
+</div>
+
+<div class="part"><span>Part 4</span>What the same loop found next</div>
+<h2><span class="num">11</span>What every build still gets wrong</h2>
+<p>We then scored the ten test builds on all 17 of our idiom rules. Five rules pass in every build. Three fail in every build. This is the clearest of the three.</p>
+<figure><svg viewBox="0 0 760 150" role="img" aria-label="What every build still does: a quiz question keeps a concept id as text and the code searches every concept. Idiomatic Jac: the question is a node with an edge to its concept."><defs><marker id="m8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<text class="smalltitle" x="0" y="14">What all ten builds write</text><text class="smalltitle" x="410" y="14">Idiomatic Jac</text>
+<rect class="node" x="0" y="28" width="210" height="70" rx="6"/><text class="nodetext b" x="12" y="48">Quiz</text><rect class="node find" x="12" y="58" width="186" height="30" rx="5"/><text class="nodetext" x="22" y="78">question: concept_id "c42"</text>
+<rect class="node" x="270" y="42" width="90" height="42" rx="6"/><text class="nodetext b" x="315.0" y="67.0" text-anchor="middle">Concept</text><line class="ed plain" x1="212" y1="72" x2="268" y2="66"/><text class="note" x="0" y="122">Nothing connects them. The code searches</text><text class="note" x="0" y="139">every concept to find "c42" again.</text>
+<rect class="node" x="410" y="42" width="70" height="42" rx="6"/><text class="nodetext b" x="445.0" y="67.0" text-anchor="middle">Quiz</text><line class="arrow" x1="482" y1="63" x2="518" y2="63" marker-end="url(#m8)"/><rect class="node" x="520" y="42" width="90" height="42" rx="6"/><text class="nodetext b" x="565.0" y="67.0" text-anchor="middle">Question</text><line class="arrow" x1="612" y1="63" x2="668" y2="63" marker-end="url(#m8)"/><text class="note" x="640" y="54" text-anchor="middle">About</text><rect class="node" x="670" y="42" width="90" height="42" rx="6"/><text class="nodetext b" x="715.0" y="67.0" text-anchor="middle">Concept</text>
+<text class="note" x="410" y="122">The question is a node with an edge.</text><text class="note" x="410" y="139">The code follows the edge.</text>
+</svg><figcaption>We showed two builders their own lines. They searched the docs and found no page for this case, so they fell back on a Python habit.</figcaption></figure>
+<p class="sub">We added this rule to the same pull request and rebuilt: the quiz question then had its own edge in 3 of 3 builds. One page rule turned out to be the compiler's to fix, so we took it out before Jason merged it.</p>
+
+<div class="part"><span>Part 5</span>Scaling up: more apps, one larger change</div>
+<h2><span class="num">12</span>Three more kinds of app</h2>
+<p>We ran the same loop on three new apps: a recipe web app with AI, a command-line planner, and a command-line AI assistant. Each one has a question with no fixed depth, so walkers finally got tested.</p>
+<div class="cols three">
+<div class="box"><h3>Mostly idiomatic already</h3><p class="sub">Subtypes, named edges, walkers with a visited set, AI done the library's way.</p></div>
+<div class="box"><h3>Where builds lost time</h3><p class="sub">Wiring modules in archwire.jac: 16 of 23 builds left the skills to read the wiring docs.</p></div>
+<div class="box"><h3>What the skills got wrong</h3><p class="sub">Rules copied into up to ten skills, lines false on 0.6.11, and basics missing.</p></div>
+</div>
+
+<h2><span class="num">13</span>Not only adding: read, merge, cut</h2>
+<p>Our first two pull requests only added lines. This time we read everything first: what 23 builds read, what nine builders said they read twice, found wrong or never used, and three line-by-line checks against 0.6.11.</p>
+<figure><svg viewBox="0 0 760 170" role="img" aria-label="Before: the same rule written out in ten skills. After: written once in its owner skill, with a one-line pointer in the others.">
+<defs><marker id="mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<text class="smalltitle" x="0" y="14">Before: one rule, written out ten times</text><text class="smalltitle" x="430" y="14">After: written once, pointed to</text>
+<rect class="node find" x="0" y="28" width="185" height="26" rx="5"/><text class="nodetext" x="10" y="46">writing-jac: the rule</text>
+<rect class="node find" x="0" y="60" width="185" height="26" rx="5"/><text class="nodetext" x="10" y="78">building-an-app: the rule</text>
+<rect class="node find" x="0" y="92" width="185" height="26" rx="5"/><text class="nodetext" x="10" y="110">pages: the rule</text>
+<rect class="node find" x="0" y="124" width="185" height="26" rx="5"/><text class="nodetext" x="10" y="142">... 7 more skills</text>
+<text class="note" x="205" y="92">an agent reads it</text><text class="note" x="205" y="108">five or six times</text><text class="note" x="205" y="124">in one build</text>
+<rect class="node prove" x="430" y="28" width="170" height="40" rx="5"/><text class="nodetext b" x="440" y="52">writing-jac: the rule</text>
+<rect class="node" x="430" y="84" width="150" height="24" rx="5"/><text class="nodetext" x="440" y="101">building-an-app</text>
+<rect class="node" x="430" y="114" width="150" height="24" rx="5"/><text class="nodetext" x="440" y="131">pages, and the rest</text>
+<line class="arrow" x1="582" y1="96" x2="604" y2="58" marker-end="url(#mc)"/><line class="arrow" x1="582" y1="126" x2="608" y2="62" marker-end="url(#mc)"/>
+<text class="note" x="600" y="148">"see writing-jac, step 1"</text>
+</svg><figcaption>Nothing is lost from the skills: the rule is written once, in the skill most builds already read.</figcaption></figure>
+<div class="tablewrap"><table>
+<tr><th>Kind of change</th><th class="n">Lines</th><th>Example</th></tr>
+<tr><td>Repeats kept in one place</td><td class="n">about 190 removed</td><td>human_mode steps, the clean rules, layer sizes</td></tr>
+<tr><td>A new section on wiring modules</td><td class="n">about 60 added</td><td>what a wire lists; the errors and their fixes</td></tr>
+<tr><td>What builders kept looking up</td><td class="n">about 40 added</td><td>deleting nodes and edges, an edge's two ends, endpoint paths</td></tr>
+<tr><td>Lines false on 0.6.11</td><td class="n">about 10 fixed</td><td>"class is not built yet"</td></tr>
+<tr><td>Details already in a docs page</td><td class="n">about 85 removed</td><td>npm details, the desktop installer; the skill now points to the page</td></tr>
+</table></div>
+<p class="sub">Anything that is really the compiler's to fix (for example an error message that hides a missing wire) stayed out, and is listed for Jason instead.</p>
+
+<h2><span class="num">14</span>The result</h2>
+<p>Nine builds before, nine with the change, three apps, the same day. One scorer per app, not told which docs a build had. Points out of 100, higher is better:</p>
+<div class="tablewrap"><table>
+<tr><th>App</th><th class="n">Before</th><th class="n">With the change</th><th class="n">Errors per build</th></tr>
+<tr><td>Recipe web app</td><td class="n">90, 89, 90</td><td class="n">93, 97, 93</td><td class="n">37 to 14</td></tr>
+<tr><td>Command-line planner</td><td class="n">80, 87, 93</td><td class="n">93, 87, 97</td><td class="n">63 to 43</td></tr>
+<tr><td>AI assistant</td><td class="n">90, 100, 93</td><td class="n">93, 93, 97</td><td class="n">44 to 35</td></tr>
+</table></div>
+<p>Scores went up or stayed level, errors went down in every app, and the most-read skills are 11% shorter. Cost per build stayed about the same.</p>
+
+<h2><span class="num">15</span>Checking the cuts</h2>
+<p>The "details already in a docs page" cut was not used by those three apps, so we built two apps that need it, before and after.</p>
+<div class="cols">
+<div class="box"><h3>Desktop app with an installer</h3><p class="sub">Both builds made the macOS installer with the same settings. With the change, the builder found them through the new pointer, with 6 errors instead of 29.</p></div>
+<div class="box"><h3>Web page with npm libraries</h3><p class="sub">Both builds use all three npm packages and pass the check. With the change: 2 JavaScript interop errors instead of 6, and 9 other errors instead of 28.</p></div>
+</div>
+
+<h2><span class="num">16</span>The pull request</h2>
+<div class="tiles">
+<div class="tile"><b>16 files</b><span>15 skills and the primer</span></div>
+<div class="tile"><b>+204, -391</b><span>lines; the most-read skills 11% shorter</span></div>
+<div class="tile"><b><a href="https://github.com/jaseci-labs/neojac/pull/302">neojac #302</a></b><span>merged by Jason</span></div>
+</div>
+
+<div class="part"><span>Part 6</span>The docs pages agents read most</div>
+<h2><span class="num">17</span>The problem</h2>
+<p>After #302 the skills were in good shape, so we turned to the four docs pages builders open most. The page on asking a model was 48 KB, and an agent's tool output stops at about 30 KB, so a builder that printed it never saw its last third. The layers and wiring pages put the common case late, and builders read only their first 150 to 230 lines. Four lines were simply false on the current release.</p>
+<h2><span class="num">18</span>The change</h2>
+<ul>
+<li>The model page is split in three: <code>by</code> and <code>sem</code> (20 KB), <code>llm()</code> and its plugins (19 KB), and writing an answerer, with a new section on standing in for the model in tests.</li>
+<li>Layers and wiring pages lead with the common case and a short example; the wiring rules builders missed are now stated.</li>
+<li>The skill row for E1643 gives the real causes and fix, and two new rows cover <code>dyn By</code> and tests that must not call the model.</li>
+<li>A new test app, a receipt reader that shows photos to a model, came from the gaps the interviews found.</li>
+</ul>
+<h2><span class="num">19</span>The result</h2>
+<p>21 builds on the old pages and 21 on the new, the same night, in four rounds, with 26 builder interviews in between. One blind scorer per app. Idiom scores, out of 100:</p>
+<div class="tablewrap"><table>
+<tr><th>Round</th><th class="n">Old pages</th><th class="n">New pages</th></tr>
+<tr><td>First version, 12 builds</td><td class="n">94</td><td class="n">95</td></tr>
+<tr><td>After the interviews, 16 builds</td><td class="n">95</td><td class="n">94</td></tr>
+<tr><td>Final, receipt reader, 4 builds</td><td class="n">82</td><td class="n">98</td></tr>
+</table></div>
+<p>Scores stayed level: code quality was already high after #302. The change shows in what builders did. On the old pages, all 6 receipt-reader builds hit E1482 for typing a model answerer as plain <code>By</code>; on the final pages none of 4 did. Both final builds tested the chat through a stand-in without calling the model, against 1 of 2 on the old pages. Three builders fixed E1643 from the new skill row and kept <code>@reads</code>. Wiring errors did not drop: builders write code first, and two compiler errors do not name the missing wire. That is listed for the compiler, not the docs.</p>
+<div class="tiles">
+<div class="tile"><b>26 files</b><span>docs pages and one skill</span></div>
+<div class="tile"><b>+1568, -1332</b><span>lines; the largest page from 48 KB to 20 KB</span></div>
+<div class="tile"><b><a href="https://github.com/jaseci-labs/neojac/pull/307">neojac #307</a></b><span>draft, not yet reviewed</span></div>
+</div>
+
+<div class="part"><span>Part 7</span>Where this stands</div>
+<h2><span class="num">20</span>How sure</h2>
+<div class="cols three">
+<div class="box"><h3>Proven</h3><p class="sub">Typed edges and ownership (#281, merged). Shorter, unified skills with equal or better code and fewer errors (#302, merged). The new model pages stop the E1482 mistake and get tests written without a model (#307, draft).</p></div>
+<div class="box"><h3>Not proven yet</h3><p class="sub">Skills no test app used: games, plugins, porting. Their edits only remove repeated text.</p></div>
+<div class="box"><h3>Limits</h3><p class="sub">Three builds a side. Score gains are a few points; the error drops are larger. In #307 the final round is 2 builds a side, one app.</p></div>
+</div>
+<h2><span class="num">21</span>What we learned about the method</h2>
+<ul>
+<li>Read each builder's log before the interview, and ask about its own lines, not general questions.</li>
+<li>Before editing a page, ask whether the problem is the docs' or the compiler's. A docs workaround for a compiler bug goes wrong once the bug is fixed.</li>
+<li>Examples beat rules: builders copy the shape an example shows, even past a rule that says otherwise.</li>
+<li>Score blind, one scorer per app, and keep the old docs running beside the new ones the same day.</li>
+<li>Look for what to merge and cut, not only what to add: that is where the larger changes are.</li>
+</ul>
+<h2><span class="num">22</span>Feedback we want</h2>
+<ol>
+<li>Is the rule list right? It is ours alone so far; nobody who owns the language has reviewed it.</li>
+<li>Is this the right bar for a docs change: a control beside it, scored on every rule?</li>
+<li>Which small apps should a per-release check build, so walkers and each feature get exercised?</li>
+</ol>
+
+<h2><span class="num">23</span>Details, if asked</h2>
+<details><summary>All four groups of builds</summary><div class="inner"><div class="legend"><span><i class="pg"></i>Released docs, and one control re-run</span><span><i class="nj"></i>Fix, first example (courses and notes)</span><span><i class="less"></i>Fix, neutral example (authors and books)</span></div>{{FULLPANELS}}<p class="sub">We tested the fix twice. The first example shared its subject with the test app, so we swapped it for a neutral one and rebuilt, with one more released-docs build as a control.</p></div></details>
+<details><summary>All rules, build by build</summary><div class="inner"><div class="tablewrap"><table><tr><th>Rule</th><th class="n">Released docs</th><th class="n">First version</th><th class="n">Neutral example</th></tr><tr><td>Check and format are clean</td><td class="n">yes, yes, yes, yes</td><td class="n">yes, yes, yes</td><td class="n">yes, yes, yes</td></tr><tr><td>Bodies in impl files</td><td class="n">yes, yes, yes, yes</td><td class="n">yes, yes, yes</td><td class="n">yes, yes, yes</td></tr><tr><td>Archwire has real layers</td><td class="n">yes, yes, yes, yes</td><td class="n">yes, yes, yes</td><td class="n">yes, yes, yes</td></tr><tr><td>Known records are obj</td><td class="n">partly, yes, partly, yes</td><td class="n">partly, yes, yes</td><td class="n">partly, partly, partly</td></tr><tr><td>Tests exist</td><td class="n">no, no, yes, no</td><td class="n">no, no, no</td><td class="n">no, no, yes</td></tr><tr><td>jac.toml declares what is used</td><td class="n">yes, yes, partly, yes</td><td class="n">yes, yes, yes</td><td class="n">yes, yes, yes</td></tr><tr><td>Uses what Jac provides</td><td class="n">partly, partly, partly, partly</td><td class="n">partly, partly, partly</td><td class="n">partly, partly, partly</td></tr><tr><td>Links are edges, not ids</td><td class="n">partly, partly, partly, no</td><td class="n">no, partly, partly</td><td class="n">partly, partly, partly</td></tr><tr><td>Edges carry their data</td><td class="n">yes, yes, yes, yes</td><td class="n">yes, yes, yes</td><td class="n">yes, yes, yes</td></tr><tr><td>Kinds are node types</td><td class="n">partly, partly, partly, yes</td><td class="n">partly, no, partly</td><td class="n">yes, partly, partly</td></tr><tr><td>Fixed hops use edge references</td><td class="n">partly, partly, partly, partly</td><td class="n">partly, partly, partly</td><td class="n">partly, partly, partly</td></tr><tr><td>Top nodes hang off root</td><td class="n">yes, yes, yes, yes</td><td class="n">yes, yes, yes</td><td class="n">yes, yes, yes</td></tr><tr><td>Flat data stays flat</td><td class="n">yes, yes, yes, yes</td><td class="n">yes, partly, yes</td><td class="n">yes, yes, yes</td></tr></table></div><p class="sub">Three walker rules and the command-line rule do not apply to this app.</p></div></details>
+<details><summary>Everything the builders hit (nine builds on 0.6.7)</summary><div class="inner"><div class="tablewrap"><table>
+<tr><th>Problem</th><th>Kind</th><th class="n">Builds</th></tr>
+<tr><td>Data model has plain links and one named edge, because the app-building skill shows only a plain link</td><td>bad example</td><td class="n">see 5</td></tr>
+<tr><td>Page state read right after it is assigned gives the old value; no page says so</td><td>missing</td><td class="n">4 of 6</td></tr>
+<tr><td>Docs pages read only in part (12 to 21 pages a build)</td><td>too big</td><td class="n">5 of 6</td></tr>
+<tr><td>The default OpenAI model named in the docs is no longer served</td><td>wrong</td><td class="n">3 of 6</td></tr>
+<tr><td>Copied page examples fail the project check (W3055) until formatted</td><td>bad example</td><td class="n">2 of 6</td></tr>
+<tr><td><code>sem</code> written in the wrong module (E2198)</td><td>missing</td><td class="n">2 of 6</td></tr>
+<tr><td>AI skill covers Anthropic only</td><td>missing</td><td class="n">2 of 6</td></tr>
+<tr><td>Built binary is not where the skill says (Planboard)</td><td>wrong</td><td class="n">3 of 3</td></tr>
+<tr><td>Test directory setting persists between runs (Planboard)</td><td>unclear</td><td class="n">2 of 3</td></tr>
+</table></div>
+
+</div></details>
+<details><summary>Other counts from the six test builds</summary><div class="inner"><div class="tablewrap"><table>
+<tr><th>Also measured</th><th class="n">Released docs</th><th class="n">With the changes</th><th>Verdict</th></tr>
+<tr><td>W3055 lines met during the build</td><td class="n">12, 12, 16</td><td class="n">10, 0, 0</td><td><span class="pill some">partly</span></td></tr>
+<tr><td>Builds that hit the stale state read</td><td class="n">1 of 3</td><td class="n">0 of 3</td><td><span class="pill">too small to call</span></td></tr>
+<tr><td>Tests written without being asked</td><td class="n">0, 0, 5</td><td class="n">0, 0, 0</td><td><span class="pill">no change</span></td></tr>
+<tr><td>Text fields that hold a kind</td><td class="n">4, 3, 3</td><td class="n">3, 4, 3</td><td><span class="pill">no change</span></td></tr>
+<tr><td>Cost of a build</td><td class="n">$15.28</td><td class="n">$14.90</td><td><span class="pill">no change</span></td></tr>
+</table></div>
+
+</div></details>
+<details><summary>What we tried first that did not work</summary><div class="inner"><div class="tablewrap"><table>
+<tr><th>What we tried</th><th>What happened</th><th>Lesson</th></tr>
+<tr><td>Score the code against idiom rules, then guess the cause from the log</td><td>We could see what was wrong in the code but not which page caused it</td><td>The score says what, not why</td></tr>
+<tr><td>Split the 7 largest docs pages into 27 parts (agents see only the first 2 KB of a page over 30 KB)</td><td>Three builds cost more and wrote fewer tests, but they also behaved differently from their first command</td><td>With no control arm run the same night, a result cannot be trusted either way</td></tr>
+<tr><td>Ask the builder why it skipped a skill</td><td>The model declines to report its internal reasoning</td><td>Ask about events and pages, never about thoughts</td></tr>
+</table></div>
+
+</div></details>
+<details><summary>What the method cannot do yet</summary><div class="inner"><ul>
+<li>Interview after a long build: the session forgets its early steps. Interview at a checkpoint instead.</li>
+<li>Prove small effects: three builds a side is too few.</li>
+<li>Cheap rounds: one round is about $100 and four hours.</li>
+</ul></div></details>

@@ -1,0 +1,56 @@
+[tools it used]
+   Bash: /private/tmp/claude-501/s/566790748437/scratchpad/bin/neojac docs language/modules-wiring | grep -n '^#'
+   Grep: ^#
+I opened two of the four pages. I did not open `language/by-and-sem` or `language/modules-layers`, so the answer for both is **none**. (I only saw them listed: by-and-sem in the docs index and in the primer's "By and sem" section, and layers in `starting-a-project`'s "Layers" paragraph.)
+
+I used one of the six commands, to get the section headings of `modules-wiring`.
+
+---
+
+## `language/edges`
+
+**1. What I looked for.** How to declare an edge type with fields, and how to get the far end of an edge, which `show item` needs so it can print each wait's gap and reason. I found both:
+- **"Fields on edges":** "An edge's fields are set when it is made, in the connect operator: `a +>:Wrote(year=2004):+> b`". I used this as `a +>:WaitsFor(gap=gap, reason=reason):+> b`.
+- **"An edge's ends":** "`[e -->]` | A list holding the destination" and "`[e <--]` | A list holding the source". I used these as `wait_target`/`wait_source` (`[e -->][0]`, `[e <--][0]`).
+
+**2. How much I read.** The first 150 lines (`neojac docs language/edges | head -150`). That cut-off was set before I read anything, not chosen. It ended at the start of "Edge abilities", which I didn't need.
+
+**3. Wrong.** None. Everything I used held: the typed reference returning the target type ("`[a ->:Wrote:->]` is a `list[Book]`", in "What the endpoints do"), the edge fields, and the edge ends.
+
+**4. Unclear or hard to find.** None on this page. The edge-only reference I used most, `[edge i <-:WaitsFor:<-]` (incoming edges with their fields), isn't shown here. The page only says "read with edge references ([Edge references](edge-references.md))". I took the incoming form from the backward-reference pattern on the edge-references and graph-queries pages.
+
+**5. Not needed for this app.**
+- "Syntax": the EBNF line `archetype ::= decorators "async"? ...`
+- "The default edge" (`GenericEdge`)
+- The union-endpoint and run-time `TypeError` paragraph in "What the endpoints do"
+- "Edge abilities", which I didn't reach
+
+**6. At half the length.**
+- **Keep:** the declaration form `edge Name: A --> B { has ... }`; "What the endpoints do" (typed references, E1136); "Fields on edges"; the "An edge's ends" table with its short example.
+- **Could go or move:** the EBNF (to the grammar reference); "The default edge" (shorten to one line); "Edge abilities" (to the abilities/visit pages); the second full example, since the first already shows fields and `[edge ...]`.
+
+---
+
+## `language/modules-wiring`
+
+**1. What I looked for.** My test file `chains.test.jac` called `build_plan` (from `store`) and `find_item` (from `model`). The main `chains` module never uses either name. `neojac check chains.jac` reported W2001 and E2346, and the E2346 message said: "add `model ++> chains { find_item }` to archwire.jac". A plain wire like that would have hit E1146, because `chains` itself never uses the name. So I searched the page for `include`. I found the answer under **"## Wires"**:
+- the table row "`include core.shared ++> main { pad, trim as strip }` | `include from core.shared { pad, trim as strip }`"
+- the bullet "An `include` wire with a payload gives the consumer those names as its own ... and the consumer need not use them itself (no E1146)."
+
+Adding `include store ++> chains { build_plan }` and `include model ++> chains { find_item }` made the check pass.
+
+**2. How much I read.** Only the matches from `grep -n -i -B3 -A12 'include' | head -80`: the grammar under "## Syntax", the `include` rows and bullets under "## Wires", and the E5090 line. I stopped because the bullet answered the question and the fix worked.
+
+**3. Wrong.** None on the page. The mismatch was in the diagnostic: the E2346 message suggests a plain wire, but for a name only the tests use, that leads to E1146. The page's `include` bullet gives the right fix.
+
+**4. Unclear or hard to find.** The bullet "the consumer need not use them itself (no E1146)" never mentions tests, which are the main reason to need it. I knew to search for `include` only because the `starting-a-project` skill says: "A name only the tests use goes in an `include` wire ... `include store ++> main { reset }`". The page itself would not have pointed me there.
+
+**5. Not needed for this app.**
+- The grammar block under "## Syntax" appeared in my grep output and didn't help.
+- I didn't see the rest of the page, so I can't judge it: "What an archwire.jac governs", "A scoped block", "Wires for one target", "Declared wires: `-->`", "Edge rules", "Example", "What is rejected".
+
+**6. At half the length.** I only read part of the page, so this is limited.
+- **Keep:** the "## Wires" table of wire forms against the import each one stands for; the `include` bullet, with a sentence added saying it is how a test annex gets names the module itself doesn't use.
+- **Could move:** the EBNF (to the grammar reference). On the rest of the page I have nothing to say, because I didn't read it.
+
+[cost $6.40, 3 turns]

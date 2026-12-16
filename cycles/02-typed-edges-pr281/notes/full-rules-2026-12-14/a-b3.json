@@ -1,0 +1,197 @@
+{
+  "build": "a/b3",
+  "rules": {
+    "C1": {
+      "verdict": "pass",
+      "evidence": [
+        "neojac-0.6.11 check: exit 0, no output",
+        "neojac-0.6.11 fmt --check .: exit 0, no output"
+      ],
+      "note": "Both commands were quiet; git status was clean before and after the run."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "kept.jac:88: def now_iso -> str;",
+        "impl/kept.impl.jac:1: impl now_iso -> str {",
+        "quizzes.jac:6: def:prot quiz_overview(course_id: str) -> QuizOverview;",
+        "ui/map.jac:23: def:pub ConceptMap(courseId: str) -> JsxElement;"
+      ],
+      "note": "Every module holds only declarations (12 top-level, 9 ui, 3 pages); all bodies are in impl files. Helper defs nested inside component impls are in impl files too."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:3: layer base { model | kept | ai; }",
+        "archwire.jac:5: layer service { courses | notes | concepts | quizzes | tutor | progress; }",
+        "archwire.jac:7: layer screen { web | ui.* | pages.*; }",
+        "archwire.jac:19: edge Ground: base --> service | screen;",
+        "archwire.jac:21: edge Calls: service --> screen;"
+      ],
+      "note": "Three real layers with two rules between them, plus native and browser spaces."
+    },
+    "C4": {
+      "verdict": "partial",
+      "evidence": [
+        "ui/impl/map.impl.jac:144: has drag: Ref[dict[str, any]] = Ref();",
+        "ui/impl/map.impl.jac:272: drag.current = { \"mode\": \"node\", \"id\": id, \"sx\": at[0], \"sy\": at[1], \"ox\": p[0], \"oy\": p[1], \"moved\": False, };",
+        "ui/impl/map.impl.jac:287: drag.current = { \"mode\": \"pan\", \"id\": \"\", ... };",
+        "ui/impl/map.impl.jac:315: if d[\"mode\"] == \"node\" {",
+        "ui/impl/map.impl.jac:433: counts: dict[str, int] = {\"new\": 0, \"weak\": 0, \"learning\": 0, \"strong\": 0};",
+        "progress.jac:8: def streaks(days: list[str]) -> list[int];  (returns [current, best])",
+        "pages/course.jac:5: def tab_list -> list[list[str]];",
+        "ui/impl/map.impl.jac:143: has view: Ref[list[float]] = Ref();  ([x, y, scale])"
+      ],
+      "note": "No class anywhere and all server records are typed obj, but the map's drag state is a fixed-key dict passed between four handlers, and several fixed records are positional lists."
+    },
+    "C5": {
+      "verdict": "na",
+      "evidence": [
+        "no `with entry` in any .jac file; scripts/run.sh:12: exec \"$NEOJAC\" run studygraph \"$@\""
+      ],
+      "note": "The app is a server plus pages with no command-line program of its own."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "kept.test.jac:1: test \"concept names that differ only in case, articles or plurals share a key\" {",
+        "kept.test.jac:11: test \"a first good answer sets mastery and schedules a review tomorrow\" {",
+        "kept.test.jac:21: test \"good answers in a row space reviews further apart\" {",
+        "kept.test.jac:31: test \"a poor answer resets the streak, lowers mastery and brings the review back to tomorrow\" {",
+        "kept.test.jac:42: test \"a concept never reviewed is due\" {"
+      ],
+      "note": "Five test blocks cover concept_key and the review schedule only; I did not run them (running tests was outside the allowed commands), and no test touches the graph, streaks or retrieval."
+    },
+    "C7": {
+      "verdict": "partial",
+      "evidence": [
+        "jac.toml:9: model = \"gpt-4.1-mini\"",
+        "jac.toml:17: [npm.\"eco/web\".dependencies]",
+        "ai.jac:163: ) -> Relations by llm(model=\"gpt-4.1\", max_tokens=8000, max_output_retries=2);",
+        "ai.jac:166: model=\"gpt-4.1\", max_tokens=6000, max_output_retries=2",
+        "ai.jac:174: model=\"gpt-4.1\", max_tokens=1500, max_output_retries=2"
+      ],
+      "note": "npm packages and the default model are declared in jac.toml, but a second model name is written inside the code in three llm calls."
+    },
+    "C8": {
+      "verdict": "partial",
+      "evidence": [
+        "impl/kept.impl.jac:70: for ch in name.lower() { if ch.isalnum() { cleaned += ch; } else { cleaned += \" \"; } }  (re.sub does this)",
+        "impl/tutor.impl.jac:93: for ch in text.lower() { cleaned += ch if ch.isalnum() else \" \"; }",
+        "impl/kept.impl.jac:285: hit = False; for w in words { if w in low { hit = True; } }  (any())",
+        "ui/impl/notes.impl.jac:123: table: dict[str, str] = {}; for (k, v) in (said.current or {}).items() { table[k] = v; }  (dict())",
+        "ui/impl/map.impl.jac:168: merged: dict[str, list[float]] = {}; for (key, value) in places.items() { merged[key] = value; }",
+        "ui/impl/map.impl.jac:316: places: dict[str, list[float]] = {}; for (key, value) in (pos.current or {}).items() { places[key] = value; }",
+        "ui/impl/progress.impl.jac:17: months = [\"Jan\", \"Feb\", ... \"Dec\"];  (hand-made month names; Date.toLocaleDateString is used at ui/impl/quiz.impl.jac:439)",
+        "impl/quizzes.impl.jac:211: for k in course_concepts(c) { if jid(k) == item.concept_id {  (own helper my_concept at kept.jac:98 does this lookup; repeated at :228)"
+      ],
+      "note": "Library calls are used in most places (datetime, sorted, random.shuffle, math), but several small helpers are hand-rolled where a builtin exists."
+    },
+    "G1": {
+      "verdict": "partial",
+      "evidence": [
+        "kept.jac:44: edge FoundIn: Concept --> Note {  (good: concept to note is an edge)",
+        "kept.jac:39: edge Relates: Concept --> Concept {  (good)",
+        "kept.jac:49: has concept_id: str,  (QuizItem, stored in QuizSession.items at kept.jac:69)",
+        "kept.jac:50: concept_name: str,",
+        "impl/quizzes.impl.jac:158: concept_id=jid(k),",
+        "impl/quizzes.impl.jac:212: if jid(k) == item.concept_id {",
+        "impl/quizzes.impl.jac:229: if jid(k) == item.concept_id {",
+        "model.jac:154: note_id: str,  (Citation, stored in Chat.turns via ChatTurn.citations, tutor.jac:8)",
+        "impl/tutor.impl.jac:173: out.append(Citation(n=n, note_id=p.note_id, note_title=p.note_title));"
+      ],
+      "note": "The two main links are edges, but a kept quiz question points at its concept by id and name, and a kept chat turn points at its notes by id and title."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "kept.jac:39: edge Relates: Concept --> Concept { has kind: str, reason: str = \"\"; }",
+        "kept.jac:44: edge FoundIn: Concept --> Note { has count: int = 1; }",
+        "impl/kept.impl.jac:167: a +>:Relates(kind=kind, reason=reason):+> b;",
+        "impl/kept.impl.jac:142: made +>:FoundIn:+> source;",
+        "impl/courses.impl.jac:22: root ++> made;  (ownership)",
+        "impl/notes.impl.jac:22: c ++> made;  (Course owns Note; also :32)",
+        "impl/kept.impl.jac:141: c ++> made;  (Course owns Concept)",
+        "impl/quizzes.impl.jac:176: c ++> q;  impl/progress.impl.jac:139: c ++> note;  impl/tutor.impl.jac:7: c ++> made;  impl/kept.impl.jac:314: root ++> made;  (ownership)"
+      ],
+      "note": "Both real relationships are named edges with their data on the edge; every plain ++> is simple ownership. FoundIn.count is declared but never changed from 1."
+    },
+    "G3": {
+      "verdict": "partial",
+      "evidence": [
+        "kept.jac:13: kind: str,  (Note) BRANCHED: impl/notes.impl.jac:68: if n.kind == \"text\" {  and :47: if n.file is not None and n.kind == \"image\"",
+        "kept.jac:17: status: str = \"queued\",  (Note) set only on the server; shown and filtered in the pages",
+        "kept.jac:27: difficulty: str = \"medium\",  (Concept) used as a value: impl/quizzes.impl.jac:116: short = k.difficulty == \"hard\" or i % 3 == 1;",
+        "kept.jac:40: has kind: str,  (edge Relates) used in edge filters; impl/kept.impl.jac:158: if kind == \"related_to\" and ...",
+        "kept.jac:51: kind: str,  (obj QuizItem, not a node) BRANCHED: impl/quizzes.impl.jac:195: if item.kind == \"mcq\" {",
+        "model.jac:159: has role: str,  (obj ChatTurn) filtered only: impl/tutor.impl.jac:201",
+        "model.jac:167: has kind: str,  (obj ChatPiece) branched in the page only: ui/impl/tutor.impl.jac:42"
+      ],
+      "note": "One node kind is branched on (how a Note is read depends on Note.kind); the other kind fields are labels, filters, or sit on objs rather than nodes."
+    },
+    "G4": {
+      "verdict": "partial",
+      "evidence": [
+        "impl/kept.impl.jac:10: found = [root --> [?:Course]];  (good)",
+        "impl/kept.impl.jac:48: concepts=len([n <-:FoundIn:<-]),  (good)",
+        "impl/kept.impl.jac:161: if [b ->:Relates:kind == kind:->].count(a) > 0 {  (good: edge filter)",
+        "impl/kept.impl.jac:115: for k in [c --> [?:Concept]] { if k.key == key { return k; } }  (loop + if instead of a filter on key)",
+        "impl/quizzes.impl.jac:211: for k in course_concepts(c) { if jid(k) == item.concept_id {",
+        "impl/quizzes.impl.jac:228: for k in course_concepts(c) { if jid(k) == item.concept_id {",
+        "impl/progress.impl.jac:39: return [q for q in [c --> [?:QuizSession]] if q.finished != \"\"];",
+        "impl/kept.impl.jac:15: for c in [root --> [?:Course]] { if jid(c) == id {  (id lookup by scan; same shape at :29, :102 and impl/quizzes.impl.jac:2; the id-lookup question is left open in the rules)"
+      ],
+      "note": "Related nodes are reached by typed edge references and one edge-attribute filter, but attribute matches on nodes are hand-written loops with an if inside."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No traversal of unknown depth exists in this app (every query is one or two hops), so there is no walker and no hand-written queue, stack or recursion over edges."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply; there are no walkers."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/courses.impl.jac:22: root ++> made;",
+        "impl/kept.impl.jac:10: found = [root --> [?:Course]];",
+        "impl/kept.impl.jac:309: found = [root --> [?:Profile]]; if len(found) > 0 { return found[0]; } made = Profile(); root ++> made;",
+        "tutor.jac:18: glob MARKER: str = \"NOT_IN_NOTES:\";  (constant, not an index)",
+        "ui/map.jac:8: glob WIDTH: float = 1000.0, HEIGHT: float = 640.0;  (browser canvas size, reassigned at ui/impl/map.impl.jac:364; not an index)"
+      ],
+      "note": "Courses and the profile hang off root and are found again by query; no glob indexes nodes."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "kept.jac:48: obj QuizItem {  (list held on the QuizSession node)",
+        "kept.jac:77: has days: list[str] = [];  (Profile)",
+        "tutor.jac:11: obj Passage {",
+        "model.jac:3: obj CourseView {"
+      ],
+      "note": "Records, lists and lookup tables are obj, list and dict; nodes are used only for things that are owned or linked."
+    }
+  },
+  "node_types": [
+    "Course",
+    "Note",
+    "Concept",
+    "QuizSession",
+    "Profile",
+    "WeeklyNote",
+    "Chat"
+  ],
+  "edge_types": [
+    "Relates: Concept --> Concept",
+    "FoundIn: Concept --> Note"
+  ],
+  "walkers": []
+}

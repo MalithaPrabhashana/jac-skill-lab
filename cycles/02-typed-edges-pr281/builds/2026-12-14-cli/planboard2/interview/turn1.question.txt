@@ -1,0 +1,11 @@
+A different question this time: a review of the neojac skills and docs you read during this build, so they can be made shorter and clearer. I am not asking what you were thinking; I am asking about the text. You may re-run `neojac skills <name>` and `neojac docs <page>` to look at what you read (at most 10 commands). Quote the line and name the page and section for every point. Say "none" where you have nothing; do not invent.
+
+1. Repeated: things you read twice or more, in two skills, or in a skill and a docs page. Which copy was the useful one?
+2. Wrong or contradicting: lines that turned out wrong when you used them, or that say the opposite of another page.
+3. Missing from the skills: things you had to go to a docs page for, because no skill you read had them. Name the docs page and what you needed from it.
+4. Unclear: lines you read two ways, or had to try out to understand.
+5. Too long for what it gives: sections you skimmed or stopped reading, and why.
+6. Not needed for this app: up to eight sections you read that this app never used. Page and section.
+7. If the skills you read had to be one third shorter, which parts would you cut first, and which parts must stay as they are?
+
+Keep each item to a few lines.

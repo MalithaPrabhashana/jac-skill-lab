@@ -1,0 +1,131 @@
+<header>
+<p class="meta">Draft, 14 December 2026 · Malitha Prabhashana</p>
+<h1>Getting idiomatic Jac out of neojac's skills</h1>
+</header>
+<p class="lede">One small change to the app-building skill took typed edges in an agent's data model from 2 to 7.</p>
+<div class="tiles">
+<div class="tile"><b><span class="pg">2</span> to <span class="nj">7, 7, 7</span></b><span>named edge types per build</span></div>
+<div class="tile"><b>19 builds</b><span>9 to find problems, 10 to test the fix</span></div>
+<div class="tile"><b>+43, -5 lines</b><span>draft <a href="https://github.com/jaseci-labs/neojac/pull/281">neojac #281</a></span></div>
+</div>
+
+<h2><span class="num">1</span>The problem</h2>
+<p>A fresh agent builds an app from the skills alone. Its data model depends on which skill it has open.</p>
+<div class="cols">
+<div class="box"><h3>Graph skill open</h3><p class="big nj">10 to 11</p><p class="sub">named edge types</p></div>
+<div class="box"><h3>Only the app-building skill open</h3><p class="big pg">1</p><p class="sub">named edge type. It copies the skill's one plain link.</p></div>
+</div>
+<p class="sub">Most builders never open the graph skill.</p>
+
+<h2><span class="num">2</span>How we work</h2>
+<figure><svg viewBox="0 0 760 92" role="img" aria-label="The loop: build, interview the same builder, score the code, edit the docs, rebuild both arms, compare, open a pull request. The interview and score find problems; the two-arm rebuild proves a fix."><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<rect class="node" x="0" y="34" width="92" height="50" rx="6"/><text class="nodetext b" x="46" y="56" text-anchor="middle">Build</text><text class="note" x="46" y="73" text-anchor="middle">fresh agent</text>
+<line class="arrow" x1="94" y1="59" x2="108" y2="59" marker-end="url(#ar)"/>
+<rect class="node find" x="110" y="34" width="98" height="50" rx="6"/><text class="nodetext b" x="159" y="56" text-anchor="middle">Interview</text><text class="note" x="159" y="73" text-anchor="middle">same session</text>
+<line class="arrow" x1="210" y1="59" x2="224" y2="59" marker-end="url(#ar)"/>
+<rect class="node find" x="226" y="34" width="98" height="50" rx="6"/><text class="nodetext b" x="275" y="56" text-anchor="middle">Score code</text><text class="note" x="275" y="73" text-anchor="middle">idiom rules</text>
+<line class="arrow" x1="326" y1="59" x2="340" y2="59" marker-end="url(#ar)"/>
+<rect class="node" x="342" y="34" width="92" height="50" rx="6"/><text class="nodetext b" x="388" y="56" text-anchor="middle">Edit docs</text><text class="note" x="388" y="73" text-anchor="middle">small, checked</text>
+<line class="arrow" x1="436" y1="59" x2="450" y2="59" marker-end="url(#ar)"/>
+<rect class="node prove" x="452" y="34" width="110" height="50" rx="6"/><text class="nodetext b" x="507" y="56" text-anchor="middle">Rebuild twice</text><text class="note" x="507" y="73" text-anchor="middle">old and new docs</text>
+<line class="arrow" x1="564" y1="59" x2="578" y2="59" marker-end="url(#ar)"/>
+<rect class="node prove" x="580" y="34" width="86" height="50" rx="6"/><text class="nodetext b" x="623" y="56" text-anchor="middle">Compare</text><text class="note" x="623" y="73" text-anchor="middle">same counts</text>
+<line class="arrow" x1="668" y1="59" x2="682" y2="59" marker-end="url(#ar)"/>
+<rect class="node" x="684" y="34" width="76" height="50" rx="6"/><text class="nodetext b" x="722" y="56" text-anchor="middle">PR</text><text class="note" x="722" y="73" text-anchor="middle">numbers</text>
+<text class="note" x="110" y="20">these two find the problems</text>
+<text class="note" x="452" y="20">these two prove a fix</text>
+</svg><figcaption>Interview and score find the problems. Rebuilding with old and new docs side by side proves a fix.</figcaption></figure>
+
+<h2><span class="num">3</span>The change</h2>
+<div class="cols three">
+<div class="box"><h3>App-building skill</h3><p class="sub">Its own example now uses a typed edge and a filter. Four short graph rules follow it.</p></div>
+<div class="box"><h3>Components page</h3><p class="sub">A state read right after an assignment gives the old value.</p></div>
+<div class="box"><h3>Pages skill</h3><p class="sub">Run the formatter before the check.</p></div>
+</div>
+
+<h2><span class="num">4</span>The result</h2>
+<p>Same app, same night, neojac 0.6.11. Each dot is one build.</p>
+<div class="legend"><span><i class="pg"></i>Released docs</span><span><i class="nj"></i>With the changes</span></div>
+{{PANELS}}
+<p>No overlap. With the changes, every relationship gets its own edge.</p>
+<details><summary>The edge declarations in each build</summary><div class="inner"><pre>released 1:  Mentions: Note --&gt; Concept          Relates: Concept --&gt; Concept
+released 2:  Covers: Note --&gt; Concept            Relation: Concept --&gt; Concept
+released 3:  FoundIn: Concept --&gt; Note           Relates: Concept --&gt; Concept
+
+changed 1:   HasNote: Course --&gt; Note            HasChat: Course --&gt; Chat
+             HasQuiz: Course --&gt; Quiz            HasConcept: Course --&gt; Concept
+             FromNote: Concept --&gt; Note          Relates: Concept --&gt; Concept
+changed 2:   Holds: Course --&gt; Note              Covers: Course --&gt; Concept
+             Teaches: Note --&gt; Concept           Took: Course --&gt; QuizRun
+             Asks: QuizRun --&gt; QuizItem          Tests: QuizItem --&gt; Concept
+             Said: Course --&gt; ChatTurn           Sums: Course --&gt; Digest
+             Relates: Concept --&gt; Concept
+changed 3:   Holds: Course --&gt; Note              Covers: Course --&gt; Concept
+             Teaches: Note --&gt; Concept           Link: Concept --&gt; Concept
+             Took: Course --&gt; Quiz               Talks: Course --&gt; Chat</pre></div></details>
+
+<h2><span class="num">5</span>Cross-check: rule or copied example?</h2>
+<p>Our example was about courses and notes, like the test app. We swapped it for authors and books and rebuilt.</p>
+{{CROSSCHECK}}
+
+<h2><span class="num">6</span>Full check: 17 idiom rules, ten builds</h2>
+<div class="cols three">
+<div class="box"><h3>Right in all ten</h3><p class="big nj">5</p><p class="sub">clean check, impl files, archwire layers, data on edges, things under root</p></div>
+<div class="box"><h3>Wrong in all ten</h3><p class="big pg">3</p><p class="sub">links stored as ids, loops where a filter would do, hand-rolled helpers</p></div>
+<div class="box"><h3>Made worse</h3><p class="big">0</p><p class="sub">with the neutral-example text. Scored by five readers who did not know which docs a build had.</p></div>
+</div>
+<p>We showed two builders their own lines. For stored ids the docs had nothing. For filters the docs had it, but not in the skill they read. Both rules are now in the pull request.</p>
+
+<h2><span class="num">7</span>Limits</h2>
+<ul>
+<li>One app, three builds a side.</li>
+<li>Only the edge result is proven. The id and filter rules were added after the last rebuild.</li>
+<li>The functional checklist was not run on these builds.</li>
+</ul>
+
+<h2><span class="num">8</span>Next</h2>
+<ul>
+<li>Next round: the rules most builds still break (kind as text, no tests, hand-rolled helpers).</li>
+<li>Ask builders what they read and never used, so the next change can remove text too.</li>
+<li>Turn the loop into a per-release check on small apps.</li>
+</ul>
+
+<h2><span class="num">9</span>Details, if asked</h2>
+<details><summary>All rules, build by build</summary><div class="inner"><div class="tablewrap"><table><tr><th>Rule</th><th class="n">Released docs</th><th class="n">First version</th><th class="n">Neutral example</th></tr><tr><td>Check and format are clean</td><td class="n">yes, yes, yes, yes</td><td class="n">yes, yes, yes</td><td class="n">yes, yes, yes</td></tr><tr><td>Bodies in impl files</td><td class="n">yes, yes, yes, yes</td><td class="n">yes, yes, yes</td><td class="n">yes, yes, yes</td></tr><tr><td>Archwire has real layers</td><td class="n">yes, yes, yes, yes</td><td class="n">yes, yes, yes</td><td class="n">yes, yes, yes</td></tr><tr><td>Known records are obj</td><td class="n">partly, yes, partly, yes</td><td class="n">partly, yes, yes</td><td class="n">partly, partly, partly</td></tr><tr><td>Tests exist</td><td class="n">no, no, yes, no</td><td class="n">no, no, no</td><td class="n">no, no, yes</td></tr><tr><td>jac.toml declares what is used</td><td class="n">yes, yes, partly, yes</td><td class="n">yes, yes, yes</td><td class="n">yes, yes, yes</td></tr><tr><td>Uses what Jac provides</td><td class="n">partly, partly, partly, partly</td><td class="n">partly, partly, partly</td><td class="n">partly, partly, partly</td></tr><tr><td>Links are edges, not ids</td><td class="n">partly, partly, partly, no</td><td class="n">no, partly, partly</td><td class="n">partly, partly, partly</td></tr><tr><td>Edges carry their data</td><td class="n">yes, yes, yes, yes</td><td class="n">yes, yes, yes</td><td class="n">yes, yes, yes</td></tr><tr><td>Kinds are node types</td><td class="n">partly, partly, partly, yes</td><td class="n">partly, no, partly</td><td class="n">yes, partly, partly</td></tr><tr><td>Fixed hops use edge references</td><td class="n">partly, partly, partly, partly</td><td class="n">partly, partly, partly</td><td class="n">partly, partly, partly</td></tr><tr><td>Top nodes hang off root</td><td class="n">yes, yes, yes, yes</td><td class="n">yes, yes, yes</td><td class="n">yes, yes, yes</td></tr><tr><td>Flat data stays flat</td><td class="n">yes, yes, yes, yes</td><td class="n">yes, partly, yes</td><td class="n">yes, yes, yes</td></tr></table></div><p class="sub">Three walker rules and the command-line rule do not apply to this app.</p></div></details>
+<details><summary>Everything the builders hit (nine builds on 0.6.7)</summary><div class="inner"><div class="tablewrap"><table>
+<tr><th>Problem</th><th>Kind</th><th class="n">Builds</th></tr>
+<tr><td>Data model has plain links and one named edge, because the app-building skill shows only a plain link</td><td>bad example</td><td class="n">see 5</td></tr>
+<tr><td>Page state read right after it is assigned gives the old value; no page says so</td><td>missing</td><td class="n">4 of 6</td></tr>
+<tr><td>Docs pages read only in part (12 to 21 pages a build)</td><td>too big</td><td class="n">5 of 6</td></tr>
+<tr><td>The default OpenAI model named in the docs is no longer served</td><td>wrong</td><td class="n">3 of 6</td></tr>
+<tr><td>Copied page examples fail the project check (W3055) until formatted</td><td>bad example</td><td class="n">2 of 6</td></tr>
+<tr><td><code>sem</code> written in the wrong module (E2198)</td><td>missing</td><td class="n">2 of 6</td></tr>
+<tr><td>AI skill covers Anthropic only</td><td>missing</td><td class="n">2 of 6</td></tr>
+<tr><td>Built binary is not where the skill says (Planboard)</td><td>wrong</td><td class="n">3 of 3</td></tr>
+<tr><td>Test directory setting persists between runs (Planboard)</td><td>unclear</td><td class="n">2 of 3</td></tr>
+</table></div>
+
+</div></details>
+<details><summary>Other counts from the six test builds</summary><div class="inner"><div class="tablewrap"><table>
+<tr><th>Also measured</th><th class="n">Released docs</th><th class="n">With the changes</th><th>Verdict</th></tr>
+<tr><td>W3055 lines met during the build</td><td class="n">12, 12, 16</td><td class="n">10, 0, 0</td><td><span class="pill some">partly</span></td></tr>
+<tr><td>Builds that hit the stale state read</td><td class="n">1 of 3</td><td class="n">0 of 3</td><td><span class="pill">too small to call</span></td></tr>
+<tr><td>Tests written without being asked</td><td class="n">0, 0, 5</td><td class="n">0, 0, 0</td><td><span class="pill">no change</span></td></tr>
+<tr><td>Text fields that hold a kind</td><td class="n">4, 3, 3</td><td class="n">3, 4, 3</td><td><span class="pill">no change</span></td></tr>
+<tr><td>Cost of a build</td><td class="n">$15.28</td><td class="n">$14.90</td><td><span class="pill">no change</span></td></tr>
+</table></div>
+
+</div></details>
+<details><summary>What we tried first that did not work</summary><div class="inner"><div class="tablewrap"><table>
+<tr><th>What we tried</th><th>What happened</th><th>Lesson</th></tr>
+<tr><td>Score the code against idiom rules, then guess the cause from the log</td><td>We could see what was wrong in the code but not which page caused it</td><td>The score says what, not why</td></tr>
+<tr><td>Split the 7 largest docs pages into 27 parts (agents see only the first 2 KB of a page over 30 KB)</td><td>Three builds cost more and wrote fewer tests, but they also behaved differently from their first command</td><td>With no control arm run the same night, a result cannot be trusted either way</td></tr>
+<tr><td>Ask the builder why it skipped a skill</td><td>The model declines to report its internal reasoning</td><td>Ask about events and pages, never about thoughts</td></tr>
+</table></div>
+
+</div></details>
+<details><summary>What the method cannot do yet</summary><div class="inner"><ul>
+<li>Interview after a long build: the session forgets its early steps. Interview at a checkpoint instead.</li>
+<li>Prove small effects: three builds a side is too few.</li>
+<li>Cheap rounds: one round is about $100 and four hours.</li>
+</ul></div></details>

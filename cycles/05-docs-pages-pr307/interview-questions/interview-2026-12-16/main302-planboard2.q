@@ -1,0 +1,1 @@
+You hit E2098 "the project's top level: pattern 'main' matches no module" (and 'cli'), and E2346 for names of plan used in schedule.test.jac. You did not open the modules-layers or modules-wiring pages. Where did you learn the fix for each, and why not those pages?

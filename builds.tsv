@@ -1,0 +1,124 @@
+round	build	app	docs	model	exit	min	errors	docs_kb	session	interviews
+2026-12-12-planboard-shipped	b1	b		claude-opus-5-5	0	14	47	95	yes	interview,interview-six.txt
+2026-12-12-planboard-shipped	b2	b		claude-opus-5-5	0	24	11	68	yes	interview,interview-six.txt
+2026-12-12-planboard-shipped	b3	b		claude-opus-5-5	0	12	32	0	yes	interview,interview-six.txt
+2026-12-13-studygraph-shipped	b1	b		claude-opus-5-5	0	31	11	177	yes	interview,interview-six.txt
+2026-12-13-studygraph-shipped	b2	b		claude-opus-5-5	0	34	87	22	yes	interview,interview-six.txt
+2026-12-13-studygraph-shipped	b3	b		claude-opus-5-5	0	35	29	136	yes	interview,interview-six.txt
+2026-12-13-studygraph-split	b1	b	v1	claude-opus-5-5	0	28	35	152	yes	interview,interview-idiom.txt,interview-six.txt
+2026-12-13-studygraph-split	b2	b	v1	claude-opus-5-5	0	28	52	181	yes	interview
+2026-12-13-studygraph-split	b3	b	v1	claude-opus-5-5	0	33	37	162	yes	interview,interview-idiom.txt,interview-six.txt
+2026-12-14-cli-stopped-missing-edit	planboard1	planboard	g	claude-opus-5-5	143	6	40	60	yes	
+2026-12-14-cli-stopped-missing-edit	planboard2	planboard	g	claude-opus-5-5	143	6	23	7	yes	
+2026-12-14-cli-stopped-missing-edit	plotkeeper1	plotkeeper	g	claude-opus-5-5	143	6	20	50	yes	
+2026-12-14-cli-stopped-missing-edit	plotkeeper2	plotkeeper	g	claude-opus-5-5	143	6	16	26	yes	
+2026-12-14-cli	larder1	larder	h	claude-opus-5-5	0	19	29	18	yes	interview,interview-content.txt
+2026-12-14-cli	larder2	larder	h	claude-opus-5-5	0	23	65	83	yes	interview,interview-content.txt
+2026-12-14-cli	planboard1	planboard	h	claude-opus-5-5	0	18	15	78	yes	interview,interview-content.txt,interview-rules.txt
+2026-12-14-cli	planboard2	planboard	h	claude-opus-5-5	0	18	37	85	yes	interview,interview-content.txt
+2026-12-14-cli	plotkeeper1	plotkeeper	h	claude-opus-5-5	0	13	24	71	yes	interview,interview-content.txt,interview-rules.txt
+2026-12-14-cli	plotkeeper2	plotkeeper	h	claude-opus-5-5	0	15	42	52	yes	interview,interview-content.txt,interview-rules.txt
+2026-12-14-scout	larder	larder	f	claude-opus-5-5	0	19	65	68	yes	interview,interview-content.txt,interview-rules.txt
+2026-12-14-scout	planboard	planboard	f	claude-opus-5-5	0	15	10	62	yes	interview,interview-content.txt,interview-rules.txt
+2026-12-14-scout	plotkeeper	plotkeeper	f	claude-opus-5-5	0	12	73	48	yes	interview,interview-content.txt,interview-rules.txt
+2026-12-14-studygraph-a	b1	b	a	claude-opus-5-5	0	40	44	23	yes	interview,interview-six.txt
+2026-12-14-studygraph-a	b2	b	a	claude-opus-5-5	0	37	64	17	yes	interview,interview-six.txt
+2026-12-14-studygraph-a	b3	b	a	claude-opus-5-5	0	46	57	75	yes	interview,interview-six.txt
+2026-12-14-studygraph-a2	b1	b	a	claude-opus-5-5	0	38	35	41	yes	
+2026-12-14-studygraph-b	b1	b	b	claude-opus-5-5	0	33	51	23	yes	interview,interview-six.txt
+2026-12-14-studygraph-b	b2	b	b	claude-opus-5-5	0	40	29	44	yes	interview,interview-six.txt
+2026-12-14-studygraph-b	b3	b	b	claude-opus-5-5	0	44	38	43	yes	interview,interview-six.txt
+2026-12-14-studygraph-c	b1	b	c	claude-opus-5-5	0	43	35	25	yes	interview,interview-rules.txt
+2026-12-14-studygraph-c	b2	b	c	claude-opus-5-5	0	51	23	33	yes	
+2026-12-14-studygraph-c	b3	b	c	claude-opus-5-5	0	34	58	59	yes	interview,interview-rules.txt
+2026-12-14-studygraph-d	b1	b	d	claude-opus-5-5	0	41	43	102	yes	interview,interview-rules.txt
+2026-12-14-studygraph-e	b1	b	e	claude-opus-5-5	0	58	35	74	yes	interview,interview-round2.txt
+2026-12-14-studygraph-e	b2	b	e	claude-opus-5-5	0	64	42	28	yes	interview,interview-round2.txt
+2026-12-14-studygraph-e	b3	b	e	claude-opus-5-5	0	70	11	27	yes	interview,interview-round2.txt
+2026-12-15-cuts-base	focusdesk	focusdesk	base	claude-opus-5-5	0	22	29	14	yes	
+2026-12-15-cuts-base	moodlog	moodlog	base	claude-opus-5-5	0	20	30	67	yes	interview,interview-pages.txt
+2026-12-15-cuts-new2	focusdesk	focusdesk	new2	claude-opus-5-5	0	24	6	39	yes	interview,interview-pages.txt
+2026-12-15-cuts-new2	moodlog	moodlog	new2	claude-opus-5-5	0	17	37	31	yes	
+2026-12-15-cuts-new2	moodlog-fetched-github	moodlog-fetched-github	new2	claude-opus-5-5	0	25	65	42	yes	
+2026-12-15-unified-base	larder1	larder	base	claude-opus-5-5	0	19	34	152	yes	
+2026-12-15-unified-base	larder2	larder	base	claude-opus-5-5	0	20	26	159	yes	
+2026-12-15-unified-base	larder3	larder	base	claude-opus-5-5	0	651	30	29	yes	
+2026-12-15-unified-base	planboard1	planboard	base	claude-opus-5-5	0	16	76	75	yes	
+2026-12-15-unified-base	planboard2	planboard	base	claude-opus-5-5	0	21	33	94	yes	
+2026-12-15-unified-base	planboard3	planboard	base	claude-opus-5-5	0	637	50	59	yes	
+2026-12-15-unified-base	plotkeeper1	plotkeeper	base	claude-opus-5-5	0	15	38	62	yes	
+2026-12-15-unified-base	plotkeeper2	plotkeeper	base	claude-opus-5-5	0	12	52	48	yes	
+2026-12-15-unified-base	plotkeeper3	plotkeeper	base	claude-opus-5-5	0	636	23	78	yes	
+2026-12-15-unified-new	larder1	larder	new	claude-opus-5-5	0	22	26	17	yes	interview,interview-review.txt
+2026-12-15-unified-new	larder2	larder	new	claude-opus-5-5	0	23	67	40	yes	interview,interview-review.txt
+2026-12-15-unified-new	larder3	larder	new	claude-opus-5-5	1	11	34	35	yes	
+2026-12-15-unified-new	planboard1	planboard	new	claude-opus-5-5	0	15	73	67	yes	interview,interview-review.txt
+2026-12-15-unified-new	planboard2	planboard	new	claude-opus-5-5	0	28	43	55	yes	interview,interview-review.txt
+2026-12-15-unified-new	planboard3	planboard	new	claude-opus-5-5	1	11	22	0	yes	
+2026-12-15-unified-new	plotkeeper1	plotkeeper	new	claude-opus-5-5	0	14	26	96	yes	interview,interview-review.txt
+2026-12-15-unified-new	plotkeeper2	plotkeeper	new	claude-opus-5-5	0	14	20	79	yes	interview,interview-review.txt
+2026-12-15-unified-new	plotkeeper3	plotkeeper	new	claude-opus-5-5	1	21	44	64	yes	
+2026-12-15-unified-new2	larder1	larder	new2	claude-opus-5-5	0	18	24	30	yes	
+2026-12-15-unified-new2	larder2	larder	new2	claude-opus-5-5	0	22	8	16	yes	
+2026-12-15-unified-new2	larder3	larder	new2	claude-opus-5-5	0	27	11	20	yes	interview,interview-pages.txt
+2026-12-15-unified-new2	planboard1	planboard	new2	claude-opus-5-5	0	16	35	81	yes	interview,interview-pages.txt
+2026-12-15-unified-new2	planboard2	planboard	new2	claude-opus-5-5	0	19	52	50	yes	
+2026-12-15-unified-new2	planboard3	planboard	new2	claude-opus-5-5	0	17	42	73	yes	
+2026-12-15-unified-new2	plotkeeper1	plotkeeper	new2	claude-opus-5-5	0	13	11	48	yes	interview,interview-pages.txt
+2026-12-15-unified-new2	plotkeeper2	plotkeeper	new2	claude-opus-5-5	0	17	42	0	yes	
+2026-12-15-unified-new2	plotkeeper3	plotkeeper	new2	claude-opus-5-5	0	14	53	66	yes	
+2026-12-15-unified-probe	now	now		claude-opus-5-5					no	
+2026-12-16-kw-kw	larder1	larder	kw	claude-opus-5-5	0	44	41	116	yes	
+2026-12-16-kw-kw	larder2	larder	kw	claude-opus-5-5	0	36	12	30	yes	
+2026-12-16-kw-kw	larder3	larder	kw	claude-opus-5-5	0	30	20	127	yes	
+2026-12-16-kw-kw	planboard1	planboard	kw	claude-opus-5-5	0	24	18	60	yes	
+2026-12-16-kw-kw	planboard2	planboard	kw	claude-opus-5-5	0	22	5	90	yes	
+2026-12-16-kw-kw	planboard3	planboard	kw	claude-opus-5-5	0	24	33	27	yes	
+2026-12-16-kw-mainbb12	larder1	larder	mainbb12	claude-opus-5-5	0	31	43	98	yes	
+2026-12-16-kw-mainbb12	larder2	larder	mainbb12	claude-opus-5-5	0	30	7	96	yes	
+2026-12-16-kw-mainbb12	larder3	larder	mainbb12	claude-opus-5-5	0	28	30	102	yes	
+2026-12-16-kw-mainbb12	planboard1	planboard	mainbb12	claude-opus-5-5	0	22	26	35	yes	
+2026-12-16-kw-mainbb12	planboard2	planboard	mainbb12	claude-opus-5-5	0	23	27	56	yes	
+2026-12-16-kw-mainbb12	planboard3	planboard	mainbb12	claude-opus-5-5	0	23	25	62	yes	
+2026-12-16-p3-main302	larder1	larder	main302	claude-opus-5-5	0	22	17	53	yes	
+2026-12-16-p3-main302	larder2	larder	main302	claude-opus-5-5	0	19	30	31	yes	
+2026-12-16-p3-main302	planboard1	planboard	main302	claude-opus-5-5	0	15	172	0	yes	
+2026-12-16-p3-main302	planboard2	planboard	main302	claude-opus-5-5	0	11	5	63	yes	
+2026-12-16-p3-main302	plotkeeper1	plotkeeper	main302	claude-opus-5-5	0	10	5	45	yes	
+2026-12-16-p3-main302	plotkeeper2	plotkeeper	main302	claude-opus-5-5	0	11	76	49	yes	
+2026-12-16-p3-main302	receiptbox1	receiptbox	main302	claude-opus-5-5	0	14	5	21	yes	
+2026-12-16-p3-main302	receiptbox2	receiptbox	main302	claude-opus-5-5	0	14	7	46	yes	
+2026-12-16-p3-pages2	larder1	larder	pages2	claude-opus-5-5	0	21	23	59	yes	interview,interview-p3.txt
+2026-12-16-p3-pages2	larder2	larder	pages2	claude-opus-5-5	0	24	32	56	yes	interview,interview-p3.txt
+2026-12-16-p3-pages2	planboard1	planboard	pages2	claude-opus-5-5	0	14	68	61	yes	interview,interview-p3.txt
+2026-12-16-p3-pages2	planboard2	planboard	pages2	claude-opus-5-5	0	14	31	39	yes	interview,interview-p3.txt
+2026-12-16-p3-pages2	plotkeeper1	plotkeeper	pages2	claude-opus-5-5	0	12	66	105	yes	interview,interview-p3.txt
+2026-12-16-p3-pages2	plotkeeper2	plotkeeper	pages2	claude-opus-5-5	0	12	11	64	yes	interview,interview-p3.txt
+2026-12-16-p3-pages2	receiptbox1	receiptbox	pages2	claude-opus-5-5	0	14	23	32	yes	interview,interview-p3.txt
+2026-12-16-p3-pages2	receiptbox2	receiptbox	pages2	claude-opus-5-5	0	14	24	99	yes	interview,interview-p3.txt
+2026-12-16-p4-main302	receiptbox1	receiptbox	main302	claude-opus-5-5	0	13	16	92	yes	
+2026-12-16-p4-main302	receiptbox2	receiptbox	main302	claude-opus-5-5	0	15	21	49	yes	
+2026-12-16-p4-pages3	receiptbox1	receiptbox	pages3	claude-opus-5-5	0	13	28	89	yes	interview,interview-p4.txt
+2026-12-16-p4-pages3	receiptbox2	receiptbox	pages3	claude-opus-5-5	0	11	29	87	yes	interview,interview-p4.txt
+2026-12-16-pages-main302	larder1	larder	main302	claude-opus-5-5	0	23	17	77	yes	interview,interview-pages-round.txt
+2026-12-16-pages-main302	larder2	larder	main302	claude-opus-5-5	0	33	48	28	yes	interview,interview-pages-round.txt
+2026-12-16-pages-main302	larder3	larder	main302	claude-opus-5-5	0	29	20	110	yes	
+2026-12-16-pages-main302	planboard1	planboard	main302	claude-opus-5-5	0	16	30	57	yes	interview,interview-pages-round.txt
+2026-12-16-pages-main302	planboard2	planboard	main302	claude-opus-5-5	0	17	12	52	yes	interview,interview-pages-round.txt
+2026-12-16-pages-main302	planboard3	planboard	main302	claude-opus-5-5	0	15	8	48	yes	
+2026-12-16-pages-main302	plotkeeper1	plotkeeper	main302	claude-opus-5-5	0	11	41	63	yes	interview,interview-pages-round.txt
+2026-12-16-pages-main302	plotkeeper2	plotkeeper	main302	claude-opus-5-5	0	13	4	56	yes	interview,interview-pages-round.txt
+2026-12-16-pages-main302	plotkeeper3	plotkeeper	main302	claude-opus-5-5	0	12	35	71	yes	
+2026-12-16-pages-main302	receiptbox1	receiptbox	main302	claude-opus-5-5	0	16	9	80	yes	interview,interview-pages-round.txt
+2026-12-16-pages-main302	receiptbox2	receiptbox	main302	claude-opus-5-5	0	15	7	50	yes	interview,interview-pages-round.txt
+2026-12-16-pages-pages	larder1	larder	pages	claude-opus-5-5	0	18	18	7	yes	interview,interview-pages-round.txt
+2026-12-16-pages-pages	larder2	larder	pages	claude-opus-5-5	0	19	23	25	yes	interview,interview-pages-round.txt
+2026-12-16-pages-pages	larder3	larder	pages	claude-opus-5-5	0	23	94	61	yes	interview,interview-pages-round.txt
+2026-12-16-pages-pages	planboard1	planboard	pages	claude-opus-5-5	0	17	16	40	yes	interview,interview-pages-round.txt
+2026-12-16-pages-pages	planboard2	planboard	pages	claude-opus-5-5	0	15	5	37	yes	interview,interview-pages-round.txt
+2026-12-16-pages-pages	planboard3	planboard	pages	claude-opus-5-5	0	13	28	53	yes	interview,interview-pages-round.txt
+2026-12-16-pages-pages	plotkeeper1	plotkeeper	pages	claude-opus-5-5	0	11	49	46	yes	interview,interview-pages-round.txt
+2026-12-16-pages-pages	plotkeeper2	plotkeeper	pages	claude-opus-5-5	0	14	13	18	yes	interview,interview-pages-round.txt
+2026-12-16-pages-pages	plotkeeper3	plotkeeper	pages	claude-opus-5-5	0	10	3	88	yes	
+2026-12-16-pages-pages	receiptbox1	receiptbox	pages	claude-opus-5-5	0	17	31	105	yes	interview,interview-pages-round.txt
+2026-12-16-pages-pages	receiptbox2	receiptbox	pages	claude-opus-5-5	0	19	20	97	yes	interview,interview-pages-round.txt

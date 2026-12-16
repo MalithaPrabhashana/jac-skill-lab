@@ -1,0 +1,38 @@
+[tools it used]
+   Bash: D=/private/tmp/claude-501/s/328763784616/scratchpad/docs; ls $D | head -30; echo ---; grep -rn "__jac/call" $D | head -8; echo ---; grep -rn
+   Bash: D=/private/tmp/claude-501/s/328763784616/scratchpad/docs; sed -n 96,104p $D/apps_server.md; echo ---; grep -rn "dotted\|srv\.\w*/" $D/apps_s
+Most of the build, including all the neojac docs and skill reading, happened before my context was summarized. The summary I'm working from keeps the facts I learned, but not which page or line each one came from. So the lists below only cover the last part of the build (step 5 and the final checks), plus what I could tie to a line by searching the docs I had saved to the scratchpad (2 commands). Where I can't name a page, I say so.
+
+**1. Wrong: copied from a skill or docs page, then failed**
+- **None.** The one failure that looked like one came from my own notes. My notes said the endpoint URL was `/__jac/call/api/<module>/<fn>`. A call to `/__jac/call/api/progress/course_progress` returned `{"ok": false, "kind": "failed", "detail": "no such endpoint"}`; the working path was `srv.progress/course_progress`. The docs are correct: `apps_server.md:103` says "`<module>` is the module's dotted name (`core.orders`)." The mistake was in my summary, not the page.
+
+**2. Missing: needed but not in anything opened**
+- **What `<element>` means in `neojac browse`.** `neojac browse click 'text=Refresh summary'` failed with "SyntaxError: Failed to execute 'querySelector' … 'text=Refresh summary' is not a valid selector". The help (`neojac browse --help`) shows `click … <element>` but never says that an element is a CSS selector or an `@eN` ref from `snapshot -i`. I worked it out from the error and used `snapshot -i`, then `click @e14`.
+- I can't judge this for anything before the summary.
+
+**3. Examples: what each main pattern was based on**
+For step 5, every pattern copied the app's own earlier modules:
+- **Data storage and links:** `node Summary` and `c ++> s` / `del old` copied `srv/store.jac` and `delete_course` in `srv/impl/courses.impl.jac`.
+- **Endpoints:** `def:prot`, `my_course`, and `except ByError` → `RemoteRejected` copied `srv/impl/concepts.impl.jac:245` and `srv/quiz.jac`.
+- **Pages and state:** `ProgressTab` (`has`, `async can with [courseId] entry`, load/error/retry) copied `QuizTab` in `ui/impl/quiz.impl.jac`, lines 30–80, which I printed.
+- **AI calls:** `weekly_summary … by llm()` with `sem` lines copied the earlier functions in `srv/ai.jac`.
+- **Archwire:** the new wires copied the existing `srv.quiz` / `ui.quiz` wire blocks in `archwire.jac`.
+
+Which docs example the step 1–4 versions were based on is not recorded in my summary.
+
+**4. Unclear: could be read two ways**
+- **None** that I can trace to a page in this part of the build. The `<module>` case in item 1 was clear in the docs.
+
+**5. Hard to find: not in the first place looked**
+- **Browse selector syntax:** I looked first in `neojac browse --help`. I found it nowhere and fell back on `snapshot -i` refs.
+- **Endpoint path:** I looked first in my own notes and found the answer in the server's error and a retry. The docs line (`apps_server.md:103`) I only found now, for this answer.
+
+**6. Partial reads**
+- **`neojac browse --help | head -40`:** I saw the usage lines from `open` through `serve` and the start of the Options section (`--session`). Anything after line 40 was cut off.
+- **`sed -n 96,104p apps_server.md`:** I saw only the endpoint table and the dotted-module line. This was done for this answer, not during the build.
+- **dataviz skill:** I saw SKILL.md in full. I opened none of its `references/*.md` files in the part I can see, and I didn't run `scripts/validate_palette.js`. This skill isn't part of neojac.
+- Any partial reads of neojac docs before the summary are not recorded.
+
+The only finding with real substance is that the browse help doesn't say what an `<element>` can be. For a full audit of the docs, the reading done before the summary would need to be checked separately.
+
+[cost $16.62, 3 turns]

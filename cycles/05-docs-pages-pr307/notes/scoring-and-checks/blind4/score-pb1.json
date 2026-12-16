@@ -1,0 +1,147 @@
+{
+  "app": "pb1",
+  "rules": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Not run, per instructions."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "pb1/plan.jac:60: def parse_date(text: str) -> date;",
+        "pb1/impl/plan.impl.jac:33: impl parse_date(text: str) -> date {",
+        "pb1/main.jac:45: def main(argv: list[str]) -> int;"
+      ],
+      "note": "Only declarations in modules; every body in impl/."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "pb1/archwire.jac:2: main | plan | chains | sched | check;",
+        "pb1/archwire.jac:74: plan ++> sched { Item, Plan, PlanError, ... }",
+        "pb1/archwire.jac:90: check ++> main { plan_problems }"
+      ],
+      "note": "Five ordered layers with named import rules between them."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "pb1/chains.jac:3: obj Reach { has item: Item, steps: int; }",
+        "pb1/sched.jac:13: obj Slot {",
+        "pb1/sched.jac:22: obj Schedule {"
+      ],
+      "note": "No class. Dicts only at the JSON edge (plan_data, check on raw file) and as lookup tables."
+    },
+    "C5": {
+      "verdict": "pass",
+      "evidence": [
+        "pb1/main.jac:47: with entry:__main__ { sys.exit(main(sys.argv[1:])); }",
+        "pb1/impl/main.impl.jac:723: impl main(argv: list[str]) -> int {"
+      ],
+      "note": ""
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "pb1/test/chains.test.jac: test \"blocked-by lists every item back, nearest first, once each\"",
+        "pb1/test/sched.test.jac: test \"a plan with a loop is refused, naming the loop, and does not hang\""
+      ],
+      "note": "30 test blocks over chains, schedule, loops, check, exit codes."
+    },
+    "C7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No npm packages, model or settings used; jac.toml has only [project] (and [test] where present)."
+    },
+    "C8": {
+      "verdict": "pass",
+      "evidence": [
+        "pb1/impl/main.impl.jac:2: common = argparse.ArgumentParser(add_help=False);",
+        "pb1/impl/main.impl.jac:361: (name, plus, days) = text.rpartition(\"+\");",
+        "pb1/impl/plan.impl.jac:35: return date.fromisoformat(text.strip());"
+      ],
+      "note": "argparse, datetime, json, os.path used; nothing hand-rolled that the library provides."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "pb1/plan.jac:47: edge WaitsFor: Item --> Item {",
+        "pb1/plan.jac:54: edge Leads: Person --> Item {}"
+      ],
+      "note": "No id fields on nodes; all links are edges."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "pb1/plan.jac:47: edge WaitsFor: Item --> Item { has gap: int = 0, reason: str = \"\"; }",
+        "pb1/plan.jac:52: edge Member: Person --> Team {}",
+        "pb1/plan.jac:56: edge Helps: Person --> Item {}"
+      ],
+      "note": "Named edges per relation; gap and reason on the edge. root ++> for top nodes only."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "pb1/plan.jac:22: node Task(Item) {",
+        "pb1/plan.jac:29: node Approval(Item) {",
+        "pb1/plan.jac:34: node Milestone(Item) {",
+        "pb1/impl/plan.impl.jac:5: impl Task.duration -> int { return self.estimate; }"
+      ],
+      "note": "Three node subtypes with overridden kind/duration."
+    },
+    "G4": {
+      "verdict": "pass",
+      "evidence": [
+        "pb1/impl/main.impl.jac:285: for it in [who ->:Leads:->] {",
+        "pb1/impl/main.impl.jac:475: owned = [it for it in [p ->:Leads:->] if is_open(it)];",
+        "pb1/impl/plan.impl.jac:285: found = [root --> [?:Item, name == called]];"
+      ],
+      "note": "Person/team views use edge references. Name lookups are filtered queries (listed, not counted)."
+    },
+    "G5": {
+      "verdict": "partial",
+      "evidence": [
+        "pb1/impl/chains.impl.jac:1: impl Chain.step with Item entry {",
+        "pb1/impl/chains.impl.jac:15: impl FirstUnowned.step with Item entry {",
+        "pb1/impl/chains.impl.jac:60: impl PathTo.step with Item entry {",
+        "pb1/impl/chains.impl.jac:105: impl collect_loops(it: Item, color: dict[str, int], stack: list[Item], ...) {",
+        "pb1/impl/chains.impl.jac:113: collect_loops(n, color, stack, seen, loops);"
+      ],
+      "note": "blocked-by, impact, unowned and loop-on-add are walkers. Counted: find_loops is a recursive function over [it ->:WaitsFor:->] (search for loops). Not counted: done_within (plan.impl:348, milestone status) and wait_order (sched.impl:46, ordering)."
+    },
+    "G6": {
+      "verdict": "pass",
+      "evidence": [
+        "pb1/impl/chains.impl.jac:6: if key in self.steps { continue; }",
+        "pb1/impl/chains.impl.jac:67: if key in self.came_from { continue; }"
+      ],
+      "note": "Every walker keeps a jid record."
+    },
+    "G7": {
+      "verdict": "pass",
+      "evidence": [
+        "pb1/impl/chains.impl.jac:32: w = it spawn Chain(forward=False, steps={jid(it): 0}); return w.found;",
+        "pb1/impl/chains.impl.jac:46: w = it spawn FirstUnowned(steps={jid(it): 0});"
+      ],
+      "note": "Results in walker fields read by the spawning function."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "pb1/impl/plan.impl.jac:272: return [root --> [?:Item]];",
+        "pb1/impl/plan.impl.jac:289: found = [root --> [?:Person, name == called]];",
+        "pb1/impl/plan.impl.jac:124: if find_person(pname) is None {"
+      ],
+      "note": "Top nodes under root, found by query, also while loading."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "pb1/sched.jac:4: obj Calendar {",
+        "pb1/sched.jac:13: obj Slot {"
+      ],
+      "note": "Records that are not related things (reach result, slot, calendar, schedule) are objs, lists and dicts."
+    }
+  }
+}

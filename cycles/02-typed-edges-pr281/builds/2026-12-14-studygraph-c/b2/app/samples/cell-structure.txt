@@ -1,0 +1,12 @@
+Lecture 2: Cell structure
+
+The cell is the basic unit of life. Prokaryotic cells (bacteria) have no nucleus; eukaryotic cells do.
+The nucleus holds the cell's DNA and controls gene expression.
+The cell membrane is a phospholipid bilayer that controls what enters and leaves the cell. It is selectively permeable.
+Mitochondria are the site of cellular respiration, which produces ATP from glucose and oxygen.
+Ribosomes build proteins by translating messenger RNA. They are found free in the cytoplasm or on the rough endoplasmic reticulum.
+The Golgi apparatus modifies, sorts and packages proteins for secretion.
+Plant cells also have a cell wall made of cellulose, a large central vacuole, and chloroplasts for photosynthesis.
+Osmosis is the diffusion of water across a selectively permeable membrane from low to high solute concentration.
+Diffusion is the passive movement of particles from high to low concentration.
+Active transport moves substances against their concentration gradient and requires ATP.

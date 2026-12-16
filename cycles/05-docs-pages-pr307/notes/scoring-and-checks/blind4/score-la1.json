@@ -1,0 +1,139 @@
+{
+ "app": "la1",
+ "rules": {
+  "C1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Not run, by instruction."
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "kitchen.jac:31: def find_ingredient(id: str) -> Ingredient | None;",
+    "impl/kitchen.impl.jac:1: impl find_ingredient(id: str) -> Ingredient | None {"
+   ],
+   "note": "Every module is declarations; bodies in impl/ files, pages too."
+  },
+  "C3": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:5: layer server { kitchen | larder | recipes | assistant | week; }",
+    "archwire.jac:8: layer screens { web | ui.* | pages.*; }",
+    "archwire.jac:19-20: edge Shared: model --> server | screens; edge Api: server --> screens;"
+   ],
+   "note": ""
+  },
+  "C4": {
+   "verdict": "partial",
+   "evidence": [
+    "model.jac:76-79: link: str = \"\", qty: str = \"\", unit: str = \"g\", price: str = \"0\"",
+    "impl/assistant.impl.jac:31: link=\"r:\" + jid(found_recipe)",
+    "impl/assistant.impl.jac:150: if it.link.startswith(\"r:\") {"
+   ],
+   "note": "Records are objs, but DraftItem packs kind and id into one prefixed string and carries numbers as str, parsed back by parse_amount/parse_price."
+  },
+  "C5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Web app, no command-line program."
+  },
+  "C6": {
+   "verdict": "pass",
+   "evidence": [
+    "kitchen.test.jac:41: test \"a use that would make a loop names the recipes in it\" {",
+    "week.test.jac:1: test \"the shopping list expands used recipes and adds quantities per ingredient\" {"
+   ],
+   "note": "6 test blocks over cost, allergens, loop, used-in, expand, shopping list."
+  },
+  "C7": {
+   "verdict": "pass",
+   "evidence": [
+    "jac.toml:11-12: [llm.openai] model = \"gpt-5.4-mini\"",
+    "jac.toml:20: [npm.\"eco/web\".dependencies]"
+   ],
+   "note": "eco/web/package.json mirrors jac.toml."
+  },
+  "C8": {
+   "verdict": "pass",
+   "evidence": [
+    "assistant.jac:46-48: -> ReadRecipe by llm(effort=Effort.LOW, max_output_retries=2);",
+    "jac.toml:14: retries = 1",
+    "impl/assistant.impl.jac:104-108: } except ByError as e { ... } except Exception as e {",
+    "impl/assistant.impl.jac:3: if \"OPENAI_API_KEY\" in text or \"401\" in text ..."
+   ],
+   "note": "AI: no tools passed to by llm (none needed). Model errors caught as ByError, retries from library config. Error kind read by sniffing message text (all four apps do this). except Exception after ByError is redundant. Endpoint errors use a hand-made Outcome(ok, error) instead of RemoteRejected; noted, not counted."
+  },
+  "G1": {
+   "verdict": "pass",
+   "evidence": [
+    "kitchen.jac:16: edge UsesIngredient: Recipe --> Ingredient {",
+    "kitchen.jac:20: edge UsesRecipe: Recipe --> Recipe {",
+    "kitchen.jac:29: edge Plans: PlanEntry --> Recipe {}"
+   ],
+   "note": "No ids stored on nodes; PlanItem.recipe_id is wire-only."
+  },
+  "G2": {
+   "verdict": "pass",
+   "evidence": [
+    "kitchen.jac:16-17: edge UsesIngredient ... { has qty: float; }",
+    "kitchen.jac:20-21: edge UsesRecipe ... { has servings: float; }",
+    "impl/recipes.impl.jac:95: made = root ++> Recipe(...)"
+   ],
+   "note": "Plan day/servings sit on a PlanEntry node joined by Plans; acceptable as an entity."
+  },
+  "G3": {
+   "verdict": "pass",
+   "evidence": [
+    "kitchen.jac:3: node Ingredient {",
+    "kitchen.jac:10: node Recipe {"
+   ],
+   "note": "Ingredient and Recipe are separate node types; no kind field on any node. kind strings appear only on wire objs/params."
+  },
+  "G4": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/recipes.impl.jac:113: users = sorted([p.name for p in [r <-:UsesRecipe:<-]]);",
+    "impl/kitchen.impl.jac:46: used_in=sorted([r.name for r in [i <-:UsesIngredient:<-]])"
+   ],
+   "note": "Find-by-id/name loops listed, not counted: kitchen.impl:1-37 (4), week.impl:1-8, week.impl:91 per line. Nested `for i in [r ->..] { for e in [edge r ->..-> i]` (kitchen.impl:97-98) fetches the edge per target; awkward, not a scan."
+  },
+  "G5": {
+   "verdict": "partial",
+   "evidence": [
+    "kitchen.jac:41: walker UsedIn {",
+    "impl/kitchen.impl.jac:71-78: impl path_down(...) { ... rest = path_down(c, target, seen);",
+    "impl/kitchen.impl.jac:114-123: impl allergen_paths(...) { ... allergen_paths(s).items()"
+   ],
+   "note": "Used-in is a walker. Loop check (search, stop early) and allergen collection with the bringing recipe are recursive functions. batch_cost and expand are totals, not counted."
+  },
+  "G6": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/kitchen.impl.jac:52: if key in self.seen {"
+   ],
+   "note": "path_down also keeps seen."
+  },
+  "G7": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/kitchen.impl.jac:64-65: w = r spawn UsedIn(start=jid(r)); ... for p in w.reports"
+   ],
+   "note": ""
+  },
+  "G8": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/kitchen.impl.jac:21: for r in [root --> [?:Recipe]] {",
+    "impl/week.impl.jac:46: p = root ++> PlanEntry(day=day, servings=servings);"
+   ],
+   "note": "No glob index."
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [
+    "model.jac: wire records are obj; UNITS/ALLERGENS/DAYS are constant lists"
+   ],
+   "note": "No nodes for flat data."
+  }
+ }
+}

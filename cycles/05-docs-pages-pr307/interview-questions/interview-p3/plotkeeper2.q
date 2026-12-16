@@ -1,0 +1,1 @@
+(1) You opened llm, by-and-sem and by-answerers. What did you look for in each, did you find it, and was anything missing or wrong? (2) You hit E1643 twice on @reads tools. What did the tool or what it calls do, where did you look for the rule (skill, by-and-sem, decorators), did it explain the cause, and what fixed it?

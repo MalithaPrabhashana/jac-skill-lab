@@ -1,0 +1,41 @@
+[tools it used]
+   Bash: ./.tools/neojac skills 2>&1 | head -40
+   Bash: for s in building-an-app modelling-with-graphs writing-jac starting-a-project testing-and-formatting; do echo "=== $s"; ./.tools/neojac skil
+   Bash: ./.tools/neojac skills building-an-app 2>&1 | sed -n 115,135p; echo ====; grep -c '"name":"Bash"\|neojac skills\|neojac docs' /Users/malitha
+   Bash: cd /private/tmp && python3 - <<'EOF' | import json,re | p="~/.claude/projects/-Users-malithaprabhashana-Work-testing-app
+   Bash: cd /private/tmp && python3 - <<'EOF' | import json,re | p="~/.claude/projects/-Users-malithaprabhashana-Work-testing-app
+   Bash: python3 - <<'EOF' | import json | p="~/.claude/projects/-Users-malithaprabhashana-Work-testing-apps-idiom-experiment-run
+   Bash: python3 - <<'EOF' | import json | p="~/.claude/projects/-Users-malithaprabhashana-Work-testing-apps-idiom-experiment-run
+Here are answers A–E, based on this session's transcript and the skills output. I used all 8 commands.
+
+What I actually read during the build: the full text of `writing-jac`, `starting-a-project` and `building-an-app`. I saved `modelling-with-graphs`, `language-models-and-agents` and `pages-and-components` to files and opened all three. I also read the docs pages `by-and-sem`, `language/edges`, `stdjac` and `environment`. I never opened `testing-and-formatting`.
+
+**A. Kinds**
+1. No skill or docs example has a `kind: str` on a node with branches on its value. I extended a pattern I had already started myself (`Note.kind` = "pdf"/"image"/"text"). The only `"kind"` field in the skills is an API response, not a node: `building-an-app` line 276, `{"ok": false, "kind": "rejected", ...}`.
+2. Both skills say not to do this, and I saw both. `building-an-app`, around line 119: "**A node type per kind of thing** (`Note`, `Tag`), not a `kind` field on one type." `modelling-with-graphs`, step 1: "Kinds are types, not a `kind` field: a walker then picks its ability by type, with no `if kind == ...`." I read both pages and did not follow them.
+
+**B. Filters**
+1. Yes. That page was printed in full during the build: "**One node by a field is a filter, not a loop with an `if`**: `[here --> [?:Tag, name == self.tag]]`…". I didn't apply it.
+2. No skill example has the `[x for x in [...] if x.f == v]` shape. Every example I saw uses `[?:T, field == v]` (for example `building-an-app` line 101). The comprehension is a Python habit I carried over.
+3. The `edge-references` docs say a filter keeps items "whose fields meet conditions" (plural), so several conditions look allowed. But none of the examples I saw puts two conditions in one filter. None shows a function call as a condition either, which is what `pick_concepts` would need for `is_due(k)`. Line 291 has a single equality check, so nothing was unclear for that case.
+
+**C. Links in records**
+1. The shape I copied is from `by-and-sem`, section "Conversations": "A `Message` is an `obj` of sendable fields: a program may keep a conversation in a node's field". I kept `ChatTurn` records in a list on `Chat` the same way, and put note ids inside them.
+2. The rule is already in a skill I read in full. `building-an-app`: "not an id inside a record kept in a list on a node. A record that points at a node is a node itself, with an edge to it." What was missing is a worked example of it: a chat turn as a node with a `Cites` edge to each note. It would also need to show how to turn that into a plain record (like `NoteRef`) for the browser, and how it fits with keeping `list[Message]` history for `llm`.
+
+**D. Tests**
+The skills did tell me to write tests:
+- `writing-jac`, step 7: "**Test:** `neojac test <module.jac>` for the module you changed (`testing-and-formatting`)."
+- `starting-a-project` describes "modules with impl and test annexes" and shows `test "..." {}` blocks and `neojac test`.
+- `modelling-with-graphs`: "Test a walker with a `test` block that builds a small graph…"
+
+I wrote no `test` blocks and never opened `testing-and-formatting`. I tested only through outside Python API scripts and the browser.
+
+**E. Read but not used** (section names are from memory of the pages)
+1. `modelling-with-graphs`: walkers and `visit` (the "walkers with an ability per kind" approach).
+2. `writing-jac`: step 7, "Test".
+3. `starting-a-project`: test annexes and `[test] directories`.
+4. `building-an-app`: the command-line app that calls the server, and deploying with environment variables.
+5. `by-and-sem`: tools in `by llm(tools=[...])` and `visit ... by`.
+
+[cost $18.75, 8 turns]

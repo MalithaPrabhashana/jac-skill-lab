@@ -1,3 +1,0 @@
-{"task":"heldout-multifile-L2-02-family","arm":"today-multifile","run":2,"pass":true,"tests_passed":10,"tests_total":10,"turns":31,"agent_timed_out":false,"skills_loaded":["jac-core-cheatsheet","jac-essentials","jac-impl-files"]}
-{"task":"heldout-multifile-L3-03-kitchen","arm":"today-multifile","run":1,"pass":true,"tests_passed":13,"tests_total":13,"turns":43,"agent_timed_out":false,"skills_loaded":["jac-core-cheatsheet","jac-essentials","jac-impl-files"]}
-{"task":"heldout-multifile-L2-02-family","arm":"today-multifile","run":1,"pass":true,"tests_passed":10,"tests_total":10,"turns":48,"agent_timed_out":false,"skills_loaded":["jac-core-cheatsheet","jac-essentials","jac-impl-files"]}

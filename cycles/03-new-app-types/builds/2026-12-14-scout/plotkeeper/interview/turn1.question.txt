@@ -1,0 +1,11 @@
+I scored your finished code against our Jac idiom rules. I am not asking what you were thinking. I am asking what happened and what the neojac skills and docs showed you. Answer from this session and the skill and docs commands; use at most 8 commands. Keep each item to a few lines, and quote page and line where you can; if you cannot see the source any more, say so and do not guess.
+
+A. Where the graph and the assistant came from. Your Helps and Harms edges, the Affected walker with a seen set, and the assistant with tools=[...], conversation=history and Iterator[ByEvent] all follow our rules. Which skill or docs pages did you take each from? Name the page and the example.
+
+B. Scans. impl/questions.impl.jac:93,95 finds the plants that help a plant with [o.name for o in everyone if helps(o, p)] instead of following the edge backwards, [p <-:Helps:<-]; and impl/garden.impl.jac:123,127 checks a link with any([x.name == b.name for x in [a ->:Helps:->]]) instead of b in [a ->:Helps:->]. Which example has your shapes? Did any page show reading an edge backwards, or testing whether a node is in an edge reference? Quote, or say no.
+
+C. Names instead of nodes. impl/garden.impl.jac:222, 236, 270 and impl/questions.impl.jac:18 compare .name where the nodes themselves could be compared. Which example led to that?
+
+D. Keeping the garden. Every command clears the graph, rebuilds it from plotkeeper.json and writes the file again (impl/garden.impl.jac:305-371). What did the docs say about whether a program's root and its nodes are kept between runs on its own? Quote, or say nothing did.
+
+E. Unused. Name up to five sections of the skills or docs you read that you did not use. Page and section only.

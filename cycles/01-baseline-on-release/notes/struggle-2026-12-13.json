@@ -1,0 +1,705 @@
+{
+ "runs/2026-12-12-planboard-shipped/b1": {
+  "stats": {
+   "turns": 77,
+   "bash": 37,
+   "runs": 10,
+   "runs_failed": 5,
+   "shown": 36,
+   "distinct": 12,
+   "mixed_skipped": 2
+  },
+  "details": [
+   [
+    "E0013",
+    "store.test.jac",
+    "'_' is a keyword and cannot be used as a function name"
+   ],
+   [
+    "E0013",
+    "store.test.jac",
+    "'_' is a keyword and cannot be used as a variable name"
+   ],
+   [
+    "E1053",
+    "report.impl.jac",
+    "names()'_'things' expects list[Named], found list[Person]"
+   ],
+   [
+    "E1053",
+    "report.impl.jac",
+    "names()'_'things' expects list[Named], found list[Team]"
+   ],
+   [
+    "E1053",
+    "store.impl.jac",
+    "Reader.read_waits()'_'item' expects Item, found dict[str, any]"
+   ],
+   [
+    "E1097",
+    "plan.jac",
+    "the right side of a connect or disconnect is a node, not T"
+   ],
+   [
+    "E1146",
+    "archwire.jac",
+    "'_' is wired into '_', which never uses it"
+   ],
+   [
+    "E1452",
+    "store.impl.jac",
+    "'_' is dict[str, any], as its first binding made it, and is bound here to Item: "
+   ],
+   [
+    "E2346",
+    "loops.test.jac",
+    "'_' is a name of '_', and no wire brings it into '_': add `plan ++> loops { Task"
+   ],
+   [
+    "E2346",
+    "schedule.test.jac",
+    "'_' is a name of '_', and no wire brings it into '_': add `plan ++> schedule { M"
+   ],
+   [
+    "E2346",
+    "schedule.test.jac",
+    "'_' is a name of '_', and no wire brings it into '_': add `plan ++> schedule { T"
+   ],
+   [
+    "W3055",
+    "store.jac",
+    "the body of '_' belongs in an impl: a module reads as its declarations, by desig"
+   ]
+  ],
+  "codes_shown": {
+   "E1097": 2,
+   "W3055": 1,
+   "E1053": 3,
+   "E1452": 1,
+   "E0013": 20,
+   "E2346": 3,
+   "E1146": 6
+  },
+  "codes_distinct": {
+   "W3055": 1,
+   "E2346": 3,
+   "E1097": 1,
+   "E0013": 2,
+   "E1146": 1,
+   "E1053": 3,
+   "E1452": 1
+  },
+  "samples": {
+   "E1097": "the right side of a connect or disconnect is a node, not T",
+   "W3055": "the body of 'create_plan' belongs in an impl: a module reads as its declarations, by design; `neojac fmt --fix` moves the body to the module",
+   "E1053": "names()'s parameter 'things' expects list[Named], found list[Team]",
+   "E1452": "'item' is dict[str, any], as its first binding made it, and is bound here to Item: a local has one type, so declare `item: dict[str, any] | ",
+   "E0013": "'has' is a keyword and cannot be used as a function name",
+   "E2346": "'Task' is a name of 'plan', and no wire brings it into 'loops': add `plan ++> loops { Task }` to archwire.jac",
+   "E1146": "'Task' is wired into 'loops', which never uses it"
+  },
+  "docs_lookups": {
+   "start/primer": 1,
+   "start/coming-from-python": 1,
+   "language/graph-queries": 1,
+   "language/edge-references": 1,
+   "toolchain/projects": 1,
+   "language/types-any": 2,
+   "language/edges": 1,
+   "language/inheritance": 1,
+   "apps/building": 1,
+   "language/variables": 1,
+   "E2111": 1,
+   "E1168": 1
+  },
+  "docs_searches": 0,
+  "jac_file_writes": {
+   "archwire.jac": 2,
+   "plan.jac": 2,
+   "store.jac": 2,
+   "main.jac": 2,
+   "report.jac": 2,
+   "cli.jac": 1,
+   "report.impl.jac": 1,
+   "chains.jac": 1,
+   "workdays.jac": 1,
+   "schedule.jac": 1,
+   "plan.test.jac": 1,
+   "loops.test.jac": 1,
+   "chains.test.jac": 1,
+   "workdays.test.jac": 1,
+   "schedule.test.jac": 1,
+   "store.test.jac": 2,
+   "cli.test.jac": 2
+  }
+ },
+ "runs/2026-12-12-planboard-shipped/b2": {
+  "stats": {
+   "turns": 69,
+   "bash": 33,
+   "runs": 12,
+   "runs_failed": 1,
+   "shown": 5,
+   "distinct": 1,
+   "mixed_skipped": 0
+  },
+  "details": [
+   [
+    "E1146",
+    "archwire.jac",
+    "'_' is wired into '_', which never uses it"
+   ]
+  ],
+  "codes_shown": {
+   "E1146": 5
+  },
+  "codes_distinct": {
+   "E1146": 1
+  },
+  "samples": {
+   "E1146": "'Person' is wired into 'views', which never uses it"
+  },
+  "docs_lookups": {
+   "start/primer": 1,
+   "graph-queries": 1,
+   "edge-references": 1,
+   "connect": 1,
+   "edges": 1,
+   "walker-control": 1,
+   "visit": 1,
+   "abilities": 1,
+   "library/json": 1,
+   "library/datetime": 1,
+   "library/argparse": 1,
+   "library/sys": 1,
+   "language/modules-wiring": 1,
+   "language/modules-layers": 1,
+   "language/impl": 1,
+   "toolchain/lint": 1,
+   "toolchain/test": 1
+  },
+  "docs_searches": 0,
+  "jac_file_writes": {
+   "archwire.jac": 1,
+   "model.jac": 2,
+   "edit.jac": 1,
+   "store.jac": 1,
+   "views.jac": 1,
+   "cli.jac": 1,
+   "main.jac": 1,
+   "cli.impl.jac": 1,
+   "sketch.jac": 1,
+   "chains_test.jac": 1,
+   "schedule_test.jac": 1,
+   "store_test.jac": 1,
+   "cli_test.jac": 1,
+   "edit.impl.jac": 1,
+   "schedule.impl.jac": 1
+  }
+ },
+ "runs/2026-12-12-planboard-shipped/b3": {
+  "stats": {
+   "turns": 67,
+   "bash": 37,
+   "runs": 9,
+   "runs_failed": 3,
+   "shown": 12,
+   "distinct": 2,
+   "mixed_skipped": 0
+  },
+  "details": [
+   [
+    "E1146",
+    "archwire.jac",
+    "'_' is wired into '_', which never uses it"
+   ],
+   [
+    "W1051",
+    "loops.jac",
+    "cannot infer the type of {}; annotate it"
+   ]
+  ],
+  "codes_shown": {
+   "E1146": 11,
+   "W1051": 1
+  },
+  "codes_distinct": {
+   "E1146": 1,
+   "W1051": 1
+  },
+  "samples": {
+   "E1146": "'Team' is wired into 'views', which never uses it",
+   "W1051": "cannot infer the type of {}; annotate it"
+  },
+  "docs_lookups": {
+   "2": 1
+  },
+  "docs_searches": 0,
+  "jac_file_writes": {
+   "archwire.jac": 3,
+   "model.jac": 1,
+   "edits.jac": 1,
+   "store.jac": 1,
+   "views.jac": 1,
+   "main.jac": 1,
+   "chains.jac": 2,
+   "schedule.jac": 2,
+   "samples.jac": 1,
+   "plan.jac": 1,
+   "loops.jac": 1,
+   "commands.jac": 1
+  }
+ },
+ "runs/2026-12-13-studygraph-shipped/b1": {
+  "stats": {
+   "turns": 168,
+   "bash": 81,
+   "runs": 20,
+   "runs_failed": 4,
+   "shown": 9,
+   "distinct": 4,
+   "mixed_skipped": 0
+  },
+  "details": [
+   [
+    "E0033",
+    "notes.jac",
+    "'_' must be known at compile time"
+   ],
+   [
+    "E1145",
+    "tutor.jac",
+    "module '_' has no '_'"
+   ],
+   [
+    "E1225",
+    "map.impl.jac",
+    "this effect reads '_', and its dependency list doesn't say so"
+   ],
+   [
+    "E2198",
+    "mapper.jac",
+    "a sem is written in the module that declares what it describes, and '_' is decla"
+   ]
+  ],
+  "codes_shown": {
+   "E0033": 1,
+   "E2198": 3,
+   "E1225": 1,
+   "E1145": 4
+  },
+  "codes_distinct": {
+   "E0033": 1,
+   "E1225": 1,
+   "E2198": 1,
+   "E1145": 1
+  },
+  "samples": {
+   "E0033": "'NOTE_KINDS' must be known at compile time",
+   "E2198": "a sem is written in the module that declares what it describes, and 'Relation.PREREQUISITE_OF' is declared in shared.views",
+   "E1225": "this effect reads 'spots', and its dependency list doesn't say so",
+   "E1145": "module 'stdjac' has no 'Part'"
+  },
+  "docs_lookups": {
+   "update": 2,
+   "start/primer": 1,
+   "by-and-sem": 1,
+   "apps/index": 1,
+   "apps/data": 3,
+   "apps/files": 3,
+   "crossings": 1,
+   "apps/server": 3,
+   "apps/pages": 1,
+   "apps/components": 1,
+   "apps/components-forms": 1,
+   "apps/browser-js": 1,
+   "language/by-and-sem": 1,
+   "apps/crossings": 1,
+   "language/modules-wiring": 1,
+   "language/modules-layers": 1,
+   "language/async": 2,
+   "toolchain/lint": 1,
+   "toolchain/browse": 2,
+   "language/graph-queries": 1,
+   "language/edge-references": 1,
+   "reference/jac-toml": 1,
+   "apps/stdjac-server": 1
+  },
+  "docs_searches": 0,
+  "jac_file_writes": {
+   "views.jac": 5,
+   "records.jac": 5,
+   "library.jac": 1,
+   "courses.jac": 2,
+   "reader.jac": 1,
+   "trouble.jac": 1,
+   "notes.jac": 2,
+   "archwire.jac": 2,
+   "web.jac": 1,
+   "theme.jac": 1,
+   "kit.jac": 1,
+   "signin.jac": 1,
+   "layout.jac": 2,
+   "index.jac": 1,
+   "course.jac": 1,
+   "mastery.jac": 3,
+   "mapper.jac": 2,
+   "concepts.jac": 1,
+   "text.jac": 1,
+   "map.jac": 2,
+   "examiner.jac": 1,
+   "quizzes.jac": 1,
+   "quiz.jac": 1,
+   "mastery.test.jac": 1,
+   "text.test.jac": 1,
+   "concepts.test.jac": 1,
+   "search.jac": 1,
+   "tutor.jac": 3,
+   "tutor.test.jac": 1,
+   "search.test.jac": 1,
+   "days.jac": 1,
+   "days.impl.jac": 1,
+   "days.test.jac": 1,
+   "coach.jac": 1,
+   "progress.jac": 2,
+   "progress.impl.jac": 2,
+   "tidy.jac": 1,
+   "tidy.impl.jac": 1
+  }
+ },
+ "runs/2026-12-13-studygraph-shipped/b2": {
+  "stats": {
+   "turns": 160,
+   "bash": 71,
+   "runs": 22,
+   "runs_failed": 9,
+   "shown": 83,
+   "distinct": 16,
+   "mixed_skipped": 0
+  },
+  "details": [
+   [
+    "E0001",
+    "map.jac",
+    "expected '_', found '_'"
+   ],
+   [
+    "E0002",
+    "map.jac",
+    "missing '_'"
+   ],
+   [
+    "E0005",
+    "map.jac",
+    "unexpected '_'"
+   ],
+   [
+    "E0005",
+    "srs.jac",
+    "unexpected '_'"
+   ],
+   [
+    "E0013",
+    "map.jac",
+    "'_' is a keyword and cannot be used as a field name"
+   ],
+   [
+    "E0013",
+    "map.jac",
+    "'_' is a keyword and cannot be used as a parameter name"
+   ],
+   [
+    "E0013",
+    "map.jac",
+    "'_' is a keyword and cannot be used as a variable name"
+   ],
+   [
+    "E0013",
+    "srs.jac",
+    "'_' is a keyword and cannot be used as a variable name"
+   ],
+   [
+    "E1003",
+    "quiz.impl.jac",
+    "'_' returns Coroutine[any, any, None] but declares no return type: declare `-> C"
+   ],
+   [
+    "E1030",
+    "kit.impl.jac",
+    "Exception has no field '_'"
+   ],
+   [
+    "E1053",
+    "progress.impl.jac",
+    "trouble()'_'e' expects ByError, found Linked"
+   ],
+   [
+    "E1146",
+    "archwire.jac",
+    "'_' is wired into '_', which never uses it"
+   ],
+   [
+    "E1225",
+    "map.impl.jac",
+    "this effect reads '_', and its dependency list doesn't say so"
+   ],
+   [
+    "E1453",
+    "progress.impl.jac",
+    "'_' is a local already: `except ... as e` binds a name of the clause's own, whic"
+   ],
+   [
+    "E2098",
+    "archwire.jac",
+    "layer '_': pattern '_' matches no module"
+   ],
+   [
+    "E2346",
+    "api.impl.jac",
+    "'_' is a name of '_', and no wire brings it into '_': add `svc.store ++> svc.api"
+   ]
+  ],
+  "codes_shown": {
+   "E2098": 2,
+   "E1030": 1,
+   "E0013": 38,
+   "E0005": 6,
+   "E0001": 14,
+   "E0002": 6,
+   "E2346": 4,
+   "E1225": 1,
+   "E1003": 1,
+   "E1146": 4,
+   "E1453": 3,
+   "E1053": 3
+  },
+  "codes_distinct": {
+   "E1030": 1,
+   "E0001": 1,
+   "E0013": 4,
+   "E2346": 1,
+   "E0002": 1,
+   "E1225": 1,
+   "E0005": 2,
+   "E1453": 1,
+   "E1146": 1,
+   "E2098": 1,
+   "E1053": 1,
+   "E1003": 1
+  },
+  "samples": {
+   "E2098": "layer 'ui': pattern 'ui.*' matches no module",
+   "E1030": "Exception has no field 'detail'",
+   "E0013": "'wait' is a keyword and cannot be used as a variable name",
+   "E0005": "unexpected ','",
+   "E0001": "expected '{', found 'is'",
+   "E0002": "missing ']'",
+   "E2346": "'concepts_of' is a name of 'svc.store', and no wire brings it into 'svc.api': add `svc.store ++> svc.api { concepts_of }` to archwire.jac",
+   "E1225": "this effect reads 'spots', and its dependency list doesn't say so",
+   "E1003": "'<lambda>' returns Coroutine[any, any, None] but declares no return type: declare `-> Coroutine[any, any, None]`",
+   "E1146": "'percent' is wired into 'pages.index', which never uses it",
+   "E1453": "'e' is a local already: `except ... as e` binds a name of the clause's own, which Python unbinds when the clause ends",
+   "E1053": "trouble()'s parameter 'e' expects ByError, found Linked"
+  },
+  "docs_lookups": {
+   "start/primer": 1
+  },
+  "docs_searches": 0,
+  "jac_file_writes": {
+   "model.jac": 6,
+   "store.jac": 3,
+   "pdf.jac": 2,
+   "reading.jac": 2,
+   "api.jac": 1,
+   "web.jac": 1,
+   "archwire.jac": 2,
+   "kit.jac": 3,
+   "auth.jac": 1,
+   "notes.jac": 1,
+   "shell.jac": 1,
+   "layout.jac": 1,
+   "index.jac": 1,
+   "course.jac": 1,
+   "srs.jac": 2,
+   "srs.test.jac": 1,
+   "text.jac": 3,
+   "text.test.jac": 3,
+   "force.jac": 1,
+   "force.test.jac": 1,
+   "brain.jac": 4,
+   "mapping.jac": 1,
+   "reading.impl.jac": 1,
+   "map.jac": 1,
+   "quiz.jac": 2,
+   "chat.jac": 1,
+   "tutor.jac": 1,
+   "progress.jac": 2
+  }
+ },
+ "runs/2026-12-13-studygraph-shipped/b3": {
+  "stats": {
+   "turns": 165,
+   "bash": 62,
+   "runs": 20,
+   "runs_failed": 4,
+   "shown": 24,
+   "distinct": 12,
+   "mixed_skipped": 0
+  },
+  "details": [
+   [
+    "E0002",
+    "notes.jac",
+    "missing '_'"
+   ],
+   [
+    "E0005",
+    "notes.jac",
+    "unexpected '_'"
+   ],
+   [
+    "E0013",
+    "shell.jac",
+    "'_' is a keyword and cannot be used as a variable name"
+   ],
+   [
+    "E0013",
+    "sidebar.jac",
+    "'_' is a keyword and cannot be used as a parameter name"
+   ],
+   [
+    "E1001",
+    "map.impl.jac",
+    "expected dict[str, Spot] | None, found dict[any, any]"
+   ],
+   [
+    "E1146",
+    "archwire.jac",
+    "'_' is wired into '_', which never uses it"
+   ],
+   [
+    "E1175",
+    "map.impl.jac",
+    "this branch has no value, and the other branch of the conditional expression is "
+   ],
+   [
+    "E1225",
+    "map.impl.jac",
+    "this effect reads '_', and its dependency list doesn't say so"
+   ],
+   [
+    "E1540",
+    "tutor.impl.jac",
+    "'_' of re needs the native runtime's own definitions, which a browser space does"
+   ],
+   [
+    "E2084",
+    "notes.jac",
+    "an expression statement ends with '_'"
+   ],
+   [
+    "E2198",
+    "ai.jac",
+    "a sem is written in the module that declares what it describes, and '_' is decla"
+   ],
+   [
+    "W1051",
+    "map.impl.jac",
+    "cannot infer the type of {}; annotate it"
+   ]
+  ],
+  "codes_shown": {
+   "E2198": 8,
+   "E2084": 1,
+   "E0002": 1,
+   "E0005": 1,
+   "E0013": 2,
+   "E1146": 6,
+   "W1051": 1,
+   "E1225": 1,
+   "E1001": 1,
+   "E1175": 1,
+   "E1540": 1
+  },
+  "codes_distinct": {
+   "E0013": 2,
+   "E1175": 1,
+   "E2084": 1,
+   "E1225": 1,
+   "E0002": 1,
+   "W1051": 1,
+   "E1146": 1,
+   "E0005": 1,
+   "E2198": 1,
+   "E1001": 1,
+   "E1540": 1
+  },
+  "samples": {
+   "E2198": "a sem is written in the module that declares what it describes, and 'Difficulty.EASY' is declared in shared.model",
+   "E2084": "an expression statement ends with ';'",
+   "E0002": "missing ';'",
+   "E0005": "unexpected '</'",
+   "E0013": "'here' is a keyword and cannot be used as a variable name",
+   "E1146": "'CourseCard' is wired into 'ui.shell', which never uses it",
+   "W1051": "cannot infer the type of {}; annotate it",
+   "E1225": "this effect reads 'spots', and its dependency list doesn't say so",
+   "E1001": "expected dict[str, Spot] | None, found dict[any, any]",
+   "E1175": "this branch has no value, and the other branch of the conditional expression is None",
+   "E1540": "'split' of re needs the native runtime's own definitions, which a browser space does not provide (in Rich)"
+  },
+  "docs_lookups": {
+   "start/primer": 1,
+   "apps/server": 1,
+   "apps/data": 1,
+   "apps/files": 1,
+   "by-and-sem": 1,
+   "apps/pages": 1,
+   "crossings": 1,
+   "apps/index": 1,
+   "component": 1,
+   "form": 1,
+   "apps/browser-js": 1,
+   "reference/jac-toml": 1,
+   "language/modules-wiring": 2,
+   "toolchain/browse": 1,
+   "language/graph-queries": 1,
+   "apps/building": 1,
+   "language/modules-layers": 1,
+   "search": 1
+  },
+  "docs_searches": 0,
+  "jac_file_writes": {
+   "archwire.jac": 2,
+   "main.jac": 1,
+   "model.jac": 1,
+   "review.jac": 1,
+   "review.test.jac": 1,
+   "passages.jac": 1,
+   "passages.test.jac": 1,
+   "study.jac": 1,
+   "study.test.jac": 1,
+   "ai.jac": 1,
+   "courses.jac": 1,
+   "notes.jac": 2,
+   "concepts.jac": 1,
+   "quizzes.jac": 2,
+   "tutor.jac": 2,
+   "progress.jac": 2,
+   "layout.jac": 2,
+   "layout.test.jac": 1,
+   "web.jac": 1,
+   "parts.jac": 2,
+   "session.jac": 1,
+   "auth.jac": 1,
+   "sidebar.jac": 1,
+   "shell.jac": 1,
+   "index.jac": 1,
+   "map.jac": 1,
+   "quiz.jac": 1,
+   "course.jac": 2,
+   "markup.jac": 1,
+   "markup.test.jac": 1,
+   "tutor.test.jac": 1
+  }
+ }
+}

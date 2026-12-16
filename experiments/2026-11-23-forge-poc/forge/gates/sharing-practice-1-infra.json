@@ -1,9 +1,0 @@
-{
- "ok": false,
- "lines": [
-  "reference: 9/10",
-  "share-silent: fails [7, 8], expected 7, caught",
-  "shares-all-docs: fails [8], expected 9, NOT caught"
- ],
- "cost_usd": 3.10374
-}

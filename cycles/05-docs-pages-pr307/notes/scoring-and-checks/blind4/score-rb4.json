@@ -1,0 +1,141 @@
+{
+  "app": "rb4",
+  "rules": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Not run, by instruction."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:127: def add_receipt(book: Book, read: ReceiptRead, ...) -> Receipt;",
+        "impl/book.impl.jac:87: impl add_receipt(...) {"
+      ],
+      "note": "Declarations in modules, bodies in impl/. Inline test-file obj methods not scored."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:2: scan | ai | book | reader | assistant | main;",
+        "archwire.jac:11: graph import { ... }"
+      ],
+      "note": "Six ordered layers with explicit imports."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:48: obj KeptReceipt {",
+        "book.jac:55: obj KeptBook {",
+        "ai.jac:8: obj ModelUnusable(Exception) {}"
+      ],
+      "note": "Records are objs, including the saved file's shape; no class."
+    },
+    "C5": {
+      "verdict": "pass",
+      "evidence": [
+        "main.jac:49: with entry:__main__ {",
+        "main.jac:50: sys.exit(run(sys.argv[1:]));"
+      ],
+      "note": "run(argv) -> int, SystemExit caught."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "reader.test.jac:11: obj Canned(By) {",
+        "reader.test.jac:89: test \"a receipt is read from the model's answer and tidied\" {",
+        "reader.test.jac:91: READER = canned;"
+      ],
+      "note": "Reading tested offline via a By answerer in glob READER."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml:7: [llm.openai]",
+        "jac.toml:8: model = \"gpt-5.4-mini\""
+      ],
+      "note": "Model in jac.toml; overrides via library env vars."
+    },
+    "C8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/main.impl.jac:18: p = argparse.ArgumentParser(",
+        "impl/book.impl.jac:13: kept = decode[KeptBook](json.load(f));",
+        "impl/book.impl.jac:52: f.write(json.dumps(encode(kept), indent=2));",
+        "assistant.test.jac:54: def scripted(...) -> Iterator[ByEvent] by Scripted(tools=TOOLS, history=history);"
+      ],
+      "note": "argparse; library encode/decode for the file. Chat double is a ByStreams answerer inside a by function; the swap is of the by function through glob ASK rather than of the answerer, so the real assistant (by llm(tools=TOOLS)) is not exercised; still inside the by mechanism, not counted."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:42: edge Issued: Shop --> Receipt {}",
+        "book.jac:44: edge Holds: Receipt --> Line {}",
+        "book.jac:46: edge Of: Line --> Thing {}"
+      ],
+      "note": "Links are edges; Shop.key/Thing.key are normalized names, not links."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:42: edge Issued: Shop --> Receipt {}"
+      ],
+      "note": "Named edges per relation; plain ++> only root to Book/Shop/Thing."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:39: category: Category;",
+        "impl/book.impl.jac:231: name = shop_of(r).name if group == \"shop\" else l.category.name.lower();"
+      ],
+      "note": "Category used for grouping only."
+    },
+    "G4": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/book.impl.jac:102: for r in all_receipts() { if r.number == number {",
+        "impl/book.impl.jac:111: for r in all_receipts() { if r.digest == digest {"
+      ],
+      "note": "Listed, not counted: find-by-number/digest loops. Hops use edge refs; name lookups use filtered queries."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Every traversal is fixed depth (receipt -> line -> thing, receipt <-> shop); delete is a fixed cascade. No collect/search/stop-early/prune over unknown depth."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply; no walkers."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/book.impl.jac:59: found = [root --> [?:Shop, key == key_of(name)]];",
+        "impl/book.impl.jac:7: book = root ++> Book(path=path);"
+      ],
+      "note": "Top nodes under root found by query; Book is a holder node under root for the counter, not an index."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:61: obj ShopTotal {"
+      ],
+      "note": "Flat data is objs/lists."
+    }
+  },
+  "ai": {
+    "photo_as_File_by_arg": "yes: reader.jac:25 def read_receipt(photo: File) -> ReceiptRead by READER;",
+    "tools_to_by_llm": "yes, directly: assistant.jac:57 by llm(tools=TOOLS, conversation=history, max_tokens=2000)",
+    "reads_on_tools": "yes, all 6 @reads; test asserts not t.alone",
+    "history_as_messages": "yes: list[Message] as conversation",
+    "streaming_events": "yes: ByEventKind.TEXT",
+    "ByError_caught": "yes: (ByError, CodecError) mapped to ModelUnusable",
+    "test_stand_in": "reading: Canned/Fixed/Failing(By) in glob READER (library way); chat: by-functions with Scripted/Broken(ByStreams) swapped into glob ASK"
+  }
+}

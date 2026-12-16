@@ -1,0 +1,142 @@
+{
+  "app": "rb1",
+  "rules": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Not run, by instruction."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "main.jac:44: def run(argv: list[str]) -> int;",
+        "impl/main.impl.jac:284: impl run(argv: list[str]) -> int {"
+      ],
+      "note": "Every source module is declarations; bodies in impl/*.impl.jac. Test helpers inline in *.test.jac are not scored (same for all four)."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:2: main | assistant | reader | models | book | kinds;",
+        "archwire.jac:11: graph import { ... explicit per-symbol imports ... }"
+      ],
+      "note": "Six ordered layers with explicit allowed imports."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "kinds.jac:19: obj DraftLine {",
+        "book.jac:38: obj BookError(Exception) {}",
+        "impl/book.impl.jac:278: receipts.append({ \"number\": r.number, ...})"
+      ],
+      "note": "Records are objs; no class. Fixed-key dicts only at the JSON file edge (book_data/open_book) and tool args in the test stand-in."
+    },
+    "C5": {
+      "verdict": "pass",
+      "evidence": [
+        "main.jac:46: with entry:__main__ {",
+        "main.jac:47: sys.exit(run(sys.argv[1:]));"
+      ],
+      "note": "run(argv) -> int; argparse SystemExit caught and returned as int."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "reader.test.jac:97: test \"reading a receipt sends the photo and keeps what the model answered\" {",
+        "reader.test.jac:98: s = StandIn(answers=[greenleaf_answer()]);",
+        "main.test.jac:83: test \"add reads photos with the model and keeps them between runs\" {"
+      ],
+      "note": "test blocks; reading a receipt tested offline through a By/ByStreams stand-in, including the File sent."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml:10: [llm.openai]",
+        "jac.toml:11: model = \"gpt-5.4-mini\""
+      ],
+      "note": "Model in jac.toml; overrides through the library's JAC_LLM_MODEL / JAC_LLM_ADDRESS env vars, no model name in code."
+    },
+    "C8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/main.impl.jac:14: p = argparse.ArgumentParser(",
+        "models.jac:25: obj StandIn(By, ByStreams) {",
+        "models.jac:39: glob stand_in: StandIn | None = None;",
+        "impl/models.impl.jac:85: if \"answered 401\" in text or \"answered 403\" in text {"
+      ],
+      "note": "argparse; test double is a By/ByStreams answerer swapped through a variable. Error kinds read by matching ByError text and photo type by magic bytes: all four builds do both, not counted. JSON save is hand-built dicts (edge, all of rb1-rb3), not counted."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:32: edge At: Receipt --> Shop {}",
+        "book.jac:34: edge Holds: Receipt --> Line {}",
+        "book.jac:36: edge Of: Line --> Thing {}"
+      ],
+      "note": "Links are edges. Receipt.number/digest/photo are the node's own data, not links."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:32: edge At: Receipt --> Shop {}"
+      ],
+      "note": "Named edges for three distinct relations; per-line data sits on a Line node (fine); plain ++> only root to top nodes."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:16: category: Category;",
+        "impl/book.impl.jac:190: } elif grouping == \"category\" {"
+      ],
+      "note": "Category is a label used for grouping/filtering only; no behaviour branches on node kind."
+    },
+    "G4": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/book.impl.jac:22: for s in [root --> [?:Shop]] { if same_name(s.name, name) {",
+        "impl/book.impl.jac:31: for t in [root --> [?:Thing]] { if same_name(t.name, name) {",
+        "impl/main.impl.jac:146: found = [r for r in receipt_rows() if r.number == number];"
+      ],
+      "note": "Listed, not counted: find-by-name / find-by-number loops. Hop answers use edge refs ([r ->:Holds:->], [t <-:Of:<-], [ln <-:Holds:<-])."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Every traversal is fixed depth (receipt -> line -> thing, receipt <-> shop); delete is a fixed cascade. No collect/search/stop-early/prune over unknown depth."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply; no walkers."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/book.impl.jac:40: found = [root --> [?:Receipt, number == wanted]];",
+        "impl/book.impl.jac:62: at = root ++> Shop(name=...);"
+      ],
+      "note": "Top nodes under root, found by query. glob next_number is a counter, not an index."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "book.jac:40: obj ShopRow {"
+      ],
+      "note": "Rows/results are objs and lists; graph only for related data."
+    }
+  },
+  "ai": {
+    "photo_as_File_by_arg": "yes: reader.jac:20 def read_receipt(photo: File) -> Draft by answerer();",
+    "tools_to_by_llm": "via helper: assistant.jac:58 by talker(tools=[...], conversation=history); models.impl.jac:57 returns llm(tools=tools, conversation=conversation)",
+    "reads_on_tools": "yes, all 7 tools @reads; test asserts not t.alone",
+    "history_as_messages": "yes: list[Message] passed as conversation",
+    "streaming_events": "yes: Iterator[ByEvent], ByEventKind.TEXT",
+    "ByError_caught": "yes: (ByError, CodecError) in add_photos and chat",
+    "test_stand_in": "StandIn(By, ByStreams) swapped through glob stand_in via use_stand_in (library way)"
+  }
+}

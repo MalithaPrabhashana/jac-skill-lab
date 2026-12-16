@@ -1,0 +1,10 @@
+[project]
+name = "plotkeeper"
+
+[llm]
+plugin = "openai"
+
+[llm.openai]
+model = "gpt-5.4-mini"
+timeout = 120
+retries = 2

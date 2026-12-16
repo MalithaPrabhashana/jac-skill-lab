@@ -1,0 +1,1366 @@
+{
+ "runs/2026-12-16-pages-main302/larder1": {
+  "stats": {
+   "turns": 226,
+   "bash": 85,
+   "runs": 25,
+   "runs_failed": 5,
+   "shown": 12,
+   "distinct": 8,
+   "mixed_skipped": 0
+  },
+  "details": [
+   [
+    "E0013",
+    "layout.jac",
+    "'_' is a keyword and cannot be used as a parameter name"
+   ],
+   [
+    "E0013",
+    "layout.jac",
+    "'_' is a keyword and cannot be used as a variable name"
+   ],
+   [
+    "E0013",
+    "recipes.jac",
+    "'_' is a keyword and cannot be used as a variable name"
+   ],
+   [
+    "E1030",
+    "ai.impl.jac",
+    "AllergenSource has no field '_'"
+   ],
+   [
+    "E1146",
+    "archwire.jac",
+    "'_' is wired into '_', which never uses it"
+   ],
+   [
+    "E1452",
+    "ai.impl.jac",
+    "'_' is AllergenSource, as its first binding made it, and is bound here to Swap: "
+   ],
+   [
+    "E2206",
+    "archwire.jac",
+    "edge rule '_': no wire or import it admits matches target pattern '_'"
+   ],
+   [
+    "E5160",
+    "web.jac",
+    "the packages of npm tree '_' are not installed as jac.toml and jac.lock say: run"
+   ]
+  ],
+  "codes_shown": {
+   "E1146": 1,
+   "E0013": 3,
+   "E5160": 1,
+   "E2206": 1,
+   "E1452": 1,
+   "E1030": 5
+  },
+  "codes_distinct": {
+   "E5160": 1,
+   "E1030": 1,
+   "E0013": 3,
+   "E1452": 1,
+   "E1146": 1,
+   "E2206": 1
+  },
+  "samples": {
+   "E1146": "'Recipe' is wired into 'svc.larder', which never uses it",
+   "E0013": "'here' is a keyword and cannot be used as a parameter name",
+   "E5160": "the packages of npm tree 'eco/web' are not installed as jac.toml and jac.lock say: run `neojac install`",
+   "E2206": "edge rule 'Model': no wire or import it admits matches target pattern 'parts'",
+   "E1452": "'s' is AllergenSource, as its first binding made it, and is bound here to Swap: a local has one type, so declare `s: AllergenSource | Swap` ",
+   "E1030": "AllergenSource has no field 'ingredient'"
+  },
+  "docs_lookups": {
+   "apps/index": 1,
+   "apps/pages": 1,
+   "apps/data": 1,
+   "apps/server": 2,
+   "by-and-sem": 1,
+   "component": 1,
+   "crossings": 1,
+   "language/modules-layers": 1,
+   "start/primer": 1,
+   "jobj": 1,
+   "graph-queries": 1,
+   "stdjac": 1,
+   "reference/jac-toml": 1,
+   "apps/browser-js": 1
+  },
+  "docs_searches": 0,
+  "jac_file_writes": {
+   "model.jac": 4,
+   "store.jac": 1,
+   "larder.jac": 2,
+   "archwire.jac": 2,
+   "web.jac": 1,
+   "kit.jac": 1,
+   "auth.jac": 1,
+   "layout.jac": 1,
+   "index.jac": 1,
+   "auth.impl.jac": 1,
+   "recipes.jac": 2,
+   "recipes.test.jac": 1,
+   "recipe.jac": 1,
+   "index.impl.jac": 1,
+   "ai.jac": 1,
+   "swaps.jac": 1,
+   "import.jac": 1,
+   "plan.jac": 2,
+   "plan.test.jac": 1,
+   "shopping.jac": 1,
+   "plan.impl.jac": 1
+  }
+ },
+ "runs/2026-12-16-pages-main302/larder2": {
+  "stats": {
+   "turns": 434,
+   "bash": 146,
+   "runs": 71,
+   "runs_failed": 12,
+   "shown": 42,
+   "distinct": 19,
+   "mixed_skipped": 0
+  },
+  "details": [
+   [
+    "E0001",
+    "archwire.jac",
+    "expected '_', found '_'"
+   ],
+   [
+    "E0001",
+    "login.jac",
+    "expected '_', found '_'"
+   ],
+   [
+    "E0013",
+    "login.jac",
+    "'_' is a keyword and cannot be used as a function name"
+   ],
+   [
+    "E1030",
+    "cook.impl.jac",
+    "Ingredient has no field '_'"
+   ],
+   [
+    "E1030",
+    "cook.impl.jac",
+    "UsesIngredient has no field '_'"
+   ],
+   [
+    "E1030",
+    "recipes.impl.jac",
+    "UsesIngredient has no field '_'"
+   ],
+   [
+    "E1053",
+    "cook.impl.jac",
+    "collect_paths()'_'at' expects Recipe, found Ingredient"
+   ],
+   [
+    "E1053",
+    "cook.impl.jac",
+    "collect_paths()'_'top' expects Recipe, found Ingredient"
+   ],
+   [
+    "E1053",
+    "cook.impl.jac",
+    "expand_into()'_'r' expects Recipe, found Ingredient"
+   ],
+   [
+    "E1053",
+    "recipes.impl.jac",
+    "deep_allergens()'_'r' expects Recipe, found Ingredient"
+   ],
+   [
+    "E1053",
+    "recipes.impl.jac",
+    "serving_cost()'_'r' expects Recipe, found Ingredient"
+   ],
+   [
+    "E1098",
+    "plan.impl.jac",
+    "'_' is not an edge"
+   ],
+   [
+    "E1110",
+    "cook.impl.jac",
+    "'_' is not supported between <error> and int"
+   ],
+   [
+    "E1146",
+    "archwire.jac",
+    "'_' is wired into '_', which never uses it"
+   ],
+   [
+    "E1452",
+    "cook.impl.jac",
+    "'_' is IngredientUse, as its first binding made it, and is bound here to RecipeU"
+   ],
+   [
+    "E1452",
+    "recipes.impl.jac",
+    "'_' is IngredientUse, as its first binding made it, and is bound here to RecipeU"
+   ],
+   [
+    "E2089",
+    "archwire.jac",
+    "archwire.jac declares wiring only; '_' does not belong here"
+   ],
+   [
+    "E2093",
+    "archwire.jac",
+    "archwire.jac has syntax errors, so the wiring of the modules it governs may be i"
+   ],
+   [
+    "W2001",
+    "cook.impl.jac",
+    "unknown name '_'"
+   ]
+  ],
+  "codes_shown": {
+   "E0013": 2,
+   "E0001": 5,
+   "E1146": 14,
+   "E1452": 5,
+   "E1053": 6,
+   "E1030": 4,
+   "E1110": 1,
+   "E2093": 1,
+   "E2089": 1,
+   "W2001": 2,
+   "E1098": 1
+  },
+  "codes_distinct": {
+   "E1053": 5,
+   "E1098": 1,
+   "W2001": 1,
+   "E1110": 1,
+   "E1030": 3,
+   "E0001": 2,
+   "E2093": 1,
+   "E1452": 2,
+   "E2089": 1,
+   "E1146": 1,
+   "E0013": 1
+  },
+  "samples": {
+   "E0013": "'switch' is a keyword and cannot be used as a function name",
+   "E0001": "expected '{', found ';'",
+   "E1146": "'Spinner' is wired into 'pages.login', which never uses it",
+   "E1452": "'u' is IngredientUse, as its first binding made it, and is bound here to RecipeUse: a local has one type, so declare `u: IngredientUse | Rec",
+   "E1053": "expand_into()'s parameter 'r' expects Recipe, found Ingredient",
+   "E1030": "UsesIngredient has no field 'servings'",
+   "E1110": "'max' is not supported between <error> and int",
+   "E2093": "archwire.jac has syntax errors, so the wiring of the modules it governs may be incomplete",
+   "E2089": "archwire.jac declares wiring only; 'list_ingredients' does not belong here",
+   "W2001": "unknown name 'ingredient_uses'",
+   "E1098": "'Planned' is not an edge"
+  },
+  "docs_lookups": {
+   "apps/index": 1,
+   "apps/pages": 1,
+   "apps/data": 1,
+   "apps/server": 2,
+   "by-and-sem": 1,
+   "crossings": 1,
+   "apps/components": 1,
+   "apps/components-forms": 1,
+   "apps/browser-js": 1,
+   "language/modules-layers": 1,
+   "toolchain/projects": 1
+  },
+  "docs_searches": 0,
+  "jac_file_writes": {
+   "model.jac": 3,
+   "graph.jac": 2,
+   "larder.jac": 1,
+   "archwire.jac": 15,
+   "web.jac": 1,
+   "kit.jac": 1,
+   "theme.jac": 1,
+   "layout.jac": 1,
+   "login.jac": 1,
+   "fmt.jac": 1,
+   "index.jac": 1,
+   "graph.impl.jac": 1,
+   "cook.jac": 1,
+   "recipes.jac": 4,
+   "recipe.jac": 1,
+   "cook.test.jac": 1,
+   "larder.impl.jac": 3,
+   "recipes.impl.jac": 2,
+   "ai.jac": 1,
+   "import.jac": 1,
+   "plan.jac": 2,
+   "shopping.jac": 1
+  }
+ },
+ "runs/2026-12-16-pages-main302/planboard1": {
+  "stats": {
+   "turns": 180,
+   "bash": 73,
+   "runs": 32,
+   "runs_failed": 8,
+   "shown": 30,
+   "distinct": 15,
+   "mixed_skipped": 0
+  },
+  "details": [
+   [
+    "E1001",
+    "plan.impl.jac",
+    "expected Item, found Team"
+   ],
+   [
+    "E1030",
+    "main.impl.jac",
+    "Team has no field '_'"
+   ],
+   [
+    "E1030",
+    "p.jac",
+    "WaitsFor has no field '_'"
+   ],
+   [
+    "E1136",
+    "plan.impl.jac",
+    "the right side of this connect is Team, and edge '_' declares its destination as"
+   ],
+   [
+    "E1146",
+    "archwire.jac",
+    "'_' is wired into '_', which never uses it"
+   ],
+   [
+    "E1452",
+    "main.impl.jac",
+    "'_' is Team, as its first binding made it, and is bound here to Task: a local ha"
+   ],
+   [
+    "E1452",
+    "plan.impl.jac",
+    "'_' is Team, as its first binding made it, and is bound here to Task: a local ha"
+   ],
+   [
+    "E1453",
+    "p.jac",
+    "'_' is a local already: `except ... as e` binds a name of the clause's own, whic"
+   ],
+   [
+    "E2018",
+    "main.jac",
+    "unknown type '_'"
+   ],
+   [
+    "E2018",
+    "views.jac",
+    "unknown type '_'"
+   ],
+   [
+    "E2346",
+    "main.impl.jac",
+    "'_' is a name of '_', and no wire brings it into '_': add `plan ++> main { is_do"
+   ],
+   [
+    "E2346",
+    "main.impl.jac",
+    "'_' is a name of '_', and no wire brings it into '_': add `views ++> main { read"
+   ],
+   [
+    "E2346",
+    "main.impl.jac",
+    "'_' is a name of '_', and no wire brings it into '_': add `views ++> main { step"
+   ],
+   [
+    "E2346",
+    "main.impl.jac",
+    "'_' is a name of '_', and no wire brings it into '_': add `views ++> main { unow"
+   ],
+   [
+    "E2346",
+    "views.impl.jac",
+    "'_' is a name of '_', and no wire brings it into '_': add `plan ++> views { the_"
+   ]
+  ],
+  "codes_shown": {
+   "E1453": 1,
+   "E1030": 3,
+   "E2018": 14,
+   "E1452": 2,
+   "E1001": 1,
+   "E1136": 2,
+   "E2346": 6,
+   "E1146": 1
+  },
+  "codes_distinct": {
+   "E2346": 5,
+   "E2018": 2,
+   "E1146": 1,
+   "E1452": 2,
+   "E1136": 1,
+   "E1001": 1,
+   "E1030": 2,
+   "E1453": 1
+  },
+  "samples": {
+   "E1453": "'e' is a local already: `except ... as e` binds a name of the clause's own, which Python unbinds when the clause ends",
+   "E1030": "WaitsFor has no field 'code'",
+   "E2018": "unknown type 'Item'",
+   "E1452": "'t' is Team, as its first binding made it, and is bound here to Task: a local has one type, so declare `t: Team | Task` where it is first bo",
+   "E1001": "expected Item, found Team",
+   "E1136": "the right side of this connect is Team, and edge 'Leads' declares its destination as Task",
+   "E2346": "'step_lines' is a name of 'views', and no wire brings it into 'main': add `views ++> main { step_lines }` to archwire.jac",
+   "E1146": "'load_plan' is wired into 'main', which never uses it"
+  },
+  "docs_lookups": {
+   "library/argparse": 1,
+   "start/primer": 1,
+   "library/json": 1,
+   "library/datetime": 1,
+   "toolchain/projects": 1,
+   "language/graph-queries": 2,
+   "search": 1,
+   "language/visit": 1,
+   "language/modules-wiring": 1
+  },
+  "docs_searches": 0,
+  "jac_file_writes": {
+   "p.jac": 1,
+   "plan.jac": 1,
+   "main.jac": 3,
+   "archwire.jac": 3,
+   "cli.jac": 1,
+   "views.jac": 6,
+   "chains.jac": 1,
+   "schedule.jac": 1,
+   "check.jac": 1,
+   "plan.impl.jac": 1,
+   "chains.test.jac": 1,
+   "schedule.test.jac": 1,
+   "check.test.jac": 1,
+   "main.test.jac": 2
+  }
+ },
+ "runs/2026-12-16-pages-main302/planboard2": {
+  "stats": {
+   "turns": 117,
+   "bash": 43,
+   "runs": 18,
+   "runs_failed": 3,
+   "shown": 12,
+   "distinct": 5,
+   "mixed_skipped": 0
+  },
+  "details": [
+   [
+    "E2098",
+    "archwire.jac",
+    "the project'_'cli' matches no module"
+   ],
+   [
+    "E2098",
+    "archwire.jac",
+    "the project'_'main' matches no module"
+   ],
+   [
+    "E2346",
+    "schedule.test.jac",
+    "'_' is a name of '_', and no wire brings it into '_': add `plan ++> schedule { f"
+   ],
+   [
+    "E2346",
+    "schedule.test.jac",
+    "'_' is a name of '_', and no wire brings it into '_': add `plan ++> schedule { l"
+   ],
+   [
+    "W2001",
+    "main.jac",
+    "unknown name '_'"
+   ]
+  ],
+  "codes_shown": {
+   "E2098": 2,
+   "W2001": 1,
+   "E2346": 9
+  },
+  "codes_distinct": {
+   "E2346": 2,
+   "E2098": 2,
+   "W2001": 1
+  },
+  "samples": {
+   "E2098": "the project's top level: pattern 'main' matches no module",
+   "W2001": "unknown name 'execute'",
+   "E2346": "'load_text' is a name of 'plan', and no wire brings it into 'schedule': add `plan ++> schedule { load_text }` to archwire.jac"
+  },
+  "docs_lookups": {
+   "toolchain/projects": 1,
+   "start/primer": 1,
+   "library/argparse": 1,
+   "library/json": 1,
+   "language/types-any": 1,
+   "library/sys": 1,
+   "library/datetime": 1,
+   "keyword": 2
+  },
+  "docs_searches": 0,
+  "jac_file_writes": {
+   "plan.jac": 1,
+   "archwire.jac": 2,
+   "cli.jac": 2,
+   "main.jac": 1,
+   "chains.jac": 1,
+   "schedule.jac": 1,
+   "cli.impl.jac": 3,
+   "chains.test.jac": 1,
+   "schedule.test.jac": 1,
+   "plan.test.jac": 1,
+   "cli.test.jac": 2
+  }
+ },
+ "runs/2026-12-16-pages-main302/plotkeeper1": {
+  "stats": {
+   "turns": 147,
+   "bash": 58,
+   "runs": 21,
+   "runs_failed": 8,
+   "shown": 41,
+   "distinct": 13,
+   "mixed_skipped": 0
+  },
+  "details": [
+   [
+    "E1030",
+    "main.jac",
+    "PairView has no field '_'"
+   ],
+   [
+    "E1036",
+    "garden.jac",
+    "'_' needs type arguments"
+   ],
+   [
+    "E1206",
+    "assistant.test.jac",
+    "'_' is not an exception class"
+   ],
+   [
+    "E1206",
+    "main.impl.jac",
+    "'_' is not an exception class"
+   ],
+   [
+    "E1452",
+    "main.jac",
+    "'_' is PairView, as its first binding made it, and is bound here to PlantingView"
+   ],
+   [
+    "E1643",
+    "assistant.jac",
+    "'_' is declared @reads, so calls of it may run at the same time as one another, "
+   ],
+   [
+    "E1643",
+    "questions.jac",
+    "'_' is declared @reads, so calls of it may run at the same time as one another, "
+   ],
+   [
+    "E2016",
+    "assistant.impl.jac",
+    "impl of '_', whose declaration has a body"
+   ],
+   [
+    "E2018",
+    "main.jac",
+    "unknown type '_'"
+   ],
+   [
+    "E2346",
+    "questions.test.jac",
+    "'_' is a name of '_', and no wire brings it into '_': add `garden ++> questions "
+   ],
+   [
+    "W3008",
+    "main.jac",
+    "'_' is '_' [simplify-ternary]"
+   ],
+   [
+    "W3055",
+    "garden.jac",
+    "the body of '_' belongs in an impl: a module reads as its declarations, by desig"
+   ],
+   [
+    "W3055",
+    "main.jac",
+    "the body of '_' belongs in an impl: a module reads as its declarations, by desig"
+   ]
+  ],
+  "codes_shown": {
+   "E2018": 1,
+   "E1452": 1,
+   "E1030": 3,
+   "E1036": 1,
+   "W3055": 19,
+   "W3008": 1,
+   "E1206": 2,
+   "E2016": 1,
+   "E1643": 2,
+   "E2346": 10
+  },
+  "codes_distinct": {
+   "E2346": 1,
+   "E1206": 2,
+   "E1036": 1,
+   "E1643": 2,
+   "E2018": 1,
+   "W3055": 2,
+   "E1452": 1,
+   "W3008": 1,
+   "E1030": 1,
+   "E2016": 1
+  },
+  "samples": {
+   "E2018": "unknown type 'Garden'",
+   "E1452": "'v' is PairView, as its first binding made it, and is bound here to PlantingView: a local has one type, so declare `v: PairView | PlantingVi",
+   "E1030": "PairView has no field 'plant'",
+   "E1036": "'dict' needs type arguments",
+   "W3055": "the body of 'build_parser' belongs in an impl: a module reads as its declarations, by design; `neojac fmt --fix` moves the body to the modul",
+   "W3008": "'a if a else b' is 'a or b' [simplify-ternary]",
+   "E1206": "'Clash' is not an exception class",
+   "E2016": "impl of 'chat', whose declaration has a body",
+   "E1643": "'bed_options' is declared @reads, so calls of it may run at the same time as one another, and this, in 'what_fits', which it calls, changes ",
+   "E2346": "'new_garden' is a name of 'garden', and no wire brings it into 'questions': add `garden ++> questions { new_garden }` to archwire.jac"
+  },
+  "docs_lookups": {
+   "apps/data": 1,
+   "apps/bare": 1,
+   "search": 2,
+   "hosts": 1,
+   "by-and-sem": 5,
+   "language/exceptions": 2,
+   "library/argparse": 1,
+   "library/datetime": 1,
+   "toolchain/projects": 1,
+   "connect": 1,
+   "language/modules-wiring": 1
+  },
+  "docs_searches": 0,
+  "jac_file_writes": {
+   "garden.jac": 1,
+   "main.jac": 1,
+   "questions.jac": 1,
+   "display.jac": 1,
+   "archwire.jac": 6,
+   "assistant.jac": 2,
+   "display.impl.jac": 1,
+   "questions.impl.jac": 1,
+   "garden.test.jac": 1,
+   "questions.test.jac": 1,
+   "main.test.jac": 1,
+   "assistant.test.jac": 1,
+   "display.test.jac": 1
+  }
+ },
+ "runs/2026-12-16-pages-main302/plotkeeper2": {
+  "stats": {
+   "turns": 165,
+   "bash": 58,
+   "runs": 23,
+   "runs_failed": 3,
+   "shown": 4,
+   "distinct": 4,
+   "mixed_skipped": 0
+  },
+  "details": [
+   [
+    "E1146",
+    "archwire.jac",
+    "'_' is wired into '_', which never uses it"
+   ],
+   [
+    "E1452",
+    "garden.impl.jac",
+    "'_' is Planting, as its first binding made it, and is bound here to Plant: a loc"
+   ],
+   [
+    "E1643",
+    "assistant.jac",
+    "'_' is declared @reads, so calls of it may run at the same time as one another, "
+   ],
+   [
+    "E1643",
+    "questions.jac",
+    "'_' is declared @reads, so calls of it may run at the same time as one another, "
+   ]
+  ],
+  "codes_shown": {
+   "E1146": 1,
+   "E1452": 1,
+   "E1643": 2
+  },
+  "codes_distinct": {
+   "E1452": 1,
+   "E1643": 2,
+   "E1146": 1
+  },
+  "samples": {
+   "E1146": "'Bed' is wired into 'questions', which never uses it",
+   "E1452": "'p' is Planting, as its first binding made it, and is bound here to Plant: a local has one type, so declare `p: Planting | Plant` where it i",
+   "E1643": "'what_can_go_in' is declared @reads, so calls of it may run at the same time as one another, and this, in 'what_fits', which it calls, chang"
+  },
+  "docs_lookups": {
+   "apps/data": 1,
+   "apps/bare": 1,
+   "search": 3,
+   "hosts": 1,
+   "by-and-sem": 5,
+   "library/argparse": 1,
+   "language/exceptions": 2,
+   "library/datetime": 1,
+   "language/modules-wiring": 1
+  },
+  "docs_searches": 0,
+  "jac_file_writes": {
+   "archwire.jac": 4,
+   "garden.jac": 2,
+   "questions.jac": 1,
+   "main.jac": 2,
+   "views.jac": 1,
+   "garden.impl.jac": 1,
+   "assistant.jac": 3,
+   "garden.test.jac": 1,
+   "questions.test.jac": 1,
+   "assistant.test.jac": 1,
+   "main.test.jac": 1,
+   "assistant.impl.jac": 1
+  }
+ },
+ "runs/2026-12-16-pages-pages/larder1": {
+  "stats": {
+   "turns": 256,
+   "bash": 91,
+   "runs": 21,
+   "runs_failed": 6,
+   "shown": 15,
+   "distinct": 10,
+   "mixed_skipped": 0
+  },
+  "details": [
+   [
+    "E0013",
+    "model.jac",
+    "'_' is a keyword and cannot be used as a field name"
+   ],
+   [
+    "E0013",
+    "paste.jac",
+    "'_' is a keyword and cannot be used as a field name"
+   ],
+   [
+    "E1030",
+    "kit.impl.jac",
+    "float has no method '_'"
+   ],
+   [
+    "E1053",
+    "kitchen.impl.jac",
+    "allergens_of()'_'r' expects Recipe, found Ingredient"
+   ],
+   [
+    "E1053",
+    "kitchen.impl.jac",
+    "cost_of()'_'r' expects Recipe, found Ingredient"
+   ],
+   [
+    "E1053",
+    "kitchen.impl.jac",
+    "needs()'_'r' expects Recipe, found Ingredient"
+   ],
+   [
+    "E1097",
+    "kitchen.impl.jac",
+    "the right side of a connect or disconnect is a node, not any"
+   ],
+   [
+    "E1452",
+    "kitchen.impl.jac",
+    "'_' is UsesIngredient, as its first binding made it, and is bound here to UsesRe"
+   ],
+   [
+    "E2373",
+    "recipe.jac",
+    "the docstring of module '_' opens with a paragraph of 123 characters: its first "
+   ],
+   [
+    "E5160",
+    "web.jac",
+    "the packages of npm tree '_' are not installed as jac.toml and jac.lock say: run"
+   ]
+  ],
+  "codes_shown": {
+   "E5160": 1,
+   "E1030": 3,
+   "E0013": 3,
+   "E1452": 2,
+   "E1053": 3,
+   "E1097": 2,
+   "E2373": 1
+  },
+  "codes_distinct": {
+   "E1053": 3,
+   "E0013": 2,
+   "E5160": 1,
+   "E1452": 1,
+   "E1030": 1,
+   "E1097": 1,
+   "E2373": 1
+  },
+  "samples": {
+   "E5160": "the packages of npm tree 'eco/web' are not installed as jac.toml and jac.lock say: run `neojac install`",
+   "E1030": "float has no method 'toFixed'",
+   "E0013": "'own' is a keyword and cannot be used as a field name",
+   "E1452": "'e' is UsesIngredient, as its first binding made it, and is bound here to UsesRecipe: a local has one type, so declare `e: UsesIngredient | ",
+   "E1053": "needs()'s parameter 'r' expects Recipe, found Ingredient",
+   "E1097": "the right side of a connect or disconnect is a node, not any",
+   "E2373": "the docstring of module 'pages.recipe' opens with a paragraph of 123 characters: its first paragraph is its summary, 120 characters at most,"
+  },
+  "docs_lookups": {
+   "by-and-sem": 1
+  },
+  "docs_searches": 0,
+  "jac_file_writes": {
+   "model.jac": 4,
+   "kitchen.jac": 3,
+   "web.jac": 1,
+   "kit.jac": 1,
+   "auth.jac": 1,
+   "layout.jac": 1,
+   "index.jac": 1,
+   "archwire.jac": 2,
+   "recipes.jac": 1,
+   "recipe.jac": 2,
+   "kitchen.test.jac": 1,
+   "assist.jac": 2,
+   "paste.jac": 2,
+   "paste.impl.jac": 1,
+   "week.jac": 1,
+   "week.test.jac": 1,
+   "plan.jac": 3
+  }
+ },
+ "runs/2026-12-16-pages-pages/larder2": {
+  "stats": {
+   "turns": 178,
+   "bash": 70,
+   "runs": 24,
+   "runs_failed": 9,
+   "shown": 19,
+   "distinct": 8,
+   "mixed_skipped": 0
+  },
+  "details": [
+   [
+    "E0013",
+    "kitchen.test.jac",
+    "'_' is a keyword and cannot be used as a variable name"
+   ],
+   [
+    "E1030",
+    "kitchen.impl.jac",
+    "Food has no field '_'"
+   ],
+   [
+    "E1030",
+    "layout.impl.jac",
+    "str has no method '_'"
+   ],
+   [
+    "E1146",
+    "archwire.jac",
+    "'_' is wired into '_', which never uses it"
+   ],
+   [
+    "E2018",
+    "kitchen.jac",
+    "unknown type '_'"
+   ],
+   [
+    "E2097",
+    "archwire.jac",
+    "'_' is not a module under this archwire.jac, so this wire's import into it names"
+   ],
+   [
+    "E2206",
+    "archwire.jac",
+    "edge rule '_': no wire or import it admits matches target pattern '_'"
+   ],
+   [
+    "E2378",
+    "archwire.jac",
+    "layer '_' holds module '_' and nothing else: a layer groups two boxes or more, s"
+   ]
+  ],
+  "codes_shown": {
+   "E2378": 1,
+   "E2206": 1,
+   "E1030": 2,
+   "E2018": 5,
+   "E2097": 3,
+   "E1146": 5,
+   "E0013": 2
+  },
+  "codes_distinct": {
+   "E0013": 1,
+   "E2378": 1,
+   "E2018": 1,
+   "E1146": 1,
+   "E1030": 2,
+   "E2097": 1,
+   "E2206": 1
+  },
+  "samples": {
+   "E2378": "layer 'server' holds module 'kitchen' and nothing else: a layer groups two boxes or more, so write module 'kitchen' where the layer is",
+   "E2206": "edge rule 'Types': no wire or import it admits matches target pattern 'parts'",
+   "E1030": "str has no method 'startsWith'",
+   "E2018": "unknown type 'RecipeSummary'",
+   "E2097": "'pages.recipe' is not a module under this archwire.jac, so this wire's import into it names nothing",
+   "E1146": "'AllergenInfo' is wired into 'pages.recipe', which never uses it",
+   "E0013": "'by' is a keyword and cannot be used as a variable name"
+  },
+  "docs_lookups": {
+   "start/primer": 1,
+   "language/modules-layers": 1,
+   "edge-references": 1,
+   "walker-control": 1
+  },
+  "docs_searches": 0,
+  "jac_file_writes": {
+   "model.jac": 4,
+   "kitchen.jac": 2,
+   "web.jac": 1,
+   "auth.jac": 1,
+   "kit.jac": 1,
+   "layout.jac": 1,
+   "larder.jac": 1,
+   "index.jac": 2,
+   "archwire.jac": 2,
+   "layout.impl.jac": 2,
+   "recipe.jac": 1,
+   "kitchen.test.jac": 1,
+   "ai.jac": 1,
+   "import.jac": 1,
+   "substitutes.jac": 1,
+   "ai.test.jac": 1,
+   "import.impl.jac": 1,
+   "week.jac": 1,
+   "week.test.jac": 1,
+   "plan.jac": 1,
+   "shopping.jac": 1
+  }
+ },
+ "runs/2026-12-16-pages-pages/planboard1": {
+  "stats": {
+   "turns": 189,
+   "bash": 59,
+   "runs": 31,
+   "runs_failed": 6,
+   "shown": 16,
+   "distinct": 12,
+   "mixed_skipped": 0
+  },
+  "details": [
+   [
+    "E1098",
+    "main.impl.jac",
+    "'_' is not an edge"
+   ],
+   [
+    "E2018",
+    "main.jac",
+    "unknown type '_'"
+   ],
+   [
+    "E2018",
+    "views.jac",
+    "unknown type '_'"
+   ],
+   [
+    "E2201",
+    "schedule.jac",
+    "'_' is placed nowhere: `graph layers` places every module archwire.jac governs, "
+   ],
+   [
+    "E2201",
+    "workdays.jac",
+    "'_' is placed nowhere: `graph layers` places every module archwire.jac governs, "
+   ],
+   [
+    "E2346",
+    "main.impl.jac",
+    "'_' is a name of '_', and no wire brings it into '_': add `plan ++> main { HELPE"
+   ],
+   [
+    "E2346",
+    "main.impl.jac",
+    "'_' is a name of '_', and no wire brings it into '_': add `plan ++> main { LEAD "
+   ],
+   [
+    "E2346",
+    "main.impl.jac",
+    "'_' is a name of '_', and no wire brings it into '_': add `plan ++> main { add_w"
+   ],
+   [
+    "E2346",
+    "main.impl.jac",
+    "'_' is a name of '_', and no wire brings it into '_': add `plan ++> main { assig"
+   ],
+   [
+    "E2346",
+    "main.impl.jac",
+    "'_' is a name of '_', and no wire brings it into '_': add `plan ++> main { unass"
+   ],
+   [
+    "E2346",
+    "main.impl.jac",
+    "'_' is a name of '_', and no wire brings it into '_': add `views ++> main { sche"
+   ],
+   [
+    "W3008",
+    "main.impl.jac",
+    "'_' is '_' [simplify-ternary]"
+   ]
+  ],
+  "codes_shown": {
+   "E2018": 2,
+   "W3008": 3,
+   "E2346": 7,
+   "E1098": 2,
+   "E2201": 2
+  },
+  "codes_distinct": {
+   "E2346": 6,
+   "E2018": 2,
+   "E1098": 1,
+   "E2201": 2,
+   "W3008": 1
+  },
+  "samples": {
+   "E2018": "unknown type 'Project'",
+   "W3008": "'a if a else b' is 'a or b' [simplify-ternary]",
+   "E2346": "'LEAD' is a name of 'plan', and no wire brings it into 'main': add `plan ++> main { LEAD }` to archwire.jac",
+   "E1098": "'Waits' is not an edge",
+   "E2201": "'schedule' is placed nowhere: `graph layers` places every module archwire.jac governs, by name or in a layer"
+  },
+  "docs_lookups": {
+   "start/primer": 1,
+   "library/argparse": 1,
+   "library/datetime": 1,
+   "graph-queries": 1,
+   "inheritance": 1,
+   "language/tests": 1
+  },
+  "docs_searches": 0,
+  "jac_file_writes": {
+   "p.jac": 1,
+   "plan.jac": 3,
+   "plan.impl.jac": 4,
+   "views.jac": 1,
+   "views.impl.jac": 1,
+   "main.jac": 1,
+   "main.impl.jac": 3,
+   "archwire.jac": 1,
+   "plan.test.jac": 3,
+   "chains.jac": 1,
+   "chains.impl.jac": 1,
+   "chains.test.jac": 1,
+   "workdays.jac": 1,
+   "workdays.impl.jac": 1,
+   "schedule.jac": 1,
+   "schedule.impl.jac": 1,
+   "workdays.test.jac": 1,
+   "schedule.test.jac": 1,
+   "checks.jac": 1,
+   "checks.impl.jac": 1,
+   "checks.test.jac": 1,
+   "main.test.jac": 1
+  }
+ },
+ "runs/2026-12-16-pages-pages/planboard2": {
+  "stats": {
+   "turns": 109,
+   "bash": 42,
+   "runs": 9,
+   "runs_failed": 3,
+   "shown": 5,
+   "distinct": 4,
+   "mixed_skipped": 0
+  },
+  "details": [
+   [
+    "E1096",
+    "model.impl.jac",
+    "the left side of a connect or disconnect is a node, not any"
+   ],
+   [
+    "E1146",
+    "archwire.jac",
+    "'_' is wired into '_', which never uses it"
+   ],
+   [
+    "E1196",
+    "model.impl.jac",
+    "'_' is already a any here"
+   ],
+   [
+    "E2373",
+    "model.jac",
+    "the docstring of module '_' opens with a paragraph of 121 characters: its first "
+   ]
+  ],
+  "codes_shown": {
+   "E2373": 1,
+   "E1146": 1,
+   "E1196": 2,
+   "E1096": 1
+  },
+  "codes_distinct": {
+   "E2373": 1,
+   "E1096": 1,
+   "E1146": 1,
+   "E1196": 1
+  },
+  "samples": {
+   "E2373": "the docstring of module 'model' opens with a paragraph of 121 characters: its first paragraph is its summary, 120 characters at most, and th",
+   "E1146": "'Member' is wired into 'main', which never uses it",
+   "E1196": "'iname' is already a any here",
+   "E1096": "the left side of a connect or disconnect is a node, not any"
+  },
+  "docs_lookups": {
+   "start/primer": 1,
+   "toolchain/projects": 1,
+   "library/argparse": 1,
+   "language/types-any": 1,
+   "library/json": 1,
+   "language/graph-queries": 1,
+   "apps/archwire": 1,
+   "language/modules-wiring": 1,
+   "language/edge-references": 1,
+   "language/tests": 1
+  },
+  "docs_searches": 0,
+  "jac_file_writes": {
+   "t1.jac": 1,
+   "archwire.jac": 3,
+   "model.jac": 1,
+   "main.jac": 1,
+   "chains.jac": 1,
+   "schedule.jac": 1,
+   "main.impl.jac": 1,
+   "chains.test.jac": 1,
+   "schedule.test.jac": 1,
+   "model.test.jac": 1,
+   "main.test.jac": 1
+  }
+ },
+ "runs/2026-12-16-pages-pages/plotkeeper1": {
+  "stats": {
+   "turns": 136,
+   "bash": 58,
+   "runs": 18,
+   "runs_failed": 8,
+   "shown": 49,
+   "distinct": 10,
+   "mixed_skipped": 0
+  },
+  "details": [
+   [
+    "E0013",
+    "main.test.jac",
+    "'_' is a keyword and cannot be used as a variable name"
+   ],
+   [
+    "E0026",
+    "garden.jac",
+    "connect and disconnect operators need a right operand"
+   ],
+   [
+    "E1146",
+    "archwire.jac",
+    "'_' is wired into '_', which never uses it"
+   ],
+   [
+    "E1206",
+    "assistant.test.jac",
+    "'_' is not an exception class"
+   ],
+   [
+    "E1206",
+    "main.impl.jac",
+    "'_' is not an exception class"
+   ],
+   [
+    "E1643",
+    "assistant.jac",
+    "'_' is declared @reads, so calls of it may run at the same time as one another, "
+   ],
+   [
+    "E2346",
+    "assistant.test.jac",
+    "'_' is a name of '_', and no wire brings it into '_': add `garden ++> assistant "
+   ],
+   [
+    "E2346",
+    "questions.test.jac",
+    "'_' is a name of '_', and no wire brings it into '_': add `garden ++> questions "
+   ],
+   [
+    "W2001",
+    "main.impl.jac",
+    "unknown name '_'"
+   ],
+   [
+    "W2001",
+    "questions.test.jac",
+    "unknown name '_'"
+   ]
+  ],
+  "codes_shown": {
+   "E0026": 8,
+   "W2001": 20,
+   "E1206": 4,
+   "E1146": 2,
+   "E1643": 1,
+   "E2346": 7,
+   "E0013": 7
+  },
+  "codes_distinct": {
+   "E2346": 2,
+   "W2001": 2,
+   "E0026": 1,
+   "E1206": 2,
+   "E1146": 1,
+   "E1643": 1,
+   "E0013": 1
+  },
+  "samples": {
+   "E0026": "connect and disconnect operators need a right operand",
+   "W2001": "unknown name 'set_today'",
+   "E1206": "'UnknownName' is not an exception class",
+   "E1146": "'plant' is wired into 'assistant', which never uses it",
+   "E1643": "'removal_affects' is declared @reads, so calls of it may run at the same time as one another, and 'affected_text', which it calls, needs cha",
+   "E2346": "'add_pair' is a name of 'garden', and no wire brings it into 'questions': add `garden ++> questions { add_pair }` to archwire.jac",
+   "E0013": "'here' is a keyword and cannot be used as a variable name"
+  },
+  "docs_lookups": {
+   "apps/data": 1,
+   "llm": 1,
+   "argparse": 1,
+   "language/object-spatial": 1,
+   "json": 1,
+   "language/exceptions": 4,
+   "datetime": 1,
+   "search": 1,
+   "language/walkers": 1,
+   "language/walker-control": 1,
+   "language/visit": 1,
+   "language/modules-layers": 1,
+   "by-and-sem": 2,
+   "E0026": 1,
+   "language/connecting": 1,
+   "language/tests": 1
+  },
+  "docs_searches": 0,
+  "jac_file_writes": {
+   "garden.jac": 2,
+   "questions.jac": 1,
+   "main.jac": 1,
+   "archwire.jac": 3,
+   "assistant.jac": 2,
+   "garden.impl.jac": 1,
+   "assistant.impl.jac": 1,
+   "main.impl.jac": 1,
+   "garden.test.jac": 1,
+   "questions.test.jac": 1,
+   "main.test.jac": 2,
+   "assistant.test.jac": 1
+  }
+ },
+ "runs/2026-12-16-pages-pages/plotkeeper2": {
+  "stats": {
+   "turns": 130,
+   "bash": 38,
+   "runs": 16,
+   "runs_failed": 3,
+   "shown": 10,
+   "distinct": 3,
+   "mixed_skipped": 0
+  },
+  "details": [
+   [
+    "E1098",
+    "views.impl.jac",
+    "'_' is not an edge"
+   ],
+   [
+    "E1643",
+    "assistant.jac",
+    "'_' is declared @reads, so calls of it may run at the same time as one another, "
+   ],
+   [
+    "E1643",
+    "questions.jac",
+    "'_' is declared @reads, so calls of it may run at the same time as one another, "
+   ]
+  ],
+  "codes_shown": {
+   "E1098": 8,
+   "E1643": 2
+  },
+  "codes_distinct": {
+   "E1643": 2,
+   "E1098": 1
+  },
+  "samples": {
+   "E1098": "'Helps' is not an edge",
+   "E1643": "'affected_if_removed' is declared @reads, so calls of it may run at the same time as one another, and 'show_affected', which it calls, needs"
+  },
+  "docs_lookups": {
+   "start/primer": 1,
+   "apps/data": 1,
+   "library/argparse": 1,
+   "llm": 1,
+   "library/datetime": 1,
+   "toolchain/projects": 1,
+   "graph-queries": 1,
+   "del": 1,
+   "E1098": 1,
+   "by-and-sem": 1,
+   "language/modules-wiring": 1
+  },
+  "docs_searches": 0,
+  "jac_file_writes": {
+   "garden.jac": 1,
+   "garden.impl.jac": 1,
+   "archwire.jac": 4,
+   "main.jac": 2,
+   "views.jac": 1,
+   "views.impl.jac": 1,
+   "cli.jac": 1,
+   "cli.impl.jac": 6,
+   "questions.jac": 1,
+   "questions.impl.jac": 1,
+   "assistant.jac": 1,
+   "assistant.impl.jac": 1,
+   "garden.test.jac": 1,
+   "questions.test.jac": 1,
+   "cli.test.jac": 1,
+   "assistant.test.jac": 1
+  }
+ }
+}

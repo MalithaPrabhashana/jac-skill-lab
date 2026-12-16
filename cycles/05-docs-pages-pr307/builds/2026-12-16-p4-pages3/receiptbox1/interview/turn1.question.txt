@@ -1,0 +1,1 @@
+(1) For the tests' stand-in for the model, which page and section did you follow, for both reading receipts and the streamed chat? Did it work first time, and is anything missing or wrong? (2) You hit E1643 on 'where' and 'spent' (@reads): what did they change, where did you look for the rule (skill table, decorators, by-and-sem), did it explain the cause, and what fixed it?

@@ -1,5 +1,0 @@
-haiku                       5 runs  $   3.46
-pronet                      5 runs  $  18.47
-today                       5 runs  $  40.78
-explore                     5 runs  $  12.33
-TOTAL                      20 runs  $  75.04

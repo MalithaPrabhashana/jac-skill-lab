@@ -1,0 +1,852 @@
+=== assistant.test.jac
+     1	import from stdjac { ByCall }
+     2	import from llm.contract { Part, PartKind }
+     3	
+     4	obj Scripted(ByStreams) {
+     5	    has tool: str = "",
+     6	        args: dict[str, any] = {},
+     7	        failure: str = "",
+     8	        conversation: list[Message] = [],
+     9	        seen: list[int] = [],
+    10	        questions: list[str] = [],
+    11	        results: list[any] = [];
+    12	
+    13	    def stream(call: ByCall) -> Iterator[ByEvent] {
+    14	        self.seen.append(len(self.conversation));
+    15	        self.questions.append(str(call.args["question"]));
+    16	        assert len(str(call.args["today"])) == 10;
+    17	        yield ByEvent(kind=ByEventKind.TEXT, text="Looking. ");
+    18	        if self.failure {
+    19	            raise ByError(self.failure);
+    20	        }
+    21	        said = "Done.";
+    22	        for t in TOOLS {
+    23	            if t.name == self.tool {
+    24	                got = t.call(self.args).value;
+    25	                self.results.append(got);
+    26	                said = f"It was {got['total']}."
+    27	                    if isinstance(got, dict) and "total" in got
+    28	                    else "Found it.";
+    29	            }
+    30	        }
+    31	        yield ByEvent(kind=ByEventKind.TEXT, text=said);
+    32	        self.conversation.append(
+    33	            Message(role="user", parts=[Part(kind=PartKind.TEXT, text=str(call.args["question"]))])
+    34	        );
+    35	        self.conversation.append(
+    36	            Message(role="assistant", parts=[Part(kind=PartKind.TEXT, text=said)])
+    37	        );
+    38	        yield ByEvent(kind=ByEventKind.DONE, text="Looking. " + said);
+    39	    }
+    40	}
+    41	
+    42	glob script: Scripted = Scripted();
+    43	
+    44	glob printed: list[str] = [];
+    45	
+    46	def scripted(conversation: list[Message]) -> dyn ByStreams {
+    47	    script.conversation = conversation;
+    48	    return script;
+    49	}
+    50	
+    51	def heard(text: str) {
+    52	    printed.append(text);
+    53	}
+    54	
+    55	def kept_by_hand {
+    56	    add_receipt(
+    57	        "Greenleaf Market",
+    58	        "2026-05-03",
+    59	        [
+    60	            Bought(thing="Milk 1L", category=Category.FOOD, qty=2.0, price=119, amount=238),
+    61	            Bought(thing="Orange juice", category=Category.DRINK, qty=1.0, price=299, amount=299),
+    62	        ],
+    63	    );
+    64	    add_receipt(
+    65	        "Corner Store 24",
+    66	        "2026-05-11",
+    67	        [Bought(thing="Cola 2L", category=Category.DRINK, qty=2.0, price=189, amount=378)],
+    68	    );
+    69	    add_receipt(
+    70	        "Corner Store 24",
+    71	        "2026-06-02",
+    72	        [Bought(thing="Cola 2L", category=Category.DRINK, qty=1.0, price=199, amount=199)],
+    73	    );
+    74	}
+    75	
+    76	def snapshot -> list[str] {
+    77	    rows = [str(r) for r in receipt_rows()];
+    78	    rows.extend([str(t) for t in thing_rows()]);
+    79	    rows.extend([str(s) for s in shop_rows()]);
+    80	    return rows;
+    81	}
+    82	
+    83	test "every tool the assistant has only reads" {
+    84	    assert len(TOOLS) == 6;
+    85	    for t in TOOLS {
+    86	        assert not t.alone, f"{t.name} may change something";
+    87	    }
+    88	}
+    89	
+    90	test "the answer is printed as it is written, through a tool" {
+    91	    kept_by_hand();
+    92	    script.tool = "spent";
+    93	    script.args = {"month": "2026-05", "split_by": "category"};
+    94	    stand_in = scripted;
+    95	    turns = chat(iter(["how much did I spend on drinks in May?"]), heard);
+    96	    assert turns == 1;
+    97	    assert printed == ["receiptbox> ", "Looking. ", "It was 9.15.", "\n"];
+    98	    got = script.results[0];
+    99	    assert got["groups"] == [{"name": "drink", "spent": 6.77}, {"name": "food", "spent": 2.38}];
+   100	}
+   101	
+   102	test "where a thing is cheapest is a tool's answer" {
+   103	    kept_by_hand();
+   104	    found = prices("cola");
+   105	    assert [(p.shop, p.lowest, p.highest, p.times) for p in found[0].shops] == [
+   106	        ("Corner Store 24", 1.89, 1.99, 2),
+   107	    ];
+   108	    assert spent("2026-06").total == 1.99;
+   109	    assert [r.receipt for r in list_receipts("2026-05")] == [1, 2];
+   110	    detail = receipt_lines(1);
+   111	    assert detail is not None and [l.thing for l in detail.lines] == ["Milk 1L", "Orange juice"];
+   112	    assert receipt_lines(9) is None;
+   113	    assert [t.thing for t in list_things()] == ["Cola 2L", "Milk 1L", "Orange juice"];
+   114	    assert [s.shop for s in list_shops()] == ["Corner Store 24", "Greenleaf Market"];
+   115	}
+   116	
+   117	test "the chat remembers what was said until it ends" {
+   118	    kept_by_hand();
+   119	    stand_in = scripted;
+   120	    turns = chat(
+   121	        iter(["where is milk cheapest?", "  ", "and cola?", "exit", "never asked"]), heard
+   122	    );
+   123	    assert turns == 2;
+   124	    assert script.questions == ["where is milk cheapest?", "and cola?"];
+   125	    assert script.seen == [0, 2];
+   126	}
+   127	
+   128	test "a chat changes no receipt, whatever the tools are asked" {
+   129	    kept_by_hand();
+   130	    before = snapshot();
+   131	    tries: list[dict[str, any]] = [
+   132	        {},
+   133	        {"month": "2026-05", "split_by": "shop"},
+   134	        {"receipt": 1},
+   135	        {"thing": "milk"},
+   136	    ];
+   137	    for t in TOOLS {
+   138	        for args in tries {
+   139	            try {
+   140	                t.call(args);
+   141	            } except Exception {}
+   142	        }
+   143	    }
+   144	    assert snapshot() == before;
+   145	}
+   146	
+   147	test "a model that fails mid-answer ends the chat with one line" {
+   148	    script.failure = "the model's API can't be reached: timed out";
+   149	    stand_in = scripted;
+   150	    try {
+   151	        chat(iter(["total?", "and again?"]), heard);
+   152	        assert False, "no ModelTrouble";
+   153	    } except ModelTrouble as e {
+   154	        assert str(e).startswith("the model can't be reached");
+   155	        assert "\n" not in str(e);
+   156	    }
+   157	    assert printed == ["receiptbox> ", "Looking. ", "\n"];
+   158	    assert len(script.seen) == 1;
+   159	}
+=== book.test.jac
+     1	def line(thing: str, category: Category, qty: float, price: int) -> Bought {
+     2	    return Bought(
+     3	        thing=thing, category=category, qty=qty, price=price, amount=int(round(qty * price))
+     4	    );
+     5	}
+     6	
+     7	def three_receipts {
+     8	    add_receipt(
+     9	        "Greenleaf Market",
+    10	        "2026-05-03",
+    11	        [
+    12	            line("Milk 1L", Category.FOOD, 2.0, 119),
+    13	            line("Bread", Category.FOOD, 1.0, 240),
+    14	            line("Dish soap", Category.HOUSEHOLD, 1.0, 275),
+    15	            line("Orange juice", Category.DRINK, 1.0, 299),
+    16	        ],
+    17	    );
+    18	    add_receipt(
+    19	        "Corner Store 24",
+    20	        "2026-05-11",
+    21	        [
+    22	            line("Milk 1L", Category.FOOD, 1.0, 145),
+    23	            line("Cola 2L", Category.DRINK, 2.0, 189),
+    24	            line("Paper towels", Category.HOUSEHOLD, 1.0, 420),
+    25	        ],
+    26	    );
+    27	    add_receipt(
+    28	        "GREENLEAF  market",
+    29	        "2026-06-01",
+    30	        [line("milk 1l", Category.FOOD, 1.0, 125), line("Coffee beans", Category.DRINK, 1.0, 899)],
+    31	    );
+    32	}
+    33	
+    34	test "receipts are numbered in the order they are added" {
+    35	    three_receipts();
+    36	    assert [r.receipt for r in receipt_rows()] == [1, 2, 3];
+    37	    assert [r.total for r in receipt_rows()] == [10.52, 9.43, 10.24];
+    38	    assert [r.receipt for r in receipt_rows("2026-05")] == [1, 2];
+    39	}
+    40	
+    41	test "a shop and a thing are one node, whatever their case and spacing" {
+    42	    three_receipts();
+    43	    assert len([root --> [?:Shop]]) == 2;
+    44	    assert len([root --> [?:Item]]) == 7;
+    45	    rows = shop_rows();
+    46	    assert [(r.shop, r.receipts, r.spent) for r in rows] == [
+    47	        ("Corner Store 24", 1, 9.43),
+    48	        ("Greenleaf Market", 2, 20.76),
+    49	    ];
+    50	}
+    51	
+    52	test "spending adds up in all, by month, by shop and by category" {
+    53	    three_receipts();
+    54	    assert spending().total == 30.19;
+    55	    may = spending("2026-05");
+    56	    assert (may.receipts, may.total, may.groups) == (2, 19.95, []);
+    57	    by_shop = spending("2026-05", "shop");
+    58	    assert [(g.name, g.spent) for g in by_shop.groups] == [
+    59	        ("Greenleaf Market", 10.52),
+    60	        ("Corner Store 24", 9.43),
+    61	    ];
+    62	    by_cat = spending("", "category");
+    63	    assert [(g.name, g.spent) for g in by_cat.groups] == [
+    64	        ("drink", 15.76),
+    65	        ("food", 7.48),
+    66	        ("household", 6.95),
+    67	    ];
+    68	    assert spending("2026-07").receipts == 0;
+    69	}
+    70	
+    71	test "where a thing was bought, with its lowest and highest price at each shop" {
+    72	    three_receipts();
+    73	    found = where_bought("MILK 1L");
+    74	    assert len(found) == 1;
+    75	    assert found[0].thing == "Milk 1L";
+    76	    assert [(p.shop, p.lowest, p.highest, p.times) for p in found[0].shops] == [
+    77	        ("Greenleaf Market", 1.19, 1.25, 2),
+    78	        ("Corner Store 24", 1.45, 1.45, 1),
+    79	    ];
+    80	    assert [t.thing for t in where_bought("o")] == [
+    81	        "Coffee beans",
+    82	        "Cola 2L",
+    83	        "Dish soap",
+    84	        "Orange juice",
+    85	        "Paper towels",
+    86	    ];
+    87	    assert where_bought("caviar") == [];
+    88	}
+    89	
+    90	test "deleting a receipt takes only what no other receipt mentions" {
+    91	    three_receipts();
+    92	    gone = delete_receipt(2);
+    93	    assert gone is not None;
+    94	    assert gone.shop == "Corner Store 24" and gone.shop_gone;
+    95	    assert sorted(gone.things_gone) == ["Cola 2L", "Paper towels"];
+    96	    assert [s.name for s in [root --> [?:Shop]]] == ["Greenleaf Market"];
+    97	    assert sorted([i.name for i in [root --> [?:Item]]]) == [
+    98	        "Bread",
+    99	        "Coffee beans",
+   100	        "Dish soap",
+   101	        "Milk 1L",
+   102	        "Orange juice",
+   103	    ];
+   104	    assert [(p.shop, p.lowest, p.highest) for p in where_bought("milk 1l")[0].shops] == [
+   105	        ("Greenleaf Market", 1.19, 1.25),
+   106	    ];
+   107	    assert [r.receipt for r in receipt_rows()] == [1, 3];
+   108	}
+   109	
+   110	test "deleting a receipt keeps a shop another receipt is from" {
+   111	    three_receipts();
+   112	    gone = delete_receipt(3);
+   113	    assert gone is not None and not gone.shop_gone;
+   114	    assert gone.things_gone == ["Coffee beans"];
+   115	    assert len([root --> [?:Shop]]) == 2;
+   116	    assert delete_receipt(3) is None;
+   117	    assert delete_receipt(99) is None;
+   118	}
+   119	
+   120	test "a thing bought twice on one receipt goes once" {
+   121	    add_receipt(
+   122	        "Shop",
+   123	        "2026-05-01",
+   124	        [line("Tea", Category.DRINK, 1.0, 100), line("Tea", Category.DRINK, 1.0, 100)],
+   125	    );
+   126	    gone = delete_receipt(1);
+   127	    assert gone is not None and gone.things_gone == ["Tea"];
+   128	    assert len([root --> [?:Item]]) == 0;
+   129	}
+   130	
+   131	test "a new receipt takes the next number after the highest kept" {
+   132	    three_receipts();
+   133	    delete_receipt(2);
+   134	    r = add_receipt("Shop", "2026-07-01", []);
+   135	    assert r.num == 4;
+   136	}
+=== commands.test.jac
+     1	def kept_by_hand {
+     2	    add_receipt(
+     3	        "Greenleaf Market",
+     4	        "2026-05-03",
+     5	        [
+     6	            Bought(thing="Milk 1L", category=Category.FOOD, qty=2.0, price=119, amount=238),
+     7	            Bought(thing="Orange juice", category=Category.DRINK, qty=1.0, price=299, amount=299),
+     8	        ],
+     9	    );
+    10	    add_receipt(
+    11	        "Corner Store 24",
+    12	        "2026-06-11",
+    13	        [Bought(thing="Milk 1L", category=Category.FOOD, qty=1.0, price=145, amount=145)],
+    14	    );
+    15	}
+    16	
+    17	test "the lists say there is nothing yet" {
+    18	    assert show_shops()[0].startswith("No shops yet");
+    19	    assert show_receipts()[0].startswith("No receipts yet");
+    20	    assert show_receipts("2026-05") == ["No receipts in 2026-05."];
+    21	    assert show_spent() == ["Nothing spent: no receipts."];
+    22	}
+    23	
+    24	test "shops and receipts are listed with their totals" {
+    25	    kept_by_hand();
+    26	    assert show_shops() == [
+    27	        "Corner Store 24     1 receipt        1.45",
+    28	        "Greenleaf Market    1 receipt        5.37",
+    29	    ];
+    30	    assert show_receipts() == [
+    31	        "#1    2026-05-03  Greenleaf Market    2 lines       5.37",
+    32	        "#2    2026-06-11  Corner Store 24     1 line        1.45",
+    33	    ];
+    34	}
+    35	
+    36	test "spent says the total, or splits it" {
+    37	    kept_by_hand();
+    38	    assert show_spent() == ["Spent 6.82, on 2 receipts."];
+    39	    assert show_spent("2026-06") == ["Spent 1.45 in 2026-06, on 1 receipt."];
+    40	    assert show_spent("", "category") == [
+    41	        "food        3.83",
+    42	        "drink       2.99",
+    43	        "total       6.82  (2 receipts)",
+    44	    ];
+    45	}
+    46	
+    47	test "where gives each shop's lowest and highest price" {
+    48	    kept_by_hand();
+    49	    assert show_where("milk 1l") == [
+    50	        "Milk 1L (food)",
+    51	        "  Greenleaf Market  1.19  (once)",
+    52	        "  Corner Store 24   1.45  (once)",
+    53	    ];
+    54	}
+    55	
+    56	test "a wrong name is refused" {
+    57	    kept_by_hand();
+    58	    for bad in [
+    59	        lambda { show_where("caviar"); },
+    60	        lambda { do_delete(7); },
+    61	        lambda { show_receipt(7); },
+    62	        lambda { receipt_num("first"); },
+    63	    ] {
+    64	        try {
+    65	            bad();
+    66	            assert False, "not refused";
+    67	        } except Refused {}
+    68	    }
+    69	    assert receipt_num("#2") == 2;
+    70	}
+    71	
+    72	test "delete says what went with the receipt" {
+    73	    kept_by_hand();
+    74	    assert do_delete(1) == [
+    75	        "Deleted receipt #1 from Greenleaf Market.",
+    76	        "Greenleaf Market is gone too: no other receipt is from it.",
+    77	        "Gone with it, as no other receipt has them: Orange juice.",
+    78	    ];
+    79	}
+=== disk.test.jac
+     1	import os;
+     2	
+     3	def scratch(name: str) -> str {
+     4	    path = os.path.join(os.environ["NEOJAC_TEST_DIR"], name);
+     5	    if os.path.exists(path) {
+     6	        os.remove(path);
+     7	    }
+     8	    return path;
+     9	}
+    10	
+    11	test "no file is no receipts" {
+    12	    load(scratch("none.json"));
+    13	    assert all_receipts() == [];
+    14	}
+    15	
+    16	test "what is saved is loaded again as it was" {
+    17	    path = scratch("kept.json");
+    18	    add_receipt(
+    19	        "Greenleaf Market",
+    20	        "2026-05-03",
+    21	        [
+    22	            Bought(thing="Milk 1L", category=category_of("food"), qty=2.0, price=119, amount=238),
+    23	            Bought(
+    24	                thing="Dish soap", category=category_of("household"), qty=1.0, price=275, amount=275
+    25	            ),
+    26	        ],
+    27	        photo="greenleaf.png",
+    28	        digest="abc",
+    29	    );
+    30	    add_receipt("Corner Store 24", "2026-05-11", [], num=5);
+    31	    save(path);
+    32	    before = [receipt_record(r) for r in all_receipts()];
+    33	    for r in all_receipts() {
+    34	        delete_receipt(r.num);
+    35	    }
+    36	    assert all_receipts() == [];
+    37	    load(path);
+    38	    assert [receipt_record(r) for r in all_receipts()] == before;
+    39	    assert [r.num for r in all_receipts()] == [1, 5];
+    40	    assert [i.category.name for i in [root --> [?:Item]]] == ["FOOD", "HOUSEHOLD"];
+    41	}
+    42	
+    43	test "a file that is not Receiptbox's is refused" {
+    44	    path = scratch("bad.json");
+    45	    with open(path, "w") as f {
+    46	        f.write("{\"receipts\": [{\"shop\": 1}]}");
+    47	    }
+    48	    try {
+    49	        load(path);
+    50	        assert False, "not refused";
+    51	    } except Refused as e {
+    52	        assert "is not a file Receiptbox can read" in str(e);
+    53	    }
+    54	    with open(path, "w") as f {
+    55	        f.write("not json");
+    56	    }
+    57	    try {
+    58	        load(path);
+    59	        assert False, "not refused";
+    60	    } except Refused {}
+    61	}
+=== main.test.jac
+     1	import json;
+     2	import os;
+     3	import from stdjac { By, ByCall, ByError }
+     4	
+     5	obj Fixed(By) {
+     6	    has reply: dict[str, any] = {},
+     7	        failure: str = "",
+     8	        asked: int = 0;
+     9	
+    10	    def invoke(call: ByCall) -> any {
+    11	        self.asked += 1;
+    12	        if self.failure {
+    13	            raise ByError(self.failure);
+    14	        }
+    15	        return call.decode(self.reply);
+    16	    }
+    17	}
+    18	
+    19	glob CORNER: dict[str, any] = {
+    20	    "is_receipt": True,
+    21	    "shop": "Corner Store 24",
+    22	    "date": "2026-05-11",
+    23	    "lines": [
+    24	        {
+    25	            "thing": "Milk 1L",
+    26	            "category": "FOOD",
+    27	            "quantity": 1,
+    28	            "unit_price": 1.45,
+    29	            "line_total": 1.45,
+    30	        },
+    31	        {
+    32	            "thing": "Cola 2L",
+    33	            "category": "DRINK",
+    34	            "quantity": 2,
+    35	            "unit_price": 1.89,
+    36	            "line_total": 3.78,
+    37	        },
+    38	    ],
+    39	};
+    40	
+    41	def folder(name: str) -> str {
+    42	    where = os.path.join(os.environ["NEOJAC_TEST_DIR"], name);
+    43	    os.makedirs(where, exist_ok=True);
+    44	    os.chdir(where);
+    45	    for name in os.listdir(where) {
+    46	        os.remove(os.path.join(where, name));
+    47	    }
+    48	    with open("receipt.png", "wb") as f {
+    49	        f.write(b"\x89PNG\r\n\x1a\n a receipt");
+    50	    }
+    51	    return where;
+    52	}
+    53	
+    54	def kept -> list[dict[str, any]] {
+    55	    if not os.path.exists("receiptbox.json") {
+    56	        return [];
+    57	    }
+    58	    with open("receiptbox.json") as f {
+    59	        return json.load(f)["receipts"];
+    60	    }
+    61	}
+    62	
+    63	def status_of_line(argv: list[str]) -> int {
+    64	    try {
+    65	        return run(argv);
+    66	    } except SystemExit as e {
+    67	        return int(e.code or 0);
+    68	    }
+    69	}
+    70	
+    71	test "add reads a photo with the model and keeps it in the current folder" {
+    72	    folder("add");
+    73	    os.environ["OPENAI_API_KEY"] = "sk-test";
+    74	    fixed = Fixed(reply=CORNER);
+    75	    reader = fixed;
+    76	    assert run(["add", "receipt.png"]) == 0;
+    77	    assert fixed.asked == 1;
+    78	    got = kept();
+    79	    assert len(got) == 1;
+    80	    assert got[0]["shop"] == "Corner Store 24" and got[0]["date"] == "2026-05-11";
+    81	    assert [
+    82	        (l["thing"], l["category"], l["qty"], l["price"], l["amount"])
+    83	        for l in got[0]["lines"]
+    84	    ] == [("Milk 1L", "food", 1.0, 145, 145), ("Cola 2L", "drink", 2.0, 189, 378)];
+    85	}
+    86	
+    87	test "a wrong file is refused with status 1, before the model is asked" {
+    88	    folder("wrong-file");
+    89	    os.environ["OPENAI_API_KEY"] = "sk-test";
+    90	    fixed = Fixed(reply=CORNER);
+    91	    reader = fixed;
+    92	    with open("notes.txt", "w") as f {
+    93	        f.write("not a photo");
+    94	    }
+    95	    assert run(["add", "receipt.png", "notes.txt"]) == 1;
+    96	    assert run(["add", "absent.jpg"]) == 1;
+    97	    assert fixed.asked == 0;
+    98	    assert kept() == [];
+    99	}
+   100	
+   101	test "a model that cannot be used is status 3, and nothing is kept" {
+   102	    folder("no-model");
+   103	    for name in ["OPENAI_API_KEY", "JAC_LLM_KEY", "JAC_LLM_ADDRESS"] {
+   104	        if name in os.environ {
+   105	            del os.environ[name];
+   106	        }
+   107	    }
+   108	    fixed = Fixed(reply=CORNER);
+   109	    reader = fixed;
+   110	    assert run(["add", "receipt.png"]) == 3;
+   111	    assert run(["ask"]) == 3;
+   112	    assert fixed.asked == 0;
+   113	    os.environ["OPENAI_API_KEY"] = "sk-wrong";
+   114	    reader = Fixed(failure="the model's API answered 401: {\"error\": \"invalid key\"}");
+   115	    assert run(["add", "receipt.png"]) == 3;
+   116	    reader = Fixed(reply={"shop": ["not", "a", "name"]});
+   117	    assert run(["add", "receipt.png"]) == 3;
+   118	    assert kept() == [];
+   119	}
+   120	
+   121	test "a wrong name is status 1" {
+   122	    folder("wrong-name");
+   123	    assert run(["where", "caviar"]) == 1;
+   124	    assert run(["delete", "3"]) == 1;
+   125	    assert run(["delete", "third"]) == 1;
+   126	    assert run(["show", "3"]) == 1;
+   127	}
+   128	
+   129	test "a wrong command line is status 2, and help is status 0" {
+   130	    folder("command-line");
+   131	    assert status_of_line([]) == 2;
+   132	    assert status_of_line(["frobnicate"]) == 2;
+   133	    assert status_of_line(["spent", "--month", "May"]) == 2;
+   134	    assert status_of_line(["spent", "--by", "colour"]) == 2;
+   135	    assert status_of_line(["add"]) == 2;
+   136	    assert status_of_line(["--help"]) == 0;
+   137	    assert status_of_line(["where", "--help"]) == 0;
+   138	}
+   139	
+   140	test "delete keeps the change in the file" {
+   141	    folder("delete");
+   142	    os.environ["OPENAI_API_KEY"] = "sk-test";
+   143	    reader = Fixed(reply=CORNER);
+   144	    assert run(["add", "receipt.png"]) == 0;
+   145	    assert len(kept()) == 1;
+   146	    for r in all_receipts() {
+   147	        delete_receipt(r.num);
+   148	    }
+   149	    assert run(["delete", "1"]) == 0;
+   150	    assert kept() == [];
+   151	}
+   152	
+   153	test "the plain commands work on what was kept" {
+   154	    folder("plain");
+   155	    os.environ["OPENAI_API_KEY"] = "sk-test";
+   156	    reader = Fixed(reply=CORNER);
+   157	    assert run(["add", "receipt.png"]) == 0;
+   158	    for args in [
+   159	        ["shops"],
+   160	        ["receipts", "--month", "2026-05"],
+   161	        ["spent", "--by", "category"],
+   162	        ["where", "milk"],
+   163	        ["show", "#1"],
+   164	    ] {
+   165	        assert run(args) == 0, f"{args} failed";
+   166	    }
+   167	}
+=== reader.test.jac
+     1	import from stdjac { ByCall }
+     2	
+     3	glob PNG_START: bytes = b"\x89PNG\r\n\x1a\n";
+     4	
+     5	glob GREENLEAF: dict[str, any] = {
+     6	    "is_receipt": True,
+     7	    "shop": "Greenleaf Market",
+     8	    "date": "2026-05-03",
+     9	    "lines": [
+    10	        {
+    11	            "thing": "Milk 1L",
+    12	            "category": "FOOD",
+    13	            "quantity": 2,
+    14	            "unit_price": 1.19,
+    15	            "line_total": 2.38,
+    16	        },
+    17	        {
+    18	            "thing": "Dish soap",
+    19	            "category": "HOUSEHOLD",
+    20	            "quantity": 1,
+    21	            "unit_price": 2.75,
+    22	            "line_total": 2.75,
+    23	        },
+    24	        {
+    25	            "thing": "Orange juice",
+    26	            "category": "DRINK",
+    27	            "quantity": 1,
+    28	            "unit_price": 2.99,
+    29	            "line_total": 2.99,
+    30	        },
+    31	    ],
+    32	};
+    33	
+    34	obj Fixed(By) {
+    35	    has reply: dict[str, any] = {},
+    36	        failure: str = "",
+    37	        asked: int = 0,
+    38	        kinds: list[str] = [];
+    39	
+    40	    def invoke(call: ByCall) -> any {
+    41	        self.asked += 1;
+    42	        for f in call.files.values() {
+    43	            self.kinds.append(f.ctype);
+    44	        }
+    45	        if self.failure {
+    46	            raise ByError(self.failure);
+    47	        }
+    48	        return call.decode(self.reply);
+    49	    }
+    50	}
+    51	
+    52	def scratch(name: str, data: bytes) -> str {
+    53	    path = os.path.join(os.environ["NEOJAC_TEST_DIR"], name);
+    54	    with open(path, "wb") as f {
+    55	        f.write(data);
+    56	    }
+    57	    return path;
+    58	}
+    59	
+    60	def png(name: str) -> Photo {
+    61	    return check_photo(scratch(name, PNG_START + b"a receipt"));
+    62	}
+    63	
+    64	def refused(path: str) -> str {
+    65	    try {
+    66	        check_photo(path);
+    67	    } except Refused as e {
+    68	        return str(e);
+    69	    }
+    70	    return "";
+    71	}
+    72	
+    73	def trouble(failure: str) -> str {
+    74	    reader = Fixed(failure=failure);
+    75	    try {
+    76	        read_receipt(png("r.png"));
+    77	    } except ModelTrouble as e {
+    78	        return str(e);
+    79	    }
+    80	    return "";
+    81	}
+    82	
+    83	test "a PNG or a JPEG of 2 MB at most is taken, by its bytes" {
+    84	    p = png("receipt.png");
+    85	    assert p.ctype == "image/png" and len(p.digest) == 64;
+    86	    j = check_photo(scratch("receipt.jpg", b"\xff\xd8\xff\xe0 jpeg"));
+    87	    assert j.ctype == "image/jpeg";
+    88	    named_wrong = check_photo(scratch("receipt.dat", PNG_START));
+    89	    assert named_wrong.ctype == "image/png";
+    90	    assert check_photo(scratch("edge.png", PNG_START + b"x" * (MOST_BYTES - 8))).ctype
+    91	        == "image/png";
+    92	}
+    93	
+    94	test "anything else is refused before the model is asked" {
+    95	    reader = Fixed(reply=GREENLEAF);
+    96	    assert "not a PNG or JPEG" in refused(scratch("notes.txt", b"hello"));
+    97	    assert "not a PNG or JPEG" in refused(scratch("fake.png", b"GIF89a"));
+    98	    assert "too large" in refused(scratch("big.png", PNG_START + b"x" * MOST_BYTES));
+    99	    assert "no such file" in refused(os.path.join(os.environ["NEOJAC_TEST_DIR"], "absent.png"));
+   100	    assert "is a folder" in refused(os.environ["NEOJAC_TEST_DIR"]);
+   101	}
+   102	
+   103	test "the model's reply becomes the shop, the date and the lines" {
+   104	    fixed = Fixed(reply=GREENLEAF);
+   105	    reader = fixed;
+   106	    got = read_receipt(png("greenleaf.png"));
+   107	    assert fixed.asked == 1 and fixed.kinds == ["image/png"];
+   108	    assert (got.shop, got.date) == ("Greenleaf Market", "2026-05-03");
+   109	    bought = to_bought(got);
+   110	    assert [(b.thing, b.category, b.qty, b.price, b.amount) for b in bought] == [
+   111	        ("Milk 1L", Category.FOOD, 2.0, 119, 238),
+   112	        ("Dish soap", Category.HOUSEHOLD, 1.0, 275, 275),
+   113	        ("Orange juice", Category.DRINK, 1.0, 299, 299),
+   114	    ];
+   115	}
+   116	
+   117	test "a date that is not YYYY-MM-DD is kept as none, and a missing price is worked out" {
+   118	    reader = Fixed(
+   119	        reply={
+   120	            "is_receipt": True,
+   121	            "shop": "Kiosk",
+   122	            "date": "3 May",
+   123	            "lines": [
+   124	                {
+   125	                    "thing": "Tea",
+   126	                    "category": "DRINK",
+   127	                    "quantity": 4,
+   128	                    "unit_price": 0,
+   129	                    "line_total": 6.0,
+   130	                },
+   131	                {
+   132	                    "thing": "Buns",
+   133	                    "category": "FOOD",
+   134	                    "quantity": 0,
+   135	                    "unit_price": 0.5,
+   136	                    "line_total": 0,
+   137	                },
+   138	                {
+   139	                    "thing": " ",
+   140	                    "category": "OTHER",
+   141	                    "quantity": 1,
+   142	                    "unit_price": 1,
+   143	                    "line_total": 1,
+   144	                },
+   145	            ],
+   146	        },
+   147	    );
+   148	    got = read_receipt(png("kiosk.png"));
+   149	    assert got.date == "";
+   150	    assert [(b.thing, b.qty, b.price, b.amount) for b in to_bought(got)] == [
+   151	        ("Tea", 4.0, 150, 600),
+   152	        ("Buns", 1.0, 50, 50),
+   153	    ];
+   154	}
+   155	
+   156	test "a photo that is no receipt is refused" {
+   157	    reader = Fixed(reply={"is_receipt": False, "shop": "", "date": "", "lines": []});
+   158	    try {
+   159	        read_receipt(png("cat.png"));
+   160	        assert False, "not refused";
+   161	    } except Refused as e {
+   162	        assert "no shop receipt" in str(e);
+   163	    }
+   164	}
+   165	
+   166	test "each way the model fails is one line that says which" {
+   167	    os.environ["OPENAI_API_KEY"] = "sk-test";
+   168	    assert trouble("the model's API can't be reached: Connection refused").startswith(
+   169	        "the model can't be reached"
+   170	    );
+   171	    assert trouble("the model's API answered 401: {\n \"error\": \"bad key\"\n}").startswith(
+   172	        "the API key was refused"
+   173	    );
+   174	    assert trouble("read_photo: the model's reply doesn't fit its result (.shop): {}").startswith(
+   175	        "the model's reply did not fit"
+   176	    );
+   177	    assert trouble("read_photo: the model declined this request").startswith(
+   178	        "the model's reply did not fit"
+   179	    );
+   180	    assert "\n" not in trouble("the model's API answered 500: oops\nmore");
+   181	}
+   182	
+   183	test "a reply that does not decode is a reply that does not fit" {
+   184	    reader = Fixed(reply={"shop": 7});
+   185	    try {
+   186	        read_receipt(png("r.png"));
+   187	        assert False, "no ModelTrouble";
+   188	    } except ModelTrouble as e {
+   189	        assert str(e).startswith("the model's reply did not fit");
+   190	    }
+   191	}
+=== trouble.test.jac
+     1	def without_keys {
+     2	    for name in ["OPENAI_API_KEY", "JAC_LLM_KEY", "JAC_LLM_ADDRESS"] {
+     3	        if name in os.environ {
+     4	            del os.environ[name];
+     5	        }
+     6	    }
+     7	}
+     8	
+     9	def refusal -> str {
+    10	    try {
+    11	        check_key();
+    12	    } except ModelTrouble as e {
+    13	        return str(e);
+    14	    }
+    15	    return "";
+    16	}
+    17	
+    18	test "no key and no local server is said before anything is sent" {
+    19	    without_keys();
+    20	    assert refusal().startswith("no API key");
+    21	    os.environ["JAC_LLM_ADDRESS"] = "http://127.0.0.1:11434/v1";
+    22	    assert refusal() == "";
+    23	    without_keys();
+    24	    os.environ["OPENAI_API_KEY"] = "sk-test";
+    25	    assert refusal() == "";
+    26	}
+    27	
+    28	test "a refusal by the API says whether the key is missing or wrong" {
+    29	    without_keys();
+    30	    assert model_trouble("the model's API answered 401: no auth").startswith("no API key");
+    31	    os.environ["OPENAI_API_KEY"] = "sk-test";
+    32	    assert model_trouble("the model's API answered 401: bad").startswith("the API key was refused");
+    33	    assert model_trouble("the model's API answered 403: no").startswith("the API key was refused");
+    34	}
+    35	
+    36	test "each other failure has its own line" {
+    37	    os.environ["OPENAI_API_KEY"] = "sk-test";
+    38	    assert "can't be reached at the OpenAI API"
+    39	        in model_trouble("the model's API can't be reached: timed out");
+    40	    os.environ["JAC_LLM_ADDRESS"] = "http://127.0.0.1:9/v1";
+    41	    assert "can't be reached at http://127.0.0.1:9/v1"
+    42	        in model_trouble("the model's API can't be reached: refused");
+    43	    assert "did not fit" in model_trouble("f: the model's reply doesn't fit its result (x): y");
+    44	    assert "check the model setting"
+    45	        in model_trouble("the model's API answered 404: {\"error\": 1}");
+    46	    assert "429" in model_trouble("the model's API answered 429: slow down");
+    47	    assert model_trouble("the model's API answered 500: boom\nline two")
+    48	        == "the model's API refused the request (status 500)";
+    49	    assert model_trouble("something odd\nwith detail").startswith(
+    50	        "the model can't be used: something odd"
+    51	    );
+    52	}

@@ -1,4 +1,0 @@
-def:pub NameLine(label: str, names: list[str]) -> JsxElement {
-    text: str = label + ": " + (", ".join(names) if names else "none");
-    <p>{text}</p>
-}

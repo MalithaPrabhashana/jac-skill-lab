@@ -1,0 +1,48 @@
+### Q: You hit E2346 for 'plant_in' and 'add_bed' (names of garden) into 'questions' about 44 times, and E2018 "unknown type 'Planting'" 16 times. Where were those names used (module or test annex)? Why did it take so many checks? Which page or skill told you the fix, and was anything on `language/modules-wiring` missing or unclear for your case? Also: you read llm, by-answerers and by-and-sem: what did you look for in each, and did you find it?
+## The two errors happened in two check runs, not dozens
+
+I didn't run checks dozens of times for these. Each error came from one run that printed a separate line for every place a name was used. I then fixed it with one edit, and the next run was clean. I can't confirm your counts of 44 and 16: I piped both runs through `head`, so I never saw the full output. The lines I did see fit the pattern of one line per use.
+
+**E2018 `unknown type 'Planting'` (and `Plant`, `Bed`)**
+- **Where:** in the module `questions.jac` itself. The walker `Affected` uses those types in its fields (`removing: Plant`, `starts: list[Planting]`), in its trigger (`with Planting entry`) and in several function signatures. At that point `archwire.jac` had no wire from `garden` to `questions` at all.
+- **Runs:** one `neojac check main.jac` printed 12 errors. I then added `garden ++> questions { Plant, Planting, Bed, plant_of, ... }` with every name `questions.jac` uses, and the next check was clean.
+- **What told me the fix:** not the error. E2018 only says "unknown type" and doesn't suggest a wire, unlike E2346. I knew the fix from the `starting-a-project` skill, step 4 ("Wire the modules"), and from fixing E2346 in `main` a few minutes earlier.
+
+**E2346 for `plant_in`, `add_bed` (also `open_garden`, `water`, and `UnknownName`)**
+- **Where:** in the test annex `questions.test.jac`, not the module. The test setup calls `open_garden`, `add_bed`, `plant_in` and `water` many times, but `questions.jac` itself never uses them.
+- **Runs:** one `neojac test questions.jac`. Every call site got its own line, which is why there were so many. I added `include garden ++> questions { open_garden, add_bed, plant_in, water, UnknownName }`, and the next run passed 6 of 6.
+- **What told me the fix:** the message names the wire to add (`add garden ++> questions { plant_in }`). I made it an `include` wire because the `starting-a-project` skill, step 3, says a name only the tests use goes in one. Otherwise the module would get E1146, as `main` did earlier with `Bed`. I had already used this fix once for `assistant.test.jac`, so it was one edit here.
+
+Two problems with the error messages:
+1. **E2346 never mentions `include`.** In a test annex its suggestion, if you paste it as written, makes a plain wire. That wire then fails E1146, because the module itself never uses the name. The message could say "this use is in a test annex: `include garden ++> questions { ... }`".
+2. **A missing wire can show up as a different, misleading error.** In the same runs, `except UnknownName` and earlier `except GardenError` gave E1206 "'…' is not an exception class". That's true only because the name wasn't wired in. Read on its own, it suggests the class is declared wrongly.
+
+**On `language/modules-wiring`:** I didn't read it. It only appeared as one line in a search result, so I can't say honestly what it is missing for this case. Everything I used came from the `starting-a-project` skill and the error messages.
+
+## The three LLM pages
+
+**`language/llm`**
+- **Looked for:** how to point the project at OpenAI (plugin name, settings, key variable), what happens with no key, the `ByError` messages, and whether `conversation=` keeps the history.
+- **Found:** all of it. `plugin = "openai"`, `[llm.openai] model`, `OPENAI_API_KEY`, and that the list is appended only when the call succeeds. One finding changed the code: with no key, `openai` sends the request without one rather than raising. So I added my own check for the key at the start of `chat`.
+- **Not there:** which models are current. The page gives `gpt-5-mini` as the default, and your key's API had deprecated it. I found a working model by listing the models the key can use with the API.
+
+**`language/by-answerers`** (first 200 lines)
+- **Looked for:** how to test without calling the model.
+- **Found:** "Standing in for the model in tests": keep the answerer in a `dyn By` global and swap it in a test.
+- **Didn't use it:** I tested the tools directly instead. As a result, `converse` itself (streaming, history, the chat loop) has no automated test. I stopped reading before the section on answerers that stream (`ByStreams`), which is what a stand-in for `converse` would need. That gap is worth closing.
+
+**`language/by-and-sem`** (from "Tools" onward)
+- **Looked for:**
+  - how a function becomes a tool and how its `sem` becomes the description;
+  - what `@reads` allows;
+  - the fields of `ByTool`;
+  - whether the `history` parameter is sent to the model as an argument;
+  - the order of streaming events.
+- **Found:** all of it. I used `ByTool.alone` in a test. The section "A parameter the answerer takes whole" confirmed that `history` stays out of the model's arguments.
+
+## One search that led nowhere
+
+When the live chat refused to plant fennel after "yes", I guessed that tool calls run on another thread and lose the global `warned` set. I searched the docs for "thread-local" and found nothing relevant. I then traced the tool calls, and the cause had nothing to do with threads. On the first turn the model had used `what_can_go_in`, not `plant_in_bed`, so the clash was never recorded. I fixed that by having `what_can_go_in` record the clashes it shows.
+
+[cost $5.42, 1 turns]
+

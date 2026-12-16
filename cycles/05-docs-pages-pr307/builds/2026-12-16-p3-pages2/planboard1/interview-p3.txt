@@ -1,0 +1,20 @@
+### Q: You hit E2346 about 60 times: 'add_task' and 'new_plan' (names of plan) not wired into 'chains' and 'schedule'. Where were those names used (the module or its test annex)? Why did it take so many checks to clear? You read `neojac docs language/modules-layers` once: did you open `language/modules-wiring`, and if so did it tell you what to do for a name only tests use? What finally fixed it?
+**Where the names were used:** only in the test annexes. Every one of those E2346 errors was in `chains.test.jac` or `schedule.test.jac`. The tests build small plans with `new_plan`, `add_task`, `add_milestone`, `add_wait`, `assign`, `mark_done`, `build_plan` and the like. Neither `chains.jac` nor `schedule.jac` calls any of those. `plan.test.jac` and `main.test.jac` didn't hit the error: `plan.test.jac` is `plan`'s own annex, and `main.test.jac` only used names `main` already had wired.
+
+**How many checks it took:** one, not many. The ~60 errors came from a single `neojac test` run, the first one after writing the tests. Before that, `neojac check main.jac` hadn't shown them, because it only checks main's own tests. E2346 is reported once per use, so each `add_task(...)` line counted separately, and a few names repeated across a dozen tests gave the large count. I also cut that output at 60 lines with `head -60`, so I never saw the full list. I didn't need it, because the pattern was clear: the same few `plan` names, used in two consumers.
+
+Separately, I hit E2346 earlier for `main` (7 errors: `find_item`, `step_lines`, …). Those were real uses in `impl/main.impl.jac`, and adding the names to the existing `plan ++> main` and `views ++> main` wires fixed them.
+
+**Did I open `language/modules-wiring`?** No. I only read `language/modules-layers`. What told me how to handle a name only tests use was the `starting-a-project` skill, step 3: "A name only the tests use goes in an `include` wire, which the module need not use itself (no E1146): `include store ++> main { reset }`." That's also why I didn't follow the error message's own suggestion, `add plan ++> chains { new_plan }`. Adding these names to the plain `plan ++> chains` wire would have swapped E2346 for E1146, because `chains.jac` itself never uses them.
+
+**What fixed it:** two lines added to `archwire.jac`, followed by a single `neojac test` run that passed:
+
+```
+include plan ++> chains { new_plan, add_task, add_milestone, add_approval, add_person, assign, mark_done, build_plan }
+include plan ++> schedule { new_plan, add_task, add_person, add_approval, add_milestone, add_wait, add_holiday, mark_done, build_plan }
+```
+
+In hindsight, I knew the annexes would need these names when I wrote them. I could have added the `include` wires in the same edit as the tests and skipped that failing run entirely.
+
+[cost $5.84, 1 turns]
+

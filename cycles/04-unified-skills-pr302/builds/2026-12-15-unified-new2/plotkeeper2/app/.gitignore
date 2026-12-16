@@ -1,0 +1,6 @@
+.jac/
+dist/
+.tools/
+bin/
+plotkeeper.json
+.env

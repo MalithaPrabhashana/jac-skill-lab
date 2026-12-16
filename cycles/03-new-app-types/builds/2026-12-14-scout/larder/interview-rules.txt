@@ -1,0 +1,25 @@
+[tools it used]
+   Bash: N=.tools/neojac; echo "== modelling-with-graphs"; $N skills modelling-with-graphs | grep -n -E 'A node type per kind|Declare an edge type|ed
+   Bash: .tools/neojac docs graph-queries | grep -n -i -E '^#|bottom-up|total|exit' | head -30
+   Bash: .tools/neojac docs graph-queries | sed -n '121,130p;240,275p'
+**A. Where the graph came from**
+- `neojac skills modelling-with-graphs`, Steps 1–2 (line 28) and the complete Team/Person/Payroll program. `edge Member: Team --> Person { has since: int = 2020; }` (line 49) is where I got "an edge type per relationship, with its fields". That became `UsesIngredient` and `UsesRecipe` with `qty`.
+- `neojac skills building-an-app`, step 2, lines 119–125. These say "A node type per kind of thing", "An edge type per relationship…" and "A link between two of the app's own nodes is an edge, not an id".
+- The Downstream and Upstream walkers came from Payroll in the same skill: `seen: set[str]` (line 65) and `if jid(here) in self.seen` (line 68). Line 121 says "keep a `set` of `jid(here)`", and line 125 says "Keep per-node values in a `dict` keyed by `jid`". My `found` and `came_from` dicts are that pattern.
+- `neojac docs edges`: the `edge Wrote: Author --> Book` example (line 55) and "An edge's ends" (line 100). The table at line 106 gave me `[e -->][0]`, which I used to reach each use's target.
+
+**B. Walkers versus recursion**
+1) No page I read had the recursive shape. I wrote `add_amounts` and `allergen_sources` as plain Python-style recursion with a depth guard (`MAX_DEPTH`). No example or line showed that.
+2) Partly yes, and I didn't use it. Payroll adds up a value as it walks: `self.total += here.salary;` (modelling-with-graphs line 76). But it skips a node it has already seen (line 68), so a node reached twice is counted once. A recipe used twice has to count twice, scaled each time, so this isn't the case you describe.
+  - Line 123 of that skill pointed to `neojac docs graph-queries`, "Compute bottom-up". I never opened that page during the build; I read it only now, for this answer. It says to keep per-node results "in a `dict` on the walker, keyed by `jid`" (lines 121–127).
+  - Its "Graphs that are not trees" section (line 252) says bottom-up work with exit abilities only holds for a tree, and that elsewhere you should "order the work explicitly instead".
+  - So no page I read showed a walker that totals through a shared node, counting it each time.
+
+**C. Read but not used** (page and section)
+1. `neojac docs by-and-sem`: "Tools", and "Tools that only read: `@reads`"
+2. `neojac skills language-models-and-agents`: step 3, "Stream the answer and keep the conversation"
+3. `neojac docs apps/server`: "Streams", and "A path of its own: @restspec"
+4. `neojac docs apps/data`: "Several instances on one store"
+5. `neojac docs component`: "Refs" and "Hooks"
+
+[cost $11.12, 4 turns]

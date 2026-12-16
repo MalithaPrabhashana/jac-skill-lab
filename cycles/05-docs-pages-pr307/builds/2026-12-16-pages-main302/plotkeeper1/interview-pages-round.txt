@@ -1,0 +1,79 @@
+### Q: You opened `neojac docs by-and-sem` five times. What were you looking for each time, did you find it, and did you ever see the end of the page? Separately, you hit E1643 on functions declared @reads in assistant.jac and questions.jac. Where did you look for the @reads rules, and what fixed it?
+## `neojac docs by-and-sem`: five reads, none of them the whole page
+
+Every read went through `grep`, `sed` or `head`, so I only ever saw pieces of the page. Two of the five came from the wrong neojac version.
+
+| # | Version | Command | What I was looking for | Found it? |
+|---|---|---|---|---|
+| 1 | **0.6.14** (installed one, while 0.6.11 was downloading) | `sed -n '1,400p' \| grep -i "openai\|conversation\|Message" \| head -150` | How to point `llm` at OpenAI, and how a conversation is passed | Partly. I found `conversation=history`, but not the OpenAI settings, which are after line 400. |
+| 2 | **0.6.14** | `grep -A40 "## The model plugins" \| head -120` | The `openai` plugin's settings | Yes: `plugin = "openai"`, the key in `OPENAI_API_KEY`, and the default model `gpt-5-mini` |
+| 3 | 0.6.11 | `grep -n "max_react_iterations\|ByEventKind\.\|TOOL_RESULT\|…"` | Where the event kinds and the `llm()` arguments are, to check the streaming API in 0.6.11 | Only line numbers, which I used to aim the next read |
+| 4 | 0.6.11 | `sed -n 405,470p` | The `ByEvent` kinds and their fields | Yes: `TEXT`, `TOOL_CALL`, `TOOL_RESULT`, `USAGE`, `DONE`, and `ByEnd` |
+| 5 | 0.6.11 | `sed -n 840,880p` | Streaming order, and how `conversation` adds to the list | Yes, including `Message`, `Part` and `latest_turns` |
+
+**I never saw the end of the page.** The furthest I read was line 880. Read 3's grep matched lines up to about 1100, so the page goes on past that, and I don't know what is there.
+
+**The OpenAI settings were never checked against 0.6.11.** The plugin name, key variable and default model came only from the 0.6.14 docs (read 2). They happened to work: the 404 on `gpt-5-mini` came from OpenAI saying the model is deprecated, not from neojac.
+
+## E1643 and `@reads`
+
+**One correction to the question:** both functions marked `@reads` were in `assistant.jac`: `bed_options` and `removal_impact`. The `questions.jac` location was where one error pointed, at `what_fits` (called by `bed_options`), not a second `@reads` function.
+
+**Where I got the rules:** only from the `language-models-and-agents` skill, read early on with **0.6.14**. It says a `@reads` tool that assigns a global, changes an object it was given or changes the graph is E1643, and its table of mistakes says to drop `@reads`. When the errors came up I did not run `neojac docs E1643` or look anything up in 0.6.11. I went from that memory and the error text.
+
+**What fixed it:** removing `@reads` from those two functions. They now run one at a time instead of alongside other reading tools. Nothing else changed, and a test in `assistant.test.jac` checks which five tools still run together.
+
+**My explanation at the time was partly a guess.** I said the checker "can't prove" the two functions only read, but it isn't a matter of proof:
+- For `removal_impact`, the error says `affected_by` "needs changing or walking a graph". Spawning a walker is walking a graph, which `@reads` doesn't allow at all.
+- For `bed_options`, the error says `what_fits` "changes what the call did not make". I never worked out which line in `what_fits` it meant.
+
+Dropping `@reads` was the right fix either way, but I didn't confirm the reason. If you want, I can run `neojac docs E1643` with 0.6.11 and read the rest of `by-and-sem` from line 880 to the end, to check both points.
+
+[cost $4.76, 1 turns]
+
+### Q: Here is a rewritten version of the docs. Read the section "### reads" in ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/decorators.md and the section "## Tools" in ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/by-and-sem.md. Would they have stopped the E1643 you hit, or saved you a look-up? Say plainly if not, and what is still missing or unclear. Do not change any file.
+[tools it used]
+   Grep: ^#+ 
+   Grep: ^#+ 
+   Read: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/decorators.md
+   Read: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/by-and-sem.md
+   Read: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/by-and-sem.md
+   Bash: N=/private/tmp/claude-501/s/550817991777/scratchpad/bin/neojac; $N --version; D=/private/tmp/claude-501/s/585456381284/scratchpad/reads; mkd
+   Bash: D=/private/tmp/claude-501/s/585456381284/scratchpad/reads; cd $D; neojac --version; for f in a b c; do echo "== $f"; neojac check $f.jac 2>&
+## No, not on their own. They would have stopped one of my two errors, and their own wording would have let the other one through.
+
+### `removal_impact`: the docs would have caught it
+
+`decorators.md`, under "### reads", lists "changes or walks a graph: `++>`, `del`, `spawn`, `visit`". `removal_impact` calls `affected_by`, which runs a walker with `spawn`. With that line in front of me I would not have marked it `@reads`.
+
+The "## Tools" section in `by-and-sem.md` is not enough by itself for this. Its summary says E1643 is for a function that "changes the graph", and says nothing about walking one. A walker that only reads looks fine by that sentence. The two pages say different things here, and the shorter one is the one I'd read first, since it sits next to the tool examples. It does link to the decorators section, though, and that has the full rule.
+
+### `bed_options`: the docs would have let it through
+
+I tested this today with small files in the scratchpad. The 0.6.11 binary was cleared along with the old scratchpad, so these results are from the installed 0.6.14. The cause turns out to be this line in `what_fits`:
+
+```jac
+fit = BedFit(bed=b.name, room_left=...);
+fit.good.append(...);
+```
+
+Changing a list held in a field of an object the call just made is E1643. Building a local list and passing it to the constructor is accepted (`good.append(x); return Fit(good=good);`). So is a helper that builds and returns its own list.
+
+The new text points the wrong way here. It says an object is the call's own when its local is bound to "a constructor call". By that rule `fit` is the call's own, so `fit.good.append` looks allowed. The text only says values "read back out of a container" are not the call's own. It never says that reading a field counts as that, and I would not have guessed it does.
+
+### What is still missing or unclear
+
+1. **Fields of an object the call made.** One sentence and a counter-example would cover it: "a field of an object the call made is not the call's own: `f = Fit(); f.good.append(x)` is E1643; build the list in a local and pass it to the constructor."
+2. **Where the error is reported.** The page says E1643 is "reported at the statement". In my build it was reported at the declaration of `what_fits` (`questions.jac:44:1`), not at the line in the impl annex. The message only said "this, in 'what_fits', which it calls". When the body is in an annex, you have to find the line yourself.
+3. **The summary in "## Tools"** should match the full list: add "walks a graph (`spawn`, `visit`)".
+4. **Reading edges.** The list names `spawn` and `visit` as walking, but not edge references like `[b ->:Holds:->]`. My `show_garden` tool uses them and passed with `@reads`, so they must be allowed. The page should say so, because "walks a graph" could easily be read as including them.
+5. **No E1643 example uses a call chain.** The example under "What is rejected" changes a field of `self` and a global directly. Both of my errors came from a function the tool calls, which is the harder case to spot.
+
+### Would they have saved me a look-up?
+
+Only partly. My first look at `by-and-sem` was for the OpenAI settings and how conversations work, not `@reads`, so this section would not have replaced that read. For `@reads` itself, I would still have needed the rules in `decorators.md`, then the error message, and for `bed_options` an experiment like today's.
+
+The real saving would have come before I wrote `assistant.jac`, if I had read the decorators section then. I never looked up `@reads` and worked only from the summary in the skill.
+
+[cost $5.12, 8 turns]
+

@@ -1,0 +1,11 @@
+I scored your finished code against our Jac idiom rules. I am not asking what you were thinking. I am asking what happened and what the neojac skills and docs showed you. Answer from this session and the skill and docs commands; use at most 8 commands. Keep each item to a few lines, and quote page and line where you can; if you cannot see the source any more, say so and do not guess.
+
+A. Where the graph came from. Your model has Task, Approval and Milestone as subtypes of Item, a WaitsFor edge with gap and reason, and walkers Chain, Upstream, Downstream, Unowned. Which skill or docs pages did you take those shapes from? Name the page and the example.
+
+B. Where the nodes live. No node is connected to root: the Plan obj keeps every node in name-indexed dicts (model.jac:64-66) and every lookup goes through them (impl/model.impl.jac:36-55). Our rule: top-level nodes hang off root and are found again by a query. 1) What did the docs show about where a command-line program that loads a JSON file should keep its nodes? 2) Which example has the dict-of-nodes shape? Quote, or say none.
+
+C. Hand-written traversals. find_loops (impl/chains.impl.jac:103-141, a depth-first search with a stack), build_timeline (impl/schedule.impl.jac:60-82, a queue with pop(0)) and Plan.settle (impl/model.impl.jac:114-135, recursion) all go to any depth over WaitsFor without a walker, while your chain questions do use walkers. What did the docs show for finding a loop or ordering items with a walker? Quote, or say nothing did.
+
+D. Scans. show_person (impl/main.impl.jac:697-702) and show_team (:722-728) loop over every item instead of following the person's Leads, Helps and Approves edges, e.g. [p ->:Leads:->]. Which example has your shape?
+
+E. The command line is a hand-written parser (impl/main.impl.jac:38-123) rather than Python's argparse. What did the skills or docs say about parsing a command line? Quote, or say nothing.

@@ -1,0 +1,3 @@
+"""stock."""
+
+def count -> int;

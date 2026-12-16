@@ -1,0 +1,60 @@
+[tools it used]
+   Bash: N=./.tools/neojac; for s in writing-jac starting-a-project testing-and-formatting language-models-and-agents modelling-with-graphs; do echo 
+   Bash: N=./.tools/neojac; echo "=== by-and-sem ($($N docs by-and-sem | wc -l) lines)"; $N docs by-and-sem | grep -n -E "gpt-5-mini|reasoning_effort
+   Bash: N=./.tools/neojac; $N skills starting-a-project | grep -n -E "named for the directory|app is run by that name|In a directory that is in a re
+   Bash: pwd; ls -la . .tools 2>&1 | head -30; which neojac
+   Bash: neojac --version; for s in writing-jac starting-a-project testing-and-formatting language-models-and-agents modelling-with-graphs; do echo "
+Before the review, a caveat about the line numbers. The 0.6.11 binary I installed at `.tools/neojac` has been deleted from the project. The only `neojac` left on this machine is `~/.local/bin/neojac`, which is **0.6.3**. So I quote mostly from the 0.6.11 output saved in this session. Line numbers marked (0.6.3) come from that older binary and may not match 0.6.11.
+
+**1. Repeated**
+- **`human_mode`:** "Never write `human_mode = true`" appears in writing-jac (step 1), starting-a-project (line 19 and again at line 65), testing-and-formatting (§4, line 119) and language-models-and-agents ("Before you start"). That is five copies, all (0.6.3). The useful copy is starting-a-project's "Steps", which gives the three steps for switching a project over.
+- **The `clean` lint rules** (no comments, one module docstring, bodies in `impl/`): writing-jac step 2, starting-a-project step 2, testing-and-formatting §4, and the primer's "The working loop". The useful copy is writing-jac step 2, which is short and points to `fmt --fix`.
+- **The notes annex (`[fmt] notes = true`):** starting-a-project lines 68 and 108, testing-and-formatting line 130, language-models-and-agents line 40 (0.6.3). None of these was useful for this app.
+- **"`root` is new in every run of a native program":** modelling-with-graphs line 126 and primer line 512. The skill's copy is better because it says "Nothing persists between runs unless an app's served space keeps it."
+- **Reserved words:** writing-jac rule 8 and the primer's "A module". writing-jac is the useful copy because it has the backtick escape.
+
+**2. Wrong or contradicting**
+- **by-and-sem, "The model plugins" table (line 705):** "`openai`'s default … `gpt-5-mini`". When I used it, the API answered "The model `gpt-5-mini` has been deprecated". The page says nothing about the default model going stale.
+- **by-and-sem (lines 739–741):** "`effort` is sent as `reasoning_effort`, which only a reasoning model takes." With `Effort.LOW`, gpt-5.4-mini (a reasoning model) rejected the request: "Function tools with reasoning_effort are not supported … in /v1/chat/completions". The line suggests a reasoning model accepts it; with tools it does not.
+- **starting-a-project, step 3:** "It sees the module's names without importing them". In practice, names the module does not itself use were not visible to the annex (E2346), and wiring them into the module for the tests gave E1146 ("never uses it"). The line holds only for names the module uses.
+
+**3. Missing from the skills**
+- **Using OpenAI for the whole project** (`[llm] plugin = "openai"`, `[llm.openai] model`, `OPENAI_API_KEY`). I had to go to by-and-sem, "The model plugins" (lines 679–714). The agents skill step 4 says only "The key is `ANTHROPIC_API_KEY`", and mentions `plugin = "openai"` only for per-class `[llm.models.X]`.
+- **Giving a test annex names the module doesn't use.** No skill covers it. I found the `include` wire in `neojac docs E1146`: "An `include` wire's names are not held to this".
+- **argparse sub-commands and the `SystemExit` code 2** came from `docs library/argparse`, "argparse".
+- **`@reads` failing because a tool spawns a walker** (E1643): the skill mentions it, but the list of what counts ("changes or walks a graph … `spawn`") is only in by-and-sem, "Tools that only read".
+
+**4. Unclear**
+- **starting-a-project step 1:** "The project is named for the directory, and its app is run by that name". In an existing repo it named the app `app`, and I had to rename the project and app by hand. I wasn't sure whether `create` in a non-empty repo with `.tools/` in it would be refused, so I tried it.
+- **by-and-sem's `effort` row (line 644):** "`Effort.DEFAULT` … or the provider's own choice". It doesn't say whether DEFAULT sends `reasoning_effort` at all. I only found out by removing `effort`.
+- **The "sees the module's names" line** above: I read it as "sees what the module can see" and had to try it.
+
+**5. Too long for what it gives**
+- **by-and-sem:** 45.9 KB, too big to print in one go. I grepped it and read only "Tools", "A parameter the answerer takes whole", "Asking a model: llm" and "The model plugins". I skipped the custom-answerer examples (`Canned`, `Echo`, the usage printer), which are long and teach nothing a caller of `llm()` needs.
+- **The primer:** I read all of it, but skimmed "Numbers, strings and collections" (sized types, `+%`), the Explorer walk-order trace, and "What to read next".
+- **library/argparse:** I needed only the parse and exit-status parts; the rest is getopt, configparser and getpass.
+
+**6. Not needed for this app**
+1. by-and-sem: "A file among the arguments"
+2. by-and-sem: "More than one model"
+3. language-models-and-agents: step 5, "Serve it to a page"
+4. starting-a-project: step 2's notes annex (`notes/store.md`)
+5. testing-and-formatting: §4's `[fmt] notes` paragraph
+6. primer: "Numbers, strings and collections" (sized types, wrapping)
+7. primer: "What to read next" (generics, kernels, C/Rust)
+8. library/argparse: "getopt", "configparser", "getpass"
+
+**7. Cutting a third**
+- **Cut first:**
+  - the repeated `human_mode` paragraphs (keep one, in starting-a-project);
+  - every notes-annex paragraph outside starting-a-project;
+  - the "Where to look things up" tables that repeat "Before you start";
+  - in by-and-sem, the custom-answerer examples.
+- **Must stay as they are:**
+  - writing-jac "The rules" and its mistakes table, which prevented most first-try errors;
+  - modelling-with-graphs' Payroll example and "The rules that matter in practice", especially the `seen`/`jid` rule and line 126;
+  - the agents skill's `agent.jac` example;
+  - starting-a-project step 4 on `archwire.jac` wires (E1144/E1146/E2201 shaped the whole layout).
+- **Should be added to the agents skill:** the OpenAI plugin settings.
+
+[cost $6.93, 6 turns]

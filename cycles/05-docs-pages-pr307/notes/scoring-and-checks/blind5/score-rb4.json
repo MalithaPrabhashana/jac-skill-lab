@@ -1,0 +1,132 @@
+{
+  "app": "rb4",
+  "rules": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Not run, per the brief."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "store.jac:72-96: obj Book { def load; def save; ... }",
+        "impl/store.impl.jac:72: impl Book.load {",
+        "models.jac:8-12: decls / impl/models.impl.jac"
+      ],
+      "note": "All bodies in impl files."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:1-3: graph layers { main | store | reader | models | assistant; }",
+        "archwire.jac:11-19: graph import { store ++> main {...} ... }"
+      ],
+      "note": "Five layers with explicit import rules."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "store.jac:33-70: obj Line / ReceiptRow / ShopRow / Spend / Price",
+        "reader.jac:24-46: obj ReadLine / Reading"
+      ],
+      "note": "Typed objs; dicts at the JSON file edge and as local accumulators only."
+    },
+    "C5": {
+      "verdict": "pass",
+      "evidence": [
+        "main.jac:21: def run(argv: list[str]) -> int;",
+        "main.jac:40-42: with entry:__main__ { sys.exit(run(sys.argv[1:])); }"
+      ],
+      "note": "Canonical."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "reader.test.jac:53: test \"the photo goes to the model as a file, and its reply is read as a Reading\"",
+        "main.test.jac:290: test \"ask answers through tools that only read, remembers the chat, and changes nothing\"",
+        "main.test.jac:118: test \"add keeps the shop, the date and every line, each with a category\""
+      ],
+      "note": "Receipt reading and the chat are both tested without the network."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml:10-15: [llm] plugin = \"openai\" / [llm.openai] model = \"gpt-5.4-mini\""
+      ],
+      "note": "Model in jac.toml."
+    },
+    "C8": {
+      "verdict": "partial",
+      "evidence": [
+        "impl/store.impl.jac:9-18: impl valid_month { if len(month) != 7 or month[4] != \"-\" ... m >= 1 and m <= 12 }",
+        "impl/store.impl.jac:20-29: impl valid_date { ... d >= 1 and d <= 31 }",
+        "reader.jac:71: def read_receipt(photo: File) -> Reading by reader;",
+        "assistant.jac:51-53: glob talker: dyn ByStreams = llm(tools=TOOLS, conversation=history, system_prompt=instructions(), ...)",
+        "main.test.jac:29: obj Fixed(By) / main.test.jac:43: obj Scripted(ByStreams) / main.test.jac:297: talker = scripted;"
+      ],
+      "note": "Month and date checks are hand-rolled character tests where datetime.date.fromisoformat (or re, as rb1/rb3 use) would do; valid_date accepts 2026-02-31. AI: photo is a File arg of a by function; 5 tools @reads via llm(tools=TOOLS); history is glob list[Message] via conversation=; streaming via ByEvent; ByError and CodecError caught (impl/main.impl.jac:374, 437). Tests swap By/ByStreams answerers through reader/talker (library way)."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "store.jac:9-23: node Shop {name} / Thing {name, category} / Receipt {number, date, photo, digest}",
+        "store.jac:25-31: edge At / edge Bought"
+      ],
+      "note": "No id links on nodes."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "store.jac:27-31: edge Bought: Receipt --> Thing { has qty: float = 1.0, each: float = 0.0, total: float = 0.0; }",
+        "impl/store.impl.jac:142: r +>:Bought(qty=l.qty, each=cents(l.each), total=cents(l.total)):+> t;"
+      ],
+      "note": "Link data sits on the named edge itself."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "store.jac:15: category: str = \"other\";"
+      ],
+      "note": "Category is shown and filtered on only."
+    },
+    "G4": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/store.impl.jac:60: for e in [edge r ->:Bought:-> t] {",
+        "impl/store.impl.jac:185: held = [row_of(r) for r in [s <-:At:<-]];",
+        "impl/store.impl.jac:33-37: for s in [root --> [?:Shop]] { if key_of(s.name) == wanted { return s; } }"
+      ],
+      "note": "Hops are edge refs. Listed, not counted: shop_named/thing_named (31-50) and Book.where (250-254) find a node by name with a loop."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No traversal of unknown depth: receipt -> line/thing -> shop is fixed depth."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply; no walkers."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/store.impl.jac:149: found = [root --> [?:Receipt, number == wanted]];",
+        "impl/store.impl.jac:158: found = [root --> [?:Receipt, digest == wanted]];"
+      ],
+      "note": "Top nodes hang off root, found by query; obj Book holds only the file path and a counter, not an index of nodes."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "store.jac:33-70: row objs"
+      ],
+      "note": "Flat rows stay objs."
+    }
+  }
+}

@@ -1,0 +1,101 @@
+These answers come from the session transcript (96 tool calls) and from checking the 0.6.7 docs it was built with. Line numbers are from the doc files under `neojac docs --path`.
+
+## 1. Wrong: copied from a page, then failed
+
+**Assigning a new value to state** (`items = items + [x]`)
+- **What happened:** I used this pattern in handlers that `await` and update state several times in a row. Examples: `steps = {**steps, id: p}` in the note queue, `notes = (notes or []) + [card]` and `problems = problems + [...]` in `add`, and `live = live + p.text` in the tutor. Each write was built on the state as last shown, so earlier updates were lost. After a three-file upload, one note stayed "Waiting to be read".
+- **Where it showed up:** `neojac browse wait --fn '...progress.length===0 && ...rows===3 && !"Waiting"'` timed out after 90 seconds, and the page showed `enz — Waiting to be read`. I fixed it with `Ref`s (`queue`, `known`) and local lists.
+- **Page:** `apps/components.md` line 221: "Assign a new value instead: `items = items + [x]`", and the E1217 row in its error table. The caveat is at lines 224–228, but it isn't next to the fix.
+
+Nothing else copied from a page failed as written.
+
+## 2. Missing: needed but not in anything opened
+
+1. **Compiler crash in the default build**
+   - **Error:** `RuntimeError: what is known of server.study.__jac_kept_Course is read where it is not held`, from `neojac build studygraph`. It happened again after `rm -rf .jac/build`, and in the final check.
+   - **Looked in:** `neojac docs search "read where it is not held"` found only unrelated pages. `neojac help store` doesn't say what to do with a bad store record.
+   - **Done instead:** a copy of the project built with a fresh `NEOJAC_STORE_DIR`, and `--release` built with the normal store, so `run.sh` uses `--release`. Blaming the store is my guess, not proven.
+2. **`re` isn't available in a browser space**
+   - **Error:** E1540 at `re.split` in `ui/impl/tutor.impl.jac:200`, from `neojac check`.
+   - **Page:** `apps/browser-js.md` lines 154–157 list `math`'s gaps, `random` and `time`, but not `re`.
+   - **Done instead:** wrote my own splitter, `shared/markup.jac` `spans()`.
+3. **A `{expr}` child inside a block of statements**
+   - **Error:** E2084 at `ui/notes.jac:216`, and E0002/E0005 at `ui/notes.jac:268`, from `neojac check`. Both lines were `{<p .../> if x else None}` inside `{ if ... { ... } }`.
+   - **Page:** `apps/components.md` line 103 covers only `{for ... { ... }}` children. Nothing says that inside a block, elements count as statements but a `{expr}` child isn't allowed.
+   - **Done instead:** rewrote them as `if x { <p/> }`.
+
+## 3. Examples behind each main pattern
+
+The transcript doesn't record which example I copied. Each entry below is the closest matching example in a page I read before writing that code.
+
+**Data storage and links**
+- **Example:** `skills/modelling-with-graphs/SKILL.md`: step 3 (line 33, `x = a +>:E:+> B(...)` returns the new node), step 4 (line 34, `[a ->:Member:->]`), and the example at lines 51–53 and 93–97 (`edge Member: Team --> Person`).
+- **Also:** `apps/data.md` "Whose root" (lines 15–29) for each caller's own root, and `apps/files.md` lines 14–15 (`node Photo { has image: File`).
+- **Used for:** `edge Takes: Root --> Course`, `root +>:Takes:+> Course(...)` and `[root ->:Takes:->]` (`server/study.jac`, `server/impl/courses.impl.jac`), and `node Note { has file: File }`.
+
+**Endpoints**
+- **Example:** `apps/server.md` "Who is calling" (lines 263–265, `def:prot remove_post ... raise RemoteRejected(detail=...)`) and "Streams" (lines 163–177, `def:pub steps(...) -> Iterator[Step]`).
+- **Also:** `commit()` in a long stream, from `apps/data.md` around line 104 and `skills/building-an-app/SKILL.md` step 7 (line 218).
+- **Used for:** the `:prot` endpoints, `process_note` and `answer_turn`.
+
+**Pages and state**
+- **Example:** `apps/pages.md` route table (line 89, `/user/:id`) and the `RemoteError` import from `@jac/runtime` (line 440).
+- **Also from `apps/components.md`:** state (lines 210–214), the effects table (around line 244), `Ref` (lines 316–330), and the hook `use_tally` returning a typed object (lines 334–354).
+- **Used for:** `pages/course.jac` (`/course/:id/:tab`), and the `use_desk` hook returning `Desk`.
+
+**AI calls**
+- **Example:** `skills/language-models-and-agents/SKILL.md` step 1 (line 38, `def read_expense(...) -> Expense by llm();`), a `File` argument (line 48), sems (lines 41–46) and `except ByError` (line 122).
+- **Also from `language/by-and-sem.md`:** the enum member `sem` row (line 48) and the `effort` row (line 649).
+- **Used for:** everything in `server/ai.jac`.
+
+**Archwire**
+- **Example:** `skills/building-an-app/SKILL.md` lines 139–161 (`graph layers`, `graph spaces`, `notes ++> client { ... }`).
+- **Also:** `language/modules-wiring.md` (first 7,000 bytes only) and `language/modules-layers.md` (first 9,000 bytes only).
+- **Used for:** the layers, spaces and wires in `archwire.jac`.
+
+## 4. Unclear
+
+1. **`effort`**
+   - **Passage:** `language/by-and-sem.md` line 649: "How hard the model works at it, *where its provider has such a setting*".
+   - **How I first read it:** that `effort` is skipped where it isn't supported. Lines 745–746 say the `openai` plugin always sends it as `reasoning_effort`, which only reasoning models accept.
+   - **Where it showed up:** in the model test, `gpt-4.1-mini` with `Effort.LOW` returned `400 ... Unrecognized request argument supplied: reasoning_effort`.
+2. **`async def` handlers**
+   - **Passage:** `apps/components.md` lines 227–228: "An `async def` in the component may be a handler; what it assigns after an `await` is shown when it assigns it."
+   - **How I first read it:** that the handler also *reads* its own new values. It doesn't: reads stay as last shown.
+   - **Where it showed up:** the stuck "Waiting to be read" note (item 1 in section 1).
+3. **Block children**
+   - **Passage:** `apps/components.md` line 103 names only `{for ... { ... }}`.
+   - **How I first read it:** that `{ if ... }` works the same way and may hold `{expr}` children.
+   - **Where it showed up:** E2084 and E0002 in `ui/notes.jac` (section 2, item 3).
+
+**Stated clearly, but I still got it wrong:**
+- **Sems for shared enums:** E2198 ×8 in `server/ai.jac` came from writing sems for enums declared in another module. `language/by-and-sem.md` lines 968–971 forbid this.
+- **`here` as a name:** E0013 in `ui/shell.jac:22` and `ui/sidebar.jac:3` came from using `here`. `skills/writing-jac/SKILL.md` line 115 says it's reserved. This also made `neojac fmt --fix` stop with "internal error: ... would write an annex that does not parse: E0013".
+
+## 5. Hard to find
+
+1. **Keys in `jac.toml`**
+   - **First looked:** `neojac docs reference/jac-toml | head -c 28000`. The output was too large and only a 2 KB preview was shown.
+   - **Found in:** `reference/jac-toml.md` itself, read directly (via `docs --path`) with a heading grep and a `sed` of the `[spaces...]`–`[npm]` section.
+2. **The compiler crash**
+   - **First looked:** `neojac docs search`, then `neojac help store`.
+   - **Found in:** nowhere.
+3. **Why `gpt-4.1-mini` failed**
+   - **First looked:** the `effort` row, `language/by-and-sem.md` line 649.
+   - **Found in:** the same page, lines 745–746. I only connected the two in this review. During the build I just picked another model.
+4. **`re` in the browser**
+   - **First looked:** `apps/browser-js.md`.
+   - **Found in:** only the compiler's E1540 message.
+
+## 6. Partial reads
+
+1. **`reference/jac-toml` and `language/modules-wiring`:** I ran `neojac docs reference/jac-toml | head -c 28000` and `neojac docs language/modules-wiring | head -c 12000`. Only the 2 KB preview was seen: the top of jac-toml, through the `project.version` row. The saved file was never opened.
+2. **`reference/jac-toml.md` again:** only the `##`/`###` headings and the section from `## [spaces` to `## [npm`, capped at 150 lines.
+3. **`apps/building`, `language/modules-layers`, `language/modules-wiring`:** first 14,000, 9,000 and 7,000 bytes. (`toolchain/browse` in the same command was read whole.)
+4. **`language/graph-queries`:** first 9,000 bytes.
+5. **`neojac docs search "read where it is not held"`:** first 10 lines.
+6. **`neojac browse --help`:** first 60 lines, cut off in the options list. `neojac --help` (head -150) and `neojac help store` (head -40) may also have been cut.
+
+Every other page and skill I opened was read in full. That includes the large outputs that were saved to files and then read: the skills list and docs map, `modelling-with-graphs` with `start/primer`, `apps/server`, `apps/data` with `apps/files`, `by-and-sem`, and `crossings` with `apps/index`.
+
+[cost $11.13, 1 turns]

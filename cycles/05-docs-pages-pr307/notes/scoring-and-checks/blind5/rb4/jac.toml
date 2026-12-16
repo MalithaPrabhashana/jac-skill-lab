@@ -1,0 +1,15 @@
+[project]
+name = "receiptbox"
+
+[test]
+directories = ["."]
+
+[fmt]
+exclude = [".tools"]
+
+[llm]
+plugin = "openai"
+
+[llm.openai]
+model = "gpt-5.4-mini"
+timeout = 120

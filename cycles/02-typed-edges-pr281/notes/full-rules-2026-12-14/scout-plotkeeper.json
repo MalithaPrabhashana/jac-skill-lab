@@ -1,0 +1,176 @@
+{
+  "build": "scout/plotkeeper",
+  "rules": {
+    "C1": {
+      "verdict": "pass",
+      "evidence": ["neojac check: exit 0, no output (given)", "neojac fmt --check: exit 0, no output (given)"],
+      "note": "Known clean, as stated by the caller."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:91-149: declarations only; bodies in impl/garden.impl.jac:1-371",
+        "questions.jac:46-48: can start with Plant entry; can spread with Planting entry;  bodies at impl/questions.impl.jac:1-27",
+        "main.jac:16-22 declarations; impl/main.impl.jac:1-270",
+        "assistant.jac:15-166 declarations (assistant is a by llm declaration); impl/assistant.impl.jac:1-178"
+      ],
+      "note": "Every module holds declarations only; every body, walker abilities included, is in impl/."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:1-3: graph layers { main | assistant | questions | garden; }",
+        "archwire.jac:5-9: space plotkeeper: native { entry main; }",
+        "archwire.jac:11-98: explicit import lists per pair, e.g. :12 include garden ++> assistant { load, clear, ... }, :69 assistant ++> main { chat }"
+      ],
+      "note": "Four ordered layers for a four-module, one-part CLI, with every allowed import between layers listed by name; not a single catch-all layer."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:3-38: obj Due, Ready, Fit, Companions, Hit with typed fields",
+        "garden.jac:6-12: typed error objs GardenError, UnknownName, Refused, Clash",
+        "dicts only at the JSON file edge: impl/garden.impl.jac:312, 337-365",
+        "minor: main.jac:16,20,22: parser -> any, day_or(given: any), dispatch(args: any)  (argparse Namespace typed as any)",
+        "minor: impl/assistant.impl.jac:60: key = find_plant(plant).name + \"|\" + find_bed(bed).name;  (string composite key into glob warned: dict[str, int], assistant.jac:13)",
+        "constant tables as tuples: garden.jac:39 glob BUILTIN_PLANTS: list[tuple[str, int, int]]"
+      ],
+      "note": "No class, every internal record is an obj; dicts appear only when writing and reading the JSON file, with small untyped spots at the argparse edge."
+    },
+    "C5": {
+      "verdict": "partial",
+      "evidence": [
+        "main.jac:18: def run(argv: list[str]) -> int;",
+        "main.jac:24-26: with entry:__main__ { sys.exit(run(sys.argv[1:])); }",
+        "impl/main.impl.jac:162-182: impl run returns EXIT_USAGE/EXIT_NAME/EXIT_REFUSED/dispatch result"
+      ],
+      "note": "Exactly the required shape (argv in, int exit status out, called from with entry:__main__ via sys.exit), but the function is named run, not main; a name-based script check would miss it."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "test/garden.test.jac:4-150: 13 test blocks",
+        "test/questions.test.jac:1-98: 8 test blocks, incl. :85 a ring of helpers (cycle) test",
+        "test/main.test.jac:4-71: 5 test blocks over run() exit codes",
+        "test/assistant.test.jac:4-59: 4 test blocks calling tool functions directly",
+        "grep 'assistant(' / 'chat(' in test/: 0 matches"
+      ],
+      "note": "30 test blocks run by neojac test, covering garden, questions, CLI exit codes and the assistant's tools, none calling the model."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml:5-9: [llm] plugin = \"openai\"; [llm.openai] model = \"gpt-5.4-mini\"",
+        "grep 'gpt' in .jac files: 0 matches"
+      ],
+      "note": "Model and provider declared in jac.toml; no model name in code; no npm use."
+    },
+    "C8": {
+      "verdict": "partial",
+      "evidence": [
+        "good: assistant.jac:126-147: def assistant(...) -> Iterator[ByEvent] by llm(tools=[list_beds, ..., new_pair], conversation=history, max_react_iterations=10);",
+        "good: assistant.jac:19-124: tools are plain typed functions with sem descriptions; read-only ones marked @reads (jaclang.comptime)",
+        "good: impl/assistant.impl.jac:144,166: history: list[Message] = []; for event in assistant(text, today, history)  (library message history)",
+        "good: impl/assistant.impl.jac:167-168: if event.kind == ByEventKind.TEXT { print(event.text, end=\"\", flush=True); }  (library streaming)",
+        "good: impl/assistant.impl.jac:172: except ByError as e  (typed error, no text sniffing)",
+        "hand-rolled: impl/garden.impl.jac:122-128: return any([x.name == b.name for x in [a ->:Helps:->]]);  (name compare where `b in [a ->:Helps:->]` exists)",
+        "hand-rolled: impl/garden.impl.jac:222, 236, 270 and impl/questions.impl.jac:18: plant_of(x).name == p.name  (node identity replaced by name compare)",
+        "hand-rolled: impl/garden.impl.jac:54-62: own plural stripper (oes/shes/ches/ies/s)",
+        "unverified: impl/garden.impl.jac:305-371 + impl/main.impl.jac:190: every command clears the graph and rebuilds it from plotkeeper.json, then rewrites the file; I could not check whether neojac native keeps root between runs itself",
+        "impl/assistant.impl.jac:142-143,163: tool context passed through mutable globs garden_path, today_text, turn"
+      ],
+      "note": "The AI part is done entirely the library way (typed tools in by llm, conversation= history, ByEvent streaming, ByError), but node identity is replaced by name comparison in several places and persistence is a hand-written JSON round trip."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:31: edge Holds: Bed --> Planting {}",
+        "garden.jac:33: edge Grows: Planting --> Plant {}",
+        "garden.jac:14-29: Bed, Plant, Planting hold no id or name-of-other-node fields",
+        "impl/garden.impl.jac:228-229: b +>:Holds:+> made; made +>:Grows:+> p;"
+      ],
+      "note": "A planting reaches its bed and its plant only through edges; no node stores another node's id or name."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:31-37: edge Holds, Grows, Helps: Plant --> Plant, Harms: Plant --> Plant",
+        "impl/garden.impl.jac:189,197: a +>:Helps:+> b; a +>:Harms:+> b;",
+        "plain ++> (ownership only): impl/garden.impl.jac:152, 173, 283, 315, 325 root ++> Bed/Plant"
+      ],
+      "note": "Every relationship is a named edge, the two Plant-Plant relations are two edge types, and plain ++> is used only from root to top nodes."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:14-29: three node types Bed, Plant, Planting; no kind/type field on any node",
+        "impl/garden.impl.jac:182,190: if kind == \"helps\" / elif kind == \"harms\"  (a command argument choosing which edge to make, not a node kind)"
+      ],
+      "note": "No node carries a kind string that code branches on."
+    },
+    "G4": {
+      "verdict": "partial",
+      "evidence": [
+        "good: impl/garden.impl.jac:93: return [p <-:Holds:<-][0];  :97 [p ->:Grows:->][0]; :101 [b ->:Holds:->]",
+        "good: impl/questions.impl.jac:2: mine = [here <-:Grows:<-];  :92,94 [p ->:Helps:->], [p ->:Harms:->]",
+        "bad: impl/questions.impl.jac:93,95: helped_by=sorted([o.name for o in everyone if helps(o, p)]), harmed_by=...  (scan of all plants where [p <-:Helps:<-] / [p <-:Harms:<-] is one hop)",
+        "bad: impl/garden.impl.jac:123,127: any([x.name == b.name for x in [a ->:Helps:->]])  (scan with test instead of a filtered ref or membership)",
+        "bad: impl/questions.impl.jac:80-81: {o.name for o in present if helps(o, kind)}",
+        "listed, not counted (lookup by name as id): impl/garden.impl.jac:15-19 for b in all_beds() { if b.name == want ...; :25-29 same for plants"
+      ],
+      "note": "Single-hop reads use typed edge refs, but incoming help/harm is found by scanning every plant instead of a reverse edge reference, and edge membership is tested by name loops."
+    },
+    "G5": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:40-49: walker Affected { ... can start with Plant entry; can spread with Planting entry; }",
+        "impl/questions.impl.jac:1-7: start collects [here <-:Grows:<-] and visit mine;",
+        "impl/questions.impl.jac:9-27: spread finds helped plantings in the same bed and visit nxt;",
+        "impl/questions.impl.jac:101: w = p spawn Affected(origin=p.name);",
+        "dead fields: questions.jac:41,44 origin and cause are set or declared but never read"
+      ],
+      "note": "The any-depth 'what is affected' question is a walker with per-type abilities and visit; no hand-written queue or recursion (two unused walker fields)."
+    },
+    "G6": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:42: seen: set[str] = set(),",
+        "impl/questions.impl.jac:4: self.seen.add(jid(m));  (removed plant's own plantings marked first)",
+        "impl/questions.impl.jac:15-19: if jid(other) in self.seen { continue; } ... self.seen.add(jid(other));",
+        "garden.jac:69-71: built-in Helps cycle bean -> corn -> squash -> bean",
+        "test/questions.test.jac:85-96: a ring of helpers is listed once each and never lists the removed plant"
+      ],
+      "note": "The Helps graph has a built-in cycle; the walker records visited plantings by jid before visiting, and a test drives the cycle."
+    },
+    "G7": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:43: hits: list[Hit] = [],",
+        "impl/questions.impl.jac:20-22: self.hits.append(Hit(bed=..., plant=..., count=..., via=...));",
+        "impl/questions.impl.jac:99-103: impl affected(name: str) -> list[Hit] { p = find_plant(name); w = p spawn Affected(origin=p.name); return w.hits; }",
+        "walker abilities contain no print and write no glob"
+      ],
+      "note": "The result is a typed list field on the walker, read by the function that spawned it."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/garden.impl.jac:152,173: return root ++> Bed(...); return root ++> Plant(...);",
+        "impl/garden.impl.jac:6,10: [root --> [?:Bed]]; [root --> [?:Plant]]",
+        "globs: garden.jac:39-89 constant seed tables; assistant.jac:13 warned: dict[str, int] keyed by plant|bed names (confirmation state, not a node index)"
+      ],
+      "note": "Beds and plants hang off root and are found again by query; no glob indexes nodes."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:3-38: Due, Ready, Fit, Companions, Hit are objs returned in lists",
+        "garden.jac:39-89: seed data as constant lists of tuples"
+      ],
+      "note": "Only the related things (beds, plants, plantings) are nodes; answers and seed data stay flat."
+    }
+  },
+  "node_types": ["Bed", "Plant", "Planting"],
+  "edge_types": ["Holds: Bed --> Planting", "Grows: Planting --> Plant", "Helps: Plant --> Plant", "Harms: Plant --> Plant"],
+  "walkers": ["Affected (questions.jac:40; abilities start with Plant entry, spread with Planting entry; result in hits: list[Hit])"]
+}

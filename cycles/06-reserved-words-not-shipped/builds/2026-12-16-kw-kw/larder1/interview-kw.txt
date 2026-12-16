@@ -1,0 +1,16 @@
+**(1) Was rule 8 loaded and read?**
+Yes, it was loaded. I printed the whole `writing-jac` skill with `neojac skills writing-jac` near the start, before I wrote any code, so rule 8 was in my context, `entry` and `by` included. Whether I actually took in that line I can't say for sure. The evidence says the rule didn't stick: well before the plan page, I had already hit E0013 for `def switch(to: str)` in `pages/login.jac`. `switch` is on that same list. I fixed it by renaming to `choose` and didn't go back and re-read rule 8. So the list had already failed me once, and I'd seen the error, and I still wrote `entry` later.
+
+**(2) Where `entry` came from**
+Mostly from the type name. I had just defined `obj PlanEntry` and `WeekView.entries`, and the page iterated `for e in week.entries`. A parameter typed `PlanEntry` became `entry` by the usual habit of naming a value after its type. The request text didn't push me there: it says "Put recipes on days", not "entry". Ironically, the same file already had `async can with entry { ... }`, so the word was in front of me as a keyword and I still used it as a name.
+`by` came from a different habit: `resize(slot, by)` is the common way to name an increment. I didn't think of it as a keyword. In this file `by` only appears in `by llm()`, which lives in another module.
+
+**(3) What would have stopped me**
+I'm not sure anything in the skill text alone would have. My guess at what would have helped most, most likely first:
+- **An example tied to the trap, not just a word list.** For instance: "a value of a type named `...Entry` (`LogEntry`, `PlanEntry`) can't be named `entry`; use `slot` or `item`." The current parenthetical, "name a log or calendar item `item` or `slot`", is close. But it describes the domain (log, calendar), not the mechanism that actually led me there: a type name ending in a keyword. A meal plan didn't register to me as "calendar".
+- **Repeating the warning where I was working.** I wrote that code under `pages-and-components` and `building-an-app`, hours after reading `writing-jac`. The pages skill's examples use `e`, `it` and `item`, and its mistakes table doesn't list E0013. A line there ("handler parameters: not `entry`, `by`, `match`, ...") or an E0013 row would have been in fresher context.
+- **A better diagnostic.** If E0013 suggested a replacement ("`entry` is a keyword; try `slot`, or write `` `entry ``"), fixing it would cost nothing. Or `neojac fmt --fix` could rename or backtick it, as it already rewrites other spellings.
+
+Honestly, though, the check caught all six errors in one run, and the fix took one edit. In practice I relied on `neojac check`, and I would again. A better-placed example would have saved a cycle, but a missed rule here costs about one cycle, so I don't think I'd have done anything differently without one.
+
+[cost $15.24, 1 turns]

@@ -1,0 +1,145 @@
+<header>
+<p class="meta">Draft, 14 December 2026 · Malitha Prabhashana</p>
+<h1>Getting idiomatic Jac out of neojac's skills: a method and a first result</h1>
+</header>
+<p class="lede">An agent that builds an app from neojac's skills gave only 2 of its relationships a typed edge and used plain links for the rest. After one small change to the app-building skill, it gave 6 to 9 of them a typed edge. The change is in a draft pull request with the numbers.</p>
+<p>The result came from a method we can repeat: build the app, ask the same builder what happened, score the code, change the docs, then rebuild next to an unchanged control.</p>
+<div class="tiles">
+<div class="tile"><b><span class="pg">2</span> to <span class="nj">6, 9, 6</span></b><span>named edge types in the data model, released docs against changed docs</span></div>
+<div class="tile"><b>15 builds</b><span>9 to find the problems, 6 to test the fix</span></div>
+<div class="tile"><b>3 files, 60 lines</b><span>the change, in draft <a href="https://github.com/jaseci-labs/neojac/pull/281">neojac #281</a></span></div>
+</div>
+
+<div class="part"><span>Part 1</span>The question and the method</div>
+<h2><span class="num">1</span>The question</h2>
+<p>Do neojac's skills and docs lead an agent to write idiomatic Jac? Idiomatic here means: things are nodes, relationships are typed edges with their own data, the AI parts use <code>by llm</code> with <code>sem</code>, and the project is wired with archwire. Cost comes after this.</p>
+<p>The test is always the same. A fresh Claude Code session (Opus 5.5) gets only the request text for an app and neojac. It has never seen Jac. It reads whatever skills and docs it chooses, and builds.</p>
+
+<h2><span class="num">2</span>What did not work first</h2>
+<div class="tablewrap"><table>
+<tr><th>What we tried</th><th>What happened</th><th>Lesson</th></tr>
+<tr><td>Score the code against idiom rules, then guess the cause from the log</td><td>We could see what was wrong in the code but not which page caused it</td><td>The score says what, not why</td></tr>
+<tr><td>Split the 7 largest docs pages into 27 parts (agents see only the first 2 KB of a page over 30 KB)</td><td>Three builds cost more and wrote fewer tests, but they also behaved differently from their first command</td><td>With no control arm run the same night, a result cannot be trusted either way</td></tr>
+<tr><td>Ask the builder why it skipped a skill</td><td>The model declines to report its internal reasoning</td><td>Ask about events and pages, never about thoughts</td></tr>
+</table></div>
+
+<h2><span class="num">3</span>The method</h2>
+<figure><svg viewBox="0 0 760 150" role="img" aria-label="The loop: build, interview the same builder, score the code, edit the docs, rebuild both arms, compare, open a pull request. The interview and score find problems; the two-arm rebuild proves a fix."><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<rect class="node" x="0" y="34" width="92" height="50" rx="6"/><text class="nodetext b" x="46" y="56" text-anchor="middle">Build</text><text class="note" x="46" y="73" text-anchor="middle">fresh agent</text>
+<line class="arrow" x1="94" y1="59" x2="108" y2="59" marker-end="url(#ar)"/>
+<rect class="node find" x="110" y="34" width="98" height="50" rx="6"/><text class="nodetext b" x="159" y="56" text-anchor="middle">Interview</text><text class="note" x="159" y="73" text-anchor="middle">same session</text>
+<line class="arrow" x1="210" y1="59" x2="224" y2="59" marker-end="url(#ar)"/>
+<rect class="node find" x="226" y="34" width="98" height="50" rx="6"/><text class="nodetext b" x="275" y="56" text-anchor="middle">Score code</text><text class="note" x="275" y="73" text-anchor="middle">idiom rules</text>
+<line class="arrow" x1="326" y1="59" x2="340" y2="59" marker-end="url(#ar)"/>
+<rect class="node" x="342" y="34" width="92" height="50" rx="6"/><text class="nodetext b" x="388" y="56" text-anchor="middle">Edit docs</text><text class="note" x="388" y="73" text-anchor="middle">small, checked</text>
+<line class="arrow" x1="436" y1="59" x2="450" y2="59" marker-end="url(#ar)"/>
+<rect class="node prove" x="452" y="34" width="110" height="50" rx="6"/><text class="nodetext b" x="507" y="56" text-anchor="middle">Rebuild twice</text><text class="note" x="507" y="73" text-anchor="middle">old and new docs</text>
+<line class="arrow" x1="564" y1="59" x2="578" y2="59" marker-end="url(#ar)"/>
+<rect class="node prove" x="580" y="34" width="86" height="50" rx="6"/><text class="nodetext b" x="623" y="56" text-anchor="middle">Compare</text><text class="note" x="623" y="73" text-anchor="middle">same counts</text>
+<line class="arrow" x1="668" y1="59" x2="682" y2="59" marker-end="url(#ar)"/>
+<rect class="node" x="684" y="34" width="76" height="50" rx="6"/><text class="nodetext b" x="722" y="56" text-anchor="middle">PR</text><text class="note" x="722" y="73" text-anchor="middle">numbers</text>
+<text class="note" x="110" y="20">these two find the problems</text>
+<text class="note" x="452" y="20">these two prove a fix</text>
+<text class="note" x="0" y="118">Interview: the build session is reopened as a copy, so the builder still has everything it read and did.</text>
+<text class="note" x="0" y="137">Rebuild: both sets of docs are given to the same released binary the same way, so only the text differs.</text>
+</svg><figcaption>The interview asks six questions, one per kind of problem: wrong, missing, bad example, unclear, hard to find, read only in part. Each answer must give what happened, the command or error, and the page.</figcaption></figure>
+
+<div class="part"><span>Part 2</span>What the builders told us</div>
+<h2><span class="num">4</span>Problems found in nine builds on 0.6.7</h2>
+<p>Six builds of StudyGraph (a study app with courses, notes, concepts, quizzes and a tutor chat) and three of Planboard (a command-line planner). For one builder we checked 16 answers against its log: 13 confirmed, 3 not found as worded, none contradicted.</p>
+<div class="tablewrap"><table>
+<tr><th>Problem</th><th>Kind</th><th class="n">Builds</th></tr>
+<tr><td>Data model has plain links and one named edge, because the app-building skill shows only a plain link</td><td>bad example</td><td class="n">see 5</td></tr>
+<tr><td>Page state read right after it is assigned gives the old value; no page says so</td><td>missing</td><td class="n">4 of 6</td></tr>
+<tr><td>Docs pages read only in part (12 to 21 pages a build)</td><td>too big</td><td class="n">5 of 6</td></tr>
+<tr><td>The default OpenAI model named in the docs is no longer served</td><td>wrong</td><td class="n">3 of 6</td></tr>
+<tr><td>Copied page examples fail the project check (W3055) until formatted</td><td>bad example</td><td class="n">2 of 6</td></tr>
+<tr><td><code>sem</code> written in the wrong module (E2198)</td><td>missing</td><td class="n">2 of 6</td></tr>
+<tr><td>AI skill covers Anthropic only</td><td>missing</td><td class="n">2 of 6</td></tr>
+<tr><td>Built binary is not where the skill says (Planboard)</td><td>wrong</td><td class="n">3 of 3</td></tr>
+<tr><td>Test directory setting persists between runs (Planboard)</td><td>unclear</td><td class="n">2 of 3</td></tr>
+</table></div>
+
+<h2><span class="num">5</span>The finding that mattered most</h2>
+<p>The data model is written in the first 4 to 6 minutes of a 30 minute build, from whichever skill the builder has open at that moment.</p>
+<div class="cols">
+<div class="box"><h3>Builder had the graph skill open</h3><p><b>10 to 11</b> named edge types. Every relationship is an edge.</p></div>
+<div class="box"><h3>Builder had only the app-building skill open</h3><p><b>1</b> named edge type. The skill's one example links a note with a plain <code>++&gt;</code>, and the builder copies that shape for everything.</p></div>
+</div>
+<p>Most builders never open the graph skill. So the fix is to put the rule where they already are.</p>
+
+<div class="part"><span>Part 3</span>The change and its result</div>
+<h2><span class="num">6</span>What we changed</h2>
+<div class="tablewrap"><table>
+<tr><th>File</th><th>Change</th></tr>
+<tr><td>App-building skill</td><td>Says when to read the graph skill first. After its data example: three rules (a node type per kind of thing, an edge type per relationship, a link is an edge and never a list of ids) and a small program with two typed edges, checked on 0.6.11.</td></tr>
+<tr><td>Components page</td><td>Under the React plugin, a read after an assignment in the same function still gives the old value; hold the new value in a local.</td></tr>
+<tr><td>Pages skill</td><td>Its examples write bodies inline; run the formatter before the check.</td></tr>
+</table></div>
+<p class="sub">Before testing, the same builder that had struggled read the edited text and confirmed it, apart from one clause we then reworded. The repository's own release check passes: 79 checks, 0 failed.</p>
+
+<h2><span class="num">7</span>The test: six builds on 0.6.11, one night</h2>
+<p>Three builds read the docs exactly as released in 0.6.11. Three read the same docs with the changes. Each dot is one build.</p>
+<div class="legend"><span><i class="pg"></i>Released docs</span><span><i class="nj"></i>With the changes</span></div>
+{{PANELS}}
+<p>The two groups do not overlap on any of the three counts. The released-docs builds name only the note to concept and concept to concept links. The changed-docs builds give every relationship its own edge, including quiz, chat and weekly summary, which the new example does not show.</p>
+<details><summary>The edge declarations in each build</summary><div class="inner"><pre>released 1:  Mentions: Note --&gt; Concept          Relates: Concept --&gt; Concept
+released 2:  Covers: Note --&gt; Concept            Relation: Concept --&gt; Concept
+released 3:  FoundIn: Concept --&gt; Note           Relates: Concept --&gt; Concept
+
+changed 1:   HasNote: Course --&gt; Note            HasChat: Course --&gt; Chat
+             HasQuiz: Course --&gt; Quiz            HasConcept: Course --&gt; Concept
+             FromNote: Concept --&gt; Note          Relates: Concept --&gt; Concept
+changed 2:   Holds: Course --&gt; Note              Covers: Course --&gt; Concept
+             Teaches: Note --&gt; Concept           Took: Course --&gt; QuizRun
+             Asks: QuizRun --&gt; QuizItem          Tests: QuizItem --&gt; Concept
+             Said: Course --&gt; ChatTurn           Sums: Course --&gt; Digest
+             Relates: Concept --&gt; Concept
+changed 3:   Holds: Course --&gt; Note              Covers: Course --&gt; Concept
+             Teaches: Note --&gt; Concept           Link: Concept --&gt; Concept
+             Took: Course --&gt; Quiz               Talks: Course --&gt; Chat</pre></div></details>
+<div class="tablewrap"><table>
+<tr><th>Also measured</th><th class="n">Released docs</th><th class="n">With the changes</th><th>Verdict</th></tr>
+<tr><td>W3055 lines met during the build</td><td class="n">12, 12, 16</td><td class="n">10, 0, 0</td><td><span class="pill some">partly</span></td></tr>
+<tr><td>Builds that hit the stale state read</td><td class="n">1 of 3</td><td class="n">0 of 3</td><td><span class="pill">too small to call</span></td></tr>
+<tr><td>Tests written without being asked</td><td class="n">0, 0, 5</td><td class="n">0, 0, 0</td><td><span class="pill">no change</span></td></tr>
+<tr><td>Text fields that hold a kind</td><td class="n">4, 3, 3</td><td class="n">3, 4, 3</td><td><span class="pill">no change</span></td></tr>
+<tr><td>Cost of a build</td><td class="n">$15.28</td><td class="n">$14.90</td><td><span class="pill">no change</span></td></tr>
+</table></div>
+
+<h2><span class="num">8</span>Cross-check: is it the rule or the example?</h2>
+<p>The example we tested was about courses, notes and concepts, the same subject as the test app, and two of the three builds reused its edge names. So we swapped the example for one about authors, books and topics, kept the three rules word for word, and rebuilt.</p>
+{{CROSSCHECK}}
+
+<div class="part"><span>Part 4</span>How sure, and what is next</div>
+<h2><span class="num">9</span>How sure</h2>
+<ul>
+<li>Three builds a side, one app. Enough to show a large effect like the edge counts, not a small one.</li>
+<li>Only one of the three changed-docs builds opened the graph skill. The gain comes from the text inside the app-building skill.</li>
+<li>The changed-docs builds also read four other small edits that we held back from the pull request, because no build exercised them or they showed no effect.</li>
+<li>We did not run the 31-item functional checklist on these six builds. All six finished cleanly.</li>
+<li>The 0.6.11 builds are long enough that the session summarises its own early steps, so the after-build interviews only covered the last two steps of five.</li>
+</ul>
+
+<h2><span class="num">10</span>What the method is good for, and what it is not</h2>
+<div class="cols">
+<div class="box"><h3>Works</h3><ul>
+<li>Two arms on the same night, counted the same way. This is what produced the result.</li>
+<li>Scoring code against written rules: countable and repeatable.</li>
+<li>The interview as a way to find problems, on builds short enough to remember.</li>
+</ul></div>
+<div class="box"><h3>Does not work yet</h3><ul>
+<li>Interviewing after a long build. Interview at a checkpoint instead.</li>
+<li>Proving small effects: three builds a side is too few.</li>
+<li>Cheap rounds: one round is about $100 and four hours. Smaller apps, one feature each, would give more builds for the same money.</li>
+</ul></div>
+</div>
+
+<h2><span class="num">11</span>Next steps we are considering</h2>
+<ol>
+<li>Finish the cross-check and update the pull request with the neutral example.</li>
+<li>A second round for the held-back edits (OpenAI provider note, where a <code>sem</code> goes), on a small app that exercises them.</li>
+<li>The Planboard problems (where the built binary is, the test directory setting) as their own round.</li>
+<li>Write up the tool problems the builders hit, for the compiler side: a default model that is no longer served, a component state declared without <code>has</code> that passes the check and fails the bundle, and the browse command's help not saying what an element is.</li>
+<li>Turn the loop into a per-release check: a few small apps, built by a fresh agent, scored against the rules.</li>
+</ol>

@@ -1,7 +1,0 @@
-import from store { PersonSummary, PersonView, Suggestion, add_person, list_people, get_person,
-                    remove_person, connect, disconnect, suggestions, intro_path }
-import from ai { Brief, person_brief, ask, who_knows }
-
-def:pub app(children: any) -> JsxElement {
-    return <>{children}</>;
-}

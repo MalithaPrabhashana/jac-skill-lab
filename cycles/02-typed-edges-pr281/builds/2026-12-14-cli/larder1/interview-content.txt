@@ -1,0 +1,69 @@
+I answered from the text I read during the build, which is still in this conversation, so I didn't re-run any commands. Quotes are exact; "skill X" means `neojac skills X`.
+
+## 1. Repeated
+
+- **Never write `human_mode = true`.** It appears in skill building-an-app ("Before you start"), skill starting-a-project ("Steps", the `jac.toml` bullets and "Mistakes to expect"), skill writing-jac (step 1), skill language-models-and-agents ("Before you start"), and docs `reference/jac-toml` ([project]). None of these copies was useful for this app. One line in writing-jac would be enough.
+- **The "clean" rules** (no comments, bodies go in `impl/`) appear in building-an-app's intro ("Every project is held to the `"clean"` rules…"), starting-a-project step 2, writing-jac step 2, and pages-and-components' intro. The useful copy was pages-and-components: "A project's `check` reports each as W3055: run `neojac fmt --fix .` before `check`". It is the only one that says what to do.
+- **The 120-character docstring rule** appears in building-an-app, starting-a-project step 2, writing-jac step 2 and pages-and-components step 1. The error code E2373 explained it well enough without any of them.
+- **The project-shape rule** ("a project of four boxes or fewer has no layer… a layer holds two boxes or more…") appears word for word in building-an-app step 1, pages-and-components step 1 and starting-a-project step 4. The useful copy was pages-and-components step 1, because it comes with an archwire example.
+- **The files of a web project** (`jac.toml` npm tables, `vite.config.ts`, `index.html`) appear in pages-and-components step 2 ("exactly from `neojac docs apps/index`") and in docs `apps/index` ("The smallest project"). The useful copy was `apps/index`, because it has the files themselves.
+- **The endpoint URLs** (`/__jac/call/<space>/<module>/<name>`) appear in building-an-app step 4, `apps/index` ("Build and run it") and `apps/server` ("Endpoints"). The skill's copy was enough.
+- **"A node type per kind… an edge type per relationship"** appears in both building-an-app step 2 (bullets) and modelling-with-graphs steps 1–2. The building-an-app bullets were enough.
+
+## 2. Wrong or contradicting
+
+- **The default OpenAI model is dead.** Docs `language/by-and-sem`, "The model plugins", table row `model`, says `openai`'s default is `gpt-5-mini`. When I called it, the API answered 404: "The model `gpt-5-mini` has been deprecated", `model_not_found`. Your key has no access to that model any more.
+- **"The key is `ANTHROPIC_API_KEY`".** Skill language-models-and-agents step 4 says this, and "Without it a call raises `ByError`". This is true only for the `anthropic` plugin. The `by-and-sem` table says `openai`'s `key` is `OPENAI_API_KEY`, and that without one it "sends none, for a local server". The skill states the Anthropic case as the general rule.
+- Nothing else I read turned out wrong.
+
+## 3. Missing from the skills
+
+- **A sign-up/log-in form of my own.** No skill covers this. I needed docs `apps/pages`, "A page's own sign-in", for `sign_in_asks()` and `sign_in_with(action, given)`. I also needed docs `apps/server`, "The accounts plugin", for the action names `register` and `login` and for "A password has at least 8 characters".
+- **Pointing the app at OpenAI.** I needed docs `language/by-and-sem`, "The model plugins", for `[llm] plugin = "openai"`, `[llm.openai] model`, and `timeout` / `retries`.
+- **Following and deleting edges.** I needed docs `edges`, "An edge's ends", for `[e -->]` (an edge's target). I needed docs `connect`, "Deleting a node or an edge", for `del x;` on an edge. I needed docs `stdjac`, "The kept graph", for `remove(n)`.
+- **Router helpers.** The skill shows only `Link` and `Outlet`. I needed the docs `apps/pages` "@jac/runtime" table for `navigate`, `Navigate` and `useLocation`, which my layout's sign-in redirect uses.
+- **Returning failures as values.** Docs `crossings`, "How a crossing fails", says: "Any other failure the caller is meant to handle is a return value". The skills say only to catch `RemoteError`. My AI error messages and retry buttons depend on returning failures as values.
+- **A React state rule.** Docs `component`, "State", says: "Under `react`… a read after an assignment in the same function still gives the value as last shown." No skill says this, and it matters in every async handler.
+- **More browser commands.** I needed `browse select`, `browse set viewport` and `browse screenshot`. They are in `neojac help browse`, not in the pages-and-components step 7 list.
+
+## 4. Unclear
+
+- **Does `archwire.jac` get a docstring?** Skill starting-a-project step 2 says "Every Jac module of a project has it (E2377)", and building-an-app says "What a module, a layer or an edge rule is for goes in its own docstring". I read `archwire.jac` as a module and gave it one, and got E2089: "archwire.jac declares wiring only; a docstring does not belong here".
+- **How boxes are counted.** Skill building-an-app step 1 says "a project of four boxes or fewer has no layer". It doesn't say whether a layer counts as one box or as everything inside it. I had to run `check` to find out.
+- **Semicolons on imports.** Skill writing-jac rule 12 shows "`import os;`, `import from os.path { join, basename }`". I wrote `import from stdjac { remove };` and got E0030. The rule is in the examples, but nothing says it outright.
+- **Impls of walker abilities.** Skill starting-a-project step 2 says "each impl restating its declaration's signature exactly". It has no example of an ability's impl. Writing `impl FindUsers.climb {` gave W3010, because the impl needs `with Recipe entry` too.
+
+## 5. Too long for what it gives
+
+- **Docs `apps/server` (about 1,060 lines).** I used two sections: "Endpoints" and "The accounts plugin". I skipped the device, check and reset rows of the "Signing in" table, and everything from @limit onwards.
+- **Docs `language/by-and-sem` (about 1,140 lines).** I read only "The model plugins" and the start of "More than one model".
+- **Docs `apps/data`, "When the graph is written".** It is six long bullets. All I needed was "An endpoint that raises… keeps nothing of what it changed."
+- **Skill building-an-app's intro paragraph** ("Every project is held to the `"clean"` rules…"). It is one dense paragraph that repeats starting-a-project, including the `notes = true` case, which this project doesn't use.
+
+## 6. Not needed for this app
+
+1. Skill building-an-app, steps 5–6 (a command-line client, the deployment key)
+2. Skill building-an-app, step 8 (Deploy, desktop installers)
+3. Skill language-models-and-agents, steps 2, 3 and 5 (tools, `@reads`, streaming `Iterator[ByEvent]`, serving a chat)
+4. Docs `apps/pages`, "A page served apart from its app" (`reach`)
+5. Docs `apps/pages`, "The app's arrangement"
+6. Docs `apps/pages`, "A space with no bundler" (`dom`)
+7. Docs `apps/server`, "A program that shows no page"
+8. Skill starting-a-project, step 1 (`neojac create`, git config)
+
+## 7. Cutting by a third
+
+**Cut first:**
+- Every copy of the `human_mode` paragraph but one line in writing-jac.
+- The repeated clean-rules, notes-annex and docstring text: keep it in starting-a-project, and leave one pointer elsewhere.
+- Skill building-an-app steps 5, 6 and 8: move them to docs.
+- Skill language-models-and-agents steps 2, 3 and 5: move them to `by-and-sem`, and keep one line saying they exist.
+- The repeated box and layer rule.
+
+**Keep as they are:**
+- Skill building-an-app steps 1–4 and 7 (archwire, endpoints, running and stopping by PID, the curl URLs, kept data and `--fresh`) and its "Mistakes to expect" table.
+- Skill pages-and-components steps 1, 5, 6 and 7, including the "remove the app's work" note and the `browse` loop, and its "Mistakes" table.
+- Skill writing-jac, "The rules".
+- Skill language-models-and-agents steps 1 and 4. Step 4 should add the OpenAI plugin setup.
+
+[cost $9.58, 1 turns]

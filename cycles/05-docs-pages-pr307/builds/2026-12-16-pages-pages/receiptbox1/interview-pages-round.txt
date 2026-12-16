@@ -1,0 +1,69 @@
+### Q: (1) You hit E1643 four times each on five @reads tools (list_shops, where_bought, spending, show_receipt, list_things): each "changes what the call did not make" in a helper such as shops_text. What did those helpers change, did you read `neojac docs decorators` (the reads section) before or after, did it explain the cause, and what fixed it? (2) For the tests' stand-in for the model, which page did you use (by-answerers, by-and-sem, llm), what did you write, and was anything missing? (3) For "says which problem it was and exits 3" when the model cannot be used, what did you rely on, and did the page's ByError table give you what you needed?
+[tools it used]
+   Bash: S=/private/tmp/claude-501/s/764500035574/scratchpad; N=/private/tmp/claude-501/s/786249053659/scratchpad/bin/neojac; mkdir -p $S/e && cd $S/
+   Bash: S=/private/tmp/claude-501/s/764500035574/scratchpad; N=/private/tmp/claude-501/s/786249053659/scratchpad/bin/neojac; cd $S/e && cat > h.jac 
+   Bash: S=/private/tmp/claude-501/s/764500035574/scratchpad; mkdir -p $S/dl $S/bin && cd $S/dl && gh release download v0.6.11 -R jaseci-labs/neojac 
+   Bash: S=/private/tmp/claude-501/s/764500035574/scratchpad; N=$S/bin/neojac; cd $S/e | for body in 'for (i, c) in enumerate(row) { n += i; }' 'for p 
+The binary I was using had been cleared from the old scratchpad, so I downloaded 0.6.11 again and reran small experiments. Two of my earlier explanations were incomplete, and one of the experiments found a real bug in the chat.
+
+## 1. E1643 on the `@reads` tools
+
+**A correction to the count:** it was six tools, not five. `list_receipts` was flagged too. Each was reported once per check, and the list showed up twice because one command checked both `assistant.jac` and `main.jac`. In the project, each error pointed at the helper's declaration (`spending.jac:43 def shops_text -> str;`) and not at the statement responsible.
+
+**What the helpers changed:** nothing, as far as I can tell. In a scratch file the cause was the shared `table` helper, and the error pointed at `for (i, cell) in enumerate(row) {`. The rerun today narrows it down:
+
+| Body of a `@reads` function, where `row` is a parameter | Result |
+|---|---|
+| `for (i, c) in enumerate(row) { ... }` | E1643 |
+| `for p in enumerate(row) { ... }` | E1643 |
+| `for c in row { ... }` | ok |
+| `for i in range(len(row)) { ... }` | ok |
+| `[c for (i, c) in enumerate(row)]` | ok |
+| appending to a list made in the call | ok |
+
+So a `for` statement over `enumerate()` of something the call didn't make is refused. The same `enumerate` inside a list comprehension passes. Nothing changes in either case, so this looks like a false positive in the checker, not a rule I broke.
+
+The original `where` was a different matter. It read a `PricePaid` back out of its own dict and changed it (`paid.lowest = ...`). The E1643 entry says plainly that "an item read back out of a container" is not the call's own, and the rerun confirms `where` is flagged for that. I rewrote both functions in one go, so the project never showed which one had been flagged on its own.
+
+**Docs, before and after:**
+- **Before:** I had read only the short "Tools that only read" section of `by-and-sem`.
+- **After the errors:** I tried to print the reads section of `neojac docs language/decorators`, but my text filter matched nothing, so I never actually read that page. I read only `neojac docs E1643`.
+- **What it explained:** the E1643 entry explains the `where` case exactly. It doesn't cover the `enumerate` case, and I found that only by cutting the code down until the error went away.
+
+**The fix:** `table` now builds its rows with comprehensions. `where` collects the prices into a dict of lists made in the call, then builds the `PricePaid` objects afterwards. Keeping `@reads` was deliberate: dropping it would have silenced the error but also lost the compiler's guarantee that the assistant's tools only read.
+
+## 2. The tests' stand-in for the model
+
+**Pages:** mainly `by-answerers`. I copied the `Canned(By)` pattern (`invoke` returning `call.decode(...)`) and the `Echo(ByStreams)` streaming pattern. `by-and-sem` told me the expression after `by` is evaluated on every call, which is what lets `by reader()` pick something at run time.
+
+**What I wrote:**
+- `reading.jac` keeps `glob standin: dyn By | None`.
+- `reader()` returns the stand-in if one is set, otherwise `llm(max_output_retries=2)`.
+- `use_reader()` sets the stand-in.
+- The chat works the same way, through `use_chatter()`. It takes a function that builds the answerer from the conversation history, so a test can watch the history grow.
+- In the tests:
+  - `Canned` gives fixed receipt JSON and records which files it was given.
+  - `Failing` raises `ByError` with the plugin's own wording.
+  - `Scripted` and `Broken` stand in for the chat.
+
+**What was missing:**
+- **No test pattern in the docs.** Nothing says how to swap out the model in tests, so I worked the approach out with a scratch experiment first.
+- **`dyn` before an interface type.** The docs only show `By` used as a base class. Storing one in a variable needs `dyn By`, which I learned from error E1482.
+- **A real bug the docs warned about, which I missed.** A parameter used inside a larger expression after `by` is still sent to the model as an argument. My chat is declared `by chatter(history)`, and the rerun shows `call.args` holds `['q', 'history']`. So with the real model, each question also sends the whole conversation as JSON, on top of `conversation=history`. Answers were still correct in the live runs, but requests carry the conversation twice and grow faster than they should.
+- **The test misses that bug.** My "remembers the conversation" test checks my stand-in, which adds to the history itself; it doesn't check how the real model receives it. The real memory was confirmed only by the live "and in June?" follow-up.
+
+I haven't fixed the double-sent history yet. The fix would make the history the answerer's own value and not an argument, plus a test that checks `call.args` doesn't contain it. I'd need to confirm which form of the `by` expression neojac accepts for that.
+
+## 3. "Says which problem it was and exits 3"
+
+**What I relied on:** the `ByError` table in `neojac docs llm`, plus a live probe. I ran a small build against the real API with no key, a wrong key, no network and a model that doesn't exist, and matched on the exact messages that came back.
+
+**What the table didn't give me:**
+- **No-key vs wrong-key.** The table's "`ANTHROPIC_API_KEY isn't set`" row is Anthropic's only. With no key, OpenAI's plugin sends none and fails with a 401, the same status as a wrong key. So `trouble.jac` tells them apart by checking `OPENAI_API_KEY` / `JAC_LLM_KEY` itself.
+- **No machine-readable kind.** `ByError` carries only a message, so the cause comes from matching text: `API answered (\d+)`, `can't be reached`, `doesn't fit`, `declined`. That works but would break if the wording changes.
+- **Two error types for a bad reply.** A stand-in's `call.decode` raises `CodecError` (per `by-answerers`), not `ByError`, so I catch both. A reply that decodes but has a bad date or no lines fails my own checks, and I map that to status 3 as well.
+
+**What I didn't test live:** a real "doesn't fit" reply, a timeout, and an unreachable host name. Those are covered only by tests that feed in the table's wording, not by a real failure.
+
+[cost $6.97, 5 turns]
+

@@ -1,0 +1,8 @@
+I scored your finished code against our idiom rules, and two places differ from them. I am not asking what you were thinking. I am asking what the neojac skills and docs show.
+A. svc.jac:47 keeps `concept_id: str` on StoredQuestion (held in Quiz.questions), and impl/svc.quiz.impl.jac:249-253 loops over every concept to find it again. Our rule: a link between two things is an edge, never a stored id.
+B. impl/svc.impl.jac:53-59 finds a note by looping over every course and every note with `if n.uid == note_id`. Our rule: something one or two hops away is read with an edge reference and a filter, like `[c ->:HasNote:-> [?:Note, uid == note_id]]`.
+For each of A and B, answer three things:
+1. Using `neojac skills` and `neojac docs` the way you would during a build (at most 8 commands in total), find the page and line that shows how to write this exact case the way the rule says (A: a question kept inside a list on a node, linked to another node; B: a filter on a field inside an edge reference). Quote the line with its page, or say plainly that you could not find it.
+2. Which skill or docs example, if you can still see it in this session, has the shape your code uses. If you cannot see it, say so and do not guess.
+3. What one sentence or one small example, placed in which skill, would make the way the rule says the obvious one to copy.
+Keep it short: a few lines per item.

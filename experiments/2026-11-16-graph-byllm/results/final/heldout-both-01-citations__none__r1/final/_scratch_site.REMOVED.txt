@@ -1,1 +1,0 @@
-Removed: a sample project the student unpacked with `jac create --awesome` (2.8M). See the experiment notebook.

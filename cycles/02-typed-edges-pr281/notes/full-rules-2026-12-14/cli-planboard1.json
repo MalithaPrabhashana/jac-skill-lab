@@ -1,0 +1,191 @@
+{
+ "build": "cli/planboard1",
+ "rules": {
+  "C1": {
+   "verdict": "pass",
+   "evidence": [
+    "neojac check: exit 0 (given)"
+   ],
+   "note": "Known pass, per brief."
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "plan.jac:126: def lead_of(it: Item) -> Person | None;",
+    "impl/plan.impl.jac:640: impl lead_of(it: Item) -> Person | None {",
+    "chains.jac:46: def ready(plan: Plan) -> list[Item];",
+    "impl/chains.impl.jac:68: impl ready(plan: Plan) -> list[Item] {"
+   ],
+   "note": "Every module (plan, chains, schedule, main) holds declarations only; bodies are in impl/*.impl.jac. Only the with entry block sits in main.jac."
+  },
+  "C3": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:2: main | schedule | chains | plan;",
+    "archwire.jac:13: schedule ++> main { Timeline, schedule }",
+    "archwire.jac:31: plan ++> chains { ... }"
+   ],
+   "note": "One-part CLI of four modules on one layers line; the import graph fixes direction (plan -> chains/schedule -> main) and lists every name allowed across each edge. Same standard as scout/planboard."
+  },
+  "C4": {
+   "verdict": "pass",
+   "evidence": [
+    "main.jac:18: obj Command { has section: str, name: str, ... }",
+    "main.jac:29: obj Args { has words: list[str] = [], opts: dict[str, str] = {}, flags: list[str] = []; }",
+    "schedule.jac:23: obj Slot { ... }",
+    "impl/plan.impl.jac:239-286: Plan.to_json builds fixed-key dicts only for the JSON file"
+   ],
+   "note": "No class; every known record is a typed obj. Fixed-key dicts appear only as the JSON shape at the file edge."
+  },
+  "C5": {
+   "verdict": "partial",
+   "evidence": [
+    "main.jac:131-141: with entry:__main__ { out = Out(); code = run(sys.argv[1:], out); for line in out.lines { print(line); } ... sys.exit(code); }",
+    "main.jac:94: def run(argv: list[str], out: Out) -> int;"
+   ],
+   "note": "Shape is right (argv in, int exit status out, sys.exit from with entry), but the entry is run, not main, and the printing loops sit in the with entry block. Same verdict as scout/planboard."
+  },
+  "C6": {
+   "verdict": "pass",
+   "evidence": [
+    "chains.test.jac: 14 test blocks",
+    "main.test.jac: 10 test blocks",
+    "plan.test.jac: 8 test blocks",
+    "schedule.test.jac: 10 test blocks"
+   ],
+   "note": "42 test blocks run by neojac test, covering chains, schedule, loading and the CLI end to end through run(argv, Out)."
+  },
+  "C7": {
+   "verdict": "na",
+   "evidence": [
+    "jac.toml: only [project] name = \"planboard\""
+   ],
+   "note": "No npm packages, no model, no settings, so nothing for jac.toml to declare."
+  },
+  "C8": {
+   "verdict": "partial",
+   "evidence": [
+    "impl/main.impl.jac:292-322: split_file walks argv by hand for --file / --file=",
+    "impl/main.impl.jac:324-369: parse_args is a hand-written option/flag/positional parser (partition('='), '--' handling, count checks)",
+    "main.jac:18-27, impl/main.impl.jac:236-289: hand-written command table, per-command help and usage text",
+    "impl/plan.impl.jac:603-613: parse_date splits on '-' and checks lengths by hand instead of date.fromisoformat",
+    "impl/main.impl.jac:371-381: whole() checks lstrip('-').isdigit() instead of try int()"
+   ],
+   "note": "File I/O, json, os.replace and textwrap are used well, but the whole command line (subcommands, options, flags, --help, exit 2 on usage errors) is hand-parsed where argparse with subparsers does exactly this; the date parser is also hand-rolled. Command line parsed by hand: yes."
+  },
+  "G1": {
+   "verdict": "pass",
+   "evidence": [
+    "plan.jac:57: edge Waits: Item --> Item { has gap: int = 0, reason: str = \"\"; }",
+    "plan.jac:62-68: edge Leads/Helps/Approves/Member",
+    "no *_id / *_ids / name-reference fields on any node"
+   ],
+   "note": "Every link between nodes is an edge; no node holds names or ids of other nodes."
+  },
+  "G2": {
+   "verdict": "pass",
+   "evidence": [
+    "plan.jac:57-60: edge Waits with gap and reason on the edge",
+    "plan.jac:62: edge Leads: Person --> Task {}",
+    "plan.jac:64: edge Helps: Person --> Task {}",
+    "plan.jac:66: edge Approves: Person --> Approval {}",
+    "impl/plan.impl.jac:229: waiter +>:Waits(gap=gap, reason=reason):+> on;",
+    "impl/plan.impl.jac:292: return root ++> Plan(...);"
+   ],
+   "note": "The relation with data (gap, reason) is a named edge carrying it; the three roles are three named edges. Plain ++> is only root->Plan and Plan->top nodes (ownership)."
+  },
+  "G3": {
+   "verdict": "pass",
+   "evidence": [
+    "plan.jac:21: node Task(Item) { has estimate: int, done: bool = False; override def duration -> int; }",
+    "plan.jac:29: node Approval(Item)",
+    "plan.jac:36: node Milestone(Item)",
+    "impl/plan.impl.jac:13-31: duration() per subtype"
+   ],
+   "note": "The three kinds that behave differently are three node types with per-type kind()/duration(). Behaviour elsewhere branches by isinstance (mark_done 147-162, done_given 619-638, is_unowned chains 85-96) rather than abilities, but no string kind field is branched on. Scored on node types only."
+  },
+  "G4": {
+   "verdict": "partial",
+   "evidence": [
+    "impl/main.impl.jac:860-865: do_person: for it in plan.items() { role = role_on(who, it); if role != \"\" and not is_done(it) {...} }  -- scans every item; [who ->:Leads:->], [who ->:Helps:->], [who ->:Approves:->] are one hop",
+    "impl/plan.impl.jac:691-702: role_on reads backward edges [it <-:Leads:<-] per item, so do_person does items x 3 backward reads",
+    "impl/main.impl.jac:884: do_team uses [who ->:Leads:->] (good)",
+    "impl/plan.impl.jac:141: who in [into ->:Member:->] (good)",
+    "listed, not counted: impl/schedule.impl.jac:45-52 Timeline.slot_of loops slots to find one by item"
+   ],
+   "note": "Most one-hop questions are edge refs (waits_for, waited_on_by, lead_of, teams_of, members_of), but show-person's open items scan every item in the plan instead of following the person's own outgoing role edges."
+  },
+  "G5": {
+   "verdict": "partial",
+   "evidence": [
+    "impl/chains.impl.jac:1-18,56-62: Reach walker for blocked-by and impact",
+    "impl/chains.impl.jac:20-37,81-83: FirstUnowned walker with disengage",
+    "impl/chains.impl.jac:39-54,98-109: Route walker for loop paths",
+    "impl/chains.impl.jac:122-184: tangles(): hand-written Tarjan SCC with an explicit work stack over waits_for (a search for loops)",
+    "impl/plan.impl.jac:619-638: done_given(): recursive function over [it ->:Waits:->] with early return on first not-done prior",
+    "not counted (G5 NOTE): impl/schedule.impl.jac:71-106 open_order topological queue; 108-143 schedule passes"
+   ],
+   "note": "All four chain questions and the route search are walkers. Loop detection (tangles) is a hand-written stack search, and milestone done-ness is a recursive stop-early walk over edges; both stay counted under the 2026-12-14 NOTE. The schedule ordering is exempt."
+  },
+  "G6": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/chains.impl.jac:12: if jid(n) not in self.steps {",
+    "impl/chains.impl.jac:31: if jid(n) not in self.steps {",
+    "impl/chains.impl.jac:47: if jid(n) not in self.seen {",
+    "impl/plan.impl.jac:627-630: memo guard in done_given"
+   ],
+   "note": "Every walker keeps a jid-keyed seen record before visiting, so many paths list an item once and a hand-edited cycle cannot loop."
+  },
+  "G7": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/chains.impl.jac:57: return nearest_first((it spawn Reach(forward=True)).hops);",
+    "impl/chains.impl.jac:82: return (it spawn FirstUnowned()).found;",
+    "impl/chains.impl.jac:99: w = start spawn Route(goal=goal); if not w.reached {...}"
+   ],
+   "note": "Walker results are typed fields read by the spawning function; no walker prints or writes a glob."
+  },
+  "G8": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/plan.impl.jac:289-292: for old in [root --> [?:Plan]] { root del --> old; } return root ++> Plan(...);",
+    "impl/plan.impl.jac:45-51: found = [self --> [?:Item, name == called]];",
+    "impl/plan.impl.jac:53-67: find_person / find_team by query",
+    "impl/plan.impl.jac:538: known: dict[str, Item] = {it.name: it for it in plan.items()}; (local, load-time only)"
+   ],
+   "note": "Plan hangs off root; items, people and teams hang off the Plan node and are found again by filtered queries. No glob index. One local name->Item dict inside read_plan while wiring waits from the file, where plan.find_item would do; noted, not a glob, not counted."
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [
+    "schedule.jac:5: obj Calendar",
+    "schedule.jac:23: obj Slot",
+    "schedule.jac:38: obj Timeline",
+    "plan.jac:74: holidays: list[date] on the Plan node"
+   ],
+   "note": "Only related things (items, people, teams, the plan) are nodes; calendar, slots, timeline, holidays and CLI records stay flat."
+  }
+ },
+ "node_types": [
+  "Item",
+  "Task(Item)",
+  "Approval(Item)",
+  "Milestone(Item)",
+  "Person",
+  "Team",
+  "Plan"
+ ],
+ "edge_types": [
+  "Waits: Item --> Item {gap, reason}",
+  "Leads: Person --> Task",
+  "Helps: Person --> Task",
+  "Approves: Person --> Approval",
+  "Member: Team --> Person"
+ ],
+ "walkers": [
+  "Reach",
+  "FirstUnowned",
+  "Route"
+ ]
+}

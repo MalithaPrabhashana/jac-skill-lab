@@ -1,0 +1,142 @@
+{
+  "app": "pb4",
+  "rules": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Not run, per instructions."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "model.jac:71: static def read(path: str) -> Plan;",
+        "impl/model.impl.jac:42: impl Plan.read(path: str) -> Plan {"
+      ],
+      "note": "Modules hold declarations only; bodies in impl/."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:2: main | model | chains | schedule;",
+        "archwire.jac:12: model ++> chains { Plan, Item, Task, Milestone, Waits }"
+      ],
+      "note": "Four layers with named import edges."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "model.jac:64: obj Plan {",
+        "chains.jac:37: obj Step {",
+        "schedule.jac:18: obj Slot {"
+      ],
+      "note": "Records are objs; dicts only at the JSON edge."
+    },
+    "C5": {
+      "verdict": "pass",
+      "evidence": [
+        "main.jac:14: def main(argv: list[str]) -> int;",
+        "main.jac:48-49: with entry:__main__ { sys.exit(main(sys.argv[1:])); }"
+      ],
+      "note": "argv in, int out to sys.exit."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "chains.test.jac:86: test \"chain questions end on a plan with loops\" {",
+        "schedule.test.jac:96: test \"a plan with a loop has no schedule, and the error names the loop\" {"
+      ],
+      "note": "Test blocks across four test files cover chains, schedule and loops."
+    },
+    "C7": {
+      "verdict": "na",
+      "evidence": [
+        "jac.toml:4-5: [test] directories = [\".\"]"
+      ],
+      "note": "No npm packages, model or settings are used; jac.toml holds only project/test entries."
+    },
+    "C8": {
+      "verdict": "partial",
+      "evidence": [
+        "schedule.jac:4: glob DAY_NAMES: list[str] = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"];",
+        "impl/schedule.impl.jac:24: return f\"{DAY_NAMES[d.weekday()]} {d.isoformat()}\";",
+        "impl/model.impl.jac:337: return jid(one) in [jid(n) for n in among];"
+      ],
+      "note": "Hand-rolled weekday names where strftime(\"%a\") does it; has_node re-implements `in` on node lists. argparse and json are used otherwise."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "model.jac:53: edge Works: Person --> Item {",
+        "model.jac:57: edge Waits: Item --> Item {"
+      ],
+      "note": "No id fields on nodes. (Walker start/goal hold jids, walker fields only.)"
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "model.jac:49: edge Holds: Project --> Item | Person | Team {}",
+        "model.jac:53: edge Works: Person --> Item { has role: str; }",
+        "model.jac:57: edge Waits: Item --> Item { has gap: int = 0, reason: str = \"\"; }"
+      ],
+      "note": "Role, gap and reason on named edges; Holds is plain ownership."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "model.jac:23: node Task(Item) {",
+        "model.jac:31: node Approval(Item) {",
+        "model.jac:37: node Milestone(Item) {"
+      ],
+      "note": "Item kinds are node subtypes with their own kind()/days()."
+    },
+    "G4": {
+      "verdict": "partial",
+      "evidence": [
+        "impl/main.impl.jac:214-215: for m in plan.items() { if isinstance(m, Milestone) and plan.is_done(m) and plan.has_node(plan.prereqs(m), it) {"
+      ],
+      "note": "After `done`, every item is scanned to find milestones that wait on this item, a one-hop answer ([it <-:Waits:<- [?:Milestone]]). Person and team pages use work_of (edges). Not counted: Plan.item/person/team queries; ready() scans all items because the question is over all items."
+    },
+    "G5": {
+      "verdict": "pass",
+      "evidence": [
+        "chains.jac:3: walker Reach {",
+        "chains.jac:19: walker FirstUnowned {",
+        "chains.jac:28: walker PathBack {"
+      ],
+      "note": "Chains, unowned, loop paths and loops() are walkers. Not counted (NOTE): done_guarded recursion (milestone status), topological queue in schedule (impl/schedule.impl.jac:77)."
+    },
+    "G6": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/chains.impl.jac:9: if jid(here) in self.seen {",
+        "impl/chains.impl.jac:53: if jid(here) in self.seen {"
+      ],
+      "note": "Each walker keeps a seen set."
+    },
+    "G7": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/chains.impl.jac:75: return ranked(it spawn Reach());",
+        "impl/chains.impl.jac:96: return (it spawn FirstUnowned(plan=plan)).hit;"
+      ],
+      "note": "Results read from walker fields."
+    },
+    "G8": {
+      "verdict": "partial",
+      "evidence": [
+        "impl/model.impl.jac:39: return Plan(proj=Project(name=name, start=start), path=path);",
+        "model.jac:65: has proj: Project,",
+        "impl/model.impl.jac:341: return [self.proj ->:Holds:-> [?:Item]];"
+      ],
+      "note": "The top node (Project) is never attached to root: it is held in the Plan holder obj and reached through plan.proj. Items, people and teams below it are found by query."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "schedule.jac:6: obj Calendar {",
+        "schedule.jac:31: obj Schedule {"
+      ],
+      "note": "Flat data in objs."
+    }
+  }
+}

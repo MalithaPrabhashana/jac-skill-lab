@@ -1,0 +1,1395 @@
+=== jac.toml
+     1	[project]
+     2	name = "receiptbox"
+     3	
+     4	[test]
+     5	directories = ["."]
+     6	
+     7	[llm]
+     8	plugin = "openai"
+     9	
+    10	[llm.openai]
+    11	model = "gpt-5.4-mini"
+=== archwire.jac
+     1	graph layers {
+     2	    book | reader | assistant | main;
+     3	}
+     4	
+     5	graph spaces {
+     6	    space receiptbox: native { entry main; }
+     7	
+     8	    app receiptbox { run receiptbox; }
+     9	}
+    10	
+    11	graph import {
+    12	    book ++> main {
+    13	        BadFile,
+    14	        NotFound,
+    15	        add_receipt,
+    16	        cents_of,
+    17	        delete_receipt,
+    18	        find_receipt,
+    19	        load,
+    20	        money,
+    21	        month_ok,
+    22	        price_rows,
+    23	        receipt_rows,
+    24	        receipt_with,
+    25	        save,
+    26	        shop_of,
+    27	        shop_rows,
+    28	        spent_rows,
+    29	        total_of,
+    30	    }
+    31	    book ++> reader { Bought, Category, cents_of }
+    32	    book ++> assistant {
+    33	        NotFound,
+    34	        line_rows,
+    35	        money,
+    36	        month_ok,
+    37	        price_rows,
+    38	        receipt_rows,
+    39	        shop_rows,
+    40	        spent_rows,
+    41	        thing_rows,
+    42	    }
+    43	    reader ++> assistant { why }
+    44	    assistant ++> main { chat }
+    45	    include book ++> assistant { Bought, Category, add_receipt }
+    46	    include reader ++> main { use_reader }
+    47	    reader ++> main {
+    48	        BadPhoto,
+    49	        ModelUnusable,
+    50	        Photo,
+    51	        bought_of,
+    52	        clean_date,
+    53	        photo_of,
+    54	        read_receipt,
+    55	    }
+    56	}
+=== .gitignore
+     1	.jac/
+     2	dist/
+=== book.jac
+     1	"""The receipts kept: shops, receipts, their lines and the things bought, and what was spent on them."""
+     2	
+     3	import json;
+     4	import os;
+     5	import re;
+     6	
+     7	enum Category {
+     8	    FOOD,
+     9	    HOUSEHOLD,
+    10	    DRINK,
+    11	    OTHER,
+    12	}
+    13	
+    14	sem Category.FOOD = "Something to eat, and milk: bread, fruit, vegetables, meat, cheese, snacks.";
+    15	sem Category.HOUSEHOLD = "Something for the home: cleaning, paper, kitchen and bathroom goods.";
+    16	sem Category.DRINK = "Something to drink but milk: juice, soda, water, coffee, tea, beer, wine.";
+    17	sem Category.OTHER = "Anything that is none of the others.";
+    18	
+    19	node Book {
+    20	    has next_number: int = 1;
+    21	}
+    22	
+    23	node Shop {
+    24	    has name: str;
+    25	}
+    26	
+    27	node Thing {
+    28	    has name: str,
+    29	        category: Category = Category.OTHER;
+    30	}
+    31	
+    32	node Receipt {
+    33	    has number: int,
+    34	        date: str,
+    35	        photo: str = "",
+    36	        digest: str = "";
+    37	}
+    38	
+    39	node Line {
+    40	    has qty: float,
+    41	        price: int,
+    42	        amount: int;
+    43	}
+    44	
+    45	edge At: Receipt --> Shop {}
+    46	
+    47	edge Holds: Receipt --> Line {}
+    48	
+    49	edge Of: Line --> Thing {}
+    50	
+    51	obj Bought {
+    52	    has thing: str,
+    53	        qty: float,
+    54	        price: int,
+    55	        amount: int,
+    56	        category: Category = Category.OTHER;
+    57	}
+    58	
+    59	obj ShopRow {
+    60	    has name: str,
+    61	        receipts: int,
+    62	        spent: int;
+    63	}
+    64	
+    65	obj ReceiptRow {
+    66	    has number: int,
+    67	        date: str,
+    68	        shop: str,
+    69	        items: int,
+    70	        total: int,
+    71	        photo: str;
+    72	}
+    73	
+    74	obj LineRow {
+    75	    has receipt: int,
+    76	        date: str,
+    77	        shop: str,
+    78	        thing: str,
+    79	        category: str,
+    80	        qty: float,
+    81	        price: int,
+    82	        amount: int;
+    83	}
+    84	
+    85	obj SumRow {
+    86	    has label: str,
+    87	        amount: int;
+    88	}
+    89	
+    90	obj PriceRow {
+    91	    has thing: str,
+    92	        shop: str,
+    93	        lowest: int,
+    94	        highest: int,
+    95	        times: int;
+    96	}
+    97	
+    98	obj ThingRow {
+    99	    has name: str,
+   100	        category: str,
+   101	        times: int;
+   102	}
+   103	
+   104	obj NotFound(Exception) {}
+   105	
+   106	obj BadFile(Exception) {}
+   107	
+   108	glob DATA_FILE: str = "receiptbox.json";
+   109	
+   110	def book_of -> Book;
+   111	
+   112	def key_of(name: str) -> str;
+   113	
+   114	def money(cents: int) -> str;
+   115	
+   116	def cents_of(amount: float) -> int;
+   117	
+   118	def month_ok(month: str) -> bool;
+   119	
+   120	def find_shop(name: str) -> Shop | None;
+   121	
+   122	def find_thing(name: str) -> Thing | None;
+   123	
+   124	def find_receipt(wanted: int) -> Receipt;
+   125	
+   126	def add_receipt(
+   127	    shop: str, date: str, lines: list[Bought], photo: str = "", digest: str = ""
+   128	) -> Receipt;
+   129	
+   130	def receipt_with(wanted: str) -> Receipt | None;
+   131	
+   132	def delete_receipt(number: int) -> list[str];
+   133	
+   134	def shop_of(r: Receipt) -> Shop;
+   135	
+   136	def total_of(r: Receipt) -> int;
+   137	
+   138	def all_receipts -> list[Receipt];
+   139	
+   140	def receipt_rows -> list[ReceiptRow];
+   141	
+   142	def shop_rows -> list[ShopRow];
+   143	
+   144	def thing_rows -> list[ThingRow];
+   145	
+   146	def line_rows(
+   147	    month: str = "", shop: str = "", category: str = "", thing: str = ""
+   148	) -> list[LineRow];
+   149	
+   150	def spent_rows(month: str = "", group: str = "") -> list[SumRow];
+   151	
+   152	def matching_things(name: str) -> list[Thing];
+   153	
+   154	def price_rows(name: str) -> list[PriceRow];
+   155	
+   156	def data_path -> str;
+   157	
+   158	def forget;
+   159	
+   160	def load(path: str = "");
+   161	
+   162	def save(path: str = "");
+=== reader.jac
+     1	"""Reading receipt photos with the model: the checks a photo passes first, the model's reply, and why a model failed."""
+     2	
+     3	import hashlib;
+     4	import os;
+     5	import re;
+     6	import from stdjac { By, ByError, CodecError }
+     7	
+     8	obj ReadLine {
+     9	    has thing: str,
+    10	        qty: float,
+    11	        price: float,
+    12	        amount: float,
+    13	        category: Category;
+    14	}
+    15	
+    16	sem ReadLine = "One line of the receipt: one thing bought.";
+    17	sem ReadLine.thing = "The thing bought, as the receipt names it, with any size or weight printed "
+    18	    "with it, such as 'Milk 1L'.";
+    19	sem ReadLine.qty = "How many were bought: the count, or the weight for something sold by weight. 1 "
+    20	    "when the receipt shows none.";
+    21	sem ReadLine.price = "The price of one, as printed. When only the line's total is printed, that "
+    22	    "total divided by qty.";
+    23	sem ReadLine.amount = "What the line cost in all, as printed at its end: qty times price.";
+    24	sem ReadLine.category = "What kind of thing it is.";
+    25	
+    26	obj ReadReceipt {
+    27	    has shop: str,
+    28	        date: str,
+    29	        lines: list[ReadLine],
+    30	        total: float = 0.0;
+    31	}
+    32	
+    33	sem ReadReceipt.shop = "The shop's name, as printed at the top of the receipt.";
+    34	sem ReadReceipt.date = "The date of the purchase, written YYYY-MM-DD. Empty when no date can be "
+    35	    "read.";
+    36	sem ReadReceipt.total = "The total printed on the receipt; 0 when none is printed.";
+    37	sem ReadReceipt.lines = "Every thing bought, in the order printed. Not the total, the tax, the "
+    38	    "change or a payment line. Empty when the picture is not a shop receipt.";
+    39	
+    40	obj Photo {
+    41	    has path: str,
+    42	        name: str,
+    43	        image: File,
+    44	        digest: str;
+    45	}
+    46	
+    47	obj BadPhoto(Exception) {}
+    48	
+    49	obj ModelUnusable(Exception) {}
+    50	
+    51	glob MOST_BYTES: int = 2 * 1024 * 1024;
+    52	
+    53	glob READER: dyn By = llm(max_output_retries=2);
+    54	
+    55	def read_photo(photo: File) -> ReadReceipt by READER;
+    56	
+    57	sem read_photo = "Read a photo of a shop receipt: the shop, the date and every line, each with a "
+    58	    "category.";
+    59	sem read_photo.photo = "The photo of the receipt.";
+    60	
+    61	def use_reader(answerer: dyn By);
+    62	
+    63	def photo_of(path: str) -> Photo;
+    64	
+    65	def why(e: Exception) -> str;
+    66	
+    67	def read_receipt(photo: Photo) -> ReadReceipt;
+    68	
+    69	def bought_of(receipt: ReadReceipt) -> list[Bought];
+    70	
+    71	def clean_date(date: str) -> str;
+=== assistant.jac
+     1	"""The assistant: a chat about spending, answered by the model through tools that only read the receipts kept."""
+     2	
+     3	import sys;
+     4	import from datetime { date }
+     5	import from jaclang.comptime { reads }
+     6	import from stdjac { ByError, ByEvent, ByEventKind, ByStreams, ByTool, CodecError, Message }
+     7	
+     8	@reads
+     9	def list_shops -> str;
+    10	
+    11	sem list_shops = "Every shop, with how many receipts and how much was spent there.";
+    12	
+    13	@reads
+    14	def list_receipts -> str;
+    15	
+    16	sem list_receipts = "Every receipt kept, oldest first: its number, date, shop, how many items and "
+    17	    "its total.";
+    18	
+    19	@reads
+    20	def list_things -> str;
+    21	
+    22	sem list_things = "Every thing ever bought, with its category and on how many receipt lines it is.";
+    23	
+    24	@reads
+    25	def spending(month: str = "", group: str = "") -> str;
+    26	
+    27	sem spending = "How much was spent: in all, or split by shop or by category, on every receipt or "
+    28	    "those of one month.";
+    29	sem spending.month = "Only receipts of this month, written YYYY-MM; empty for all of them.";
+    30	sem spending.group = "'shop' or 'category' to split the sum; empty for one sum.";
+    31	
+    32	@reads
+    33	def prices(thing: str) -> str;
+    34	
+    35	sem prices = "Every shop a thing was bought at, with the lowest and highest price paid for one "
+    36	    "there.";
+    37	sem prices.thing = "The thing, or a part of its name, such as 'milk'.";
+    38	
+    39	@reads
+    40	def find_lines(month: str = "", shop: str = "", category: str = "", thing: str = "") -> str;
+    41	
+    42	sem find_lines = "The receipt lines that match: their receipt, date, shop, thing, category, how "
+    43	    "many, price each and price paid.";
+    44	sem find_lines.month = "Only lines of this month, written YYYY-MM; empty for any.";
+    45	sem find_lines.shop = "Only lines from shops whose name holds this text; empty for any.";
+    46	sem find_lines.category = "Only lines of this category: food, household, drink or other; empty for "
+    47	    "any.";
+    48	sem find_lines.thing = "Only lines of things whose name holds this text; empty for any.";
+    49	
+    50	glob TOOLS: list[ByTool] = [list_shops, list_receipts, list_things, spending, prices, find_lines];
+    51	
+    52	glob HISTORY: list[Message] = [];
+    53	
+    54	glob TALKER: dyn ByStreams = llm(tools=TOOLS, conversation=HISTORY);
+    55	
+    56	def answer(question: str, today: str) -> Iterator[ByEvent] by TALKER;
+    57	
+    58	sem answer = "You help the user with their shop receipts and what they spent, in a chat in a "
+    59	    "terminal. Look every figure up with the tools; never guess one. A month the user names "
+    60	    "without a year is in the year of today's date, or the year before when that month is still to "
+    61	    "come. Amounts are in the receipts' own currency: write them with two decimals and no currency "
+    62	    "sign. You can only read: you can't add, change or delete a receipt. When asked to, say that "
+    63	    "`receiptbox add PHOTO` and `receiptbox delete RECEIPT` do that. Answer in a few short "
+    64	    "sentences of plain text, without Markdown.";
+    65	sem answer.question = "What the user said.";
+    66	sem answer.today = "Today's date, YYYY-MM-DD.";
+    67	
+    68	def use_talker(answerer: dyn ByStreams);
+    69	
+    70	def tool_note(event: ByEvent) -> str;
+    71	
+    72	def chat(lines: Iterator[str], interactive: bool = False) -> int;
+=== main.jac
+     1	"""Where receiptbox starts: the command line, its help, what each command prints, and its exit status."""
+     2	
+     3	import argparse;
+     4	import sys;
+     5	
+     6	glob OK: int = 0,
+     7	     WRONG_NAME: int = 1,
+     8	     WRONG_LINE: int = 2,
+     9	     NO_MODEL: int = 3;
+    10	
+    11	def parser -> argparse.ArgumentParser;
+    12	
+    13	def run(argv: list[str]) -> int;
+    14	
+    15	def fail(message: str, status: int) -> int;
+    16	
+    17	def table(headers: list[str], rows: list[list[str]], right: list[int]) -> str;
+    18	
+    19	def qty_text(qty: float) -> str;
+    20	
+    21	def show_shops -> int;
+    22	
+    23	def show_receipts -> int;
+    24	
+    25	def show_spent(month: str, group: str) -> int;
+    26	
+    27	def show_where(thing: str) -> int;
+    28	
+    29	def remove(number: int) -> int;
+    30	
+    31	def add_photos(paths: list[str]) -> int;
+    32	
+    33	def prompts -> Iterator[str];
+    34	
+    35	def piped -> Iterator[str];
+    36	
+    37	def talk -> int;
+    38	
+    39	with entry:__main__ {
+    40	    sys.exit(run(sys.argv[1:]));
+    41	}
+=== impl/assistant.impl.jac
+     1	impl list_shops -> str {
+     2	    rows = shop_rows();
+     3	    if not rows {
+     4	        return "No receipts are kept yet.";
+     5	    }
+     6	    return "\n".join([f"{r.name}: {r.receipts} receipts, {money(r.spent)} spent" for r in rows]);
+     7	}
+     8	
+     9	impl list_receipts -> str {
+    10	    rows = receipt_rows();
+    11	    if not rows {
+    12	        return "No receipts are kept yet.";
+    13	    }
+    14	    return "\n".join([
+    15	        f"receipt {r.number}: {r.date or 'no date'}, {r.shop}, {r.items} items, total "
+    16	        f"{money(r.total)}"
+    17	        for r in rows
+    18	    ]);
+    19	}
+    20	
+    21	impl list_things -> str {
+    22	    rows = thing_rows();
+    23	    if not rows {
+    24	        return "Nothing has been bought yet.";
+    25	    }
+    26	    return "\n".join([f"{r.name} ({r.category}): on {r.times} lines" for r in rows]);
+    27	}
+    28	
+    29	impl spending(month: str = "", group: str = "") -> str {
+    30	    span = month.strip();
+    31	    if span and not month_ok(span) {
+    32	        return f"'{month}' is no month: write it YYYY-MM.";
+    33	    }
+    34	    split = group.strip().lower();
+    35	    if split not in ["", "shop", "category"] {
+    36	        return "group is 'shop', 'category' or empty.";
+    37	    }
+    38	    rows = spent_rows(month=span, group=split);
+    39	    where_ = f" in {span}" if span else "";
+    40	    total = sum([r.amount for r in rows]);
+    41	    if not split {
+    42	        return f"Spent{where_}: {money(total)}";
+    43	    }
+    44	    lines = [f"{r.label}: {money(r.amount)}" for r in rows];
+    45	    lines.append(f"total{where_}: {money(total)}");
+    46	    return "\n".join(lines);
+    47	}
+    48	
+    49	impl prices(thing: str) -> str {
+    50	    try {
+    51	        rows = price_rows(thing);
+    52	    } except NotFound as e {
+    53	        return str(e);
+    54	    }
+    55	    return "\n".join([
+    56	        f"{r.thing} at {r.shop}: lowest {money(r.lowest)}, highest {money(r.highest)}, bought "
+    57	        f"{r.times} times"
+    58	        for r in rows
+    59	    ]);
+    60	}
+    61	
+    62	impl find_lines(month: str = "", shop: str = "", category: str = "", thing: str = "") -> str {
+    63	    rows = line_rows(month=month.strip(), shop=shop, category=category, thing=thing);
+    64	    if not rows {
+    65	        return "No lines match.";
+    66	    }
+    67	    return "\n".join([
+    68	        f"receipt {r.receipt}, {r.date or 'no date'}, {r.shop}: {r.thing} ({r.category}), "
+    69	        f"{r.qty:g} x {money(r.price)} = {money(r.amount)}"
+    70	        for r in rows
+    71	    ]);
+    72	}
+    73	
+    74	impl use_talker(answerer: dyn ByStreams) {
+    75	    TALKER = answerer;
+    76	}
+    77	
+    78	impl tool_note(event: ByEvent) -> str {
+    79	    given = [f"{k}={v}" for (k, v) in event.args.items() if v not in ["", None]];
+    80	    return f"  (looking at {event.tool}" + (" " + ", ".join(given) if given else "") + ")";
+    81	}
+    82	
+    83	impl chat(lines: Iterator[str], interactive: bool = False) -> int {
+    84	    today = date.today().isoformat();
+    85	    for line in lines {
+    86	        question = line.strip();
+    87	        if not question {
+    88	            if interactive {
+    89	                break;
+    90	            }
+    91	            continue;
+    92	        }
+    93	        if question.lower() in ["quit", "exit", "bye"] {
+    94	            break;
+    95	        }
+    96	        if not interactive {
+    97	            print(f"you> {question}");
+    98	        }
+    99	        try {
+   100	            fresh = True;
+   101	            for event in answer(question, today) {
+   102	                if event.kind == ByEventKind.TEXT {
+   103	                    print(event.text, end="", flush=True);
+   104	                    fresh = event.text.endswith("\n");
+   105	                } elif event.kind == ByEventKind.TOOL_CALL {
+   106	                    if not fresh {
+   107	                        print();
+   108	                    }
+   109	                    print(tool_note(event), flush=True);
+   110	                    fresh = True;
+   111	                }
+   112	            }
+   113	            if not fresh {
+   114	                print();
+   115	            }
+   116	            print(flush=True);
+   117	        } except ByError as e {
+   118	            print();
+   119	            print(f"receiptbox: {why(e)}", file=sys.stderr);
+   120	            return 3;
+   121	        } except CodecError as e {
+   122	            print();
+   123	            print(f"receiptbox: {why(e)}", file=sys.stderr);
+   124	            return 3;
+   125	        }
+   126	    }
+   127	    return 0;
+   128	}
+=== impl/book.impl.jac
+     1	impl book_of -> Book {
+     2	    found = [root --> [?:Book]];
+     3	    if found {
+     4	        return found[0];
+     5	    }
+     6	    return root ++> Book();
+     7	}
+     8	
+     9	impl key_of(name: str) -> str {
+    10	    return " ".join(name.lower().split());
+    11	}
+    12	
+    13	impl money(cents: int) -> str {
+    14	    sign = "-" if cents < 0 else "";
+    15	    whole = abs(cents);
+    16	    return f"{sign}{whole // 100}.{whole % 100:02d}";
+    17	}
+    18	
+    19	impl cents_of(amount: float) -> int {
+    20	    return int(round(amount * 100));
+    21	}
+    22	
+    23	impl month_ok(month: str) -> bool {
+    24	    return re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month) is not None;
+    25	}
+    26	
+    27	impl find_shop(name: str) -> Shop | None {
+    28	    wanted = key_of(name);
+    29	    for s in [root --> [?:Shop]] {
+    30	        if key_of(s.name) == wanted {
+    31	            return s;
+    32	        }
+    33	    }
+    34	    return None;
+    35	}
+    36	
+    37	impl find_thing(name: str) -> Thing | None {
+    38	    wanted = key_of(name);
+    39	    for t in [root --> [?:Thing]] {
+    40	        if key_of(t.name) == wanted {
+    41	            return t;
+    42	        }
+    43	    }
+    44	    return None;
+    45	}
+    46	
+    47	impl find_receipt(wanted: int) -> Receipt {
+    48	    found = [root --> [?:Receipt, number == wanted]];
+    49	    if not found {
+    50	        raise NotFound(f"there is no receipt {wanted}");
+    51	    }
+    52	    return found[0];
+    53	}
+    54	
+    55	impl add_receipt(
+    56	    shop: str, date: str, lines: list[Bought], photo: str = "", digest: str = ""
+    57	) -> Receipt {
+    58	    book = book_of();
+    59	    place = find_shop(shop);
+    60	    if place is None {
+    61	        place = root ++> Shop(name=" ".join(shop.split()));
+    62	    }
+    63	    r = root ++> Receipt(number=book.next_number, date=date.strip(), photo=photo, digest=digest);
+    64	    book.next_number += 1;
+    65	    r +>:At:+> place;
+    66	    for b in lines {
+    67	        thing = find_thing(b.thing);
+    68	        if thing is None {
+    69	            thing = root ++> Thing(name=" ".join(b.thing.split()), category=b.category);
+    70	        } elif thing.category == Category.OTHER {
+    71	            thing.category = b.category;
+    72	        }
+    73	        ln = r +>:Holds:+> Line(qty=b.qty, price=b.price, amount=b.amount);
+    74	        ln +>:Of:+> thing;
+    75	    }
+    76	    return r;
+    77	}
+    78	
+    79	impl delete_receipt(number: int) -> list[str] {
+    80	    r = find_receipt(number);
+    81	    place = shop_of(r);
+    82	    gone: list[str] = [];
+    83	    things: list[Thing] = [];
+    84	    for ln in [r ->:Holds:->] {
+    85	        for t in [ln ->:Of:->] {
+    86	            if t not in things {
+    87	                things.append(t);
+    88	            }
+    89	        }
+    90	        del ln;
+    91	    }
+    92	    del r;
+    93	    if not [place <-:At:<-] {
+    94	        gone.append(f"shop {place.name}");
+    95	        del place;
+    96	    }
+    97	    for t in things {
+    98	        if not [t <-:Of:<-] {
+    99	            gone.append(f"thing {t.name}");
+   100	            del t;
+   101	        }
+   102	    }
+   103	    return gone;
+   104	}
+   105	
+   106	impl shop_of(r: Receipt) -> Shop {
+   107	    return [r ->:At:->][0];
+   108	}
+   109	
+   110	impl total_of(r: Receipt) -> int {
+   111	    return sum([ln.amount for ln in [r ->:Holds:->]]);
+   112	}
+   113	
+   114	impl all_receipts -> list[Receipt] {
+   115	    return sorted(
+   116	        [root --> [?:Receipt]], key=lambda (r: Receipt) -> tuple[str, int] { (r.date, r.number) }
+   117	    );
+   118	}
+   119	
+   120	impl receipt_rows -> list[ReceiptRow] {
+   121	    return [
+   122	        ReceiptRow(
+   123	            number=r.number,
+   124	            date=r.date,
+   125	            shop=shop_of(r).name,
+   126	            items=len([r ->:Holds:->]),
+   127	            total=total_of(r),
+   128	            photo=r.photo,
+   129	        )
+   130	        for r in all_receipts()
+   131	    ];
+   132	}
+   133	
+   134	impl shop_rows -> list[ShopRow] {
+   135	    rows: list[ShopRow] = [];
+   136	    for s in [root --> [?:Shop]] {
+   137	        visits = [s <-:At:<-];
+   138	        rows.append(
+   139	            ShopRow(name=s.name, receipts=len(visits), spent=sum([total_of(r) for r in visits]))
+   140	        );
+   141	    }
+   142	    return sorted(rows, key=lambda (row: ShopRow) -> str { key_of(row.name) });
+   143	}
+   144	
+   145	impl thing_rows -> list[ThingRow] {
+   146	    rows = [
+   147	        ThingRow(name=t.name, category=t.category.name.lower(), times=len([t <-:Of:<-]))
+   148	        for t in [root --> [?:Thing]]
+   149	    ];
+   150	    return sorted(rows, key=lambda (row: ThingRow) -> str { key_of(row.name) });
+   151	}
+   152	
+   153	impl line_rows(
+   154	    month: str = "", shop: str = "", category: str = "", thing: str = ""
+   155	) -> list[LineRow] {
+   156	    rows: list[LineRow] = [];
+   157	    for r in all_receipts() {
+   158	        if month and not r.date.startswith(month) {
+   159	            continue;
+   160	        }
+   161	        place = shop_of(r);
+   162	        if shop and key_of(shop) not in key_of(place.name) {
+   163	            continue;
+   164	        }
+   165	        for ln in [r ->:Holds:->] {
+   166	            t = [ln ->:Of:->][0];
+   167	            if category and t.category.name.lower() != category.strip().lower() {
+   168	                continue;
+   169	            }
+   170	            if thing and key_of(thing) not in key_of(t.name) {
+   171	                continue;
+   172	            }
+   173	            rows.append(
+   174	                LineRow(
+   175	                    receipt=r.number,
+   176	                    date=r.date,
+   177	                    shop=place.name,
+   178	                    thing=t.name,
+   179	                    category=t.category.name.lower(),
+   180	                    qty=ln.qty,
+   181	                    price=ln.price,
+   182	                    amount=ln.amount,
+   183	                ),
+   184	            );
+   185	        }
+   186	    }
+   187	    return rows;
+   188	}
+   189	
+   190	impl spent_rows(month: str = "", group: str = "") -> list[SumRow] {
+   191	    sums: dict[str, int] = {};
+   192	    for row in line_rows(month=month) {
+   193	        label = "all";
+   194	        if group == "shop" {
+   195	            label = row.shop;
+   196	        } elif group == "category" {
+   197	            label = row.category;
+   198	        }
+   199	        sums[label] = sums.get(label, 0) + row.amount;
+   200	    }
+   201	    rows = [SumRow(label=k, amount=v) for (k, v) in sums.items()];
+   202	    return sorted(rows, key=lambda (row: SumRow) -> tuple[int, str] { (-row.amount, row.label) });
+   203	}
+   204	
+   205	impl matching_things(name: str) -> list[Thing] {
+   206	    exact = find_thing(name);
+   207	    if exact is not None {
+   208	        return [exact];
+   209	    }
+   210	    wanted = key_of(name);
+   211	    if not wanted {
+   212	        return [];
+   213	    }
+   214	    return sorted(
+   215	        [t for t in [root --> [?:Thing]] if wanted in key_of(t.name)],
+   216	        key=lambda (t: Thing) -> str { key_of(t.name) },
+   217	    );
+   218	}
+   219	
+   220	impl price_rows(name: str) -> list[PriceRow] {
+   221	    things = matching_things(name);
+   222	    if not things {
+   223	        raise NotFound(f"nothing called '{name}' has been bought");
+   224	    }
+   225	    rows: list[PriceRow] = [];
+   226	    for t in things {
+   227	        paid = [(shop_of([ln <-:Holds:<-][0]).name, ln.price) for ln in [t <-:Of:<-]];
+   228	        places: list[str] = [];
+   229	        for (place, _) in paid {
+   230	            if place not in places {
+   231	                places.append(place);
+   232	            }
+   233	        }
+   234	        found = [
+   235	            PriceRow(
+   236	                thing=t.name,
+   237	                shop=place,
+   238	                lowest=min([p for (s, p) in paid if s == place]),
+   239	                highest=max([p for (s, p) in paid if s == place]),
+   240	                times=len([p for (s, p) in paid if s == place]),
+   241	            )
+   242	            for place in places
+   243	        ];
+   244	        rows.extend(
+   245	            sorted(found, key=lambda (row: PriceRow) -> tuple[int, str] { (row.lowest, row.shop) })
+   246	        );
+   247	    }
+   248	    return rows;
+   249	}
+   250	
+   251	impl data_path -> str {
+   252	    return os.path.join(os.getcwd(), DATA_FILE);
+   253	}
+   254	
+   255	impl load(path: str = "") {
+   256	    where_ = path or data_path();
+   257	    forget();
+   258	    if not os.path.exists(where_) {
+   259	        return;
+   260	    }
+   261	    try {
+   262	        with open(where_, "r", encoding="utf-8") as f {
+   263	            data: dict[str, any] = json.load(f);
+   264	        }
+   265	        book = book_of();
+   266	        book.next_number = int(data["next_number"]);
+   267	        for item in data["things"] {
+   268	            root ++> Thing(name=str(item["name"]), category=Category[str(item["category"])]);
+   269	        }
+   270	        for item in data["receipts"] {
+   271	            place = find_shop(str(item["shop"]));
+   272	            if place is None {
+   273	                place = root ++> Shop(name=str(item["shop"]));
+   274	            }
+   275	            r = root ++> Receipt(
+   276	                number=int(item["number"]),
+   277	                date=str(item["date"]),
+   278	                photo=str(item.get("photo", "")),
+   279	                digest=str(item.get("digest", "")),
+   280	            );
+   281	            r +>:At:+> place;
+   282	            for entry_ in item["lines"] {
+   283	                thing = find_thing(str(entry_["thing"]));
+   284	                if thing is None {
+   285	                    raise KeyError(str(entry_["thing"]));
+   286	                }
+   287	                ln = r +>:Holds:+> Line(
+   288	                    qty=float(entry_["qty"]),
+   289	                    price=int(entry_["price"]),
+   290	                    amount=int(entry_["amount"]),
+   291	                );
+   292	                ln +>:Of:+> thing;
+   293	            }
+   294	        }
+   295	    } except (ValueError, KeyError, TypeError) as e {
+   296	        raise BadFile(f"{where_} is not a Receiptbox file that can be read ({e})");
+   297	    } except OSError as e {
+   298	        raise BadFile(f"{where_} can't be read: {e.strerror}");
+   299	    }
+   300	}
+   301	
+   302	impl save(path: str = "") {
+   303	    where_ = path or data_path();
+   304	    receipts: list[dict[str, any]] = [];
+   305	    for r in all_receipts() {
+   306	        lines: list[dict[str, any]] = [];
+   307	        for ln in [r ->:Holds:->] {
+   308	            lines.append({
+   309	                "thing": [ln ->:Of:->][0].name,
+   310	                "qty": ln.qty,
+   311	                "price": ln.price,
+   312	                "amount": ln.amount,
+   313	            });
+   314	        }
+   315	        receipts.append({
+   316	            "number": r.number,
+   317	            "date": r.date,
+   318	            "shop": shop_of(r).name,
+   319	            "photo": r.photo,
+   320	            "digest": r.digest,
+   321	            "lines": lines,
+   322	        });
+   323	    }
+   324	    things = [{"name": t.name, "category": t.category.name} for t in [root --> [?:Thing]]];
+   325	    data = {"next_number": book_of().next_number, "things": things, "receipts": receipts};
+   326	    temp = where_ + ".tmp";
+   327	    try {
+   328	        with open(temp, "w", encoding="utf-8") as f {
+   329	            json.dump(data, f, indent=2);
+   330	        }
+   331	        os.replace(temp, where_);
+   332	    } except OSError as e {
+   333	        raise BadFile(f"{where_} can't be written: {e.strerror}");
+   334	    }
+   335	}
+   336	
+   337	impl receipt_with(wanted: str) -> Receipt | None {
+   338	    if not wanted {
+   339	        return None;
+   340	    }
+   341	    found = [root --> [?:Receipt, digest == wanted]];
+   342	    return found[0] if found else None;
+   343	}
+   344	
+   345	impl forget {
+   346	    for r in [root --> [?:Receipt]] {
+   347	        for ln in [r ->:Holds:->] {
+   348	            del ln;
+   349	        }
+   350	        del r;
+   351	    }
+   352	    for s in [root --> [?:Shop]] {
+   353	        del s;
+   354	    }
+   355	    for t in [root --> [?:Thing]] {
+   356	        del t;
+   357	    }
+   358	    for b in [root --> [?:Book]] {
+   359	        del b;
+   360	    }
+   361	}
+=== impl/main.impl.jac
+     1	impl parser -> argparse.ArgumentParser {
+     2	    raw = argparse.RawDescriptionHelpFormatter;
+     3	    p = argparse.ArgumentParser(
+     4	        prog="receiptbox",
+     5	        description="Read photos of shop receipts and keep track of what you spend.",
+     6	        epilog=("Receipts are kept in receiptbox.json in the current folder.\n\n"
+     7	            "exit status:\n"
+     8	            "  0  it worked\n"
+     9	            "  1  a wrong name or file\n"
+    10	            "  2  a wrong command line\n"
+    11	            "  3  the model can't be used\n\n"
+    12	            "Run `receiptbox COMMAND --help` for what a command does."),
+    13	        formatter_class=raw,
+    14	    );
+    15	    commands = p.add_subparsers(dest="command", metavar="COMMAND", title="commands");
+    16	    add = commands.add_parser(
+    17	        "add",
+    18	        help="read receipt photos and keep them",
+    19	        description=("Read each PHOTO of a shop receipt with the model and keep its shop, its date "
+    20	            "and every line: the thing bought, how many, the price, and a category (food, "
+    21	            "household, drink or other)."),
+    22	        epilog=("A photo is a PNG or JPEG of 2 MB at most; any other file is refused before "
+    23	            "anything is\n"
+    24	            "sent to the model. A photo kept already is not read again.\n\n"
+    25	            "The model is OpenAI's gpt-5.4-mini, with the key in OPENAI_API_KEY. Settings:\n"
+    26	            "  JAC_LLM_MODEL    another model, such as gpt-5.4\n"
+    27	            "  JAC_LLM_ADDRESS  an OpenAI-compatible server to use in place of OpenAI's,\n"
+    28	            "                   such as http://localhost:11434/v1 for a local one\n\n"
+    29	            "examples:\n"
+    30	            "  receiptbox add receipt.png\n"
+    31	            "  receiptbox add photos/*.jpg"),
+    32	        formatter_class=raw,
+    33	    );
+    34	    add.add_argument(
+    35	        "photos", metavar="PHOTO", nargs="+", help="a photo of a receipt, PNG or JPEG"
+    36	    );
+    37	    commands.add_parser(
+    38	        "ask",
+    39	        help="chat about your spending",
+    40	        description=("Start a chat about what you spent: ask in your own words, and the model "
+    41	            "answers from the receipts kept, as it writes. It only reads them: it never adds, "
+    42	            "changes or deletes anything. The chat is remembered until it ends."),
+    43	        epilog=("questions to try:\n"
+    44	            "  how much did I spend on drinks in May?\n"
+    45	            "  where is milk cheapest?\n\n"
+    46	            "An empty line, `quit` or Ctrl-D ends the chat. Questions may also be piped in, one a "
+    47	            "line.\n"
+    48	            "The model is chosen as for `receiptbox add` (see `receiptbox add --help`)."),
+    49	        formatter_class=raw,
+    50	    );
+    51	    shops = commands.add_parser(
+    52	        "shops",
+    53	        help="list the shops, with how many receipts and how much was spent at each",
+    54	        description="List every shop, with how many receipts and how much was spent at each.",
+    55	    );
+    56	    receipts = commands.add_parser(
+    57	        "receipts",
+    58	        help="list the receipts, oldest first",
+    59	        description="List every receipt, oldest first: its number, date, shop, items and total.",
+    60	    );
+    61	    spent = commands.add_parser(
+    62	        "spent",
+    63	        help="how much was spent, in all or by shop or category",
+    64	        description="Add up what was spent, on every receipt or on those of one month.",
+    65	        epilog="examples:\n  receiptbox spent\n  receiptbox spent --month 2026-05 --by category",
+    66	        formatter_class=raw,
+    67	    );
+    68	    spent.add_argument(
+    69	        "--month", metavar="YYYY-MM", default="", help="only receipts of this month"
+    70	    );
+    71	    spent.add_argument(
+    72	        "--by",
+    73	        dest="group",
+    74	        choices=["shop", "category"],
+    75	        default="",
+    76	        help="split the sum by shop or by category",
+    77	    );
+    78	    where_ = commands.add_parser(
+    79	        "where",
+    80	        help="where a thing was bought, with the lowest and highest price paid",
+    81	        description="List every shop THING was bought at, with the lowest and highest price paid "
+    82	            "for one.",
+    83	        epilog="THING may be part of a name: `receiptbox where milk` finds \"Milk 1L\".",
+    84	    );
+    85	    where_.add_argument("thing", metavar="THING", nargs="+", help="the thing, or part of its name");
+    86	    delete = commands.add_parser(
+    87	        "delete",
+    88	        help="remove a receipt",
+    89	        description=("Remove the receipt numbered RECEIPT and its lines. A shop or a thing that no "
+    90	            "other receipt mentions is removed with it; nothing else is."),
+    91	    );
+    92	    delete.add_argument(
+    93	        "number",
+    94	        metavar="RECEIPT",
+    95	        type=int,
+    96	        help="the receipt's number, as `receiptbox receipts` shows it",
+    97	    );
+    98	    return p;
+    99	}
+   100	
+   101	impl run(argv: list[str]) -> int {
+   102	    p = parser();
+   103	    try {
+   104	        args = p.parse_args(argv);
+   105	    } except SystemExit as e {
+   106	        return int(e.code or 0);
+   107	    }
+   108	    command: str = args.command or "";
+   109	    if not command {
+   110	        p.print_help();
+   111	        return WRONG_LINE;
+   112	    }
+   113	    if command == "spent" and args.month and not month_ok(str(args.month)) {
+   114	        print(
+   115	            f"receiptbox spent: error: --month must be a month written YYYY-MM, such as 2026-05, "
+   116	            f"not '{args.month}'",
+   117	            file=sys.stderr,
+   118	        );
+   119	        return WRONG_LINE;
+   120	    }
+   121	    try {
+   122	        load();
+   123	        if command == "add" {
+   124	            return add_photos([str(x) for x in args.photos]);
+   125	        } elif command == "ask" {
+   126	            return talk();
+   127	        } elif command == "shops" {
+   128	            return show_shops();
+   129	        } elif command == "receipts" {
+   130	            return show_receipts();
+   131	        } elif command == "spent" {
+   132	            return show_spent(str(args.month), str(args.group));
+   133	        } elif command == "where" {
+   134	            return show_where(" ".join(args.thing));
+   135	        } elif command == "delete" {
+   136	            return remove(int(args.number));
+   137	        }
+   138	    } except BadFile as e {
+   139	        return fail(str(e), WRONG_NAME);
+   140	    } except NotFound as e {
+   141	        return fail(str(e), WRONG_NAME);
+   142	    } except KeyboardInterrupt {
+   143	        print();
+   144	        return OK;
+   145	    } except Exception as e {
+   146	        return fail(f"{type(e).__name__}: {e}", WRONG_NAME);
+   147	    }
+   148	    return fail(f"unknown command '{command}'", WRONG_LINE);
+   149	}
+   150	
+   151	impl fail(message: str, status: int) -> int {
+   152	    print(f"receiptbox: {message}", file=sys.stderr);
+   153	    return status;
+   154	}
+   155	
+   156	impl table(headers: list[str], rows: list[list[str]], right: list[int]) -> str {
+   157	    widths = [len(h) for h in headers];
+   158	    for row in rows {
+   159	        for (i, cell) in enumerate(row) {
+   160	            widths[i] = max(widths[i], len(cell));
+   161	        }
+   162	    }
+   163	    def line(cells: list[str]) -> str {
+   164	        parts: list[str] = [];
+   165	        for (i, cell) in enumerate(cells) {
+   166	            parts.append(cell.rjust(widths[i]) if i in right else cell.ljust(widths[i]));
+   167	        }
+   168	        return "  ".join(parts).rstrip();
+   169	    }
+   170	    out = [line(headers)];
+   171	    out.extend([line(row) for row in rows]);
+   172	    return "\n".join(out);
+   173	}
+   174	
+   175	impl qty_text(qty: float) -> str {
+   176	    if qty == int(qty) {
+   177	        return str(int(qty));
+   178	    }
+   179	    return f"{qty:g}";
+   180	}
+   181	
+   182	impl show_shops -> int {
+   183	    rows = shop_rows();
+   184	    if not rows {
+   185	        print("No shops yet. Add a receipt with `receiptbox add PHOTO`.");
+   186	        return OK;
+   187	    }
+   188	    print(
+   189	        table(
+   190	            ["SHOP", "RECEIPTS", "SPENT"],
+   191	            [[r.name, str(r.receipts), money(r.spent)] for r in rows],
+   192	            [1, 2],
+   193	        ),
+   194	    );
+   195	    return OK;
+   196	}
+   197	
+   198	impl show_receipts -> int {
+   199	    rows = receipt_rows();
+   200	    if not rows {
+   201	        print("No receipts yet. Add one with `receiptbox add PHOTO`.");
+   202	        return OK;
+   203	    }
+   204	    print(
+   205	        table(
+   206	            ["#", "DATE", "SHOP", "ITEMS", "TOTAL"],
+   207	            [[str(r.number), r.date or "?", r.shop, str(r.items), money(r.total)] for r in rows],
+   208	            [0, 3, 4],
+   209	        ),
+   210	    );
+   211	    return OK;
+   212	}
+   213	
+   214	impl show_spent(month: str, group: str) -> int {
+   215	    rows = spent_rows(month=month, group=group);
+   216	    total = sum([r.amount for r in rows]);
+   217	    span = f" in {month}" if month else "";
+   218	    if not rows {
+   219	        print(f"Nothing spent{span}.");
+   220	        return OK;
+   221	    }
+   222	    if group {
+   223	        print(
+   224	            table(
+   225	                [group.upper(), "SPENT"],
+   226	                [[r.label, money(r.amount)] for r in rows] + [["total", money(total)]],
+   227	                [1],
+   228	            ),
+   229	        );
+   230	    } else {
+   231	        print(f"Spent{span}: {money(total)}");
+   232	    }
+   233	    return OK;
+   234	}
+   235	
+   236	impl show_where(thing: str) -> int {
+   237	    rows = price_rows(thing);
+   238	    names: list[str] = [];
+   239	    for r in rows {
+   240	        if r.thing not in names {
+   241	            names.append(r.thing);
+   242	        }
+   243	    }
+   244	    for (i, name) in enumerate(names) {
+   245	        if i > 0 {
+   246	            print();
+   247	        }
+   248	        print(name);
+   249	        mine = [r for r in rows if r.thing == name];
+   250	        print(
+   251	            table(
+   252	                ["  SHOP", "LOWEST", "HIGHEST", "BOUGHT"],
+   253	                [["  " + r.shop, money(r.lowest), money(r.highest), f"{r.times}x"] for r in mine],
+   254	                [1, 2, 3],
+   255	            ),
+   256	        );
+   257	    }
+   258	    return OK;
+   259	}
+   260	
+   261	impl remove(number: int) -> int {
+   262	    r = find_receipt(number);
+   263	    label = f"receipt {number} ({shop_of(r).name}, {r.date or 'no date'}, {money(total_of(r))})";
+   264	    gone = delete_receipt(number);
+   265	    save();
+   266	    print(f"Removed {label}.");
+   267	    for g in gone {
+   268	        print(f"  no other receipt mentions {g}: removed it too");
+   269	    }
+   270	    return OK;
+   271	}
+   272	
+   273	impl add_photos(paths: list[str]) -> int {
+   274	    photos: list[Photo] = [];
+   275	    refused: list[str] = [];
+   276	    for path in paths {
+   277	        try {
+   278	            photos.append(photo_of(path));
+   279	        } except BadPhoto as e {
+   280	            refused.append(str(e));
+   281	        }
+   282	    }
+   283	    if refused {
+   284	        for message in refused {
+   285	            print(f"receiptbox: {message}", file=sys.stderr);
+   286	        }
+   287	        print("receiptbox: nothing was read: add the photos again without these", file=sys.stderr);
+   288	        return WRONG_NAME;
+   289	    }
+   290	    status = OK;
+   291	    for photo in photos {
+   292	        kept = receipt_with(photo.digest);
+   293	        if kept is not None {
+   294	            print(f"{photo.path}: kept already, as receipt {kept.number}");
+   295	            continue;
+   296	        }
+   297	        print(f"Reading {photo.path} ...", flush=True);
+   298	        try {
+   299	            read = read_receipt(photo);
+   300	        } except ModelUnusable as e {
+   301	            return fail(str(e), NO_MODEL);
+   302	        }
+   303	        bought = bought_of(read);
+   304	        if not bought {
+   305	            print(
+   306	                f"receiptbox: {photo.path}: no lines could be read: is it a shop receipt?",
+   307	                file=sys.stderr,
+   308	            );
+   309	            status = WRONG_NAME;
+   310	            continue;
+   311	        }
+   312	        r = add_receipt(
+   313	            read.shop.strip() or "Unknown shop",
+   314	            clean_date(read.date),
+   315	            bought,
+   316	            photo=photo.name,
+   317	            digest=photo.digest,
+   318	        );
+   319	        save();
+   320	        total = total_of(r);
+   321	        print(f"Receipt {r.number}: {shop_of(r).name}, {r.date or 'no date'}, {money(total)}");
+   322	        print(
+   323	            table(
+   324	                ["  QTY", "THING", "EACH", "PRICE", "CATEGORY"],
+   325	                [
+   326	                    [
+   327	                        "  " + qty_text(b.qty),
+   328	                        b.thing,
+   329	                        money(b.price),
+   330	                        money(b.amount),
+   331	                        b.category.name.lower(),
+   332	                    ]
+   333	                    for b in bought
+   334	                ],
+   335	                [0, 2, 3],
+   336	            ),
+   337	        );
+   338	        printed = cents_of(read.total);
+   339	        if printed > 0 and printed != total {
+   340	            print(
+   341	                f"  note: the lines add up to {money(total)}, but the receipt's total is "
+   342	                f"{money(printed)}",
+   343	            );
+   344	        }
+   345	    }
+   346	    return status;
+   347	}
+   348	
+   349	impl prompts -> Iterator[str] {
+   350	    forever {
+   351	        try {
+   352	            yield input("you> ");
+   353	        } except EOFError {
+   354	            print();
+   355	            return;
+   356	        }
+   357	    }
+   358	}
+   359	
+   360	impl talk -> int {
+   361	    interactive = sys.stdin.isatty();
+   362	    if interactive {
+   363	        print("Ask about your spending. An empty line, `quit` or Ctrl-D ends the chat.\n");
+   364	        return chat(prompts(), interactive=True);
+   365	    }
+   366	    return chat(piped(), interactive=False);
+   367	}
+   368	
+   369	impl piped -> Iterator[str] {
+   370	    for line in sys.stdin {
+   371	        yield str(line);
+   372	    }
+   373	}
+=== impl/reader.impl.jac
+     1	impl use_reader(answerer: dyn By) {
+     2	    READER = answerer;
+     3	}
+     4	
+     5	impl photo_of(path: str) -> Photo {
+     6	    name = os.path.basename(path);
+     7	    if not os.path.exists(path) {
+     8	        raise BadPhoto(f"{path}: there is no such file");
+     9	    }
+    10	    if os.path.isdir(path) {
+    11	        raise BadPhoto(f"{path}: is a folder, not a photo");
+    12	    }
+    13	    size = os.path.getsize(path);
+    14	    if size > MOST_BYTES {
+    15	        raise BadPhoto(
+    16	            f"{path}: is {size / (1024 * 1024):.1f} MB, and a photo may be 2 MB at most"
+    17	        );
+    18	    }
+    19	    try {
+    20	        with open(path, "rb") as f {
+    21	            data = f.read();
+    22	        }
+    23	    } except OSError as e {
+    24	        raise BadPhoto(f"{path}: can't be read ({e.strerror})");
+    25	    }
+    26	    ctype = "";
+    27	    if data.startswith(b"\x89PNG\r\n\x1a\n") {
+    28	        ctype = "image/png";
+    29	    } elif data.startswith(b"\xff\xd8\xff") {
+    30	        ctype = "image/jpeg";
+    31	    }
+    32	    if not ctype {
+    33	        raise BadPhoto(f"{path}: is not a PNG or JPEG photo");
+    34	    }
+    35	    return Photo(
+    36	        path=path, name=name, image=File(data, ctype), digest=hashlib.sha256(data).hexdigest()
+    37	    );
+    38	}
+    39	
+    40	impl why(e: Exception) -> str {
+    41	    text = str(e);
+    42	    first = text.strip().split("\n")[0];
+    43	    key = os.environ.get("JAC_LLM_KEY", "") or os.environ.get("OPENAI_API_KEY", "");
+    44	    if isinstance(e, CodecError) or "doesn't fit" in text {
+    45	        return "the model's reply doesn't fit a receipt";
+    46	    }
+    47	    if "answered 401" in text or "answered 403" in text {
+    48	        if not key {
+    49	            return "no API key: set OPENAI_API_KEY";
+    50	        }
+    51	        return "the API key was refused: check OPENAI_API_KEY";
+    52	    }
+    53	    if "can't be reached" in text or "timed out" in text {
+    54	        return "the model can't be reached: no network, or the server is down";
+    55	    }
+    56	    if "answered 404" in text {
+    57	        found = re.search(r"model `?([^`'\" ]+)`? does not exist|model `([^`]+)`", text);
+    58	        if found is not None {
+    59	            return f"the model {found.group(1) or found.group(2)} isn't available: set another "
+    60	                f"with JAC_LLM_MODEL";
+    61	        }
+    62	        return "the model isn't available: set another with JAC_LLM_MODEL";
+    63	    }
+    64	    if "answered 429" in text {
+    65	        return "the model refused: too many requests, or the account has no credit left";
+    66	    }
+    67	    return f"the model can't be used: {first[:160]}";
+    68	}
+    69	
+    70	impl read_receipt(photo: Photo) -> ReadReceipt {
+    71	    try {
+    72	        return read_photo(photo.image);
+    73	    } except ByError as e {
+    74	        raise ModelUnusable(why(e));
+    75	    } except CodecError as e {
+    76	        raise ModelUnusable(why(e));
+    77	    }
+    78	}
+    79	
+    80	impl bought_of(receipt: ReadReceipt) -> list[Bought] {
+    81	    out: list[Bought] = [];
+    82	    for ln in receipt.lines {
+    83	        name = " ".join(ln.thing.split());
+    84	        if not name {
+    85	            continue;
+    86	        }
+    87	        qty = ln.qty if ln.qty > 0 else 1.0;
+    88	        amount = cents_of(ln.amount);
+    89	        price = cents_of(ln.price);
+    90	        if price <= 0 and amount > 0 {
+    91	            price = int(round(amount / qty));
+    92	        }
+    93	        if amount <= 0 and price > 0 {
+    94	            amount = int(round(price * qty));
+    95	        }
+    96	        out.append(Bought(thing=name, qty=qty, price=price, amount=amount, category=ln.category));
+    97	    }
+    98	    return out;
+    99	}
+   100	
+   101	impl clean_date(date: str) -> str {
+   102	    text = date.strip();
+   103	    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text) {
+   104	        return text;
+   105	    }
+   106	    return "";
+   107	}

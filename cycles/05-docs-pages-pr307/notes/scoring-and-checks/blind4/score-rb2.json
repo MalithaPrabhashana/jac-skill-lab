@@ -1,0 +1,144 @@
+{
+  "app": "rb2",
+  "rules": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Not run, by instruction."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "store.jac:106: def add_receipt(shop: str, date: str, lines: list[NewLine], photo: str = \"\") -> Receipt;",
+        "impl/store.impl.jac:45: impl add_receipt(...) {"
+      ],
+      "note": "Declarations in modules, bodies in impl/. Tests in test/ (decl + impl in same test file) not scored."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:2: main | assistant | reader | store;",
+        "archwire.jac:11: graph import { ... }"
+      ],
+      "note": "Four ordered layers with explicit imports."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "main.jac:30: obj ModelSettings {",
+        "main.jac:35: obj Failure(Exception) {",
+        "impl/store.impl.jac:301: lines.append({ \"thing\": ..., })"
+      ],
+      "note": "Records are objs; dicts only at the JSON file edge."
+    },
+    "C5": {
+      "verdict": "pass",
+      "evidence": [
+        "main.jac:62: with entry:__main__ {",
+        "main.jac:63: sys.exit(run(sys.argv[1:]));"
+      ],
+      "note": "run(argv) -> int, SystemExit caught."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "test/reader.test.jac:6: obj Fixed(By) {",
+        "test/reader.test.jac:101: test \"the model is sent the photo, and its reply is read as a receipt\" {",
+        "test/reader.test.jac:103: reader = model;"
+      ],
+      "note": "Reading tested offline via a By answerer swapped into glob reader. (jac.toml has no [test] directories while tests sit in test/; whether neojac test finds them is a C1 question, not run.)"
+    },
+    "C7": {
+      "verdict": "partial",
+      "evidence": [
+        "jac.toml:8: model = \"gpt-5.4-mini\"",
+        "main.jac:13: SETTINGS_FILE: str = \"receiptbox.ini\",",
+        "impl/main.impl.jac:308: cfg = configparser.ConfigParser();",
+        "impl/reader.impl.jac:3: reader = llm(model=name, max_output_retries=2);",
+        "impl/main.impl.jac:327: os.environ[\"JAC_LLM_ADDRESS\"] = settings.address;"
+      ],
+      "note": "Model declared in jac.toml, but the model setting lives in a second hand-written settings file (receiptbox.ini via configparser) that rebuilds llm(model=...) and writes the env var at run time."
+    },
+    "C8": {
+      "verdict": "partial",
+      "evidence": [
+        "test/assistant.test.jac:31: impl fake_ask(question: str, history: list[Message]) -> Iterator[ByEvent] {",
+        "test/assistant.test.jac:103: history = converse(iter([...]), fake_ask, lambda ...)",
+        "assistant.jac:75: def converse(questions, ask: Callable[...], write: Callable[...]) -> list[Message];"
+      ],
+      "note": "The chat is tested with a hand-made generator passed into converse, outside the by mechanism: the real answer() (by llm(tools=...)) is never exercised and no ByStreams answerer exists. Reading uses the library's By answerer correctly. Also hand-split month check (impl/main.impl.jac:24) where re/datetime would do: minor, not counted alone."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "store.jac:34: edge Issued: Shop --> Receipt {}",
+        "store.jac:36: edge Holds: Receipt --> Line {}",
+        "store.jac:38: edge Of: Line --> Item {}"
+      ],
+      "note": "Links are edges; Receipt.number is the node's own number."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "store.jac:34: edge Issued: Shop --> Receipt {}"
+      ],
+      "note": "Named edges per relation; plain ++> only root to Shop/Item."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "store.jac:19: category: str = \"other\";",
+        "impl/store.impl.jac:143: } elif group == \"category\" {"
+      ],
+      "note": "Category is a label for grouping/filtering only."
+    },
+    "G4": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/store.impl.jac:6: for s in [root --> [?:Shop]] { if same_name(s.name, called) {",
+        "impl/store.impl.jac:24: for s in [root --> [?:Shop]] { found = [s ->:Issued:-> [?:Receipt, number == wanted]];",
+        "impl/main.impl.jac:179: for l in lines_bought(receipt=number) {"
+      ],
+      "note": "Listed, not counted: find-by-name/number loops. Note lines_bought(receipt=number) scans every shop/receipt to find one receipt by number although show_receipts already holds r (one hop: [r ->:Holds:->]); find-by-id, so not counted under the stated standard."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Every traversal is fixed depth (receipt -> line -> thing, receipt <-> shop); delete is a fixed cascade. No collect/search/stop-early/prune over unknown depth."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "G5 does not apply; no walkers."
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/store.impl.jac:48: s = root ++> Shop(name=...);",
+        "impl/store.impl.jac:109: for s in [root --> [?:Shop]] {"
+      ],
+      "note": "Shop/Item under root, found by query; receipts reached through Issued."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "store.jac:88: obj LineRow {"
+      ],
+      "note": "Flat results are objs/lists."
+    }
+  },
+  "ai": {
+    "photo_as_File_by_arg": "yes: reader.jac:62 def read_receipt(photo: File) -> ReadReceipt by reader;",
+    "tools_to_by_llm": "yes, directly: assistant.jac:54 by llm(model=chat_model, tools=[...], conversation=history)",
+    "reads_on_tools": "yes, all 6 @reads (not asserted in tests)",
+    "history_as_messages": "yes: list[Message] created in converse",
+    "streaming_events": "yes: ByEventKind.TEXT",
+    "ByError_caught": "yes: run() catches (ByError, CodecError); read_photo also raises ByError for its own validation",
+    "test_stand_in": "reading: Fixed(By)/Replies(By) assigned to glob reader (library way); chat: fake_ask plain generator into converse (outside by)"
+  }
+}

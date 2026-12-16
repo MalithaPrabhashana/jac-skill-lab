@@ -1,8 +1,0 @@
-haiku                       5 runs  $   3.46
-pronet                      5 runs  $  18.47
-notes-skill                 3 runs  $   7.17
-today                       5 runs  $  40.78
-explore                     5 runs  $  12.33
-pronet-skill                5 runs  $  27.11
-haiku-skill                 5 runs  $   4.23
-TOTAL                      33 runs  $ 113.55

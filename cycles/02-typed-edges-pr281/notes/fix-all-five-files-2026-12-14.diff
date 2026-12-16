@@ -1,0 +1,153 @@
+diff --git a/docs/apps/components.md b/docs/apps/components.md
+index 7bd0e654..6c9ac56c 100644
+--- a/docs/apps/components.md
++++ b/docs/apps/components.md
+@@ -226,6 +226,12 @@ def:pub page -> JsxPage {
+   handler (`lambda { ... }`, or a function of the component passed as `onClick={f}`), and a
+   callback an effect handed to a timer long before. An `async def` in the component may be a
+   handler; what it assigns after an `await` is shown when it assigns it.
++- **Under `react`, the standard `ui` plugin, a read after an assignment in the same function
++  still gives the value as last shown.** `theme = picked; apply(theme);` applies the old theme,
++  `ok = await signed_in(); if ok { ... }` tests the old `ok`, and `items = items + [x]` in a
++  loop keeps only the last `x`. Hold the new value in a local, read the local, and assign the
++  state once: `ok_now = await signed_in(); ok = ok_now; if ok_now { ... }`, and for a loop, add
++  to a local list and assign it after the loop.
+ 
+ ## Derived values
+ 
+diff --git a/docs/language/by-and-sem.md b/docs/language/by-and-sem.md
+index 9df09c21..fe2ebf23 100644
+--- a/docs/language/by-and-sem.md
++++ b/docs/language/by-and-sem.md
+@@ -703,6 +703,11 @@ OpenAI's own API needs only a `model`. Another provider or local server with
+ an OpenAI-compatible API (Together, Groq, OpenRouter, Ollama, vLLM) is set up
+ as Gemini is here: its address and a model it serves.
+ 
++A provider retires models. A `model` it no longer serves, a plugin's default
++among them, answers 404, and the call raises `ByError` with the provider's
++reply (`the model's API answered 404`). Set `model` to one the provider serves
++now: OpenAI's API lists them at `<address>/models`, asked with the key.
++
+ Both take these settings, in `[llm.anthropic]` or `[llm.openai]`, and `pdf_part` is `openai`'s alone:
+ 
+ | Setting | Type | `anthropic`'s default | `openai`'s default | Meaning |
+diff --git a/docs/skills/building-an-app/SKILL.md b/docs/skills/building-an-app/SKILL.md
+index f25ac93e..e9663ce6 100644
+--- a/docs/skills/building-an-app/SKILL.md
++++ b/docs/skills/building-an-app/SKILL.md
+@@ -12,7 +12,9 @@ Use it when a project should become a server, or a program that calls one: anyth
+ 
+ Load `writing-jac` first. Pages on top of the server: then `pages-and-components`. A language
+ model, an agent or a chat that streams: `language-models-and-agents`. A project of one program,
+-with its tests and settings: `starting-a-project`. Nodes, edges, walkers: `modelling-with-graphs`.
++with its tests and settings: `starting-a-project`. An app that keeps more than one kind of thing,
++joined to each other (a course's notes, the concepts a note teaches): read `modelling-with-graphs`
++before you write the server's module.
+ 
+ ## Before you start
+ 
+@@ -102,6 +104,53 @@ walker:prot MyNotes {
+         report [n.text for n in [here --> [?:Note]]];
+     }
+ }
++```
++
++   The example keeps one kind of node under `root`, which a plain `++>` is enough for. An app
++   that keeps several kinds of thing joined to each other models them first, as
++   `modelling-with-graphs` says:
++
++   - **A node type per kind of thing**, not a `kind` field on one type.
++   - **An edge type per relationship**, with its endpoints and any fields
++     (`edge Teaches: Note --> Concept { has strength: int = 1; }`), connected with
++     `a +>:Teaches(strength=3):+> b`.
++   - **A link is an edge, never a list of ids** kept on a node. `[a ->:Teaches:->]` reads it,
++     `[b <-:Teaches:<-]` reads it backward, and `[edge a ->:Teaches:->]` gives the edges with
++     their fields, so there is no list to keep in step when a node is added or removed.
++
++```jac
++node Course {
++    has name: str;
++}
++
++node Note {
++    has text: str;
++}
++
++node Concept {
++    has name: str;
++}
++
++edge Holds: Course --> Note {}
++
++edge Teaches: Note --> Concept {
++    has strength: int = 1;
++}
++
++with entry {
++    bio = root ++> Course(name="biology");
++    cells = bio +>:Holds:+> Note(text="cells divide");
++    mitosis = cells +>:Teaches(strength=3):+> Concept(name="mitosis");
++    print([n.text for n in [bio ->:Holds:->]]);
++    print([n.text for n in [mitosis <-:Teaches:<-]]);
++    print([e.strength for e in [edge cells ->:Teaches:->]]);
++}
++```
++
++```output
++['cells divide']
++['cells divide']
++[3]
+ ```
+ 
+ 3. **Check, then run it.** `neojac check api` prints nothing when the app is right.
+diff --git a/docs/skills/language-models-and-agents/SKILL.md b/docs/skills/language-models-and-agents/SKILL.md
+index 098fb647..4509f11c 100644
+--- a/docs/skills/language-models-and-agents/SKILL.md
++++ b/docs/skills/language-models-and-agents/SKILL.md
+@@ -45,6 +45,9 @@ by hand what is left. From then on the project keeps the rules every project kee
+    `notes/<module>.md`; the model never sees it. The result's type needs a JSON schema,
+    which an `obj` of fields that have one, an enum (each member's `sem` says what that choice
+    means), a `list`, a `str`, a number and a `bool` have.
++   - **A `sem` is written in the module that declares what it describes.** One for a type that
++     reaches the module by a wire, a shared enum's members among them, is E2198: write it beside
++     the declaration.
+    - **A picture or a PDF is a `File` argument:** `def read_receipt(scan: File) -> Expense by llm();`.
+      A `File` anywhere in the arguments (a parameter, a list's item, a field of an object or a
+      node) is given to the model as the file it is. A script makes one from bytes,
+@@ -135,6 +138,12 @@ with entry {
+    - The model is `JAC_LLM_MODEL` where the program runs, else `model` under `[llm.anthropic]` in
+      the project's `jac.toml`, else the plugin's default. `address` there, or `JAC_LLM_ADDRESS`,
+      sends the requests to a gateway in place of Anthropic's API.
++   - Another provider is the project's `llm` plugin, named in `jac.toml`: `[llm]` with
++     `plugin = "openai"`, and `[llm.openai]` with the `model` to ask. Its key is `OPENAI_API_KEY`.
++     Set `model` yourself: a default names a model as it was when neojac was released, and a
++     model its provider has since retired answers 404, which the call raises as `ByError`.
++     `curl https://api.openai.com/v1/models -H "Authorization: Bearer $OPENAI_API_KEY"` lists
++     the models a key may ask (`neojac docs language/by-and-sem`, "The model plugins").
+    - A program that asks more than one model declares a class for each, deriving from `LLM`
+      (imported from `stdjac`): `obj Fast(LLM) {}`, and `def route(request: str) -> str by Fast();`.
+      `jac.toml` binds the class by its name, `[llm.models.Fast]` with `plugin = "openai"` and that
+@@ -211,6 +220,8 @@ the tool's arguments.
+ | E2234 on `llm` | `llm` is imported | Drop the import: `llm` is built in |
+ | E1308 on an endpoint | It streams `ByEvent`s, which do not cross | Stream a type of your own (step 5) |
+ | `ByError`: `ANTHROPIC_API_KEY isn't set` | No key where the call runs | Step 4 |
++| `ByError`: `the model's API answered 404` | The provider no longer serves the model `jac.toml` or the plugin's default names | Set `model` to one the provider lists (step 4) |
++| E2198 | A `sem` for something another module declares | Write it in the module that declares it |
+ | The model never calls a tool | It is not among the tools the `by` call gives, or its `sem` does not say when to use it | Give it there, and say when in its `sem` |
+ | `ByError`: `<name>: the model's reply doesn't fit its result` | The reply did not decode as the type, after the retries | Say more in the fields' `sem`s; `max_output_retries=2` |
+ 
+diff --git a/docs/skills/pages-and-components/SKILL.md b/docs/skills/pages-and-components/SKILL.md
+index 51b2599d..0d816c7c 100644
+--- a/docs/skills/pages-and-components/SKILL.md
++++ b/docs/skills/pages-and-components/SKILL.md
+@@ -14,6 +14,10 @@ Use it to give an app a browser front end: a `browser` space, its `pages/`, comp
+ - npm packages beyond the UI library: `using-npm-packages`.
+ - A chat pane whose answers a language model streams: `language-models-and-agents`.
+ 
++The steps below, and the examples of the pages they name, write bodies inline to be short. A
++project's `check` reports each as W3055: run `neojac fmt --fix .` before `check`, which moves
++them into `impl/`.
++
+ ## Before you start
+ 
+ ```sh

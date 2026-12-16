@@ -1,0 +1,66 @@
+[tools it used]
+   Bash: cd ~/.claude/projects/-Users-malithaprabhashana-Work-testing-apps-idiom-experiment-runs-2026-12-13-studygraph-shippe
+   Bash: cd ~/.claude/projects/-Users-malithaprabhashana-Work-testing-apps-idiom-experiment-runs-2026-12-13-studygraph-shippe
+   Bash: cd ~/.claude/projects/-Users-malithaprabhashana-Work-testing-apps-idiom-experiment-runs-2026-12-13-studygraph-shippe
+   Bash: O=/private/tmp/claude-501/s/332527692921/scratchpad/tr; grep -n "^@@TEXT" -A4 $O/all.txt | cut -c1-400 | head -150
+   Bash: O=/private/tmp/claude-501/s/332527692921/scratchpad/tr; sed -n 1292,1365p $O/all.txt | cut -c1-300; sed -n 1363,1400p $O/all.txt | cut -c1-3
+   Bash: O=/private/tmp/claude-501/s/332527692921/scratchpad/tr; python3 - <<'E' | import re | t=open("/private/tmp/claude-501/s/332527692921/scratchpad/
+   Bash: D=~/Work/testing-apps/idiom-experiment/runs/2026-12-13-studygraph-shipped/b1/app/.tools/store/carried/6c2a41a961c89a
+   Bash: cd ~/Work/testing-apps/idiom-experiment/runs/2026-12-13-studygraph-shipped/b1/app; O=/private/tmp/claude-501/s/33252
+   Bash: cd ~/Work/testing-apps/idiom-experiment/runs/2026-12-13-studygraph-shipped/b1/app/.tools/store/carried/6c2a41a961c89
+   Bash: cd ~/Work/testing-apps/idiom-experiment/runs/2026-12-13-studygraph-shipped/b1/app/.tools/store/carried/6c2a41a961c89
+   Bash: cd ~/Work/testing-apps/idiom-experiment/runs/2026-12-13-studygraph-shipped/b1/app/.tools/store/carried/6c2a41a961c89
+   Bash: O=/private/tmp/claude-501/s/332527692921/scratchpad/tr/all.txt; sed -n '/^=================== #23 /,/^=================== #24 /p' $O | grep 
+   Bash: O=/private/tmp/claude-501/s/332527692921/scratchpad/tr/all.txt; sed -n '/^=================== #33 /,/^=================== #34 /p' $O | grep 
+   Bash: cd ~/Work/testing-apps/idiom-experiment/runs/2026-12-13-studygraph-shipped/b1/app/.tools/store/carried/6c2a41a961c89
+These answers come from the session transcript, including the part from before the context was summarised. Line numbers refer to the 0.6.7 docs in `.tools/store/carried/…/docs/`.
+
+## 1. Wrong (copied from a page, then failed)
+
+- **Adding items to a list kept in state, inside a loop.** `apps/components.md:222` says "Assign a new value instead: `items = items + [x]`." I used exactly that in the upload handler (`uploads = uploads + [up]` once per file, in `ui/impl/notes.impl.jac`). When several files were dropped at once, only the last one stayed in the upload list. There was no error message; it showed up in the browser. `neojac emit-js site` showed each pass through the loop doing `setUploads(seq_add(uploads$.current, [up]))` from the same old value. Fix: collect the files in a local list and assign once after the loop.
+
+## 2. Missing (needed, not in anything opened)
+
+- **`@accepts(kinds=…)` must be a written-out list.** The error was `study/notes.jac:31:31: error[E0033]: 'NOTE_KINDS' must be known at compile time`. `apps/files.md` (lines 19 and 178) only shows written-out lists and never says a named constant is refused. Instead: I wrote the list inline.
+- **Reading a state variable right after assigning it, in the same handler, still gives the old value.** The theme toggle changed its label but not the page: `theme = …; apply_theme(theme)` applied the old theme. There was no error; I found it through `neojac emit-js`. `apps/components.md` does not say this (searching it for "old value", "next render" or "snapshot" finds nothing). Instead: I put the new value in a local first.
+- **Which OpenAI model names exist.** The `[llm.openai]` settings table in `language/by-and-sem.md` says to set `model` but gives no names. Instead: I listed the models available to the key with `curl https://api.openai.com/v1/models` (step #31 of the transcript).
+
+## 3. Examples each main pattern was based on
+
+- **Data storage and links:** `skills/modelling-with-graphs/SKILL.md:34` and `:59` (edge references, `[root --> [?:Team, …]]`). The rule that every lookup starts from the caller's `root` came from `apps/data.md`, which I read in full; I did not note one particular example in it.
+- **Endpoints:** `def:prot` and `RemoteRejected` came from the `building-an-app` skill and `apps/server.md`. Streaming came from `apps/server.md:165–177` (`def:pub steps(count: int) -> Iterator[Step]`). Uploads came from `apps/files.md:19` (`@accepts(...) def:prot add_photo(image: File, …)`). Background work came from `language/async.md:10` (`flow e`).
+- **Pages and state:** the `pages-and-components` skill, `apps/pages.md` and `apps/components.md` (`has`, `can with entry`, `Ref`). I did not base it on one particular example.
+- **AI calls:** the `by llm()` and `sem` examples in `language/by-and-sem.md` (lines 60–900). The tutor's search tool followed the `ByTool` examples (by-and-sem lines 123 and 246). The `jac.toml` settings came from the `[llm.openai]` table in the same page.
+- **Archwire:** `language/modules-wiring.md:156`, `:181` and `:226` (`graph import { … }`), and `language/modules-layers.md`.
+- **Tests:** `skills/starting-a-project/SKILL.md:136` (`test/store.test.jac`).
+
+## 4. Unclear
+
+- **`language/by-and-sem.md`, about lines 867–875.** The text says "(`Message` is imported from `stdjac`)", and the table right below lists `Part` and `PartKind`. I took that to mean all three come from `stdjac`. The result was `study/tutor.jac:8:5: error[E1145]: module 'stdjac' has no 'Part'` (and the same for `PartKind`). Instead: I passed the chat history as a plain list of my own `Turn` objects.
+- **`apps/components.md:222`**, the case in question 1. It reads as safe everywhere, but inside a loop it is not.
+
+## 5. Hard to find
+
+- **Where a `sem` must be written.** I looked first in `language/by-and-sem.md` lines 60–900. The rule is at `language/by-and-sem.md:968`, which I never read. I learned it from the error text: `ai/mapper.jac:42:1: error[E2198]: a sem is written in the module that declares what it describes`.
+- **`@schedule`.** I first searched the docs for "sweep" and "orphan". That found `apps/data.md:192` and `apps/files.md:213`, which say "a scheduled function" but not how to write one. Searching for `@schedule` found `start/coming-from-the-reference-design.md:303`. The signature is at `apps/stdjac-server.md:45`.
+- **Where `Part` and `PartKind` live.** I looked first at `language/by-and-sem.md:874`. The answer is `apps/stdjac.md:75` (`llm.contract`), which I only saw through a search after the E1145 error.
+
+## 6. Partial reads
+
+- **`neojac docs update | sed -n 60,140p`, plus three skills:** this command hung and I stopped it, so nothing was seen. It also ran the global 0.6.3 binary.
+- **Skills `pages-and-components`, `language-models-and-agents`, `modelling-with-graphs`:** I first saw only a 2 KB preview, because the output was too large. I then read all three in full.
+- **`language/by-and-sem.md` (1,148 lines):** I saw a 2 KB preview (about lines 1–21), then lines 60–900. Lines 22–59 and 901–1148 were never seen, and line 968 holds the `sem` rule from question 5.
+- **`apps/files.md` (301 lines):** I saw a 2 KB preview (about lines 1–41), then lines 50–301. Lines 42–49 were never seen.
+- **`language/modules-wiring.md`:** first 16,000 of 22,683 bytes.
+- **`language/async.md` (578 lines):** only the lines matching "flow", plus lines 342–440.
+- **`toolchain/lint.md`:** first 14,000 of 32,446 bytes.
+- **`toolchain/browse.md`:** first 14,000 of 18,700 bytes.
+- **`language/edge-references.md`:** first 12,000 of 12,689 bytes.
+- **`reference/jac-toml.md`:** only the lines matching `pypi`, `[spaces` or `[llm`.
+- **`using-python-packages` skill:** lines 1–120 of 175.
+- **`using-npm-packages` skill:** lines 1–120 of 202.
+- **`apps/stdjac-server.md`:** only the `@schedule` matches with 28 lines after each (about lines 17–73), plus later searches.
+- **`apps/data.md` and `apps/files.md`:** small slices again later (data 100–120 and 188–196, files 203–225), after the full reads above.
+- **Never opened:** the `testing-and-formatting` skill (saved to a file but never printed) and `resolving-diagnostics`.
+
+[cost $11.00, 15 turns]

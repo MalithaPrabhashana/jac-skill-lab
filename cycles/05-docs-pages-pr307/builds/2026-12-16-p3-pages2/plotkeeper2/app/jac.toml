@@ -1,0 +1,12 @@
+[project]
+name = "plotkeeper"
+
+[test]
+directories = ["."]
+exclude = [".tools/*"]
+
+[llm]
+plugin = "openai"
+
+[llm.openai]
+model = "gpt-4.1-mini"

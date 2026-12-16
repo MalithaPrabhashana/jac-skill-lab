@@ -1,0 +1,9 @@
+[project]
+name = "plotkeeper"
+exclude = [".tools/*", "bin/*"]
+
+[llm]
+plugin = "openai"
+
+[llm.openai]
+model = "gpt-5.4-mini"

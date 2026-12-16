@@ -1,0 +1,23 @@
+[project]
+name = "studygraph"
+
+[llm]
+plugin = "openai"
+
+[llm.openai]
+model = "gpt-4.1-mini"
+timeout = 120
+retries = 2
+
+[npm."eco/web"]
+private = true
+type = "module"
+
+[npm."eco/web".dependencies]
+react = "^19.1.0"
+react-dom = "^19.1.0"
+react-router-dom = "^7.6.0"
+
+[npm."eco/web".devDependencies]
+"@vitejs/plugin-react" = "^5.0.0"
+vite = "^7.1.0"

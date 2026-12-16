@@ -1,0 +1,134 @@
+{
+ "app": "la4",
+ "rules": {
+  "C1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Not run, by instruction."
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "kitchen.jac:68: def traces(r: Recipe) -> list[Trace];",
+    "impl/kitchen.impl.jac:151: impl traces(r: Recipe) -> list[Trace] {"
+   ],
+   "note": ""
+  },
+  "C3": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:5: layer server { kitchen | assist | planner; }",
+    "archwire.jac:8: layer screens { web | ui.* | pages.*; }",
+    "archwire.jac:19-20: edge Shared: model --> server | screens; edge Serves: server --> screens;"
+   ],
+   "note": ""
+  },
+  "C4": {
+   "verdict": "pass",
+   "evidence": [
+    "kitchen.jac:26: obj Trace { has allergen: str, ingredient: str, path: list[Recipe] = []; }",
+    "planner.jac:12: obj Need { has ingredient: Ingredient, ..."
+   ],
+   "note": "Internal records are typed objs."
+  },
+  "C5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Web app, no command-line program."
+  },
+  "C6": {
+   "verdict": "pass",
+   "evidence": [
+    "kitchen.test.jac: 3 test blocks",
+    "planner.test.jac: 1",
+    "assist.test.jac: 1"
+   ],
+   "note": ""
+  },
+  "C7": {
+   "verdict": "pass",
+   "evidence": [
+    "jac.toml:10-11: [llm.openai] model = \"gpt-5.4-mini\"",
+    "jac.toml:19: [npm.\"eco/web\".dependencies]"
+   ],
+   "note": ""
+  },
+  "C8": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/kitchen.impl.jac:7: raise RemoteRejected(detail=\"An ingredient needs a name.\");",
+    "assist.jac:38-40: -> ReadRecipe by llm(max_output_retries=2);",
+    "impl/assist.impl.jac:75-78: } except ByError as e { ... } except Exception as e {",
+    "impl/assist.impl.jac:52: if \"401\" in said or \"403\" in said ..."
+   ],
+   "note": "Uses library RemoteRejected for endpoint errors. AI: no tools passed (none needed). ByError caught, library retries; error kind by message-text sniffing (same in all four). except Exception after ByError is redundant."
+  },
+  "G1": {
+   "verdict": "pass",
+   "evidence": [
+    "kitchen.jac:18: edge UsesIngredient: Recipe --> Ingredient {",
+    "planner.jac:7: edge Planned: Week --> Recipe {"
+   ],
+   "note": "No ids on nodes."
+  },
+  "G2": {
+   "verdict": "pass",
+   "evidence": [
+    "planner.jac:7-9: edge Planned: Week --> Recipe { has day: int, servings: float; }"
+   ],
+   "note": ""
+  },
+  "G3": {
+   "verdict": "pass",
+   "evidence": [
+    "kitchen.jac:5: node Ingredient {",
+    "kitchen.jac:12: node Recipe {"
+   ],
+   "note": "Ingredient and Recipe are separate node types; no kind field on any node. kind strings appear only on wire objs/params."
+  },
+  "G4": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/kitchen.impl.jac:48: used_in=len([ing <-:UsesIngredient:<-])"
+   ],
+   "note": "Find-by-id/name loops listed, not counted: kitchen.impl:22-39, 101-118; planner.impl:69 finds an edge by jid."
+  },
+  "G5": {
+   "verdict": "partial",
+   "evidence": [
+    "kitchen.jac:32: walker FindUsers {",
+    "impl/kitchen.impl.jac:171-176: impl path_between(...) { ... rest = path_between(sub, goal);",
+    "impl/kitchen.impl.jac:151-159: impl traces(r: Recipe) ... for t in traces(sub) {"
+   ],
+   "note": "Used-in is a walker. Loop check and allergen collection are recursive functions. batch_cost (memoised) and expand are totals, not counted."
+  },
+  "G6": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/kitchen.impl.jac:92: if up not in self.depth {"
+   ],
+   "note": "Walker is guarded. path_between (not a walker) has no seen set; safe only because loops are refused."
+  },
+  "G7": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/kitchen.impl.jac:185-187: w = r spawn FindUsers(); ... depth=w.depth[jid(p)], path=w.via[jid(p)]) for p in w.found"
+   ],
+   "note": ""
+  },
+  "G8": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/planner.impl.jac:2-6: found = [root --> [?:Week]]; ... return root ++> Week();"
+   ],
+   "note": ""
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [
+    "model.jac: wire records are obj; UNITS/ALLERGENS/DAYS are constant lists"
+   ],
+   "note": "No nodes for flat data."
+  }
+ }
+}

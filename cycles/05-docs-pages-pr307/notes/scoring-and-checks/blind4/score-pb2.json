@@ -1,0 +1,144 @@
+{
+  "app": "pb2",
+  "rules": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Not run, per instructions."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "pb2/model.jac:53: def parse_day(text: str) -> date;",
+        "pb2/impl/model.impl.jac:1: impl parse_day(text: str) -> date {"
+      ],
+      "note": "Only declarations in modules; every body in impl/."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "pb2/archwire.jac:2: main | schedule | chains | store | model;",
+        "pb2/archwire.jac:146: store ++> main { load_plan, save_plan }"
+      ],
+      "note": "Five ordered layers with named import rules."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "pb2/model.jac:47: obj Wait { has other: Item, gap: int, reason: str; }",
+        "pb2/store.jac:25: obj Loaded { has it: Item, doc: dict[str, any]; }",
+        "pb2/schedule.jac:13: obj Slot {"
+      ],
+      "note": "No class; fixed records are objs. Loaded.doc is the raw JSON record (edge)."
+    },
+    "C5": {
+      "verdict": "pass",
+      "evidence": [
+        "pb2/main.jac:73: with entry:__main__ { sys.exit(main(sys.argv[1:])); }",
+        "pb2/impl/main.impl.jac:634: impl main(argv: list[str]) -> int {"
+      ],
+      "note": "Shape passes. Side note: exit status for check is meant to come from glob found_problems (main.jac:8), set at main.impl.jac:736 without a glob declaration."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "pb2/chains.test.jac: test \"many paths between two items never list an item twice\"",
+        "pb2/schedule.test.jac: test \"a plan with a loop has no schedule, and the loop is named\""
+      ],
+      "note": "29 test blocks over chains, schedule, loops, store, exit codes."
+    },
+    "C7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No npm packages, model or settings used; jac.toml has only [project] (and [test] where present)."
+    },
+    "C8": {
+      "verdict": "pass",
+      "evidence": [
+        "pb2/impl/main.impl.jac:2: p = argparse.ArgumentParser(",
+        "pb2/impl/schedule.impl.jac:116: (called, plus, more) = spec.rpartition(\"+\");",
+        "pb2/impl/store.impl.jac:386: os.replace(tmp, path);"
+      ],
+      "note": "argparse, datetime, json, os used. table() column padding has no library equivalent (not counted, same as pb3/pb4)."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "pb2/model.jac:42: edge WaitsFor: Item --> Item {",
+        "pb2/model.jac:36: edge Leads: Person --> Task {}"
+      ],
+      "note": "No id fields on nodes."
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "pb2/model.jac:42: edge WaitsFor: Item --> Item { has gap: int = 0, reason: str = \"\"; }",
+        "pb2/model.jac:34: edge MemberOf: Person --> Team {}",
+        "pb2/model.jac:38: edge Helps: Person --> Task {}"
+      ],
+      "note": "Named edges per relation, data on the edge."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "pb2/model.jac:26: node Task(Item) {",
+        "pb2/model.jac:30: node Approval(Item) {}",
+        "pb2/model.jac:32: node Milestone(Item) {}"
+      ],
+      "note": "Three node subtypes (kind_of/duration branch on isinstance, but the types are distinct)."
+    },
+    "G4": {
+      "verdict": "partial",
+      "evidence": [
+        "pb2/impl/model.impl.jac:177: for it in items() {",
+        "pb2/impl/model.impl.jac:178: if lead_of(it) is who {",
+        "pb2/impl/model.impl.jac:180: } elif who in helpers_of(it) {",
+        "pb2/impl/main.impl.jac:470: n = len([1 for (it, role) in roles_of(m) if role == \"lead\" and not is_done(it)]);"
+      ],
+      "note": "Counted: roles_of scans every item to find a person's roles instead of [who ->:Leads:->] etc.; used by show person and show team. Name lookups are queries (model.impl:39, listed, not counted)."
+    },
+    "G5": {
+      "verdict": "pass",
+      "evidence": [
+        "pb2/impl/chains.impl.jac:46: impl Spread.step with Item entry {",
+        "pb2/impl/chains.impl.jac:60: impl FirstUnowned.step with Item entry {",
+        "pb2/impl/chains.impl.jac:1: impl PathFinder.step with Item entry {",
+        "pb2/impl/chains.impl.jac:119: back = wait_path(w.other, it);"
+      ],
+      "note": "All search, stop-early and loop finding is walkers (find_loops calls the PathFinder walker). Not counted: done_in (model.impl:111, milestone status), topo_order (schedule.impl:80, ordering)."
+    },
+    "G6": {
+      "verdict": "pass",
+      "evidence": [
+        "pb2/impl/chains.impl.jac:51: if jid(n) not in self.seen {",
+        "pb2/impl/chains.impl.jac:8: if jid(nxt) not in self.seen {"
+      ],
+      "note": ""
+    },
+    "G7": {
+      "verdict": "pass",
+      "evidence": [
+        "pb2/impl/chains.impl.jac:77: return (it spawn Spread(forward=False)).found;",
+        "pb2/impl/chains.impl.jac:95: return (it spawn FirstUnowned()).found;"
+      ],
+      "note": ""
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "pb2/impl/model.impl.jac:19: found = [root --> [?:Project]];",
+        "pb2/impl/model.impl.jac:39: found = [root --> [?:Item, name == called]];",
+        "pb2/impl/store.impl.jac:308: target = item_named(target_name);"
+      ],
+      "note": "Top nodes under root, found by query, also while loading."
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "pb2/schedule.jac:5: obj Calendar {",
+        "pb2/schedule.jac:13: obj Slot {"
+      ],
+      "note": "Records that are not related things (reach result, slot, calendar, schedule) are objs, lists and dicts."
+    }
+  }
+}

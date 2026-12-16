@@ -1,0 +1,26 @@
+[project]
+name = "focusdesk"
+
+[spaces.site.ui]
+plugin = "dom"
+
+[spaces.site.document]
+title = "Focusdesk"
+lang = "en"
+noscript = "Focusdesk needs JavaScript."
+
+[apps.focusdesk]
+name = "Focusdesk"
+identifier = "dev.focusdesk.app"
+version = "1.0.0"
+publisher = "Focusdesk"
+icon = "art/focusdesk.png"
+category = "productivity"
+description = "A focus timer: pick a task, focus, take short breaks, and see where your time went"
+
+[apps.focusdesk.window]
+title = "Focusdesk"
+width = 960
+height = 680
+min_width = 640
+min_height = 480

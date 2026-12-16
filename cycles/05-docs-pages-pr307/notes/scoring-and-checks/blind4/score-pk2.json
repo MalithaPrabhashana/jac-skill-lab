@@ -1,0 +1,132 @@
+{
+  "app": "pk2",
+  "rules": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Not run, per instructions."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:86: def tidy(name: str) -> str;",
+        "impl/garden.impl.jac:1: impl tidy(name: str) -> str {"
+      ],
+      "note": "Bodies in impl files; the entry block's inline logic is scored under C5. Test helpers not scored."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:1-3: graph layers { main | assistant | questions | store | garden; }",
+        "archwire.jac:11-115: graph import { ... }"
+      ],
+      "note": ""
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:15: obj Fit { has plant: str, verdict: str, reasons: list[str] = []; }"
+      ],
+      "note": "dicts only at the JSON file edge."
+    },
+    "C5": {
+      "verdict": "fail",
+      "evidence": [
+        "main.jac:31-47: with entry:__main__ { args = build_parser().parse_args(sys.argv[1:]); path = garden_file(); try { load_garden(path); ... print(run_command(args, path)); } except UnknownName as e { fail(str(e), 1); } ... }",
+        "impl/main.impl.jac:196-199: impl fail(message: str, status: int) { ...; sys.exit(status); }"
+      ],
+      "note": "No main(argv) -> int: the command-line logic sits in the entry block, errors exit from a helper, and the success path returns no status."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.test.jac:1: test \"a new garden has the built-in plants and at least ten pairs\" {",
+        "main.test.jac:12: test \"a wrong command line is status 2\" {"
+      ],
+      "note": "32 test blocks across 5 files; none call the model."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml: [llm.openai] model = \"gpt-5.4-mini\""
+      ],
+      "note": ""
+    },
+    "C8": {
+      "verdict": "pass",
+      "evidence": [
+        "main.jac:3: import argparse;",
+        "impl/garden.impl.jac:256: mine = [p for p in plantings_in(bed) if plant_of(p) == plant];",
+        "assistant.jac:113-132: glob TOOLS: list[ByTool] = [...]; def reply(...) -> Iterator[ByEvent] by llm(tools=TOOLS, conversation=history);",
+        "impl/assistant.impl.jac:87-97: for event in reply(...) { if event.kind == ByEventKind.TEXT ... } except ByError as e"
+      ],
+      "note": "Nodes compared as nodes; argparse used. AI: tools passed to by llm(tools=TOOLS), history list[Message], ByEvent streaming, ByError caught. Module-level mutable globs garden_path/turn/warned (assistant.jac:8-10) noted, not a rule. Persistence is a hand-written JSON save/load of the graph in all four builds; noted, not counted."
+    },
+    "G1": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:6-21: node Plant/Bed/Planting have no id fields"
+      ],
+      "note": ""
+    },
+    "G2": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:23-29: edge Holds, Of, Helps, Harms"
+      ],
+      "note": "link(kind) only picks which named edge to make."
+    },
+    "G3": {
+      "verdict": "pass",
+      "evidence": [
+        "garden.jac:6-21: separate node types; no kind field"
+      ],
+      "note": ""
+    },
+    "G4": {
+      "verdict": "partial",
+      "evidence": [
+        "impl/questions.impl.jac:178: starts = [p for p in all_plantings() if plant_of(p) == plant];",
+        "impl/questions.impl.jac:40-50: for p in all_plants() { for q in [p ->:Helps:->] { if p in picked or q in picked {...} } ... }"
+      ],
+      "note": "affected_by() scans every planting for a plant's plantings (one hop: [plant <-:Of:<-]); pairs_text(plant) scans every plant for one plant's pairs (one hop each way). Listed, not counted (find by name loops): impl/garden.impl.jac:31-41 find_bed, impl/garden.impl.jac:56-61 find_plant."
+    },
+    "G5": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:21-27: walker Affected { ... can spread with Planting entry; }",
+        "impl/questions.impl.jac:66: visit other;"
+      ],
+      "note": ""
+    },
+    "G6": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/questions.impl.jac:62: if plant_of(other) in helped and jid(other) not in self.seen {"
+      ],
+      "note": ""
+    },
+    "G7": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/questions.impl.jac:187-191: w = Affected(...); for s in starts { s spawn w; } return w;",
+        "impl/questions.impl.jac:197: if not w.found {"
+      ],
+      "note": ""
+    },
+    "G8": {
+      "verdict": "pass",
+      "evidence": [
+        "impl/garden.impl.jac:22: return [root --> [?:Bed]];"
+      ],
+      "note": ""
+    },
+    "G9": {
+      "verdict": "pass",
+      "evidence": [
+        "questions.jac:15: obj Fit"
+      ],
+      "note": ""
+    }
+  }
+}

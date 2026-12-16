@@ -1,0 +1,13 @@
+I scored your finished code against our Jac idiom rules. I am not asking what you were thinking. I am asking what happened and what the neojac skills and docs showed you. Answer from this session and the skill and docs commands; use at most 8 commands in total.
+
+A. Kinds. srv/store.jac:50 gives node `Question` a `kind: str`, and srv/impl/quiz.impl.jac:252 grades with `if q.kind == "multiple_choice" {`. Our rule: things that behave differently are different node types (`node McqQuestion(Question)`, `node ShortQuestion(Question)`), not a `kind` field. 1) Which example or line has the shape your code uses? 2) What do the skills say about this, and did you see it? Quote with page, or say no.
+
+B. Filters. srv/impl/progress.impl.jac:10 `[q for q in [c ->:HasQuiz:->] if q.status == "done" and q.finished > 0.0]`. The building-an-app skill you read says: "One node by a field is a filter, not a loop with an `if`", e.g. `[c ->:HasQuiz:-> [?:Quiz, status == "done"]]`. 1) Did you see that line during the build? 2) Which example has the comprehension shape you used? 3) Is anything in the docs unclear about whether a filter works for this case (several nodes, two conditions)?
+
+C. Links in records. srv/store.jac:67 keeps `cites: list[str]` (note ids) on node `ChatMsg`. Our rule: a link to a node is an edge, also from a record kept in a list. 1) Which example has your shape? 2) What would have to be in the skill for you to make the turn a node with an edge to each note it cites?
+
+D. Tests. The app has no `test` blocks, though `review` and the streak logic are pure functions. What did the skills and docs you read say about writing tests? Quote it with its page, or say nothing did.
+
+E. Unused. Name up to five sections of the skills or docs pages you read that you did not use at all in this app. Page and section name only.
+
+Keep each item to a few lines.

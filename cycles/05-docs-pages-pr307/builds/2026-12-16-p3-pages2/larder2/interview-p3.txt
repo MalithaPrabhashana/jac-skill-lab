@@ -1,0 +1,28 @@
+### Q: You hit E2018 "unknown type 'ShoppingList'" and 'PlanEntry'. What was missing, did any page or skill tell you that a type used in a module must come in through a wire, and what fixed it? You also opened `neojac docs llm` twice: what did you look for, and did you find it?
+## The E2018 errors
+
+**What was missing:** `PlanEntry` and `ShoppingList` (and also `DAYS` and `ShoppingLine`) are declared in `model.jac`. I used them in `kitchen.jac` without adding them to the `model ++> kitchen { ... }` wire in `archwire.jac`. A project module only knows another module's names if the archwire wires them in, so to `kitchen` those types didn't exist.
+
+**Why I hit it twice:**
+1. **The first time** was my own ordering. I wrote the new code in `kitchen.jac` and ran `neojac test kitchen.jac` before touching the archwire.
+2. **The second time** was a bad edit. I patched `archwire.jac` with a Python string replace that looked for the wire written on one line. `neojac fmt --fix` had already reflowed that wire to one name per line, so the text didn't match. `str.replace` changed nothing and reported nothing, and `neojac check larder` failed with the same E2018. I'd hit the same trap earlier with the `cookbook` wire (the E2206 error) and didn't guard against it this time.
+
+**Did the docs tell me?** Yes, clearly, and before I hit the error:
+- **`starting-a-project`, "Wire the modules":** a wire lists every name the consumer spells, including "a type written only in an annotation".
+- **`building-an-app` and `neojac docs crossings`:** both cover the related E1182 and E1146 cases.
+
+I had already wired every earlier type this way, so this wasn't a documentation gap. One difference from other errors: E2018's message only says "unknown type". Errors like E1144 or E2346 print the exact wire to add. I didn't run `neojac docs E2018`; I recognised the cause from the type names.
+
+**What fixed it:** I read `archwire.jac` lines 20–40 to see its real, reflowed layout. Then I added `DAYS, PlanEntry, ShoppingLine, ShoppingList` to the multi-line `model ++> kitchen` wire. After that, `check` was clean and all 6 tests passed. A safer habit would be an `assert old in s` before each scripted replace, which I did use in some edits but not this one.
+
+## `neojac docs llm`
+
+I didn't open it twice. I ran `neojac docs language/llm` once, saved it to a scratchpad file, and read that file once. Separately I read the `language-models-and-agents` skill and the first 140 lines of `neojac docs language/by-and-sem`, which may be what looked like a second look.
+
+**What I was looking for, and whether I found it:**
+- **How to use OpenAI instead of Anthropic.** Found: `[llm] plugin = "openai"` and the `[llm.openai]` settings `model`, `timeout` and `retries`, with the key read from `OPENAI_API_KEY`.
+- **What a failed call raises.** Found: the `ByError` table of messages (`the model's API answered <status>`, `can't be reached`, `timed out`, `doesn't fit its result`). The `ai_trouble` function that turns failures into plain messages for the pages is built on those strings. That's also how the invalid-key test came out as "The AI service turned down the app's key."
+- **Which model to use.** Not answered by the docs, and it couldn't be: they say to pick "a model your key can use", and the plugin's default is `gpt-5-mini`. I listed the models your key can use with a direct API call. `gpt-5-mini` wasn't among them, so I chose `gpt-5.4-mini`.
+
+[cost $13.36, 1 turns]
+

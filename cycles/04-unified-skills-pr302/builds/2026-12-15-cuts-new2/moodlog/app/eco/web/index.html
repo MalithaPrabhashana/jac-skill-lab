@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Moodlog</title>
+        <style>
+            .boot-msg, .boot-error { font-family: system-ui, sans-serif; max-width: 520px; margin: 64px auto; padding: 0 16px; color: #1f2328; }
+            .boot-error { border: 1px solid #f0d48a; background: #fff6e0; border-radius: 10px; padding: 16px 20px; }
+            .boot-error h1 { font-size: 1.2rem; margin: 0 0 8px; }
+        </style>
+    </head>
+    <body>
+        <div id="root"><p class="boot-msg">Loading Moodlog…</p></div>
+        <noscript>Moodlog needs JavaScript.</noscript>
+        <script>
+            window.addEventListener(
+                "error",
+                function (e) {
+                    var t = e.target;
+                    var root = document.getElementById("root");
+                    if (!t || !root || !root.querySelector(".boot-msg")) return;
+                    if (t.tagName !== "SCRIPT" && t.tagName !== "LINK") return;
+                    root.innerHTML =
+                        '<div class="boot-error" role="alert"><h1>Moodlog could not load</h1>' +
+                        "<p>A part of the app failed to download. Check your connection, then reload the page.</p>" +
+                        '<button type="button" onclick="location.reload()">Reload</button></div>';
+                },
+                true,
+            );
+        </script>
+        <script type="module" src="/@jac/entry"></script>
+    </body>
+</html>

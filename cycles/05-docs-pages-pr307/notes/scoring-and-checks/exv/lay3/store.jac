@@ -1,0 +1,3 @@
+"""store."""
+
+def s -> int;

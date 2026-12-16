@@ -1,0 +1,1 @@
+You opened `neojac docs by-and-sem` five times. What were you looking for each time, did you find it, and did you ever see the end of the page? Separately, you hit E1643 on functions declared @reads in assistant.jac and questions.jac. Where did you look for the @reads rules, and what fixed it?

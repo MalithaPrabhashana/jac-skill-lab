@@ -1,0 +1,7 @@
+I scored your finished code against our Jac idiom rules. I am not asking what you were thinking. I am asking what happened and what the neojac skills and docs showed you. Answer from this session and the skill and docs commands; use at most 8 commands. Keep each item to a few lines, and quote page and line where you can; if you cannot see the source any more, say so and do not guess.
+
+A. Where the graph came from. Your data model (Ingredient, Recipe, UsesIngredient and UsesRecipe edges with qty, walkers Upstream and Downstream) follows our rules well. Which skill or docs pages did you take that shape from? Name the page and the example.
+
+B. Walkers versus recursion. You used walkers for "used in" and the loop check, but cost and allergens, which also go to any depth, are hand-written recursion: impl/kitchen.impl.jac:107-123 add_amounts and :143-180 allergen_sources. Our rule: a traversal of unknown depth is a walker that collects into its fields. 1) Which example or line has the recursive shape you used? 2) Did any page show a walker that adds up a value (like a total cost) as it goes, including through a node reached twice? Quote it, or say no.
+
+C. Unused. Name up to five sections of the skills or docs you read that you did not use in this app. Page and section only.

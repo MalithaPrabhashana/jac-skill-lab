@@ -1,0 +1,64 @@
+I opened two of the four pages: `language/by-and-sem` and `language/modules-layers`, which I reached through `neojac docs layer`. I never opened `language/modules-wiring` or `language/edges`. For wiring I used the `starting-a-project` skill and the E1146/E1144 error messages, and for edges the `modelling-with-graphs` skill and `start/primer`. I answered from what the build transcript shows and ran no new commands.
+
+## language/by-and-sem
+
+**1. What I looked for, and where I found it**
+- **Using OpenAI instead of Anthropic:** found in "The model plugins": `[llm] plugin = "openai"` and the settings table.
+- **`llm()` arguments** (`max_tokens`, `max_output_retries`): found in the table in "Asking a model: `llm`".
+- **Which result types are allowed:** found in "The result type": "a `dict` with `str` keys, a union of one type and `None`, and an `obj`…".
+- **What `ByError` carries, so I could turn it into a message for the user:** not found. `neojac docs ByError` printed this page from the top, not an entry for `ByError`. I only got the import from the example in "Asking a model: `llm`" (`import from stdjac { ByError }`). In the end I read the real text in the server log (`the model's API answered 404: {...}`).
+
+**2. How much I read**
+- Lines 1–100: the intro, "Syntax", "What a `by` function does", "A method answered `by`" and the start of "Tools".
+- Lines 340–364: the end of "A file among the arguments", "The result type" and the start of "A `by` function that streams".
+- Lines 591–745: "Asking a model", "Rounds of tool calls" and "The model plugins".
+- I stopped there because I had the setup, the arguments and the result-type rules. My two functions use no tools, no streaming and no files.
+
+**3. Wrong**
+- "The model plugins", settings table: "| `model` | `str` | `claude-sonnet-5-5` | `gpt-5-mini` |". I set `gpt-5-mini` from this row. The API answered: "The model `gpt-5-mini` has been deprecated", with code `model_not_found`. The default `openai` model does not work as documented.
+
+**4. Unclear or hard to find**
+- Nowhere does the page say what text or fields a `ByError` has, such as the HTTP status or the provider's message. To tell a bad key from a timeout or a rate limit, I had to match substrings like `"401"`, `"timeout"` and `"429"` by guesswork.
+- In the settings table: "Without one, `anthropic` raises `ByError`, and `openai` sends none, for a local server". I understood it only on a second reading: with `openai`, a missing key surfaces as an API 401, not as a local error.
+
+**5. Skipped or not needed for this app**
+- Skipped as not needed: "Tools", "Tools that only read: `@reads`", "A parameter the answerer takes whole", "A file among the arguments", the streaming section, "Writing an answerer: `By`", "More than one model", "Writing a model plugin", "Conversations", "What is rejected" and "Differences from Python…".
+
+**6. If it had to be half as long**
+- **Keep:** "Syntax", a short "What a `by` function does", "The result type", the `llm()` argument table, "The model plugins" with its settings table, and a new short part on what `ByError` holds.
+- **Move to their own pages:** writing an answerer, writing a model plugin, `visit … by`, files, and streaming with conversations.
+
+## language/modules-layers (`neojac docs layer`)
+
+**1. What I looked for, and where I found it**
+- I needed to lay out more than four modules with patterns (`pages.*`, `ui.*`). I found the answer in two sections:
+  - "The shape of a project", in the table row "| 5 to 16 | 2 | Layers at the top |".
+  - "A box is a module or a layer": "A pattern … is written only inside a layer, whose name is the box's".
+- That a wire into a layer needs an edge rule is in the intro: "a wire that goes into or out of a layer needs an edge rule".
+
+**2. How much I read**
+- About the first 200 lines, ending at the shape table. I capped the output there, and the rules I needed were all above that point. My archwire (`model` at the top, plus the `kitchen` and `site` layers) then checked clean on the first try.
+
+**3. Wrong**
+- None.
+
+**4. Unclear or hard to find**
+- In "The shape of a project", the row "| 1 to 4 | 1 | Modules at the top, and no layer but one that holds a pattern |" can be read two ways. It is unclear whether a small project may have one layer holding a pattern while every other module is placed by name.
+- I could not tell whether a module placed by name at the top (`model`) needs its own edge rule into each layer. I wrote `edge Shapes: model --> kitchen | site;` to be safe; I did not test whether it was required.
+
+**5. Skipped or not needed for this app**
+- Not needed: the mentions of `neojac arch` and `neojac code`, quoted paths for modules whose names are not identifiers, modules in other languages, and the "project of fixtures" exception.
+- "What a box says it is for" repeats the whole opening example, adding only a longer docstring. That second copy added nothing for me.
+
+**6. If it had to be half as long**
+- **Keep:** the rule list (each module placed exactly once, patterns only inside a layer, a docstring for every layer, at most ten boxes per level, an edge rule for wires into and out of layers), one example, and the shape table.
+- **Drop:** the repeated example.
+- **Move to the toolchain pages:** how `arch` and `code` draw the boxes.
+
+## language/modules-wiring
+Not opened.
+
+## language/edges
+Not opened.
+
+[cost $11.40, 1 turns]

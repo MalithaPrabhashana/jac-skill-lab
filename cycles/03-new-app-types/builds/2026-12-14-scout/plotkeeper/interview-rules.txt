@@ -1,0 +1,32 @@
+[tools it used]
+   Bash: N=./.tools/neojac; echo "--- graphs skill"; $N skills modelling-with-graphs | grep -n -E "<-:|seen|persists|new in every run|name == called|
+   Bash: N=./.tools/neojac; echo "--- edge-references (not read in session)"; $N docs edge-references | grep -n -E " in \[|<-:" | head -8; echo "--- 
+Six commands used.
+
+**A. Where the graph and the assistant came from**
+- **Helps/Harms edges:** from `neojac skills modelling-with-graphs`. Steps 1–2 say to declare a node type for each kind of thing and an edge type for each relationship. Its example is `edge Leads: Person --> Team {}` / `edge Member: Team --> Person`. The primer's `edge Knows: Person --> Person` example (in "Nodes, edges and connecting") is the same shape.
+- **Affected walker with a seen set:** from the same skill's `walker Payroll` example (lines 65–71: `seen: set[str]`, `if jid(here) in self.seen`, `self.seen.add(jid(here))`). Rule line 121 says: "A walker does not remember where it has been… keep a `set` of `jid(here)`".
+- **The assistant:** from `neojac skills language-models-and-agents`, the `agent.jac` example. Lines 99–100 have `def assistant(message: str, history: list[Message]) -> Iterator[ByEvent] by llm(tools=[add_task, list_tasks], conversation=history)`. Line 51 covers the tools and lines 67–70 cover streaming and the conversation. The `@reads` tools come from step 2 of the same skill.
+
+**B. Scans**
+- None of the examples I read has either shape. `any([x.name == b.name …])` and `[o for o in everyone if helps(o, p)]` were my own.
+- Reading an edge backwards: yes, shown. modelling-with-graphs line 30 says "`[a <-:Member:<-]` goes backward", and primer line 381 says "`[a <--]` its incoming ones". I used it myself elsewhere (`[here <-:Grows:<-]`, `[p <-:Holds:<-]`) and still scanned in these places.
+- Testing whether a node is in an edge reference: no page I read showed `b in [a ->:E:->]`. I did not read `docs edge-references` in the session.
+
+**C. Names instead of nodes**
+No example led to it. The nearest thing I read is the skill's find-or-create filter `[root --> [?:Team, name == called]]` (lines 30 and 55). That looks a node up by a field; it doesn't compare two nodes. Comparing `.name` at those lines was my own choice.
+
+**D. Keeping the garden**
+The docs I read said a native program's graph is not kept between runs:
+- modelling-with-graphs line 126: "**`root` is new in every run of a native program.** Nothing persists between runs unless an app's served space keeps it."
+- primer line 512: "`root` is new in every run of a native program; a graph is kept between runs only in an app's served space."
+- The skill's line 182 pointed to `neojac docs root`, which has "A served app: a root for each user, kept between runs" (line 98). I did not read that page or the building-an-app skill in the session, so I never weighed a served app against the JSON file.
+
+**E. Read but not used**
+1. by-and-sem: "A file among the arguments"
+2. by-and-sem: "More than one model"
+3. language-models-and-agents: step 5, "Serve it to a page"
+4. starting-a-project: step 2, the notes annex (`[fmt] notes = true`)
+5. library/argparse: the "getopt" and "configparser" sections
+
+[cost $5.33, 3 turns]

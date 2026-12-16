@@ -1,0 +1,5 @@
+I scored your finished code against our Jac idiom rules. I am not asking what you were thinking. I am asking what happened and what the neojac skills and docs showed you. Answer from this session and the skill and docs commands; use at most 6 commands. Keep each item to a few lines; quote page and line where you can; if you cannot see the source any more, say so and do not guess.
+
+A. The command line. You parse it by hand (impl/main.impl.jac:292-369, split_file and parse_args, plus a command table and help text). The primer says the native standard library includes argparse, and `neojac docs library/argparse` documents it. 1) Did you see either during the build? 2) Which example or line led to the hand parser? Quote, or say none.
+
+B. A person's items. impl/main.impl.jac:860-865 loops over every item and calls role_on(who, it), where `[who ->:Leads:->]`, `[who ->:Helps:->]` and `[who ->:Approves:->]` would do. The modelling-with-graphs skill says "what points at `a` is one hop, never a scan of every node". Did you see that line? Which example has your shape?

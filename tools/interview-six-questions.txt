@@ -1,0 +1,8 @@
+The build is done. Six questions about what happened during the build, to find where the neojac skills and docs need work. Answer only from events in this session. For every item give: what happened, the command or error it showed up in, and the skill or docs page with the line that was involved. If a question has no real case, write 'none'. Do not pad: a short true list is better than a long one.
+
+1. Wrong: anything copied from a skill or docs page that then failed or did not work as written.
+2. Missing: every fact that was needed and was not in anything that was opened. Say what was done instead.
+3. Examples: for each main pattern in the code (data storage and links, endpoints, pages and state, AI calls, archwire), name the example it was based on and where that example is.
+4. Unclear: every passage that could be taken two ways, or was first taken the wrong way.
+5. Hard to find: every time a fact was not in the first place looked. Give the first place looked and the place it was found.
+6. Partial reads: every skill or docs page of which only part was seen, because the output was cut or a slice was printed (head, sed, grep). Say what part was seen.

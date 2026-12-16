@@ -1,0 +1,69 @@
+Below are the answers, taken from the build transcript. One limit applies throughout: the saved reasoning from the build is mostly empty, so where I say a pattern "was based on" a page, I am matching code to pages that were read before it was written. No note from the build says so directly.
+
+## 1. Wrong: copied from a skill or docs page, then failed
+
+- **What happened:** the model name `gpt-5-mini` was copied into `jac.toml` (`[llm.openai] model = "gpt-5-mini"`). Every AI call then failed. Users only saw "The AI did not answer properly this time."
+- **Where it showed up:** in the server log once the app was running: `ai: the model's API answered 404: … "The model `gpt-5-mini` has been deprecated" … "code": "model_not_found"`.
+- **Page and line:** `language/by-and-sem.md` line 777, `model = "gpt-5-mini"`, in the `[llm.openai]` example. Line 710 also lists `gpt-5-mini` as the openai default.
+- **What was done instead:** I asked OpenAI's `/v1/models` which models the key could use, tested two of them with a script, and picked `gpt-6-luna`.
+
+Nothing else from a page failed as written.
+
+## 2. Missing: needed facts that were in nothing I opened
+
+- **React empties an element's ref before `can with exit` runs, and it becomes `JsNull`, not `None`.**
+  - What happened: the map's cleanup in `ui/impl/map.impl.jac` was guarded with `if board.current is not None`. Leaving the Map tab still crashed the page.
+  - Error: `'JsNull' object has no attribute 'removeEventListener'`, from `neojac browse errors`.
+  - Pages involved: `apps/components.md` "Refs" (lines 328–330) and the listener example in `apps/browser-js.md` (lines 205–235). That example uses `window`, not an element ref.
+  - Done instead: the element is kept in a second ref (`surface`) when the effect starts, and cleanup uses that.
+- **Which OpenAI models exist now.** No page says; done instead as in item 1.
+- **`graph`, `wait` and `by` are reserved words.**
+  - Error: `neojac check web` gave `error[E0013]: 'wait' is a keyword…` (`srs.jac:21`), `'graph'…` (`ui/map.jac:16`) and `'by'…` (`ui/map.jac:160`).
+  - The keyword list is probably in `language/lexical-structure`, which I never opened.
+  - Done instead: renamed them from the error text (`wait` became `gap`, `by` became `ratio`).
+
+## 3. Examples each main pattern was based on
+
+| Pattern | Example and where it is |
+|---|---|
+| Data storage and links | `apps/files.md`, the opening example (`node Photo { has image: File … }`, `root ++> made`). `apps/data.md`, the passage on a sent id naming nothing or another node type (test with `isinstance`), which is where "always look ids up from `root`" came from. The `modelling-with-graphs` skill, whose last ~2.7 KB I didn't see. `language/root.md`, first 8,000 bytes. |
+| Endpoints | The same `files.md` example: `@accepts(most=…, kinds=[…])` above `def:prot add_photo(image: File, …)` became `add_file_note` in `svc/api.jac`. Also `apps/crossings.md` (what can cross: objs, enums) and `apps/server.md`, first half only (streams, `commit()`). |
+| Pages and state | `apps/components.md`: the `Clock` example (lines 291–306: `has`, `Ref`, `can with entry` / `can with exit`) and the Refs section. The `Game` example in `apps/browser-js.md` (lines 205–235): the app's `window.addEventListener("keydown", keys.current)` has the same shape. Also `apps/pages.md` (routes, layout) and the `pages-and-components` skill. |
+| AI calls | `language/by-and-sem.md`, read whole in two parts: `by llm()`, `sem`, `ByError`, streaming as an `Iterator`, and the `[llm.openai]` block. Also the `language-models-and-agents` skill. |
+| archwire | `apps/archwire.md` (first 12,000 of 24,846 bytes), `language/modules-wiring.md` (first 16,000 bytes) and the `starting-a-project` skill. Single wires were then added as the `E2346` messages said. |
+
+## 4. Unclear: could be read two ways, or was first read wrongly
+
+- **Page:** `apps/components.md` lines 328–330: "a `Ref()` made with no value holds `None` until one is set, as a ref an element fills does."
+  - I read it as: an element ref is `None` whenever it is empty, so `is not None` is a safe guard. After the element is removed it is `JsNull` instead, which caused the crash in item 2.
+  - The rule is in `apps/browser-js.md` lines 240–247 ("`null` … is `JsNull` … tested with `x is None or x is JsNull`"), but the Refs section doesn't point to it.
+
+## 5. Hard to find: not in the first place looked
+
+- **Answering a confirm dialog with `neojac browse`.**
+  - First place looked: `toolchain/browse.md`, read only to 12,000 bytes. The "Tabs, frames and dialogs" section starts at line 184, past the cut.
+  - Found in: the error from browse itself, during the quiz Discard test: `a dialog is open (confirm "Discard this quiz? …"): answer it with neojac browse dialog accept`.
+- **Which model to use.** First place: `language/by-and-sem.md`. Found by asking OpenAI's `/v1/models` (same as item 1).
+
+## 6. Partial reads
+
+Each item below says what part of the page was seen.
+
+- **`pages-and-components`, `language-models-and-agents` and `modelling-with-graphs` skills:** printed together (31.7 KB), so the tool saved the output to a file. That file was then read with `head -c 29000`, so the last ~2.7 KB was not seen (the end of `modelling-with-graphs`).
+- **`testing-and-formatting` skill:** first 12,000 bytes (`head -c 12000`).
+- **`apps/server.md`:** first 29,000 of 56,558 bytes. The rest was never read.
+- **`apps/pages.md`:** first 29,900 of 30,291 bytes.
+- **`toolchain/browse.md`:** first 12,000 of 18,700 bytes, so the tabs, frames and dialogs section was missed.
+- **`apps/archwire.md`:** first 12,000 of 24,846 bytes.
+- **`language/modules-wiring.md`:** first 16,000 bytes.
+- **`language/root.md`:** first 8,000 bytes.
+- **`library/threading.md`:** first 7,000 bytes.
+- **`apps/stdjac-server.md`:** only `grep -n -A40 'limit' | head -120`.
+- **`reference/jac-toml.md`:** only `grep -i -A25 'headers' | head -80` and `grep 'spaces' | head -40`.
+- **`interop/python-values.md`:** only lines matching `stub`, `untyped` or `any`.
+- **`apps/crossings.md`:** a later `grep 'enum'`. The whole page had been read before that.
+- **`language/edges.md`:** only `grep -B2 -A12 'Root -->'`. A grep for `-> Root` / `: Root` over `language/*.md` followed.
+- **Pages read whole after a cut-off first try:** `apps/files.md` and `apps/data.md` were first saved to a file with only a 2 KB preview shown. Both were then read in full.
+- **`language/by-and-sem.md`:** read whole, in two parts.
+
+[cost $10.23, 1 turns]

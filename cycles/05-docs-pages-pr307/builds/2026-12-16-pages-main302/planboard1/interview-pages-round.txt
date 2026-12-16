@@ -1,0 +1,66 @@
+### Q: You hit E2346 six times ("'step_lines' is a name of 'views', and no wire brings it into 'main'") and E2018 "unknown type 'Item'" fourteen times. You read `neojac docs language/modules-wiring` once. What did you look for in it, did you find it, and where on the page? What caused the E2018s and what fixed them?
+I didn't read that page for either error. Here's what happened.
+
+**What I looked for in `language/modules-wiring`, and where it was**
+
+I opened the page once, in step 5, after all the E2346 and E2018 errors were already fixed. I was looking for how to write a wire that only tests use. The tests in `test/chains.test.jac` and `test/schedule.test.jac` needed `build_plan` and `item_named` from `plan`, but `chains` and `schedule` don't use those names themselves. A normal wire would have failed with E1146 (a wired name the module never uses).
+
+I didn't read the whole page. I searched it for "include", printed a few lines around each match, and cut the output at 60 lines. I found the answer in two places:
+
+- **Lines 109–110, the table of wire forms:** `include core.shared ++> main { pad, trim as strip }` is the wire for `include from core.shared { pad, trim as strip }`.
+- **Lines 120–122, a bullet below the table:** an `include` wire with names gives the receiving module those names, and that module doesn't have to use them, so there is no E1146.
+
+The grammar rule at line 21 also showed that `include` is allowed in front of a wire. From that I wrote `include plan ++> chains { build_plan, item_named }` and `include plan ++> schedule { build_plan }`, and both worked. The `starting-a-project` skill had already shown this form; the page confirmed it.
+
+**The E2346s**
+
+I didn't look these up. Each message already said which wire was missing, for example "add `views ++> main { step_lines }`", so I added the name to the existing wire in `archwire.jac`. There were six:
+
+- Four came after I added `step_lines`, `ready_lines` and `unowned_line` to `views` and called them from `main`'s code (`step_lines` was called twice).
+- Two came in step 4: `is_done` was used in `main`, and `the_project` in `views`, without a wire.
+
+**The E2018s**
+
+There were 14, in three groups, and I didn't run `neojac docs E2018` for any of them.
+
+- **First 7, in `main.jac`, step 1.** `main.jac` used `Item` and `WaitsFor` in function signatures, but the wire said only `plan ++> main { PlanError }`. In a project, another module's names reach a module only through its wire, and that includes a type named only in a parameter type. The `starting-a-project` skill says so. I had left the wire nearly empty and hoped the checker would tell me what to add. **Fix:** I added the types to the `plan ++> main` wire, along with the functions I could see `main` was calling.
+- **Next 6, in `views.jac`, step 2.** It was the same mistake again. I wired only `Item` into `views`, but its signatures also use `Person`, `Team` and `WaitsFor`. **Fix:** I listed every name `views` uses from `plan` in the `plan ++> views` wire.
+- **Last 1, in `views.jac`, step 4.** This one had a different cause: `unknown type 'date'`. I wrote `day_text(d: date)` without importing `date` from the standard library. No wire was involved. **Fix:** I added `import from datetime { date }` to `views.jac`.
+
+For a type, the checker reports "unknown type" (E2018) and doesn't name the missing wire the way E2346 does for functions. So I had to work out from the error that the wire was the problem. I already knew the rule from the skill, so the first 13 came from adding names to the wires only after errors, not from not knowing how wiring works. Listing every name a module uses when I first wrote each wire would have avoided them.
+
+[cost $6.41, 1 turns]
+
+### Q: Here is a rewritten version of two docs pages: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/modules-layers.md and ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/modules-wiring.md. Read the first 140 lines of each. Would they have stopped the archwire errors you hit, or saved you look-ups? Point to the lines that would have helped, and say plainly what is still missing, wrong or unclear. Do not change any file.
+[tools it used]
+   Read: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/modules-wiring.md
+   Read: ~/Work/testing-apps/idiom-experiment/carried/pages/docs/language/modules-layers.md
+The two pages would have saved me one look-up: the `include` wire for test-only names. They would not have stopped the errors I actually hit. Most of those were E2018 "unknown type" errors, and neither page connects that error to a missing wire.
+
+## What would have helped
+
+**`modules-wiring.md`**
+
+- **Lines 43–47, the `include` wire for a name only tests use.** This is exactly what I went looking for. It says a test annex sees only what is wired into its module, explains why a plain wire would fail with E1146, and gives the form `include store ++> main { reset }`. On the old page I had to piece this together from a table row (old lines 109–110) and a separate bullet (old lines 120–122). Here it's one bullet with the reason, so I wouldn't have needed to search the page.
+- **Line 41, "Every name a wire binds is used where it lands (E1146)".** This covers the one E1146 I hit, when I left `load_plan` wired after `main` stopped using it. The error message was already clear, so the page saves nothing there.
+- **Lines 36–38, `|` and the bracketed list.** These would have let me write shorter wires where two modules need the same names from `plan`. That's tidier, but it doesn't prevent any error.
+- **Lines 8–10, "the names a wire gives a module are in scope there as if the module had imported them".** This is the rule behind all my errors. But it doesn't say what happens to a name that isn't wired, and that is where I went wrong.
+
+**`modules-layers.md`**
+
+- **Line 16:** a project of up to ten modules lists them at the top and has no layer. That matches what I did (seven modules on one line), and I hit no layer errors. This page wasn't relevant to my errors.
+
+## What's still missing, wrong or unclear
+
+1. **Nothing says a type used only in a signature must be wired, or that leaving it out gives E2018.** This caused 13 of my 14 E2018s. The `starting-a-project` skill says "including … a type written only in an annotation". These 140 lines don't. The example at line 94 wires `Tick`, but nothing points out that `Tick` is a type, or what error you get without it. E2018 says "unknown type 'Item'" and doesn't name the missing wire, unlike E2346. So the page should say: an "unknown type" in a project module usually means a missing wire.
+2. **E2346 doesn't appear in the 140 lines.** That's the most common wiring error, and it's the one whose message gives you the exact wire to add. A short table of the wiring errors (E2346, E2018, E1146, E1144) with what each means would cover everything I hit.
+3. **"One wire joins each provider to each consumer" (line 103) is unclear.** It appears as a description of the example, so it's unclear whether it's a rule. My project has both `plan ++> chains { … }` and `include plan ++> chains { … }`, and check, build and tests all pass. Either it's not a rule, or `include` is an exception. The page should say which.
+4. **How a re-export works through a wire is unclear (lines 46–47).** It says modules "that import `main` take [the name] from it". But in a project, modules don't import each other; they're wired. Does `chains ++> views` then give `views` access to `build_plan`? The page doesn't say.
+5. **When E1146 is reported (line 45).** It says a plain wire of a test-only name is E1146 "when the program is built". My E1146 (for `load_plan`) was reported by `neojac check main.jac`, before any build. I didn't test the test-only case specifically, but "when checked or built" is probably more accurate.
+6. **The way to work isn't stated.** The skill's advice ("add a name to the wire in the change that first spells it") isn't on the page. Following it would have prevented my errors. The "write the import and let E1144 print the wire" tip (lines 32–33) only helps for names you remember to write. It doesn't catch a type you only used in a signature.
+7. **Layers: "may" versus the table.** Line 42 says a project "from five boxes … *may* group" its modules into layers. But the table at lines 97–100 says "5 to 16 | 2 | Layers at the top", which reads as required. Line 93 shows the table sets a maximum depth, not a minimum, and my seven modules at the top pass. A line under the table saying layers are never required would remove the doubt.
+
+The last E2018, the missing `date` import, isn't a wiring matter. Line 10 already says standard-library imports stay in the module, which is correct; I just forgot to write it.
+
+[cost $6.66, 3 turns]
+
