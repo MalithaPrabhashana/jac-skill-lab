@@ -1,0 +1,30 @@
+**1. Why I wrote the scans**
+
+They're two different cases.
+
+- **Finding a bed** was partly deliberate. Bed names are stored as typed ("Bed 2"), and `find_bed` compares `clean(b.name)`, which ignores case and extra spaces, then tries again with a "bed " prefix so "2" finds "bed 2". A field filter like `[?:Bed, name == wanted]` compares the stored value exactly, so it can't apply `clean()`. For plants, which I store already cleaned, I did use the filter: `[root --> [?:Plant, name == t]]` in `find_plant`. So I knew the filter form. The better fix for beds was to store a cleaned key field and filter on that, and I didn't think of it.
+- **The starting plantings in `affected`** had no reason behind them; it was habit. I had already written helpers that each go one way (`all_plantings`, `plantings_in(bed)`, `plant_of(p)`). Once those existed, I wrote "all of them, keep those whose `plant_of` matches", the way I would in Python. I never thought of the hop back from the `Plant`.
+
+**2. What I read, and when**
+
+I didn't read `modelling-with-graphs`, `graph-queries` or `edge-references`. Before designing anything, I read in full the `building-an-app` skill, which tells you to read `modelling-with-graphs` first. I skipped it because that advice is worded for "the server's module", and Plotkeeper is a command-line program with a JSON file, so I decided it didn't apply. While writing `garden.jac` and `questions.jac` I read:
+- the first 60 lines of `object-spatial`
+- the first 120 lines of `walkers`
+- the first 60 lines of `walker-control`
+- a grep of `visit` for revisiting and cycles
+
+The case you describe was covered in what I did read. `building-an-app` has the bullet "Nodes picked by their fields are a filter, not a loop or a comprehension with an `if`", with `[here --> [?:Tag, name == self.tag]]`. Its list of points also has "`[b <-:Tagged:<-]` reads it backward." I read both before writing any code and still wrote the scan.
+
+**3. Would the other form have worked?**
+
+I didn't consider it while writing. It fits the design, since every planting has a `Planting --Of--> Plant` edge: `[kind <-:Of:<- [?:Planting]]`, and with `--bed`, keep those whose `bed_of(p)` is that bed.
+
+There is one real catch in my code, though it comes from how I delete things, not from the form. `uproot` does `bed del --> p` and `remove_bed` does `root del --> bed`. Those remove only the `Holds` edge (or the root edge). The planting's `Of` edge to its plant is still there. I believe, though I haven't tested it, that a reverse hop from the plant would then find plantings removed earlier in the same run. My scan avoids that only because it starts from the beds. These are one-shot commands and `save` walks from the beds, so nothing wrong is saved today. A chat session runs for a while, though, so the reverse hop would need deletes that remove the planting node itself (`del p`), not just one edge. So: the other form would have worked, but switching it alone would have exposed a deletion bug.
+
+**4. The change most likely to have made me write it the other way**
+
+A short "not this, but this" example in the `building-an-app` bullet list, the one place I actually read the rule. For example: "the plantings of a plant: not `[p for p in all_plantings() if plant_of(p) == k]` but `[k <-:Of:<-]`." Both rules were already there as one-liners. What they lacked was the wrong version written out, the scan through my own helpers, so I'd recognise my own code in it. A second, smaller fix would be routing: `writing-jac` or `starting-a-project` could say "declaring a `node` or `edge` → `modelling-with-graphs`", so the advice doesn't hinge on the word "server".
+
+Overall my way isn't better: for the starting plantings it was just a scan; for beds a cleaned-key field plus a filter would have been better than either.
+
+[cost $5.76, 1 turns]

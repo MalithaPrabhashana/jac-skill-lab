@@ -1,0 +1,456 @@
+:root {
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --side: #f3f2ef;
+    --line: #e2e0db;
+    --text: #1f1e1c;
+    --muted: #6d6a64;
+    --accent: #2f6fdb;
+    --accent-text: #ffffff;
+    --pick: #dfe8fa;
+    --hover: #eceae6;
+    --danger: #b3261e;
+    --drop: #e8f0fd;
+    --radius: 6px;
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #1e1e1f;
+        --side: #262627;
+        --line: #3a3a3c;
+        --text: #ecebe8;
+        --muted: #a19e98;
+        --accent: #5b8ff0;
+        --pick: #2f3c55;
+        --hover: #313133;
+        --danger: #f2827a;
+        --drop: #24324a;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    border-radius: var(--radius);
+    padding: 4px 10px;
+    cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+    background: var(--hover);
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+}
+
+button.primary:hover:not(:disabled) {
+    background: var(--accent);
+    filter: brightness(1.08);
+}
+
+button.danger {
+    color: var(--danger);
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+input,
+select,
+textarea {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    padding: 5px 8px;
+}
+
+.main {
+    display: flex;
+    height: 100%;
+}
+
+.side {
+    flex: 0 0 210px;
+    display: flex;
+    flex-direction: column;
+    background: var(--side);
+    border-right: 1px solid var(--line);
+    min-height: 0;
+}
+
+.side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 10px 6px 14px;
+}
+
+.side-head h2 {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+button.icon {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    font-size: 17px;
+    line-height: 1;
+    background: transparent;
+    border-color: transparent;
+}
+
+.shelf-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 8px;
+    overflow-y: auto;
+    flex: 1 1 auto;
+}
+
+.shelf-list li {
+    margin: 1px 0;
+}
+
+button.shelf {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+    background: transparent;
+    border-color: transparent;
+    padding: 5px 8px;
+}
+
+button.shelf.picked,
+button.shelf.picked:hover {
+    background: var(--pick);
+}
+
+.shelf-name {
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.count {
+    color: var(--muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.name-field {
+    width: 100%;
+}
+
+.side-empty {
+    color: var(--muted);
+    padding: 0 14px;
+    font-size: 13px;
+}
+
+.side-foot {
+    display: flex;
+    gap: 6px;
+    padding: 10px;
+    border-top: 1px solid var(--line);
+}
+
+.side-foot button {
+    flex: 1 1 0;
+}
+
+.body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.toolbar {
+    display: flex;
+    gap: 8px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+}
+
+.search {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.list-title {
+    font-size: 18px;
+    margin: 14px 18px 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.problem {
+    margin: 6px 18px;
+    padding: 6px 10px;
+    border-radius: var(--radius);
+    color: var(--danger);
+    border: 1px solid var(--danger);
+}
+
+.note-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 10px 16px;
+    overflow-y: auto;
+    flex: 1 1 auto;
+}
+
+.note-item {
+    position: relative;
+    border-bottom: 1px solid var(--line);
+}
+
+button.note-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "title meta" "snippet snippet";
+    column-gap: 12px;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border-color: transparent;
+    padding: 8px 40px 8px 8px;
+}
+
+.note-title {
+    grid-area: title;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.note-snippet {
+    grid-area: snippet;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.note-meta {
+    grid-area: meta;
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+button.row-delete {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    color: var(--muted);
+    opacity: 0;
+}
+
+.note-item:hover button.row-delete,
+button.row-delete:focus-visible {
+    opacity: 1;
+}
+
+button.row-delete:hover {
+    color: var(--danger);
+}
+
+.empty {
+    color: var(--muted);
+    margin: 24px 18px;
+}
+
+.note {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 0 0 12px;
+}
+
+.note-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.shelf-pick {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    min-width: 0;
+}
+
+.shelf-pick select {
+    color: var(--text);
+    max-width: 180px;
+}
+
+.status {
+    flex: 1 1 auto;
+    text-align: right;
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.note-title-field {
+    margin: 12px 14px 8px;
+    font-size: 20px;
+    font-weight: 600;
+    border-color: transparent;
+    padding: 4px 6px;
+}
+
+.note-text {
+    flex: 1 1 auto;
+    margin: 0 14px;
+    resize: none;
+    border-color: transparent;
+    padding: 6px;
+    line-height: 1.55;
+    min-height: 120px;
+}
+
+.note-title-field:hover,
+.note-text:hover {
+    border-color: var(--line);
+}
+
+.gone {
+    margin: 40px 24px;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.files {
+    margin: 10px 14px 0;
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+    max-height: 38%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.files-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.files-head h2 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.files-head .muted {
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.notice {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.file-list {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    overflow-y: auto;
+}
+
+.file {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 0;
+}
+
+.file-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.file-size {
+    color: var(--muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.file button {
+    padding: 2px 8px;
+    font-size: 12px;
+}

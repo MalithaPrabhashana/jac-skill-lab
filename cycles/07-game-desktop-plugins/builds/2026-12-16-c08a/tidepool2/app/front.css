@@ -1,0 +1,39 @@
+html,
+body {
+    margin: 0;
+    height: 100%;
+    background: #08141f;
+    color: #bfe3f2;
+    font-family: system-ui, sans-serif;
+}
+
+.pool {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+#game {
+    display: block;
+    width: min(96vw, calc((100vh - 72px) * 1.5));
+    aspect-ratio: 3 / 2;
+    height: auto;
+    outline: none;
+    border-radius: 6px;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+    image-rendering: auto;
+}
+
+.keys,
+.said {
+    margin: 0;
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+.said:empty {
+    display: none;
+}

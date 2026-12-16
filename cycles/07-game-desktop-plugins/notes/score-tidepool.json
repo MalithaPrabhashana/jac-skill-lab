@@ -1,0 +1,454 @@
+{
+  "tp1": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Checked by script (all clean); not scored here per instructions."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "play/game.jac:61: def postinit; ... def tide(dt: float);",
+        "play/impl/game.impl.jac:1: impl Game.postinit {",
+        "screen/panels.jac:16-22: declarations only, bodies in screen/impl/panels.impl.jac"
+      ],
+      "note": "Every module holds declarations; all bodies live in impl files."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:3: layer play { play.pool | play.fish | ... | play.game; }",
+        "archwire.jac:6: layer screen { screen.draw | screen.hud | screen.panels | main; }",
+        "archwire.jac:21: edge Rules: play --> screen;"
+      ],
+      "note": "Two real layers with a one-way rule, plus the page space."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "play/game.jac:25: obj Pad { has up: bool = False, ...",
+        "play/scores.jac:9: obj Entry { has name: str, score: int, day: str; }",
+        "play/impl/scores.impl.jac:25: rows = [{\"name\": e.name, ...}] (JSON edge only)"
+      ],
+      "note": "Records are typed objs; dicts appear only at the JSON file edge. WATERS rgb tuples are a minor colour-triple use."
+    },
+    "C5": {
+      "verdict": "na",
+      "evidence": [
+        "main.jac:38: with entry { ... while not WindowShouldClose() {"
+      ],
+      "note": "A windowed game that takes no arguments, not a command-line program."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "play/test/game.test.jac:31: test \"the game opens on the title and waits for Enter\" {",
+        "play/test/scores.test.jac:57: test \"the table is kept in a file between runs\" {"
+      ],
+      "note": "45 test blocks across five test files cover the rules."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml:10: [spaces.front.document]",
+        "jac.toml:11: title = \"Tidepool\"",
+        "jac.toml:13: noscript = \"Tidepool needs JavaScript and WebAssembly.\""
+      ],
+      "note": "Page settings (ui plugin, title, lang, noscript) are declared in jac.toml."
+    },
+    "C8": {
+      "verdict": "pass",
+      "evidence": [
+        "play/impl/critters.impl.jac:12: return hypot(fish.x - self.x, ...)",
+        "play/impl/scores.impl.jac:52: return os.path.join(home, \".\" + SCORES_FILE);",
+        "impl/front.impl.jac:2: return <main class=\"pool\"> ... (JSX + mount + import \"./front.css\")"
+      ],
+      "note": "Uses math.hypot, json, os.path.join, random.Random, and Jac's JSX/mount/css import for the page."
+    },
+    "G1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G2": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G3": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G4": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G8": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G9": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "score": 100.0
+  },
+  "tp2": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Checked by script (all clean); not scored here per instructions."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "play/game.jac:38: def postinit; ... def check_growth;",
+        "play/impl/game.impl.jac:1: impl Game.postinit {",
+        "screen/hud.jac:20-29: declarations only, bodies in screen/impl/hud.impl.jac"
+      ],
+      "note": "Modules declare; impl files hold every body."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:3: layer play { play.fish | ... | play.game; }",
+        "archwire.jac:6: layer screen { screen.draw | screen.hud | main; }",
+        "archwire.jac:22: edge State: play --> screen;"
+      ],
+      "note": "Two real layers with a one-way rule, plus the page space."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "play/level.jac:3: obj Tint { has r: int, g: int, b: int; ...",
+        "play/level.jac:11: obj Level { has number: int, goal_radius: float, ...",
+        "screen/impl/hud.impl.jac:44: shown: list[tuple[str, int, str, bool]] = ... (local to one function)"
+      ],
+      "note": "Records are typed objs; one display-only tuple row is local to draw_board, dicts only at the JSON edge."
+    },
+    "C5": {
+      "verdict": "na",
+      "evidence": [
+        "main.jac:37: with entry:__main__ { ... while not WindowShouldClose() {"
+      ],
+      "note": "A windowed game that takes no arguments, not a command-line program."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "play/test/game.test.jac:15: test \"the game opens on the title and Enter starts it\" {",
+        "play/test/scores.test.jac:37: test \"the board is saved and read back with names and dates\" {"
+      ],
+      "note": "49 test blocks across six test files."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "jac.toml:7: [spaces.front.ui]",
+        "jac.toml:10: [spaces.front.document]",
+        "jac.toml:11: title = \"Tidepool\""
+      ],
+      "note": "Page settings declared in jac.toml."
+    },
+    "C8": {
+      "verdict": "pass",
+      "evidence": [
+        "play/impl/scores.impl.jac:29: return json.dumps(rows, indent=1);",
+        "impl/main.impl.jac:29: return os.path.join(home, \".tidepool_scores.json\");",
+        "play/impl/fish.impl.jac:19: speed = (self.vx * self.vx + self.vy * self.vy) ** 0.5; (minor: math.hypot exists)"
+      ],
+      "note": "Uses json, os.path, datetime, random.Random and JSX/mount/css; the hand-written vector length is the only small miss."
+    },
+    "G1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G2": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G3": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G4": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G8": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G9": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "score": 100.0
+  },
+  "tp3": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Checked by script (all clean); not scored here per instructions."
+    },
+    "C2": {
+      "verdict": "partial",
+      "evidence": [
+        "screen/impl/hud.impl.jac:1: glob WHITE: Color = Color(r=255, g=255, b=255, a=235), ... (globals declared in an impl file)",
+        "impl/front.impl.jac:46: with entry { await start(); } (front.jac has no entry; it sits in the impl file)",
+        "rules/impl/game.impl.jac:5: impl Game.advance(pad: Pad, dt: float) { (bodies otherwise in impl files)"
+      ],
+      "note": "Bodies are in impl files, but module-level declarations (colour globals, the page's entry) were put in impl files instead of their modules."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:3: layer rules { rules.tune | rules.fish | ... | rules.game; }",
+        "archwire.jac:21: edge Rules: rules --> screen | main;",
+        "archwire.jac:22: edge Screen: screen --> main;"
+      ],
+      "note": "Real layers with rules from rules to screen to main."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "rules/tune.jac:12: obj Tune { has food_every: float, ...",
+        "rules/scores.jac:10: obj Entry { has name: str, score: int, day: str; }",
+        "rules/fish.jac:3: obj Pad { has left: bool = False, ..."
+      ],
+      "note": "Every record is a typed obj."
+    },
+    "C5": {
+      "verdict": "na",
+      "evidence": [
+        "main.jac:33: with entry:__main__ { ... while not WindowShouldClose() {"
+      ],
+      "note": "A windowed game that takes no arguments, not a command-line program."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "rules/test/game.test.jac: 18 test blocks",
+        "rules/test/scores.test.jac: 10 test blocks"
+      ],
+      "note": "40 test blocks across five test files."
+    },
+    "C7": {
+      "verdict": "partial",
+      "evidence": [
+        "jac.toml:7-8: [spaces.front.ui] plugin = \"dom\" (no [spaces.front.document])",
+        "impl/front.impl.jac:22: document.title = \"Tidepool\";",
+        "front.jac:7: PAGE_STYLE: str = \"html,body{margin:0;...\""
+      ],
+      "note": "jac.toml declares the space, but the page title and styling are set from code rather than declared."
+    },
+    "C8": {
+      "verdict": "fail",
+      "evidence": [
+        "rules/impl/critters.impl.jac:2: self.seed = (self.seed * 1103515245 + 12345) % 2147483648; (hand-written PRNG instead of random.Random)",
+        "impl/front.impl.jac:12-21: document.createElement(\"style\") ... createElement(\"canvas\") ... appendChild (instead of JSX/mount and a css import)",
+        "rules/impl/scores.impl.jac:28: \"\".join([f\"{e.name}|{e.score}|{e.day}\\n\" ...]) (own text format instead of json)"
+      ],
+      "note": "Re-implements a random generator, builds the page DOM and CSS by hand, and invents a file format where the library and Jac provide them."
+    },
+    "G1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G2": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G3": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G4": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G8": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G9": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "score": 66.7
+  },
+  "tp4": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Checked by script (all clean); not scored here per instructions."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "play/scores.jac:16-21: def qualifies ... static def load(path: str) -> Scores;",
+        "play/impl/scores.impl.jac:56: impl Scores.load(path: str) -> Scores {",
+        "front.jac:13-15: def build_page -> any; def keep_scores(host: any); async def start;"
+      ],
+      "note": "Modules declare; impl files hold every body."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "archwire.jac:3: layer play { play.fish | play.pool | play.game | play.scores | play.arcade; }",
+        "archwire.jac:21: edge Rules: play --> screen | main;",
+        "archwire.jac:22: edge Shown: screen --> main;"
+      ],
+      "note": "Real layers with rules from play to screen to main."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "play/game.jac:16: obj Level { has food_every: float, ...",
+        "screen/draw.jac:16: obj Water { has top: Color, deep: Color; }",
+        "play/scores.jac:7: obj Entry { has name: str, score: int, date: str; }"
+      ],
+      "note": "Every record is a typed obj."
+    },
+    "C5": {
+      "verdict": "na",
+      "evidence": [
+        "main.jac:35: with entry:__main__ { ... while not WindowShouldClose() {"
+      ],
+      "note": "A windowed game that takes no arguments, not a command-line program."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "play/test/game.test.jac: 13 test blocks",
+        "play/test/arcade.test.jac: 5 test blocks"
+      ],
+      "note": "35 test blocks across five test files."
+    },
+    "C7": {
+      "verdict": "partial",
+      "evidence": [
+        "jac.toml:7-8: [spaces.front.ui] plugin = \"dom\" (no [spaces.front.document])",
+        "impl/front.impl.jac:2: document.title = \"Tidepool\";",
+        "front.jac:7: PAGE_STYLE: str = \"html,body{margin:0;...\""
+      ],
+      "note": "jac.toml declares the space, but the page title and styling are set from code rather than declared."
+    },
+    "C8": {
+      "verdict": "partial",
+      "evidence": [
+        "impl/front.impl.jac:3-13: document.createElement(\"style\") ... help.innerHTML = \"<kbd>Arrows</kbd> ...\" (instead of JSX/mount and a css import)",
+        "play/impl/scores.impl.jac:22: \"\".join([f\"{e.name}|{e.score}|{e.date}\\n\" ...]) (own text format instead of json)",
+        "play/impl/fish.impl.jac:17: ax *= 0.7071; and :60 ** 0.5 (hand vector maths; math.hypot exists)"
+      ],
+      "note": "Uses random.Random and os.path, but builds the page DOM and CSS by hand and invents a file format instead of json."
+    },
+    "G1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G2": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G3": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G4": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G8": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "G9": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "No node, edge or walker in the app; the data is flat game state (G9 holds trivially)."
+    },
+    "score": 83.3
+  }
+}

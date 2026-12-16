@@ -1,0 +1,91 @@
+Everything below comes from this session's commands and output.
+
+## 1. Wrong (copied from a skill or docs page, then failed)
+
+- **`neojac browse wait --text`**
+  - What happened: I followed the pages-and-components skill, step 7 (`neojac browse wait --text "hello jac"   # a page renders after its awaits: wait for it`). `neojac browse wait --text "Shelves"` failed with `neojac: browse: waited 10 seconds for --text Shelves`. The next `get html body` showed `<h1>Shelves</h1>` was on the page.
+  - Likely cause, not confirmed: my CSS gives `.bar h1` `text-transform: uppercase`, so the page shows "SHELVES". If `wait --text` matches the text as shown, it would miss "Shelves". Neither the skill nor anything I opened says which text it matches.
+
+Nothing else I copied failed as written. The other errors were mine:
+- E1206 for `RemoteError`, and W2001 for `JsNull`: I left out imports the docs give.
+- E1146: wrong wires.
+- A Python find-and-replace that silently did nothing after `neojac fmt` added trailing commas.
+
+## 2. Missing (needed, and not in anything I opened)
+
+- **Opening a file in the system's default app.**
+  - `grep -n "startfile" library/os.md` found nothing.
+  - What I did: `subprocess.Popen` with `open`, `xdg-open` or `cmd /c start` (`impl/desk.impl.jac`, `opener` and `open_file`).
+- **Several windows with custom menus, in an app that also serves its pages.**
+  - hosts.md "Desktop apps" (lines 694–758) covers `show()`, which gives one window with the standard menus. webwindow.md covers `Window` with a fixed URL. Neither page says how to put them together.
+  - What I did: called `serve("127.0.0.1:0", listened)` on a daemon thread, waited on a `threading.Event`, then opened `Window`s at that address and ran `webwindow.run()` on the main thread.
+  - That `serve()` may run on a thread other than the main one is implied at most, by webwindow.md lines 132–133: "one of them serves the pages the windows show, where the program serves them itself". It worked.
+- **Where to keep data for an app with an entry.**
+  - hosts.md lines 90–94 say such a program "keeps no graph and no files".
+  - What I did: wrote my own JSON store under hard-coded per-platform paths (`data_home`).
+  - Caveat: I never opened data.md "Where it is kept", so the answer may be there.
+- **How a multi-window app gets an app name or bundle on macOS.**
+  - The menu bar showed `shelfnote-macos-aarch64`.
+  - Caveat: I didn't open `apps/installing`.
+
+## 3. Examples each pattern was based on
+
+- **Data storage and links:**
+  - `obj` with declarations, bodies in `impl/`: starting-a-project, step 2 (`store.jac` / `impl/store.impl.jac`, the `Shelf` example).
+  - JSON load and save: library/json.md lines 16–19 (`data: dict[str, any] = json.loads(text)`).
+  - The atomic write (`.part` file, then `os.replace`) came from no example.
+  - Links between things are id strings, not edges. This goes against building-an-app step 2 ("A link between two of the app's own nodes is an edge, not an id"). I chose it because of hosts.md lines 90–94: an app with an entry keeps no graph.
+- **Endpoints:**
+  - `def:pub` functions: building-an-app step 2 (`def:pub greet`), and pages-and-components step 1 ("Every function or walker a page calls is `:pub` or `:prot`").
+  - `with lock`: building-an-app step 7 ("Guard state … with a `threading.Lock` (`with lock { ... }`)").
+  - `serve(at, listening)`: hosts.md lines 65–74 and the table at line 82.
+- **Pages and state:**
+  - `has`, `async can with entry`, `onInput`, awaited calls: pages-and-components steps 4–5 (`Counter`, the home page).
+  - A listener added in an effect, held in a `Ref`, removed on exit: browser-js.md "A frame loop, keys and timers" (`Game`).
+  - The page hearing its window: webwindow.md lines 119–123 (`window.addEventListener("webwindow", …)`).
+  - The `dom` settings in `jac.toml`: the toml block in pages.md "A space with no bundler", copied verbatim.
+- **Windows, menus, closing, drops:** all from webwindow.md.
+  - Menus and items: lines 27–66.
+  - `closing` returning `False`, then `close()`: lines 291–309.
+  - `dropped`: lines 319–333.
+  - `later` from a thread: lines 138–164.
+- **AI calls:** none.
+- **Archwire:**
+  - Layers with docstrings and edge rules: starting-a-project step 4.
+  - The browser space: pages-and-components step 1.
+  - `app shelfnote { run desk; serve site; }`: pages-and-components step 1 (`app web { run api; serve site; }`) and hosts.md line 52.
+- **Tests:** testing-and-formatting step 1 (`NEOJAC_TEST_DIR`; each test in its own process).
+
+## 4. Unclear
+
+- **How a keyed list keeps its rows** (ui-bindings.md, dom: "each row is kept with its item, moved where the item moves").
+  - It doesn't say whether "item" means the same object or an equal value.
+  - I assumed the same object. Each reload brings new `Shelf` objects, which would rebuild the row being renamed, so I keyed rows by id strings (`for sid in shelf_ids`). I never saw the failure; this was a guess.
+- **Whether a desktop app's own window can have custom menus or more than one window.**
+  - hosts.md lines 745–750 say its window "has that module's standard menus".
+  - I took that as "`show()` can't do custom menus" and built my own serve-plus-windows setup. That gave up the installer and the data directory that come with a desktop app.
+
+## 5. Hard to find
+
+- **Opening a file with the system app.** First looked in library/os.md (`startfile`: no match). Found `Popen` in library/subprocess.md line 45. No page names the "open with the default app" command itself.
+- **Serving from a program that has its own entry.** First looked in the building-an-app skill, which only covers apps with no entry and `neojac run`. Found in hosts.md "An app's program", lines 38–112.
+
+## 6. Partial reads
+
+- **apps/hosts.md:** lines 1–125 and 690–830 only. Not seen: 126–689 and after 830.
+- **apps/pages.md:** lines 1–300, ending at the start of "A page served apart from its app". Not seen: signing in, arrangements, files, npm, what is rejected.
+- **apps/ui-bindings.md:** lines 19–152 (the `ui` plugins, dom, none), plus the heading list.
+- **apps/components.md:** lines 67–200 and 203–445. Not seen: 1–66 and after 445.
+- **apps/browser-js.md:** lines 16–135 and 163–252.
+- **apps/crossings.md:** the heading list, plus about 60 lines from "What crosses, and in what form".
+- **apps/data.md, apps/components-forms.md:** headings only.
+- **toolchain/projects.md:** grep around "neojac create" (roughly lines 39–67).
+- **library/json.md, language/fields.md, library/files.md, library/threading.md, library/subprocess.md, apps/stdjac-server.md:** grep matches only.
+- **testing-and-formatting skill:** first 80 lines, cut off in step 2.
+- **`neojac docs search "menu"`:** first 40 lines of results.
+
+Read in full: the starting-a-project, writing-jac, building-an-app and pages-and-components skills, and library/webwindow.md.
+
+I never opened `start/primer`, though writing-jac says to read it once per session.
+
+[cost $6.92, 1 turns]

@@ -1,0 +1,121 @@
+I've answered only from what happened in this session. Where I name a line, it's the line as I saw it in the output.
+
+## 1. Wrong (copied from a skill or docs page, then failed)
+
+None. Every error during the build came from my own habits, not from copied text:
+- E1036 for a bare `tuple`.
+- E1453 for reusing `e` in `except … as e`.
+- E1145 for `os.startfile`.
+- A Jac dict passed as a fake event.
+- `text=` and `nth-child` selectors in `neojac browse`.
+- `browse select` given a value instead of the option's label.
+
+## 2. Missing (needed, and in nothing I opened)
+
+1. **How to drive or see a desktop app's windows, menus and drops from the command line.**
+   - Where it showed: `screencapture` gave a black image, and System Events saw no windows. Sending ⌘W from osascript went to VS Code instead.
+   - Docs: webwindow "Shown by a tool" documents the `JAC_DEV_FRAMED` protocol, but the only tool it names is the App card in `neojac code`.
+   - What I did: wrote a Python stand-in for that tool (`framed.py` and `say.py` in the scratchpad), a Swift `CGWindowList` lister, and read window places with `defaults read`.
+2. **How to test `dropped` when a tool shows the windows.**
+   - Docs: webwindow "Shown by a tool" says: "Nothing is dropped on the window: `dropped` is never called."
+   - What I did: added a temporary hook on Clear Menu that called `window.drop(paths)`, then reverted it before committing.
+3. **Why a module's tests fail when the module imports `serve`.**
+   - Where it showed: `neojac test windows.jac` failed with `RuntimeError: serve() serves an app's endpoints and pages, and this program is no app's`, from `rt/stdjac/app.jac` line 94 `start()`.
+   - Docs: testing-and-formatting says "the module's own code (globals and plain `with entry` blocks) runs first". Nothing says stdjac's app code runs too.
+   - What I did: moved `menus_for` into its own module, `menus.jac`. I never established the actual cause.
+4. **What `data_dir()` returns, and whether a program with an `entry` may use it.**
+   - Docs: apps/stdjac lists `data_dir` in the names table, but "The plan" table never describes it.
+   - What I did: used it, and checked that it followed `JAC_SHELFNOTE_DATA` (the files appeared in `data1`).
+5. **How to open a file in the system's app for it.**
+   - Where it showed: E1145 `module 'os' has no 'startfile'`.
+   - What I did: `subprocess.Popen` with `open`, `xdg-open` or `cmd /c start`.
+6. **How to find the port of a desktop app's in-process server**, to call its endpoints while testing.
+   - What I did: ran `lsof -a -p <pid> -iTCP -sTCP:LISTEN`.
+7. **Language rules that only the diagnostics told me.** The writing-jac rules and "Mistakes to expect" do not list:
+   - E1036: `tuple` needs type arguments.
+   - E1453: `except … as e` when `e` is already a local, which here was a handler's parameter.
+8. **`neojac browse` commands.** The pages-and-components skill's list has no `eval`, `dblclick` or `select`, and does not say that `select` takes the option's label.
+   - What I did: guessed `dblclick` (it worked), found `eval` by grepping toolchain/browse, and took `select` from its error message.
+
+## 3. Examples each pattern was based on
+
+- **Data storage:**
+  - The choice of SQLite came from apps/hosts, Desktop apps: "such an app keeps its data itself: in files, or a SQLite database ([sqlite3]), in a directory of its own".
+  - The code came from the library/sqlite3 opening example (`connect`, `execute` with `?`, `commit`).
+- **Links between records:** foreign keys and `ON DELETE CASCADE` are my own SQL. No example was used. The graph and edge guidance in building-an-app step 2 does not apply, because a program with an `entry` keeps no graph.
+- **Store object, impl annex and tests:**
+  - starting-a-project, step 2 (`obj Shelf` with `impl/store.impl.jac`).
+  - starting-a-project, step 3 (the test annex).
+  - testing-and-formatting, step 1 (`NEOJAC_TEST_DIR`).
+- **Endpoints:**
+  - building-an-app, step 2 (`def:pub greet`).
+  - Refusals came from apps/crossings, "How a crossing fails": the `raise RemoteUnavailable(space=..., endpoint=..., detail=...)` example, and the line saying `RemoteRejected` is the one exception that crosses.
+- **Serving plus windows:**
+  - apps/hosts, Desktop apps, the prose paragraph "Menus of its own, a second window, or files dropped… calls `serve()` on another thread…". It has no code.
+  - The `serve(at, listening)` signature, from the apps/hosts "An app's program" table.
+  - library/webwindow examples: the menus `Window(...)` example, the `counts`/`later` threads example, the `may_close` closing example, the `dropped` example, and "Where a window was".
+- **Pages and state:**
+  - pages-and-components, steps 4–5 (Counter, a form page).
+  - apps/components: State, Effects and Refs.
+  - apps/browser-js, "A frame loop, keys and timers": the listener added in the entry effect, removed in the exit, held in a `Ref`.
+  - apps/pages, Routes: `pages/user.jac` with `page(id: str)` became `pages/note.jac`.
+  - apps/ui-bindings, dom section, for attribute names (`class`, `onDblClick`).
+  - library/webwindow, the JS `addEventListener("webwindow", …)` snippet, translated to Jac.
+- **jac.toml for dom:** apps/pages, "A space with no bundler" (the toml example with `[spaces.site.document]` and `[spaces.site.ui]`).
+- **AI calls:** none.
+- **Archwire:**
+  - starting-a-project, step 4 (wires and the layers example).
+  - building-an-app, step 5 (a `model` module no space holds, for shared types).
+  - pages-and-components, step 1 (`space site: browser { entry web; pages.* | ui.*; }`).
+  - apps/hosts, "An app's program" (`space tool: native { entry tool; svc; }`, `app tool { run tool; serve site; }`).
+  - The `layer` page, "A project with layers" (edge rules).
+
+## 4. Unclear
+
+1. **Whether a program with an `entry` may keep files in `data_dir()`.**
+   - apps/hosts, "An app's program": "A program with an `entry` keeps no graph and no files, whether or not it serves."
+   - The same page, under Desktop apps: such an app "keeps its data itself… in a directory of its own".
+   - These read as possibly conflicting, and neither names `data_dir()`. I took the second reading, and it worked.
+2. **Whether `Window.drop()` calls `dropped` when a tool shows the windows.**
+   - library/webwindow: `drop(paths)` "Does what dropping those files and folders on the window does".
+   - The same page, under "Shown by a tool": "Nothing is dropped on the window: `dropped` is never called."
+   - Either reading is possible. In the test, `drop()` did call `dropped`.
+
+## 5. Hard to find
+
+1. **The data directory for an app with an `entry`.**
+   - First: `neojac docs search "data directory"`, which led to apps/data (default `.jac/data/<app>`, `JAC_<APP>_DATA`).
+   - Then: `head -80` of apps/stdjac, where `data_dir` is named only.
+   - Then: `grep -rn data_dir` over the docs, which found the `Host.data_dir()` row in apps/stdjac-server and the E22xx diagnostics entry. No description of stdjac's `data_dir()` turned up anywhere.
+2. **Where an installed app keeps its data.**
+   - First: `grep -i data` on apps/installing. Nothing.
+   - Found: apps/building line 495, "Where the app keeps its data | `.jac/data/<app>` in the project, as an absolute path | `JAC_<APP>_DATA`".
+3. **How one program serves its pages and drives webwindow itself.**
+   - First: library/webwindow, whose examples use a fixed `http://127.0.0.1:8000/`.
+   - Found: the apps/hosts, Desktop apps paragraph "Menus of its own, a second window…".
+4. **`neojac browse eval`.**
+   - First: the pages-and-components skill, step 7. Not there.
+   - Found: toolchain/browse line 157.
+
+## 6. Partial reads
+
+Skills I read whole: starting-a-project, building-an-app, writing-jac, testing-and-formatting, pages-and-components, designing-interfaces. library/webwindow was also seen whole (the 2 KB preview, then the Read tool from line 60). Read in part:
+
+- **apps/hosts:** a 2 KB preview, the headings, lines 21–122 (native, An app's program, bare, browser) and lines 690–825 (Desktop apps, One program, Local users). Not seen: wasm, node, cpython, other hosts, hermes, where the language differs, what is rejected.
+- **apps/ui-bindings:** `sed '/[Dd]om/,$p' | head -150`, which ran from the ui plugin table through "Choosing a space's plugins". The beginning and anything past those 150 lines were not seen.
+- **apps/pages:** the headings, the "A space with no bundler" section (whose range also printed part of "npm packages and style sheets"), lines 1–152 and lines 246–296. Not seen: The entry, The HTML shell, a page served apart, signing in, arrangement, files.
+- **apps/components:** the headings and lines 17–416. Not seen: lines 1–16, What is rejected, Markup, Where it differs from React.
+- **apps/browser-js:** the headings, lines 12–130 and lines 159–248. Not seen: numbers and `math`, and "Code that came from JavaScript".
+- **apps/crossings:** the headings, lines 75–150, 246–278 and 410–459. Not seen: the opening, streams, spawning a walker, the deployment's key, where the other space is, what crosses, what is rejected.
+- **apps/stdjac:** `head -80` and `grep -A30 "## The plan"`.
+- **apps/data:** lines 225–275 only (the data directory files, "Data that no longer fits").
+- **apps/installing:** grep hits for "data" and "director" only.
+- **apps/building:** grep hits for "data dir" and `_DATA` only (lines 283, 310, 495).
+- **library/sqlite3:** `head -70`.
+- **toolchain/projects:** lines 1–80.
+- **reference/commands:** 13 lines from `### neojac run`.
+- **toolchain/browse:** grep for "eval" only (3 lines).
+- **layer page:** lines 1–140. Not seen: nested layers and what comes after.
+- **`neojac docs search`:** I read only the listed hits, not the pages they came from, for "data directory" and `JAC_DEV_FRAMED`.
+
+[cost $10.77, 1 turns]

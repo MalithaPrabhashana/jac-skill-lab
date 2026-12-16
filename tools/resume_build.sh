@@ -6,7 +6,7 @@ ROOT=~/Work/testing-apps/idiom-experiment
 CLAUDE=$(ls -d ~/.vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude | sort -V | tail -1)
 D=$ROOT/runs/$1/$2; cd "$D/app" || exit 2
 SID=$(cat "$D/session_id"); PORT=$(cat "$D/port_base" 2>/dev/null || echo "")
-export NEOJAC_VERSION=0.6.11 NEOJAC_BROWSE_SESSION="$1-$2"
+export NEOJAC_VERSION=0.6.15 NEOJAC_BROWSE_SESSION="$1-$2"
 [ -f "$D/docs_version" ] && export NEOJAC_CARRIED="$ROOT/carried/$(cat "$D/docs_version")"
 PORTRULE=""; [ -n "$PORT" ] && PORTRULE=" If you start servers, use ports $PORT to $((PORT+19)) only."
 RULES="You are running unattended; nobody can answer questions, so decide and continue. Work only inside $D/app and your scratchpad.$PORTRULE Stop only processes you started yourself, by PID; never kill by name or by port."

@@ -1,0 +1,13 @@
+[project]
+name = "shelfnote"
+
+[test]
+directories = ["."]
+
+[spaces.site.ui]
+plugin = "dom"
+
+[spaces.site.document]
+title = "Shelfnote"
+lang = "en"
+noscript = "Shelfnote needs JavaScript."

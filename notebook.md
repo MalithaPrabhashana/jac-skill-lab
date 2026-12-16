@@ -535,3 +535,41 @@ Branch docs/writing-jac-keywords (local, not pushed): rule 8 leads with entry, h
 
 ## 36. Rule-8 interviews (2026-12-16)
 kw larder1 and larder3 (both wrote entry with the edited rule loaded; answers in runs/2026-12-16-kw-kw/<b>/interview-kw.txt, $25 total). Both printed writing-jac before any code, so the rule was in context. entry came from the type name (PlanEntry -> entry, entries -> entry); own from shortening own_recipes. Both had already hit E0013 once (switch; own) and still wrote entry next file. Both say they rely on check: one cycle per miss, and a rewording would probably not stop it. Their ideas: an example of the ...Entry trap; an E0013 row in pages-and-components; E0013 suggesting a name (compiler). Decision proposed: drop the skill edit; add 'E0013 suggests a replacement' to the compiler list.
+
+## 37. Compiler umbrella issue filed (2026-12-16)
+jaseci-labs/neojac#311: six items (E2018/E1098 no wire hint; E2346 in a test file -> E1146; E1643 cross-module at declaration; @reads enumerate/zip loop; ByError no kind; Part/PartKind not in stdjac). Repros re-run on 0.6.11 and 0.6.15 (scratchpad/issue, copied to archive). E0013 left to #192. Counts over 87 builds of 12-15/16.
+
+## 38. Cycle 07 so far (2026-12-16)
+
+- Step 1 on apps/data, toolchain/projects, library/datetime: no struggle; left alone.
+- Loop-variable E1452 (11/21 #307-docs builds): interviews say rule known, not applied to `for`; one cycle each; small. Not shipped yet.
+- Blind idiom audit of the 21 #307-docs builds (scores/blind-idiom-c07-key.json, audits in scratch idiom/): repeated misses were scans for one-hop questions, a node in the middle of a joining record, recursion for loop checks.
+- Interviews: two builders quoted building-an-app's "such a record is a node itself" (from our #281) as why they made Line/Slot nodes. Fixed in #307 commit 6344be23 (narrowed, project/tasks example, routing line covers CLI). No proof round, by Malitha's call (small fix); examples checked on 0.6.11 and 0.6.15.
+- Lesson: a proof round must also look for new mistakes an edit can cause, not only whether the old one went away. #281's round counted id lists and never looked for middle nodes.
+- Rubric note: recursion is right when the value depends on the route (needs/allergen trails); only searches with early stop count against G5.
+
+## 39. Method rules agreed 2026-12-16, and cycle 08 scouting (2026-12-16 night)
+
+Two rules, agreed with Malitha on 2026-12-16 after a third fix for scans was proposed without noticing two earlier tries:
+- Two tries per problem, then park it. A try is a docs edit followed by builds that show whether it moved. After two that did not move it, the problem goes on the parked list with both tries named, and it is not tried again until something new is known (a new kind of fix, a compiler change).
+- Every round scores the full rubric, not only the rule being fixed, so a fix that makes something else worse is seen (the #281 lesson: its record sentence sent builders to a middle node, found only in cycle 07).
+
+Rubric: G5 note extended. Recursion is right when the value depends on the route taken (allergen trails, needs along a path); only searches that stop early or prune count against G5.
+
+Cycle 08 plan (PLAN-2026-12-16-overnight.md): three areas no builder had used, few builds, every build interviewed. Tidepool (game: building-a-game, raylib), Shelfnote (desktop: webwindow menus, drops, windows), Onefile (two plugins in one repo, asked as a team member would, shaped after MusabMahmoodh/neojac-postgres and neojac-kubernetes). Round 2026-12-16-c08a: 2 builds each on docs c07, neojac 0.6.15, started 23:34.
+
+Scouting results (round 2026-12-16-c08a): all 6 exit 0, check and fmt clean, every test suite passes. All 6 interviewed (six questions, then follow-ups from each log). Findings in `scores/2026-12-16-c08a-findings.md`: 10 docs problems, each seen in both builds of its app (one desktop one seen in one build and verified by hand). Plugin builders spent 10 to 14 tool calls finding the contracts; game builders 15 to 16 keeping scores across a page reload, and 4 turns on a stale dev page; desktop builders reached the serve()-on-a-thread design themselves but called two steps "inferences until the first run proved them".
+
+Fixes on docs/cycle-08 (local): 135db9dc plugin (contract path, interface versions, unit test with a Host stand-in), 819879bc hosts desktop paragraph, 167756b2 wait --text, 349ba2c8 game skill (reload after rebuild, page files pointer, entry:__main__, one duplicate row cut). Docs check unchanged (97, all main ahead of 0.6.15).
+
+carried/c08 = c07 + that diff as a patch, plus abstractions/ and libraries/ from the 0.6.15 install. Trap found: NEOJAC_CARRIED naming a dir with abstractions but no libraries fails every plugin build ("has abstractions and not libraries"); with both, plugin and app tests give the same counts as c07. c07 has docs only, so the plugin skill's new `ls` line could not have worked there; noted as a confound.
+
+Proof round 2026-12-17-c08b: 6 builds on c08, started 00:09 12-17 (weekly 0.29, five-hour 0.47).
+
+Proof round results (2026-12-17-c08b): all 6 exit 0, check/fmt clean, tests pass; all 6 interviewed (same six questions, then the c08a counting questions worded without naming the fix); all 12 builds scored blind together (key `scores/blind6-key.json`, scores `scores/score-*.json`). Measures by `tools/c08_measures.py` (counts the same way in both rounds; first version missed contract reads done in a for-loop, fixed before use).
+- Plugins: first contract read at tool call 33/36 -> 7/7; builders' count of finding calls ~14/~11 -> 3/4; both used the TestHost example (one dropped its `Secret` import: E2018 once).
+- Desktop: both quoted the new hosts paragraph; SQLite 2/2 (1/2 before). New 2/2 finding: building-an-app step 8 defines a desktop app as run-a-browser-space or show(), which pointed one builder to `serve ui` first.
+- Game: entry:__main__ 2/2; persistence still 13-15 calls (the pointer finds it, does not do it); my reload line was early: `starting page again` comes before `listening on` (one chrome-error). Test rule 3 sent both to a root test/ folder (`cannot read game.jac`, verified).
+- Rubric flat: game 100/83 -> 100/67, desktop 88/88 -> 94/81, plugins 81/88 -> 88/88; the low ones are a hand RNG + createElement page, and a flat archwire.
+- Fixed on docs/cycle-09 (73d7ab82), not re-built: test folder, listening on, building-an-app desktop pointer.
+- Lesson: a line I add about timing ("after that line") must be checked against the real log order, not the builder's summary of it.

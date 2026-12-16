@@ -1,0 +1,26 @@
+[project]
+name = "demo"
+
+[packages]
+sqlite_limits = { path = "../sqlite_limits" }
+sqlite_files = { path = "../sqlite_files" }
+
+[limits]
+plugin = "sqlite_limits"
+
+[limits.sqlite_limits]
+path = "shared.db"
+wait_ms = 30000
+sweep_every = 1000
+
+[limits.memory_limits]
+
+[files]
+plugin = "sqlite_files"
+
+[files.sqlite_files]
+path = "shared.db"
+wait_ms = 30000
+piece_size = 65536
+
+[files.local_files]

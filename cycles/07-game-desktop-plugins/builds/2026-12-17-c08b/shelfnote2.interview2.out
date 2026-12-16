@@ -1,0 +1,58 @@
+## 1. Turns spent on several windows with my own menus, while serving the pages
+
+It took about six tool calls before I wrote the code:
+- one call printing `library/webwindow` and `apps/installing` together;
+- three on `apps/hosts`: saving it, listing its headings, then reading lines 21–110 and 690–849;
+- two on how pages are served: `apps/pages` and the `dom` part of `apps/ui-bindings`.
+
+The shell module was then written in one go and checked clean on the first try. Proving it ran took more calls later: a real launch that showed nothing (screen capture was black), then the stand-in tool.
+
+## 2. Which page and line, and what such a program keeps
+
+**Where it was:** `apps/hosts`, "Desktop apps", lines 755–761:
+> "Menus of its own, a second window, or files dropped on a window take a program that uses `webwindow` itself: an app with an `entry` whose code calls `serve()` on another thread, opens a `webwindow.Window` at the address `listening` is given for each window, and calls `webwindow.run()` on its main thread… A program with an `entry` keeps no graph… so such an app keeps its data itself: in files, or a SQLite database…, in a directory of its own."
+
+Line 86 says the same, in "An app's program": "A program with an `entry` keeps no graph and no files." The thread pattern itself came from `library/webwindow`, "The loop".
+
+**Still guesses until they ran:**
+- **`serve ui` or `run desk, ui` in the archwire.** I guessed `serve ui`, and the build made a plain program, not an installer. I then guessed `run desk, ui`. It made a `.dmg`, and I checked that it is still one process with my menus.
+- **That calling `stop_serving()` after `webwindow.run()` returns ends the program cleanly.** Confirmed by the Quit test.
+- **That each window named `note-<id>` keeps its own size and place.** Never confirmed; this is still a guess.
+
+## 3. Where the app keeps its data, and why
+
+It keeps one SQLite file, `shelfnote.db`, and an `attachments/` folder in:
+- **macOS:** `~/Library/Application Support/Shelfnote`
+- **Linux:** `$XDG_DATA_HOME/shelfnote`, else `~/.local/share/shelfnote`
+- **Windows:** `%APPDATA%\Shelfnote`
+
+`JAC_SHELFNOTE_DATA` names another folder.
+
+**Why:**
+- `apps/hosts` says a program with an entry keeps no graph and keeps its data itself, and it suggests SQLite.
+- The default data folder in `apps/data` is `.jac/data/<app>`, "an absolute path fixed when the app is built". That is inside the project, which is wrong for an installed app. `plan().data_dir` looked like the same baked path.
+- So I used each platform's usual folder for an app's data. I named the override after the `JAC_<APP>_DATA` convention.
+
+## The skill I started from: `building-an-app`
+
+I read `starting-a-project` first, but `building-an-app` was the app skill I worked from.
+
+**Read but never used in this build:**
+
+| Part | Recommendation | Why |
+|---|---|---|
+| Step 2's graph model: the `Note` and `Tag` nodes, the `Tagged` edge, the `AddNote` and `MyNotes` walkers, and the bullets on node types, edges and filters | Keep, but scope it | It only applies to an app without an entry. Add one line: "an app with an `entry` keeps no graph; see `apps/hosts`" |
+| Step 4's sign-in calls (`/__jac/auth/register`, the bearer token, `MyNotes` being refused without one) | Move to a docs page (`apps/server`) | Not every app signs users in, and that page already covers it |
+| Step 5, a command-line program calling the server (`client.jac`, `[apps.cli.remote]`, `RemoteError` in the client) | Move to a docs page (`apps/crossings`) | It is a different arrangement, and `apps/crossings` already has it |
+| Step 6, building both and running them with `JAC_DEPLOY_KEY` | Move to a docs page (`apps/building`) | Same reason |
+| Step 7's `.jac/data`, `--fresh` and `commit()` | Keep, and add the entry-program exception | Its lock advice I did use: `Store` holds a `threading.Lock` |
+| Step 8's per-machine variables (`JAC_<APP>_LISTEN`, `JAC_REMOTE_<SPACE>`, `JAC_DEPLOY_KEY`) | Keep, it is short | Not used here |
+| Most of the "Mistakes to expect" table (E1212, E1182, E1211, the `root.shared` 500, kept data that no longer fits) | Keep | It is a cheap place to look up an error. None of these came up |
+
+**Used:** step 1 (spaces and apps), step 3's start in the background and stop by process id, and step 4's `curl` calls to `/__jac/call/...`, which I relied on for testing.
+
+**What sent me the wrong way, even briefly:**
+- **Step 8's definition:** "A desktop app (one that runs a browser space, or whose program calls `show()`) builds an installer instead." My program does neither; it opens `webwindow` windows itself. That, together with the `serve site` example in `pages-and-components`, led me to `serve ui`, and the first release build gave a plain program instead of a `.dmg`. The skill says nothing about an app with its own windows and menus, which is the case this build needed.
+- **The opening section:** it says to read `modelling-with-graphs` before declaring nodes "whether the app serves or is a command-line program". That pulls toward a graph. I didn't follow it only because `apps/hosts` said an entry program keeps no graph. The skill itself never says so.
+
+[cost $9.41, 1 turns]

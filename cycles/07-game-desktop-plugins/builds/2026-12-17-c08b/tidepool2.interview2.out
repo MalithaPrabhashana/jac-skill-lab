@@ -1,0 +1,46 @@
+## 1) Keeping high scores across page reloads
+
+I did keep them. It took about **15 tool calls**:
+- **Reading (about 6):** searches for `localStorage`, `canvas_host` and `wasm_host`; `apps/hosts` lines 150–330; `apps/browser-js`; the `pages-and-components` skill; the dom section of `apps/ui-bindings`.
+- **Writing (1):** `front.jac`, its `impl` annex, `front.css`, and the archwire and `jac.toml` changes in one go.
+- **`JsNull` fix (3):** check error, docs search, fix.
+- **Rebuild and browser help (3):** dev log check, `touch` to force a rebuild, `browse --help`.
+- **Browser test runs (2):** the first missed (the big jellyfish never reached the fish); the second wrote `SEA` to `localStorage` and showed it after a reload.
+- **Commit (1).**
+
+The way in was the `building-a-game` skill, step 2: "To keep it, a page of your own keeps it (in `localStorage`, say) and gives it back in `run_program`'s `files`." The mechanism came from `apps/hosts`, "A page of the project's own" (`program_files`, `canvas_host` with `files`), and from the WASI table there ("A file the module writes … is written … in `host.files`, where the page reads it").
+
+## 2) Waiting on or working around `neojac dev page` rebuilds
+
+About **5 tool calls and roughly 3–4 minutes** of waiting. Rebuilds took 10.9 s and 13.5 s, plus the polling loops I added after that. I never restarted the server.
+- **Stale page once:** I slept 9 s after an edit, but the rebuild took 10.9 s, so I screenshotted the old game and had to redo the run.
+- **`chrome-error://chromewebdata/` once:** I reloaded as soon as `starting page again` appeared, before `listening on`. I reopened with `neojac browse open`, and from then on waited for that line plus `sleep 2`.
+- **No rebuild once:** after the `JsNull` error the log ended with "page was not built: what is running is as it was". After my fix it didn't seem to pick up the change, so I checked the log, ran `touch front.jac` and waited 20 s.
+
+## 3) The entry form in main.jac
+
+It uses `with entry:__main__ { ... }`, taken from the `main.jac` example in `building-a-game` step 2. `writing-jac` rule 2 backs this up: it keeps the loop from running under `neojac test`. The `apps/hosts` and `library/raylib` examples use a plain `with entry`. `front.jac` uses a plain `with entry` with `await start();`, copied from the `front.jac` example in `apps/hosts`.
+
+## The `building-a-game` skill: parts read and never used
+
+| Part | Used? | Recommendation |
+|---|---|---|
+| "Make an original game" | No effect | **Keep.** It's one line and a policy. |
+| "Draw in code…": `files = ["assets"]` and `[spaces.web]` | Not needed, since there were no asset files | **Keep, shorter.** Files are a common need, and `apps/hosts` has the detail. |
+| Rule 1, `f32` vs `float` | Never hit E1001 | **Keep.** Following it ("keep the game's numbers `float`") is probably why I never hit E1001. |
+| Step 1's `world` layer and the `Terrain` edge | Unused; I had no level map | **Keep, and add the rule** that 4 or fewer modules can't have layers (see below). |
+| Paragraph on browser sessions ("an agent `neojac code` started has one of its own…") | Unused | **Move to `toolchain/browse`.** It's about the browse tool, not about games. |
+| Step 4, "Hand it over" (the App card in `neojac code`) | Unused; the user wasn't in `neojac code` | **Keep one line.** Move the App card detail to `toolchain/code`. |
+| Mistakes table: E1328 `&mut` | Never hit | **Cut.** `library/raylib` has the same row. |
+| Mistakes table: E1452 | Never hit | **Cut.** It duplicates `writing-jac`. |
+| Mistakes table: "page stays on its title screen", "page is blank" | Never hit | **Keep.** They match the hold-the-key advice in step 3 and are specific to games. |
+| "Where to look things up": `neojac query hover` | Never used | **Keep.** It's short and the right tool for raylib signatures. |
+
+## What in the skill sent me the wrong way
+
+- **"`neojac browse reload` after that line"** (step 3, on `starting page again`). The line is printed before the server is listening, which led to the `chrome-error` reload.
+- **Rule 3, "Tests go in `test/<module>.test.jac`".** I put `test/game.test.jac` at the project root, and `neojac test` failed with "cannot read game.jac". The folder must sit beside the module: `play/test/`.
+- **The step 1 archwire with three layers.** I copied the layer layout for a 4-module project and got E2381 from `neojac check`.
+- **"in `localStorage`, say".** It pointed the right way but stops there: nothing on reading back what the program wrote, or when. That gap cost the polling workaround.
+
+[cost $6.38, 1 turns]

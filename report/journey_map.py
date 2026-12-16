@@ -5,7 +5,7 @@ import json
 D = json.load(open('../scores/journey-data.json'))
 
 # Test apps, in the order they joined the journey: (name in the request, kind)
-APPS = [('StudyGraph', 'web + AI'), ('Larder', 'web + AI'), ('Planboard', 'command line'), ('Plotkeeper', 'AI agent'), ('Moodlog', 'npm pages'), ('Focusdesk', 'desktop'), ('Receiptbox', 'AI + files')]
+APPS = [('StudyGraph', 'web + AI'), ('Larder', 'web + AI'), ('Planboard', 'command line'), ('Plotkeeper', 'AI agent'), ('Moodlog', 'npm pages'), ('Focusdesk', 'desktop'), ('Receiptbox', 'AI + files'), ('Tidepool', 'game'), ('Shelfnote', 'desktop windows'), ('plugins', 'two plugins')]
 
 # Pull requests: (number, state, {skill or docs page: 'changed' | 'pointed'})
 P302 = ['writing-jac', 'starting-a-project', 'testing-and-formatting', 'building-an-app', 'pages-and-components', 'language-models-and-agents',
@@ -16,20 +16,22 @@ P307 = ['language/by-and-sem', 'language/llm', 'language/by-answerers', 'languag
 PRS = [('#281', 'merged', {'building-an-app': 'changed', 'pages-and-components': 'changed'}),
        ('#302', 'merged', {**{k: 'changed' for k in P302}, 'start/primer': 'changed',
                               'interop/npm': 'pointed', 'apps/installing': 'pointed', 'apps/building': 'pointed', 'apps/ui-bindings': 'pointed', 'toolchain/lint': 'pointed'}),
-       ('#307', 'in review', {**{k: 'changed' for k in P307}, 'language-models-and-agents': 'changed'})]
+       ('#307', 'in review', {**{k: 'changed' for k in P307}, 'language-models-and-agents': 'changed'}),
+       ('next', 'drafted', {'writing-a-plugin': 'changed', 'building-a-game': 'changed', 'pages-and-components': 'changed', 'building-an-app': 'changed', 'apps/hosts': 'changed', 'apps/plugins': 'changed', 'toolchain/browse': 'changed'})]
 
-TIMELINE = [('12-12', 'StudyGraph builds'), ('12-14', '#281 merged: typed edges'), ('12-14', '3 new app types scouted'), ('12-15', '#302 merged: unified skills'), ('12-16', '#307 in review: docs pages'), ('12-16', 'reserved words: not shipped'), ('next', 'new apps for the gaps')]
+TIMELINE = [('12-12', 'StudyGraph builds'), ('12-14', '#281 merged: typed edges'), ('12-14', '3 new app types scouted'), ('12-15', '#302 merged: unified skills'), ('12-16', '#307 in review: docs pages'), ('12-16', 'reserved words: not shipped'), ('12-17', 'game, desktop, plugins: PR drafted'), ('next', 'new apps for the gaps')]
 
 SKILL_GROUPS = [('Read in almost every build', ['writing-jac', 'starting-a-project', 'testing-and-formatting', 'resolving-diagnostics']),
                 ('Apps, data and AI', ['building-an-app', 'pages-and-components', 'modelling-with-graphs', 'language-models-and-agents', 'designing-interfaces']),
                 ('Other languages and packages', ['using-npm-packages', 'using-python-packages', 'using-c-and-rust', 'porting-from-python', 'porting-from-the-reference-design', 'adopting-a-repository']),
                 ('Other kinds of program', ['building-a-game', 'writing-a-plugin', 'memory-and-ownership', 'kernels-and-tensors'])]
 DOC_GROUPS = [('Changed by a PR', ['start/primer', 'language/by-and-sem', 'language/llm', 'language/by-answerers', 'language/decorators',
-                                   'language/modules-layers', 'language/modules-wiring', 'language/edges', 'language/edge-references', 'apps/files']),
+                                   'language/modules-layers', 'language/modules-wiring', 'language/edges', 'language/edge-references', 'apps/files',
+                                   'apps/hosts', 'apps/plugins', 'toolchain/browse']),
               ('The skills now point here (#302)', ['interop/npm', 'apps/installing', 'apps/building', 'apps/ui-bindings', 'toolchain/lint']),
               ('Read most, not changed yet', ['reference/jac-toml', 'apps/crossings', 'apps/index', 'apps/data', 'library/datetime', 'language/exceptions', 'toolchain/projects'])]
 
-NEXT = {'using-npm-packages': 'more npm-heavy pages', 'building-a-game': 'a small 2D game', 'writing-a-plugin': 'a plugin, e.g. a UI binding',
+NEXT = {'using-npm-packages': 'more npm-heavy pages', 'writing-a-plugin': 'a UI binding plugin',
         'using-python-packages': 'an app using a PyPI package', 'porting-from-python': 'port a small Python CLI', 'porting-from-the-reference-design': 'port a jaclang app',
         'adopting-a-repository': 'adopt an existing repo', 'using-c-and-rust': 'an app calling a C library', 'memory-and-ownership': 'a performance-heavy program',
         'kernels-and-tensors': 'out of scope for now', 'designing-interfaces': 'a design-heavy web page', 'resolving-diagnostics': 'covered indirectly'}

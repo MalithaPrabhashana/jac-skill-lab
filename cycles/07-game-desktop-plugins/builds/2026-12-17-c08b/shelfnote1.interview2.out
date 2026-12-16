@@ -1,0 +1,61 @@
+## 1. Turns spent on several windows with my own menus while serving the pages
+
+About five tool calls, with no false starts:
+- `neojac docs library/webwindow`, then reading the saved output from line 60.
+- `neojac docs apps/hosts`, a grep of its headings, and `sed` of the native section and the Desktop apps section.
+
+I wrote the module once (`desk.jac`, renamed to `windows.jac`), and it checked clean the first time. About six more calls went to confirming the window was really on screen: `screencapture` came back black, osascript showed menus but no windows, and a small Swift window lister finally showed it. None of those were spent working out the design.
+
+## 2. Which page told me, and what was still a guess
+
+**apps/hosts, Desktop apps**, the paragraph:
+> "Menus of its own, a second window, or files dropped on a window take a program that uses `webwindow` itself: an app with an `entry` whose code calls `serve()` on another thread, opens a `webwindow.Window` at the address `listening` is given for each window, and calls `webwindow.run()` on its main thread… A program with an `entry` keeps no graph… so such an app keeps its data itself: in files, or a SQLite database, in a directory of its own."
+
+Two other places backed it up:
+- apps/hosts, "An app's program": "A program with an `entry` keeps no graph and no files, whether or not it serves". The archwire example `app tool { run tool; serve site; }` showed how one app both runs the program and serves the pages.
+- library/webwindow, "The loop, and the program's other threads": tell windows things through `later`.
+
+Still guesses until they ran:
+- **That `data_dir()` from stdjac works in a program with an `entry`.** The line above says such a program keeps "no files", and `data_dir()` is never described. It worked: files appeared in the folder I gave it.
+- **That `serve()` on a side thread serves the browser space's pages, not only the endpoints, when the app says `serve site`.** It did.
+- **That endpoint threads share globals with the windows' loop**, so `tell_all` could see `windowed` and `main_window`. The docs only say "the program's other threads run meanwhile". It worked.
+
+## 3. Where the app keeps its data, and why
+
+It keeps one SQLite file, `shelfnote.db`, plus `attachments/<id>/<file name>`, both inside `data_dir()`. By default that is `.jac/data/shelfnote` in the project, or wherever `JAC_SHELFNOTE_DATA` points.
+
+Why:
+- apps/hosts says a program with an `entry` keeps no graph and suggests files or SQLite.
+- SQLite gave me search, cascading deletes and atomic writes.
+- `data_dir()` follows the same environment variable that served apps use.
+
+One thing I did not resolve: apps/building line 495 says the default is an absolute path fixed when the app is built. An installed copy would therefore point at the build machine's project folder unless `JAC_SHELFNOTE_DATA` is set. I found nothing on where an installed desktop app with its own `entry` should keep its data.
+
+## 4. The skill I started from: building-an-app
+
+I used `starting-a-project` only to run `neojac create`. `building-an-app` was the skill the build itself rested on.
+
+**Parts I read and never used:**
+
+| Part | Recommendation | Why |
+|---|---|---|
+| Step 2: the nodes, edges, walkers and filters guidance, with the notes and tags example | Keep a short version, move the rest to modelling-with-graphs | It applies to served apps whose graph is kept. A program with an `entry` keeps no graph, and the skill never says so |
+| Step 4: signing in (`/__jac/auth/register`, Bearer token, `:prot`) | Keep one line and point to apps/server | Not needed for a single-user desktop app |
+| Step 5: a command-line client as a crossing, catching `RemoteError` there, the deployment key | Move to apps/crossings | Only the idea of a shared `model.jac` was used |
+| Step 6: building both and running them with `JAC_DEPLOY_KEY` | Move to apps/building | Deployment detail, not needed to start |
+| Step 7: graph data, `--fresh`, streams, `commit()` | Keep | It is the skill's core for served apps. I did use its advice to guard state with a `threading.Lock` |
+| "What a correct result looks like": the expected curl replies and cli output | Cut down to the check and run lines | The long expected replies were unused |
+
+**Parts I used:**
+- The endpoint URL shape `/__jac/call/<space>/<module>/<name>` with `{"args": …}`.
+- Running in the background and keeping the PID.
+- `JAC_<APP>_LISTEN` and `JAC_<APP>_DATA`.
+- E1210 (a page may only call `:pub` or `:prot`).
+
+**What pointed the wrong way, briefly:**
+- **Step 8** says a desktop app is "one that runs a browser space, or whose program calls `show()`" and sends you to the installing page. That leads to `app { run site }` or `show()`, and neither gives custom menus, more windows or file drops. The skill never mentions the own-`webwindow` pattern.
+- **Steps 2 and 7** present the kept graph as how an app stores its data. They don't say it doesn't apply to a program with an `entry`.
+
+I read apps/hosts before writing any code, so no code went the wrong way. It cost the extra reading, and that line from apps/hosts is the one sentence the skill needs.
+
+[cost $11.01, 1 turns]

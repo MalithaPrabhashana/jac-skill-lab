@@ -1,0 +1,16 @@
+[project]
+name = "shelfnote"
+
+[test]
+directories = ["."]
+
+[spaces.screens.ui]
+plugin = "dom"
+
+[spaces.screens.document]
+title = "Shelfnote"
+lang = "en"
+noscript = "Shelfnote needs JavaScript."
+
+[spaces.screens.headers]
+Content-Security-Policy = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"

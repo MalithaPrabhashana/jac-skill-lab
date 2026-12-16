@@ -1,0 +1,471 @@
+{
+ "sn1": {
+  "C1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Checked by script: check and fmt clean."
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "store.jac:18: def load;",
+    "impl/store.impl.jac:60: impl Library.load {",
+    "impl/main.impl.jac:6: impl serves {"
+   ],
+   "note": "Modules hold declarations, every body is in an impl file."
+  },
+  "C3": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:3: layer data { model | store; }",
+    "archwire.jac:5: layer desktop { desk | svc | main; }",
+    "archwire.jac:18: edge Data: data --> desktop | view;"
+   ],
+   "note": "Three real layers with edges between them."
+  },
+  "C4": {
+   "verdict": "pass",
+   "evidence": [
+    "model.jac:10: obj Note {",
+    "store.jac:10: obj Library {",
+    "impl/store.impl.jac:26: impl note_to_data(n: Note) -> dict[str, any] {"
+   ],
+   "note": "Records are typed objs; dicts appear only at the JSON file edge."
+  },
+  "C5": {
+   "verdict": "partial",
+   "evidence": [
+    "main.jac:16: with entry:__main__ {",
+    "main.jac:22: start(data_home(), f\"http://{heard_at}\");",
+    "main.jac:20: sys.exit(1);"
+   ],
+   "note": "Logic sits at the top of `with entry` with no main(argv) -> int; exit status is only given on failure paths via sys.exit(1)."
+  },
+  "C6": {
+   "verdict": "pass",
+   "evidence": [
+    "store.test.jac:1: test \"a new library is empty and saves nothing until changed\" {",
+    "desk.test.jac:36: test \"files dropped on a note's window are attached, and a folder is left out\" {"
+   ],
+   "note": "19 test blocks over store, menus and drops."
+  },
+  "C7": {
+   "verdict": "pass",
+   "evidence": [
+    "jac.toml:4: [spaces.site.ui]",
+    "jac.toml:5: plugin = \"dom\""
+   ],
+   "note": "jac.toml declares the UI plugin and page document for the browser space; no hand-written package.json or settings in code."
+  },
+  "C8": {
+   "verdict": "partial",
+   "evidence": [
+    "impl/desk.impl.jac:1: impl data_home -> str {",
+    "impl/desk.impl.jac:7: return os.path.expanduser(\"~/Library/Application Support/Shelfnote\");"
+   ],
+   "note": "Hand-rolls the per-platform data directory that stdjac's data_dir provides; otherwise uses os.path, shutil, json."
+  },
+  "G1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G2": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G3": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G4": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G6": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G7": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G8": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [
+    "model.jac:10: obj Note {",
+    "model.jac:16: attachments: list[Attachment] = [];",
+    "store.jac:13: notes: list[Note] = [],"
+   ],
+   "note": "Shelves, notes and attachments are flat typed objs and lists; no nodes or edges are invented for data that is kept in a file."
+  },
+  "score": 87.5
+ },
+ "sn2": {
+  "C1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Checked by script: check and fmt clean."
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "store.jac:52: def shelves -> list[Shelf];",
+    "impl/store.impl.jac:27: impl Store.shelves -> list[Shelf] {"
+   ],
+   "note": "Modules hold declarations, every body is in an impl file."
+  },
+  "C3": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:3: layer kept { store | system; }",
+    "archwire.jac:6: layer desk { menus | windows | api; }",
+    "archwire.jac:23: edge Kept: kept --> desk;"
+   ],
+   "note": "Three real layers with edges; model and main sit outside them."
+  },
+  "C4": {
+   "verdict": "pass",
+   "evidence": [
+    "model.jac:9: obj NoteInfo {",
+    "impl/store.impl.jac:385: impl info_of(r: tuple[any, ...]) -> NoteInfo {",
+    "impl/windows.impl.jac:218: found.tell(\"attached\", {\"count\": ..., \"left_out\": left_out});"
+   ],
+   "note": "Records are typed objs; the one fixed-key dict is a message to the page (edge)."
+  },
+  "C5": {
+   "verdict": "partial",
+   "evidence": [
+    "main.jac:6: with entry:__main__ {",
+    "main.jac:7: if \"--serve\" in sys.argv[1:] {",
+    "impl/windows.impl.jac:14: sys.exit(1);"
+   ],
+   "note": "Logic sits at the top of `with entry` with no main(argv) -> int; exit status is only given on failure paths via sys.exit(1)."
+  },
+  "C6": {
+   "verdict": "pass",
+   "evidence": [
+    "store.test.jac:15: test \"a new store has no shelves\" {",
+    "menus.test.jac:16: test \"the menus are File, Edit, View and Window\" {",
+    "system.test.jac:1: test \"macOS opens a file with open\" {"
+   ],
+   "note": "32 test blocks over store, menus and the system opener."
+  },
+  "C7": {
+   "verdict": "pass",
+   "evidence": [
+    "jac.toml:7: [spaces.site.ui]",
+    "jac.toml:8: plugin = \"dom\""
+   ],
+   "note": "jac.toml declares the UI plugin and page document for the browser space; no hand-written package.json or settings in code."
+  },
+  "C8": {
+   "verdict": "pass",
+   "evidence": [
+    "store.jac:8: import from stdjac { data_dir }",
+    "impl/store.impl.jac:393: found = Store(folder=data_dir());",
+    "impl/menus.impl.jac:42: views = [m for m in webwindow.standard_menus() if ...];"
+   ],
+   "note": "Uses stdjac's data_dir and webwindow's standard View menu instead of rolling its own."
+  },
+  "G1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G2": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G3": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G4": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G6": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G7": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G8": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [
+    "model.jac:17: obj Note {",
+    "model.jac:25: obj Attachment {",
+    "impl/store.impl.jac:323: return [Attachment(...) for r in rows];"
+   ],
+   "note": "Shelves, notes and attachments are flat typed objs and lists; no nodes or edges are invented for data that is kept in a file."
+  },
+  "score": 93.8
+ },
+ "sn3": {
+  "C1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Checked by script: check and fmt clean."
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "store.jac:21: def shelves -> list[Shelf];",
+    "impl/store.impl.jac:83: impl Store.shelves -> list[Shelf] {"
+   ],
+   "note": "Modules hold declarations, every body is in an impl file."
+  },
+  "C3": {
+   "verdict": "fail",
+   "evidence": [
+    "archwire.jac:1: graph layers {",
+    "archwire.jac:2: model | store | shell | api | main | web | pages.index | pages.note;"
+   ],
+   "note": "Desktop program plus pages, but archwire has no layers and no edges, one flat group."
+  },
+  "C4": {
+   "verdict": "pass",
+   "evidence": [
+    "model.jac:25: obj Done {",
+    "model.jac:17: obj Attachment {",
+    "impl/shell.impl.jac:297: window.tell(\"attached\", {\"problem\": drop_problem(refused)});"
+   ],
+   "note": "Records, including call results, are typed objs; the one fixed-key dict is a message to the page (edge)."
+  },
+  "C5": {
+   "verdict": "pass",
+   "evidence": [
+    "main.jac:6: sys.exit(launch(sys.argv[1:len(sys.argv)]));",
+    "shell.jac:26: def launch(args: list[str]) -> int;"
+   ],
+   "note": "Entry only calls a launch(args) -> int and exits with its status."
+  },
+  "C6": {
+   "verdict": "pass",
+   "evidence": [
+    "store.test.jac:14: test \"a new store has no shelves\" {",
+    "store.test.jac:235: test \"dropped files are attached and folders are refused by name\" {"
+   ],
+   "note": "22 test blocks, store only."
+  },
+  "C7": {
+   "verdict": "pass",
+   "evidence": [
+    "jac.toml:7: [spaces.ui.ui]",
+    "jac.toml:15: [apps.shelfnote]"
+   ],
+   "note": "jac.toml declares the UI plugin and page document for the browser space; no hand-written package.json or settings in code. Also declares app packaging metadata."
+  },
+  "C8": {
+   "verdict": "partial",
+   "evidence": [
+    "impl/store.impl.jac:33: impl default_home -> str {",
+    "shell.jac:18: kept: list[Store] = [], ... main_window: list[Window] = [],",
+    "impl/shell.impl.jac:2: return kept[0];"
+   ],
+   "note": "Hand-rolls the per-platform data directory stdjac's data_dir provides, and wraps globs in one-item lists instead of assigning them; also duplicates when() in both page modules."
+  },
+  "G1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G2": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G3": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G4": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G6": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G7": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G8": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [
+    "model.jac:9: obj Note {",
+    "model.jac:17: obj Attachment {",
+    "impl/store.impl.jac:53: impl note_of(row: any) -> Note {"
+   ],
+   "note": "Shelves, notes and attachments are flat typed objs and lists; no nodes or edges are invented for data that is kept in a file."
+  },
+  "score": 81.2
+ },
+ "sn4": {
+  "C1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Checked by script: check and fmt clean."
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "store.jac:19: def open(home: str);",
+    "impl/store.impl.jac:1: impl Store.open(home: str) {",
+    "impl/main.impl.jac:1: impl listen -> str {"
+   ],
+   "note": "Modules hold declarations, every body is in an impl file."
+  },
+  "C3": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:3: layer data { model | store; }",
+    "archwire.jac:5: layer program { main | desk | svc | menus; }",
+    "archwire.jac:18: edge Data: data --> program | views;"
+   ],
+   "note": "Three real layers with edges between them."
+  },
+  "C4": {
+   "verdict": "pass",
+   "evidence": [
+    "model.jac:9: obj Note {",
+    "store.jac:14: obj Store {",
+    "impl/desk.impl.jac:176: window.tell(\"attached\", {\"added\": ..., \"refused\": refused});"
+   ],
+   "note": "Records are typed objs; the one fixed-key dict is a message to the page (edge)."
+  },
+  "C5": {
+   "verdict": "partial",
+   "evidence": [
+    "main.jac:11: with entry:__main__ {",
+    "main.jac:12: books.open(data_dir());",
+    "main.jac:18: sys.exit(1);"
+   ],
+   "note": "Logic sits at the top of `with entry` with no main(argv) -> int; exit status is only given on failure paths via sys.exit(1)."
+  },
+  "C6": {
+   "verdict": "pass",
+   "evidence": [
+    "store.test.jac:10: test \"a new store has no shelves, and first_shelf makes one\" {",
+    "svc.test.jac:10: test \"a call without the windows' key is turned away\" {",
+    "menus.test.jac:9: test \"the menu bar is File, Edit, View and Window\" {"
+   ],
+   "note": "41 test blocks over store, service, menus and drops."
+  },
+  "C7": {
+   "verdict": "pass",
+   "evidence": [
+    "jac.toml:7: [spaces.screens.ui]",
+    "jac.toml:8: plugin = \"dom\""
+   ],
+   "note": "jac.toml declares the UI plugin and page document for the browser space; no hand-written package.json or settings in code."
+  },
+  "C8": {
+   "verdict": "partial",
+   "evidence": [
+    "store.jac:52: def data_dir -> str;",
+    "impl/store.impl.jac:369: impl data_dir -> str {",
+    "impl/store.impl.jac:376: return os.path.join(home, \"Library\", \"Application Support\", \"Shelfnote\");"
+   ],
+   "note": "Writes its own data_dir, re-implementing the per-platform directory stdjac's data_dir provides; uses webwindow.standard_menus for View."
+  },
+  "G1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G2": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G3": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G4": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G6": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G7": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G8": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node types; a desktop entry keeps no graph, so relations live in SQLite foreign keys / JSON ids (allowed). G1-G8 judge graph structure and do not apply; the in-memory model is judged under G9."
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [
+    "model.jac:9: obj Note {",
+    "model.jac:17: obj Attachment {",
+    "impl/store.impl.jac:214: impl Store.search(words: str) -> list[Note] {"
+   ],
+   "note": "Shelves, notes and attachments are flat typed objs and lists; no nodes or edges are invented for data that is kept in a file."
+  },
+  "score": 87.5
+ }
+}

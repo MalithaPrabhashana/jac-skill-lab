@@ -1,0 +1,77 @@
+Answers come only from what happened in this session. Line numbers are from the printed output of each page.
+
+## 1. Wrong
+
+- **An unknown `JAC_LIMITS` doesn't stop the program at start.**
+  - **What happened:** `JAC_LIMITS=nope ./dist/demo-macos-aarch64` printed `listening on http://127.0.0.1:8000/` and kept running until I killed it (status 143). On port 10003, the first `curl` to the limited `ping` got `[000]`. Only then did the log show `JAC_LIMITS=nope: this program was not built with a plugin 'nope' for \`limits\`, only with: sqlite_limits, memory_limits`. `JAC_FILES=nope` did exit at start with status 1.
+  - **Where:** `apps/plugins`, "Picking a plugin where the program runs", lines 258–264: "`JAC_<ABSTRACTION>` picks among the plugins the program holds as the program starts … A name that is not listed ends the program with status 1". The table on line 30 says `limits` is picked "As the program starts". The `writing-a-plugin` skill, "What a correct result looks like", says the same with `JAC_LIMITS=nope` as its example.
+
+## 2. Missing
+
+- **Where a release keeps `abstractions/` on disk.** I needed the contract sources and the standard plugins to copy from. The docs only say "which a release carries with `rt/`" (`apps/plugins` line 40; `writing-a-plugin`, "Find the abstraction's row first"). I found them with `neojac query definition limits.jac:10:28`, which pointed into `~/Library/Caches/neojac/carried/1acb7a8a71adabe39874f2d1923ef173/abstractions/`.
+- **The `Files` signatures, `Kept`'s fields, and what each method must do.** `apps/files` line 259 lists only the method names: "`piece`, `begin`, `append` at an offset, `finish`, `stat`, `read` of a range, `drop` and `every`". `apps/stdjac-server` gives `Limits`' signature on line 70 but has no row for `Files`. Nothing opened said:
+  - what `append` returns, or what it does with a piece at the wrong offset or a repeated piece
+  - that a second `begin` raises `ValueError`
+  - that reading a file that isn't whole raises `LookupError`
+
+  I read `files/contract.jac` and `local_files/impl/files.impl.jac` and copied their behaviour.
+- **How to unit-test a plugin without an app.** The skill's step 4 only says to test by building a program under each plugin. I wrote my own `TestHost(Host)` and called `open()` myself. It worked.
+- **SQLite crashes in a `fork()`ed child.** I followed the fork pattern in `library/os` (lines 55 and 86–90). A child of a neojac program that used SQLite died with SIGSEGV (status -11) at times. My repro in the scratchpad (`ft sqlite`) had 80 of 80 children crash in 5 of 12 runs. Nothing opened warns about this. I started the test binary again as separate processes instead.
+- **How a test can run its own binary again as a worker.** Nothing opened says what `sys.executable` and `sys.argv` are under `neojac test`. I found out with a probe: `argv=[…/.jac/test/macos-aarch64/probe, '--test', 'argv']`, and running it again works.
+- **How a native program that isn't an app hands an existing file to an endpoint.** `neojac docs search "File(id"` found nothing. In the checker I used the raw `/__jac/files` HTTP protocol and passed the JSON from `done` as the `File` argument.
+
+## 3. Examples
+
+- **Data storage and links:**
+  - The `Upload` node holding a `File` follows `apps/files`' first example (`node Photo { has image: File … }`, `root ++> made`).
+  - I hung it off `root.shared` because of the `building-an-app` mistakes table ("A `:pub` endpoint reads `root` for an anonymous caller → Use `root.shared`").
+  - The SQLite code follows `library/sqlite3`'s example and `abstractions/files/local_files/impl/files.impl.jac`.
+  - The limit rule (uses within the last `seconds`, a refused use not counted) follows `abstractions/limits/memory_limits/impl/limits.impl.jac`.
+- **Endpoints:**
+  - `@limit(3, per=60.0) def:pub ping` follows `apps/server` "Limits: @limit" (`@limit(5, per=900.0) def:pub post`).
+  - `upload(data: File, …)` follows `add_photo` in `apps/files`.
+  - The call URLs and `{"args": …}` come from `building-an-app` step 4.
+  - The upload protocol comes from `apps/files` "The app's /__jac/files" table.
+  - Starting a server, waiting for "listening on", and stopping it by PID follow `building-an-app` step 3.
+- **Plugin class and manifest:**
+  - The class follows `writing-a-plugin` step 2 (`WindowLimits`).
+  - The plugin's `jac.toml` follows step 1, the app's binding follows step 3 and `apps/plugins` "Binding a plugin", and the library's `jac.toml` follows `toolchain/packages` (`kind = "library"`).
+- **Archwire:**
+  - The plugins' `graph layers { limits; }` follows `writing-a-plugin` step 1.
+  - The demo's two spaces and two apps (one with `entry checker`) follow `building-an-app` step 5.
+- **Tests:** the annex layout follows `starting-a-project` step 3, and `NEOJAC_TEST_DIR` follows `testing-and-formatting` step 1.
+- **Pages and state:** none.
+- **AI calls:** none.
+
+## 4. Unclear
+
+- **`interface_ver`.** The `writing-a-plugin` skill says "which `neojac docs plugins` gives: 1 for every interface of this neojac". `apps/plugins` line 92 says `transport` and `files` are at 2. I used 2 for `files`, after confirming it in `abstractions/files/jac.toml` (`interface_ver = 2`).
+- **Whether a plugin outside neojac's tree can use `sqlfile`.** The skill and `apps/plugins` line 492 say plugins declare it "by its place in neojac's tree" (`{ path = "../../../libraries/sqlfile" }`). That path only works inside neojac's own tree, and nothing says how another repository would declare it. I wrote my own helper and didn't try `sqlfile`.
+
+## 5. Hard to find
+
+- **The contract sources.** Places looked, in order:
+  - `neojac docs limits.contract` and `files.contract` printed the `stdjac-server` and `files` pages, with no `Files` signatures.
+  - `neojac docs search "files.contract"`
+  - `find ~ -maxdepth 6 -name local_files` found only other neojac checkouts on the machine.
+  - `ls ~/Library/Caches/jac/rt`
+
+  Found with `neojac query definition` on the `import from common.contract { Host }` line.
+- **The `files` interface version.** First looked in the `writing-a-plugin` skill (which says 1). Found it in `apps/plugins` line 92 and `abstractions/files/jac.toml`.
+- **The `Files` method signatures.** First looked in `apps/files` "Where files are kept". Found them in `abstractions/files/contract.jac`.
+- **How to make a `File` from an id in a native client.** `neojac docs search "File(id"` and `search "kept file"` found nothing. Never found.
+
+## 6. Partial reads
+
+- **`apps/stdjac-server`** (printed for `limits.contract`): I saw the first ~2 KB preview, lines 36–125, a grep for limit/headings, and 226–239. I didn't see 126–225 (`static_file`, `write_pages`).
+- **`apps/stdjac`:** only `grep -i "files|Kept|limits"` hits (lines 7, 36, 38, 49, 51, 74–75, 81, 86–88, 160, 194, 203–205), plus the first 30 lines through `neojac docs DataError | head -30`.
+- **`apps/server`:** the heading list, then lines 637–911 (`@limit`, `@restspec`) and 1026–1063. I didn't see 1–636 or 912–1025.
+- **`library/os`:** only grep hits for fork/waitpid/_exit (lines 47, 55, 86, 88, 90).
+- **`library/subprocess`:** only grep hits for env/run (lines 36, 37, 41, 60–62, 172, 213).
+- **`toolchain/packages`:** lines 1–140, ending in the Versions table.
+- **`testing-and-formatting` skill:** lines 1–80, ending in step 2's sample output.
+- **`language/context-managers`:** lines 1–60.
+- **`library/urllib`:** lines 1–60.
+- **`neojac --help`:** the first 60 lines.
+
+[cost $7.30, 1 turns]

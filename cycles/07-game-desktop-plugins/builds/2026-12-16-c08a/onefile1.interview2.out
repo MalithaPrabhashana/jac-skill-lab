@@ -1,0 +1,89 @@
+## 1. Time spent finding the contracts, signatures, `interface_ver` and the abstractions directory
+
+About 14 of roughly 65 tool calls. They came in two bursts.
+
+- **First burst, while the binary downloaded (about 10 calls):**
+  - `docs auth.contract | head` and `search files.contract`
+  - `docs --path`, plus `ls` of the caches and `find ~ … contract.jac`
+  - `env | grep jac` and `cat SOURCE`, plus `ls` of the carried caches
+  - a grep of `reference/environment` and a grep of `toolchain/store`
+  - setting up the wrapper with a fresh store
+  - `docs limits.contract | head`, `search "Limits.consume"` and `search "def consume"`
+  - `apps/stdjac-server` from "What a plugin conforms to" to the end
+- **Second burst, after step 1 (4 calls):** `find` in the fresh store, then `cat` of the `limits` contract and `memory_limits`, of the `files` and `common` contracts, and of `local_files`.
+
+`interface_ver` took no searching. I read 2 in `abstractions/files/jac.toml` in the same `cat`.
+
+The transcript has no reliable clock. The first burst overlapped the roughly 2-minute download, so wall time lost there was small.
+
+**The real cost was rework.** I wrote the helper's tables in step 1 before I had read either contract. After reading them I rewrote the helper's code and its tests:
+- `limit_uses` went from one count per actor to one row per use, so the window slides as it does in `memory_limits`.
+- The `files` columns changed to match `Kept`, with `made` in place of `began`.
+
+## 2. What a `files.contract` page with the declarations would have saved
+
+On the files side:
+- `search "files.contract"`
+- `find ~ -path '*abstractions/files/contract.jac'` and the cache listing
+- the `NEOJAC_CARRIED` / `SOURCE` detour, and the greps of `reference/environment` and `toolchain/store`
+- the `find` in the fresh store and the `cat` of `files/contract.jac` and `common/contract.jac`
+
+It would also have prevented the schema rework. I ran `docs files.contract` before writing step 1, and it printed `apps/files` instead.
+
+It would **not** have saved reading `local_files`. I took behaviour from it that a one-line description per method must include:
+- `begin` raises `ValueError` for an id that exists.
+- `append` raises `LookupError` for a whole or unknown file, and returns the current size without writing when the offset is wrong or the piece is empty.
+- `finish` returns the same `Kept` when called again.
+- `read` raises `LookupError` for a file that is not whole.
+
+The `limits` searches would still have happened, unless `limits.contract` gets the same treatment.
+
+## 3. Why `demo/jac.toml` has empty `[limits.memory_limits]` and `[files.local_files]` tables
+
+**Why:** the check's control run starts the same built program with `JAC_LIMITS=memory_limits JAC_FILES=local_files`. That needs both standard plugins compiled in next to mine.
+
+**The lines that led there,** all in `apps/plugins`:
+- "Binding a plugin": "Each `[<abstraction>.<plugin>]` table lists a plugin. Every listed plugin is compiled into the program"
+- "Picking a plugin where the program runs": "Nothing is loaded as a program runs. A plugin that neither `jac.toml` lists nor the place provides is not in the program."
+- "The place a program is built for": "The project's choice holds wherever it is built … a place provides only what a project leaves open."
+
+Once `[limits] plugin = "shared_limits"` was set, the abstraction was no longer left open. So I took it that the standard plugin would no longer be built in unless it was listed.
+
+**Not verified:** I never built without the empty tables to see whether `JAC_LIMITS=memory_limits` would fail. That reading is my inference.
+
+**One unclear point:** `writing-a-plugin` step 3 shows the opposite case: "Here the standard plugin is still the one named, and `window_limits` is built in beside it." It doesn't say what happens to the standard plugin when you name your own.
+
+## 4. Why uploads hang off `root.shared`
+
+**What decided it:**
+- I wanted the check to need no accounts, so `upload` is `:pub`.
+- The example in `apps/files` (`node Photo`, `def:prot add_photo`, `root ++> made`) is `:prot`.
+- The mistakes table of `building-an-app` says a `:pub` endpoint that reads `root` for an anonymous caller fails, and to "Use `root.shared`, or tag it `:prot`". I used `root.shared`.
+- I kept the `File` on a node because `apps/files`, "When a file is kept", says a file no node holds is swept after an hour.
+
+**What was unclear:**
+- **The node may not be needed.** The same section says a file an endpoint returns is kept "for an hour at least", and the check only needs a few seconds.
+- **Writes were never confirmed.** Nothing I opened says plainly that an anonymous `:pub` call may *write* to `root.shared`. The mistakes table only says to read it instead of `root`. It worked.
+- **Each instance keeps its own graph.** Each copy has its own data directory and so its own `graph.db`, and the `Upload` node exists only in instance a. `download` at b worked anyway: `apps/files`, "What an endpoint accepts", says a `File` argument is looked up in the files plugin as the call arrives, and the plugin is shared. That is consistent with the docs, but I had to work it out.
+
+## 5. The skill I started from (`writing-a-plugin`): parts read and never used
+
+| Part | Used? | Recommendation |
+|---|---|---|
+| "Neither" (a project's own abstraction, `plugin("<name>")`) | No | **Keep** the one line: it is what tells a reader they don't need it. |
+| Step 2 bullet on abstraction settings (`AuthSettings`, `obj MyAuth(Auth, AuthSettings)`) | No | **Move** to the docs: `apps/plugins` already covers it, and it applies only to `auth`. Leave one line saying "`auth` plugins: see …". |
+| Step 2 bullet on `Secret` | No | **Keep**, shortened: many plugins need a key. |
+| Step 2 bullet on `accountbook` / `AccountsAuth` | No | **Move**: it is for `auth` only. |
+| Step 2 bullet on `sqlfile` | No (I wrote my own helper, as asked) | **Keep**, but add where it lives on disk. "`libraries/sqlfile` of its tree" gives no path I could find. |
+| Step 2 bullet on a `cpython` space and E2018 | No | **Move** to the mistakes table only. |
+| Step 3: a place (`kind = "place"`, `--place`) | No | **Move** to `apps/plugins`: it is deployment, not writing a plugin. |
+| Step 5: `ui` and `bundler` tables | No | **Move** to `apps/ui-bindings` or a skill of its own. It is a different kind of plugin and nearly a quarter of the skill. |
+| Mistakes table | One row used (E1052, which I triggered on purpose to check a README claim) | **Keep**: it is cheap to skim. |
+
+## What in the skill sent me the wrong way
+
+- **"`neojac docs auth.contract` # the interfaces Auth, Jobs, Scheduler, Limits, Mailer".** It opens `apps/stdjac-server` at its top, about decorators. The interfaces are in a section near the end, and `Files` isn't there at all. Following its pattern, I tried `limits.contract` and `files.contract`, then two searches.
+- **"Each abstraction is a directory of neojac's `abstractions/`, which a release carries with `rt/` … each a worked example".** It promises examples but gives no path or command to find them. That sent me to `find ~`, which turned up caches of other releases, then through `NEOJAC_CARRIED` and the store docs before I found the right copy.
+- **"`interface_ver` … 1 for every interface of this neojac".** This is wrong for `files`, which is 2. It did not mislead me in this session, because I read 2 from the contract's `jac.toml` before writing the plugin's manifest. Followed as written, it would have failed with E2230.
+
+[cost $5.72, 1 turns]

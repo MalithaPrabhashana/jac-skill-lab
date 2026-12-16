@@ -1,0 +1,60 @@
+## (1) The two loops as I first wrote them
+
+Both loops were in `save_garden` in `garden.jac`, written in one pass with all the other bodies inline. `neojac fmt --fix` later moved the bodies into `impl/garden.impl.jac`, which is why the error pointed at line 75 there.
+
+```jac
+def save_garden {
+    plants: list[dict[str, any]] = [];
+    pairs: list[dict[str, any]] = [];
+    for p in all_plants() {
+        plants.append({"name": p.name, "water_days": p.water_days, "harvest_days": p.harvest_days});
+        for other in [p ->:Helps:->] { ... }
+        for other in [p ->:Harms:->] { ... }
+    }
+    beds: list[dict[str, any]] = [];
+    for bed in all_beds() {
+        held: list[dict[str, any]] = [];
+        for p in plantings_in(bed) {
+            held.append({
+                "plant": plant_of(p).name,
+                "count": p.count,
+                "planted": p.planted.isoformat(),
+                "watered": p.watered.isoformat()
+            });
+        }
+        ...
+    }
+    ...
+}
+```
+
+**Why I reused the name:** Python habit. To me `p` was a throwaway loop name, and both "plant" and "planting" start with p. I never asked myself whether the second loop was a new variable.
+
+The same mistake had already happened one check earlier, in `open_garden`. There, `b = find_plant(...)` in the pairs loop made `b` a `Plant`, and then I wrote `for b in kept["beds"]`. That run reported E1040 "Plant is not subscriptable", not E1452. I renamed that one variable and did not look for the same pattern elsewhere, so the next check hit `p`.
+
+## (2) Did I know a local has one type?
+
+Yes, I had read it three times before writing this file:
+- **The primer, "Variables and types":** "a local takes the type of its first binding and keeps it", and "A local bound to a second type is an error (E1452)".
+- **The `writing-jac` skill:** rule 6, and E1452 in its "Mistakes to expect" table.
+- **`start/coming-from-python`:** the table row "`x = 1`, later `x = "a"`".
+
+**Why it didn't stop me:** every example I read is a plain assignment: `x = 1` then `x = "a"`. I didn't connect the rule to a `for` target. `coming-from-python` also says "Each pass of a `for` loop has its own variable". That sentence is about closures, but it suggests the loop variable belongs to the loop rather than to the function. I can't say I remembered that line while writing. Most likely I wasn't thinking about the rule at all.
+
+## (3) Which error I fixed first
+
+All five at once, in one `sed` command: I renamed the second loop's variable to `held_p` and its four uses on lines 77–80. I saw straight away that they were one problem. "Plant has no field 'count'" inside a loop over plantings could only mean `p` still had the first loop's type. The next check was clean.
+
+## (4) Union or rename?
+
+I renamed. A union `p: Plant | Planting` would have silenced E1452 but not fixed the code. `plant_of(p)` still expects a `Planting`, so E1053 would most likely have remained. The field reads would then be looked up at run time instead of being checked. The two loops are about different things, so two names is the honest fix. For a loop variable, the union that E1452 suggests is the wrong advice.
+
+## (5) The single change most likely to have stopped me
+
+**A line in `start/coming-from-python`**, in "Defaults, closures, equality, scope", right after "Each pass of a `for` loop has its own variable". It should say that the loop variable is still one local of the whole function, with one type. The example should be two loops in one function, `for p in plants` then `for p in plantings`, marked E1452. That is the exact form the Python habit takes, and the nearby sentence currently points the other way.
+
+Honestly, I'm not sure any page would have stopped me while writing roughly 400 lines from habit. The change with the surest payoff is the **E1452 message**: when the second binding is a `for` target, say "rename the loop variable" instead of suggesting a union. The suggestion was wrong for this case. A clearer message probably wouldn't have prevented the mistake, but it might have made me look for the same pattern across the file after the first hit, rather than meeting it twice in a row.
+
+The follow-on errors cost me nothing: they made the cause more obvious, not less. Hiding them wouldn't have helped.
+
+[cost $6.90, 1 turns]

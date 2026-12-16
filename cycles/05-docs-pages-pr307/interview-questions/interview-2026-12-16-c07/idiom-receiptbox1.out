@@ -1,0 +1,68 @@
+[tools it used]
+   Bash: grep -n 'node \|edge \|has ' ledger.jac | head -30; echo ---; grep -n '\[?:\|for .* in \|if ' impl/ledger.impl.jac impl/spending.impl.jac | 
+   Bash: S=/private/tmp/claude-501/s/764500035574/scratchpad; N=$S/bin/neojac; cd $S/e && cat > edge.jac <<'EOF' | node Receipt { has number: int; } | no
+   Bash: S=/private/tmp/claude-501/s/764500035574/scratchpad; mkdir -p $S/dl $S/bin $S/e && cd $S/dl && gh release download v0.6.11 -R jaseci-labs/ne
+The edge form works in neojac 0.6.11. A scratch program gave a receipt two `Line` edges to the same thing (Milk on two lines) and one to Bread. Each edge kept its own quantity and price, and they came back in the order they were made. From the thing's side, `[e <--][0]` reached the receipt. Deleting one edge left the others alone, and `del r` took every line edge of that receipt with it.
+
+First, two corrections to the question as you put it:
+- **The edges aren't plain.** All three are named: `BoughtAt: Receipt --> Shop`, `Holds: Receipt --> Line` and `Of: Line --> Thing`. None of them carries any data.
+- **Finding a thing by name already uses the filter.** `shop_named`, `thing_named` and `find_receipt` are written as `[root --> [?:Thing, key == k]]` and `[root --> [?:Receipt, number == wanted]]` (`impl/ledger.impl.jac:24, 30, 72`). The loops with an `if` that remain are elsewhere, listed below.
+
+## (1) Why Line is a node, and why the remaining loops
+
+**Line as a node.** I followed `building-an-app` almost word for word. Its graph advice says:
+- "Owning is a relationship too: an order's items hang off it by `order +>:Holds:+> item`." I even reused the name `Holds`.
+- "A link between two of the app's own nodes is an edge … also from a record kept in a list on a node: such a record is a node itself, with an edge to what it points at."
+
+A receipt line is exactly "a record kept in a list on a node" that points at a `Thing`, so I made it a node joined by `Holds` and `Of`. I didn't stop to ask whether a record whose only job is to join two nodes is better as an edge with fields.
+
+**The remaining loops with an `if`:**
+- **`same_receipt`:** loops over a shop's receipts and skips those with another date. `[s <-:BoughtAt:<- [?:Receipt, date == day]]` would do it as a filter. This one I simply didn't think to convert.
+- **`things_text`:** loops over every thing and skips the other categories. `[root --> [?:Thing, category == c]]` would do it. Also an oversight.
+- **`spent` and `receipts_text`:** pick a month with `r.date.startswith(month + "-")`. A filter could only do this as a date range (`date >= first, date <= last`), and I didn't try it.
+- **`where`:** a thing matches when every word you typed appears inside its name. I don't know of a filter that tests whether text contains a word, so this loop is probably needed.
+
+## (2) What I read, and when
+
+- **`modelling-with-graphs`:** read in full, before designing, in the same command as `testing-and-formatting`, and before writing `ledger.jac`. I also read the graph sections of `building-an-app`, the `language/root` page and `apps/data`.
+- **`graph-queries` and `object-spatial`:** never opened.
+
+What the skill said about this case:
+- It lists "links that carry data" as a reason to use nodes and typed edges.
+- Step 2 is "An edge type per relationship, with its endpoints and any fields", with the example `edge Member: Team --> Person { has since: int }`.
+- It shows `[edge a ->:Member:->]` for reaching edges with their fields, and `[e <--][0]` for an edge's source.
+
+So the tools for the edge form were all on the page. But its only example of an edge with a field is a team–person membership. Nothing showed a line on an order with a quantity and a price, and the one order example I did see (in `building-an-app`) made the item a node.
+
+## (3) Did I consider the other form, and would it have worked?
+
+**I didn't consider it.** The node form was the one I'd been shown, and I didn't weigh the edge against it.
+
+**Yes, it would have worked**, with `edge Line: Receipt --> Thing { has quantity: float, unit: int, price: int; }`:
+- **Lines and their order:** `lines_of(r)` becomes `[edge r ->:Line:->]`.
+- **The thing on a line:** `[e -->][0]`.
+- **The receipt a line belongs to:** `[e <--][0]`.
+- **Deleting a receipt:** `del r` takes its line edges with it. A thing is gone when `[t <-:Line:<-]` is empty, exactly as `delete_receipt` checks now.
+- **Spending by category and `where`:** both work the same, reading the price and unit off the edge.
+- **The saved file:** unchanged.
+
+**What I'd lose:** reaching an edge's ends means `[e <--][0]` and `[e -->][0]`, not a named helper such as `receipt_of(l)`. That makes it a little harder to read.
+
+**What I'd gain:**
+- one node type and two edge types fewer;
+- no `Holds`/`Of` hop to get from a receipt to its things;
+- a model that says what a line is: a purchase that joins a receipt to a thing.
+
+The node form would win only if a line later needed relationships of its own (a discount, a return, a split payment pointing at it). Nothing in the brief asks for that.
+
+## (4) The single change most likely to have changed it
+
+**A short addition to `modelling-with-graphs`, step 2,** with a worked example:
+
+> When the relationship itself carries the data and nothing else points at it, make it an edge with fields, not a node between the two: `edge Line: Order --> Product { has qty: int, price: int; }`, read with `[edge order ->:Line:->]`. Make it a node only when something else must point at it.
+
+**And a matching narrowing in `building-an-app`** of "such a record is a node itself". That sentence is what actively pushed me to the node form, so the addition alone might not have outweighed it.
+
+My way isn't better here. The edge form would have been simpler and closer to what a receipt line is.
+
+[cost $8.73, 4 turns]

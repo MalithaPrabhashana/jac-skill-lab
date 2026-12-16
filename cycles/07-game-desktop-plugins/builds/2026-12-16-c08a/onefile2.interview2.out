@@ -1,0 +1,71 @@
+## 1. Time spent finding the contracts
+
+The transcript has no timestamps for this part, so I can only count tool calls. It took about **10–12 of the session's roughly 100 tool calls**:
+
+- `neojac docs limits.contract; neojac docs files.contract`, then a grep over the output and two slices of it
+- `neojac docs search "files.contract"` with `find ~ -maxdepth 6 -name local_files` (which found only other neojac checkouts on the machine) and `ls ~/Library/Caches/...`
+- `ls ~/Library/Caches/jac/rt`
+- `neojac docs apps/stdjac | grep files|Kept|limits`
+- `neojac query --help`
+- `neojac query definition limits.jac:10:28`, which found the directory
+- one `cat` of `common/contract.jac`, `limits/contract.jac`, `files/contract.jac` and `files/jac.toml`
+- one `ls`/`cat` of `memory_limits`, and later one `cat` of `local_files`
+
+`interface_ver` cost nothing extra: I read `interface_ver = 2` in that same `cat` of `files/jac.toml`.
+
+Not all of this was wasted. Reading `apps/files` was also where I learned the `/__jac/files` upload protocol and `@accepts`, which the demo needed.
+
+## 2. What a better `neojac docs files.contract` would have saved
+
+- **Saved:** the grep and slices of the stdjac-server page, `docs search "files.contract"`, `find ~`, both cache `ls`es, the `apps/stdjac` grep, `query --help` and `query definition`. That is about 8 calls.
+- **Also saved:** reading `local_files/impl/files.impl.jac`, but only if the per-method lines said what `append` returns on a wrong offset or a repeated piece, that a second `begin` raises `ValueError`, and that `read` of a file that isn't whole raises `LookupError`. That source is the only place I learned those rules.
+- **Not saved:**
+  - The `apps/files` read, which I needed for the upload protocol anyway.
+  - Reading `memory_limits`. I read it to match its exact wait formula, which the one-line `Limits` description ("else the seconds to wait") doesn't give.
+  - `interface_ver = 2`, unless that page also printed the abstraction's `jac.toml` values.
+
+## 3. The empty `[limits.memory_limits]` and `[files.local_files]` tables
+
+I wanted one built program to hold both the standard plugins and mine, so the checker could run a control round with `JAC_LIMITS=memory_limits JAC_FILES=local_files`. The control round shows the check fails with plugins that don't share. These lines led me there:
+
+- `apps/plugins` lines 199–201: "Each `[<abstraction>.<plugin>]` table lists a plugin. Every listed plugin is compiled into the program…"
+- `apps/plugins` line 266: "A plugin that neither `jac.toml` lists nor the place provides is not in the program."
+- `apps/plugins` line 158: when the project names a plugin, the place doesn't provide the standard one.
+- `apps/plugins` lines 269–270: "list both plugins, and say which where it is deployed."
+- The skill's step 3: "`window_limits` is built in beside it."
+
+I never built the app without the tables. So I didn't check whether they were really needed. The `JAC_LIMITS=nope` error, which listed `sqlite_limits, memory_limits`, only shows they work when present. No page I opened shows a plugin table with no keys, but `check` accepted it.
+
+## 4. The `Upload` node on `root.shared`
+
+**How I decided:** the endpoints are `:pub`, so the check needs no sign-in. The `building-an-app` mistakes table says that a `:pub` endpoint reading `root` for an anonymous caller gets a 500, `` `root` is no one's here ``, and to use `root.shared` instead. Step 5 of that skill also reads `root.shared`. The `apps/files` example (`add_photo`) is `:prot` and uses `root`, so I couldn't copy it as written. I added a node at all because `apps/files`, "When a file is kept", says a file that no node holds is only kept for about an hour before a sweep.
+
+**What was unclear, which I didn't consider during the build and see now:**
+- Each instance keeps its graph in its own `graph.db`, because the data directories are separate. So the `Upload` node exists only in A's graph.
+- B's `sweep()` would find nothing in its own graph holding A's upload, and would drop it from the shared file after an hour. The check never calls `sweep()`, so it didn't show up. But the files plugin is not fully safe across instances until the graph store is shared too, or sweeps are limited to one instance.
+- `apps/files`, "By host", says "a sweep in one leaves what another's nodes hold", but only for the spaces of one app, not for separate instances. No page I opened covers instances with separate graphs.
+
+## 5. The skill I started from: `writing-a-plugin`
+
+### Parts I read and never used
+
+| Part | Recommendation | Why |
+|---|---|---|
+| "When to use this": the "Neither" paragraph on a project's own abstraction | Keep as one line | It is a short pointer. The library-versus-plugin distinction next to it is what made `shared_db` a library. |
+| Step 2: the bullet on an abstraction's own settings (`AuthSettings`) | Move to `apps/plugins` | Only `auth` has its own settings. That page already covers it. |
+| Step 2: the `Secret` bullet | Keep | Short, and many plugins have keys. Neither of mine did. |
+| Step 2: the `accountbook` / `AccountsAuth` part of the imports bullet | Move to docs | Auth only. |
+| Step 2: the cpython bullet ("do not annotate with one") | Cut the bullet, keep its row in the mistakes table | Each says the same thing. |
+| Step 3: the place alternative (`kind = "place"`, `--place`) | Move to docs | It is for whoever deploys the app, not for writing a plugin. |
+| Step 5: `ui` and `bundler` plugins | Move to a skill or page of their own | They are a different kind of plugin (a table, no class), and they are the longest unrelated section. Their mistakes rows (E5158 for spaces) should go with them. |
+| Mistakes rows for E2242, E2216 (an `[abstraction]` table) and E2018 | Keep | They are cheap to look up in a table. |
+
+Step 4 (build a program and run it with `JAC_LIMITS=… ./main`) I used only for the environment-variable overrides. It should also say how to unit-test a plugin by calling `open()` with a `Host` subclass, which is what all my tests did.
+
+### What sent me the wrong way
+
+- **The JAC_LIMITS line in "What a correct result looks like"**, which says an unlisted `JAC_LIMITS` "ends the program with status 1". Expecting that, I ran `JAC_LIMITS=nope ./dist/demo-macos-aarch64` in the foreground with no listen address. It started serving on the default port 8000 instead. The call hung until its 10-minute timeout, and I had to stop the server by its PID. That port was outside the 10000–10019 range you allowed.
+- **The `WindowLimits` example in step 2** counts in fixed windows. My first `sqlite_limits` copied that idea (a window end and a use count per row). The same skill's step 4 says a plugin should print what the standard plugin prints, but its own example doesn't. With `longest_wait = 30` it prints `[0, 0, 30]` where `memory_limits` prints `[0, 0, 60]`. After reading `memory_limits` I rewrote my plugin to keep a log of recent uses, the way `memory_limits` does, so the two agree.
+- **"1 for every interface of this neojac"** (the `interface_ver` line in step 1) would have given `sqlite_files` the wrong version. It didn't, only because I had already read `interface_ver = 2` in `files/jac.toml` before writing that manifest.
+
+[cost $7.53, 1 turns]

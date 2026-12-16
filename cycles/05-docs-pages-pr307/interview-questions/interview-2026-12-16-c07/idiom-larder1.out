@@ -1,0 +1,65 @@
+[tools it used]
+   Bash: D=/private/tmp/claude-501/s/656950146364/scratchpad/par && mkdir -p $D && cat > $D/main.jac <<'EOF' | node Week {} | node Recipe { |     has name:
+   Bash: cd /private/tmp/claude-501/s/656950146364/scratchpad/par && neojac --version && neojac run main.jac 2>&1 | tail -5
+The installed neojac is now 0.6.15, not 0.6.11, but parallel edges are basic language behaviour and unlikely to differ between those versions. The test shows a week can hold two `Planned` edges to the same recipe with different days, each edge has an id, and deleting the recipe removes its plan edges with it.
+
+## (1) Why I chose them
+
+**The recursive functions.** Two of the three hold a value that depends on the route taken, not on the node:
+- `needs()` multiplies the servings factor along the path. Dough used by two different sauces is reached twice, with two different factors that must both be counted.
+- `allergen_trails()` builds the list of names along each path. The same dough reached through two routes needs two trails.
+
+A recursive call carries that per-route value for free. A walker has one set of fields for the whole walk, so it has nowhere to put it. That reason is real.
+
+For `path_between()` there was no such reason. I wrote it as a function because it returns the loop as a list, and recursion gives you the path back with no extra work. Mostly it was habit, and it sat right next to `needs()`. I clearly knew about walkers, because `UsedIn` is one.
+
+**The `Slot` node.** One line in the `building-an-app` skill (step 2) steered me: "A link between two of the app's own nodes is an edge, not an id, also from a record kept in a list on a node: such a record is a node itself, with an edge to what it points at." I thought of a plan entry as a record, so I made it a node. I also wasn't sure two edges of the same type between the same week and recipe were allowed, and pizza on Monday and Wednesday needs exactly that.
+
+## (2) What I read, and when
+
+I read `modelling-with-graphs` before designing, while the binary downloaded, but only the first 150 lines. That covers:
+- the "choose the shape" table
+- steps 1–7
+- the `Payroll` example: a walker with a `seen` set keyed by `jid`, and `visit [->:Member:->]`
+- "The rules that matter in practice"
+- the start of "Mistakes to expect"
+
+I did not read `graph-queries` or `object-spatial`.
+
+What I remember of it:
+- Step 5 and the table say to walk to unknown depth with a walker.
+- The rules say a walker doesn't remember where it has been, so keep a `seen` set; `disengage` ends the walk; per-node values go in a dict keyed by `jid`.
+- Exit abilities are the place for bottom-up work, with a pointer to "Compute bottom-up" in `graph-queries`.
+- Step 2 says links that carry data are typed edges with fields, e.g. `edge Member: Team --> Person { has since: int }`.
+
+So the skill pointed toward walkers for (a) and toward an edge for (b), and I followed `building-an-app`'s record-as-node line for (b) instead.
+
+## (3) Would the other form have worked?
+
+**(a) `path_between` as a walker: yes.**
+- Spawn from `sub` and visit `[->:UsesRecipe:->]`.
+- Before visiting each child, record `parent[jid(child)] = jid(here)` in a dict.
+- Disengage on reaching `r`, then rebuild the names from `parent`.
+
+Loops are refused on the way in, so the graph is acyclic and the `seen` set only stops repeat work. That's about the same amount of code, and it would find the shortest loop. The `depth > 64` guards in my recursive functions are a crude patch a walker wouldn't need.
+
+**(a) `needs` / `allergen_trails` as a walker: worse.**
+- A `jid`→factor dict on the walker breaks for a shared sub-recipe. The walk is breadth-first, so a node can be reached before every parent's share has been added, unless you sort the walk in dependency order first.
+- For trails, one entry per node can't hold one trail per route.
+
+Exit abilities would let you compute bottom-up, but that gives per-node totals, not per-route ones. Keeping these as recursion was the right call.
+
+**(b) `edge Planned: Week --> Recipe { has day: int; servings: float; }`: yes, and it would have been simpler.** The test above settles the doubt that pushed me to `Slot`:
+- Parallel `Planned` edges with different fields are allowed, so pizza can be on two days.
+- `jid(e)` works on an edge, so `unplan(slot_id)` would still work, through `[edge week ->:Planned:->]` or `jobj`.
+- Deleting a recipe removes its plan edges. With `Slot`, it leaves a `Slot` with no `Cooks` edge, which is why `planned()` has to clean up orphaned slots as it reads the plan. With an edge, that code disappears.
+
+My `Slot` design is worse here. Its one advantage would be letting other things point at a plan entry, like a note or a shopping tick, and nothing does.
+
+## (4) The single change most likely to have made me write it the other way
+
+- **(b):** One sentence added to the record-as-node bullet in `building-an-app` step 2: "A record whose only job is to join two nodes, with fields of its own (a booking, a plan entry), is an edge with fields; it becomes a node only when something else points at it. Two such edges between the same pair are allowed." That one bullet is what led me to `Slot`, and the second sentence answers the doubt that kept me there.
+- **(a) `path_between`:** A worked example in `modelling-with-graphs`, after the `Payroll` example: a walker that checks whether a new edge would close a cycle and reports the path, using a parent dict and `disengage`. I don't know whether `graph-queries` already has one; I didn't read it. I'm not certain the example would have changed my choice, since recursion that returns a path comes so naturally.
+- **(a) `needs` and `allergen_trails`:** Nothing should change. Recursion is the better tool when the value depends on the route. A short note in that skill saying so, beside "A walker has one set of fields for the whole walk", would stop the next reader from second-guessing it.
+
+[cost $12.17, 3 turns]

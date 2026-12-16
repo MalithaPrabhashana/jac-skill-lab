@@ -1,0 +1,100 @@
+Here are the answers. They draw only on what happened in this session.
+
+## 1. Wrong (copied from a doc, then failed or didn't work as written)
+
+- **What happened:** I copied the menu setup from the webwindow page's second example: `menus=[file] + webwindow.standard_menus()`, with `Item(role="close")` in File. The result was two menu items bound to Mod+W: File > Close Window and the standard Window > Close.
+  - **Where it showed up:** my test tool's printout of the main window's menus: `... Close Window[Mod+W] ... | Window:Minimize,Maximize,Close[Mod+W]`.
+  - **Doc and line:** `library/webwindow`, the second example (lines 41–56 of the saved output), and the line "The standard menus are Edit…, View… and Window (minimize, maximize and close)".
+  - **What I did instead:** I wrote my own View and Window menus without a Close item.
+
+Nothing else I copied failed.
+
+## 2. Missing (needed, and not in anything I opened)
+
+- **Where a desktop app with its own entry should keep its data on the user's machine.**
+  - `apps/hosts` ("Desktop apps", line 760) only says such an app "keeps its data itself… in a directory of its own".
+  - `apps/data` gives `.jac/data/<app>`, "an absolute path fixed when the app is built". That is the project folder, which is wrong for an installed app.
+  - **What I did:** wrote `default_home()` with each platform's usual folder, plus a `JAC_SHELFNOTE_DATA` override.
+- **How to build an installer for an app whose entry opens its own windows** (`webwindow.Window` plus `serve()` on a thread, not `show()`).
+  - `apps/installing` and `apps/hosts` cover an app that `run`s a browser space, and a program that calls `show()`.
+  - **What I did:** I tried `serve ui` and got a plain program. Then I tried `run desk, ui`, got a `.dmg`, and confirmed it still runs as one process with my menus.
+- **How to stop other pages from calling a desktop app's loopback server.**
+  - Nothing I read said a `:pub` endpoint on 127.0.0.1 takes cross-origin `text/plain` POSTs, and no guard was offered.
+  - **What I did:** found it by testing with `curl -H 'Origin: https://evil.example' -H 'Content-Type: text/plain'`. Then I added a secret, made at launch and passed in each window's URL, that every endpoint checks.
+- **How to open a file in the system's default app.** `library/os` has no `startfile` (my grep found nothing).
+  - **What I did:** used `subprocess.Popen` with `open`, `xdg-open` or `explorer`.
+- **A way to drive a webwindow program in automated checks.**
+  - The protocol is documented (`library/webwindow`, "Shown by a tool"), but no ready tool to use it was named apart from `neojac code`.
+  - **What I did:** wrote `framer.py` in the scratchpad.
+
+## 3. Examples each main pattern was based on
+
+- **Data storage and links:**
+  - SQLite calls came from the example in `library/sqlite3`.
+  - `check_same_thread=False` came from that page's paragraph on connections and threads.
+  - Choosing SQLite over a graph came from `apps/hosts` lines 760–761 ("in files, or a SQLite database").
+  - The links between shelves, notes and attachments are SQL foreign keys with `ON DELETE CASCADE`, taken from no doc example.
+- **Module, impl and test layout:** `starting-a-project` steps 2–3. `NEOJAC_TEST_DIR` came from `testing-and-formatting` step 1.
+- **Endpoints:**
+  - The shape came from `def:pub greet` in `building-an-app` step 2.
+  - Returning refusals as a value (my `Done` type) followed `apps/crossings`, "How a crossing fails": "Any other failure… is a return value: `-> Denied | None`".
+  - `raise RemoteRejected` followed the `remove_post` example in `apps/server`, "Who is calling".
+- **Windows, serving and menus:**
+  - `serve()` on a thread plus `webwindow.later` came from `library/webwindow`, "The loop" (the `counts` example), and `apps/hosts`, "An app's program" (`serve(at, listening)`).
+  - Menus came from the second webwindow example.
+  - Asking before closing came from webwindow's "Closing" (`may_close`).
+  - Drops came from webwindow's "What is dropped on a window".
+- **Pages and state:**
+  - State, the loading effect and forms came from `pages-and-components` steps 4–5.
+  - `onClick={lambda { f(x) }}` came from `apps/components-forms`, "Handlers that await".
+  - Adding a listener in an effect and removing it on exit, with a `Ref`, came from `apps/browser-js`, "A frame loop, keys and timers".
+  - Listening for window events came from the JavaScript snippet in `library/webwindow` (`window.addEventListener("webwindow", …)`).
+  - The `dom` plugin settings came from `apps/pages`, "A space with no bundler".
+  - Writing conditions as one expression followed `apps/components`, "Rules a ui plugin adds".
+- **AI calls:** none.
+- **Archwire:**
+  - Wires and the bracketed form `core ++> [main {…}, view {…}]` came from `starting-a-project` step 4.
+  - The shared `model` module came from `building-an-app` step 5.
+  - The browser space came from `pages-and-components` step 1.
+  - `run desk, ui` came from `app desk { run site, calc; }` in `apps/hosts`, "Desktop apps".
+
+## 4. Unclear
+
+- **`apps/hosts`, "Desktop apps":** "An app that **runs** a browser space is a desktop app" sits beside "Menus of its own… take a program that uses webwindow itself… whose code calls `serve()`". Neither says whether that kind of program should `run` or `serve` its UI space. I first took it as `serve ui`, which built no installer.
+- **`library/webwindow`, "Shown by a tool":** `laid` is "the number of this layout of the menus". I first read it as fixed at 0. After `set_menus` it became 1, so my choice sent with `"laid": 0` was silently ignored. Only the line "Menus laid again as they were are the layout they were" hints that the number changes.
+- **`apps/data`, the data directory:** that page and `plan().data_dir` in `stdjac` could be read as covering every app. Only `apps/hosts` line 90 says a program with an entry keeps no graph, which leaves no data directory it is given.
+
+## 5. Hard to find
+
+- **Data directory for a desktop app:** I looked first in `neojac docs apps/data` (grep), then in `stdjac` "The plan" (`data_dir`). I found the answer, keep it yourself, in `apps/hosts` line 760. No folder location was found anywhere.
+- **How an endpoint's exception reaches a page:** I looked first in `building-an-app` (only `RemoteError` is mentioned). I found it in `apps/crossings`, "How a crossing fails".
+- **Answering `confirm()` in `neojac browse`:** I looked first in `pages-and-components` step 7 (no dialogs listed). I found it in `neojac docs browse`, "Tabs, frames and dialogs", by grep.
+- **Whether endpoints check where a call comes from:** I looked first in `apps/server` (grep for "origin"), which gave "Pages of other origins" ("A request from an origin not listed is answered as any is"). The real answer came from my own `curl` test.
+- **Opening a file in its system app:** I looked first in `library/os` (grep for `startfile`, no match). I used `library/subprocess` instead.
+
+## 6. Partial reads
+
+**Skills read in full:** `starting-a-project`, `building-an-app`, `writing-jac`, `testing-and-formatting` and `pages-and-components`. `designing-interfaces` was printed through `head -150`, and its output ended before 150 lines, so it was likely whole.
+
+| Page | Part seen |
+|---|---|
+| `apps/hosts` | The first 2 KB preview, the heading list, lines 21–110 (native, an app's program) and 690–849 (desktop apps, host differences). Not seen: bare, browser, wasm, node, cpython, hermes, and "What is rejected" |
+| `apps/pages` | Lines 1–330 and 537–619. Not seen: signing in, a page's own sign-in, the app's arrangement |
+| `apps/ui-bindings` | A grep of the `dom` and routes headings with 40 lines after, then lines 127–220 |
+| `apps/components` | Lines 17–440. Not seen: "JSX in a native space" and "Where it differs from React" |
+| `apps/browser-js` | Lines 12–130 and 159–250. Not seen: numbers and `math`, `JsNull` onward, code from JavaScript |
+| `apps/components-forms` | The first 150 lines |
+| `apps/crossings` | Headings, lines that matched a grep for raise and RemoteError, and lines 345–470. Most of lines 1–345 not seen |
+| `apps/server` | Grep matches for origin and headers, lines 226–266 ("Who is calling") and 840–870 ("The request, and a whole reply") |
+| `apps/data` | Grep matches, and lines 225–300 |
+| `stdjac` | Grep matches, and lines 340–380 ("The plan") |
+| `toolchain/projects` | The first 80 lines |
+| `library/sqlite3` | The first 120 lines, which ended at "Platforms", possibly the whole page |
+| `library/subprocess` | The first 40 lines |
+| `library/os` | One grep for `startfile`, with no match |
+| `toolchain/browse` | Grep lines for dialog, confirm and eval only |
+| `neojac docs search "data directory"` | The first 20 lines |
+
+**Read in full:** `library/webwindow` and `apps/installing`, which I saved to a file and read entirely.
+
+[cost $9.22, 1 turns]

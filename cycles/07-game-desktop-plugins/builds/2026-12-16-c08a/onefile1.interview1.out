@@ -1,0 +1,92 @@
+## 1. Wrong: copied from a skill or docs page, then failed
+
+None. The compile errors I hit came from my own code, not from copied text:
+- `wait` as a field name (E0013). `writing-jac` rule 8 lists `wait` as reserved.
+- `whole = dict(os.environ)` passed to `Popen(env=...)` (E1053).
+
+## 2. Missing: needed and not in anything opened
+
+- **Where the abstractions' source is on disk.**
+  - Needed: `contract.jac` for `limits` and `files`, and the standard plugins to use as examples.
+  - Where it came up: `writing-a-plugin`, "Before you start", says "Each abstraction is a directory of neojac's `abstractions/`, which a release carries with `rt/` … the plugins neojac ships for it are the directories beside those, each a worked example". It gives no path and no command that prints one. `neojac docs --path` printed only a docs directory (`…/carried/c07/docs`).
+  - Done instead: `find ~ -path '*abstractions/files/contract.jac'`, which found caches of other releases. Then I set a fresh `NEOJAC_STORE_DIR` and read `<store>/carried/<id>/abstractions/`. I got that from `toolchain/store` line 97 (`carried/<id>/`).
+- **The `Files` interface's signatures, `kept_as`, and the fields of `Kept`.**
+  - `apps/files`, "Where files are kept", gives only names: "`piece`, `begin`, `append` at an offset, `finish`, `stat`, `read` of a range, `drop` and `every`". It leaves out `kept_as`.
+  - `apps/stdjac-server`, "What a plugin conforms to", has rows for `Auth`, `Limits`, `Mailer`, `Scheduler` and `Jobs`, but none for `Files`.
+  - Done instead: read `abstractions/files/contract.jac` from the store.
+- **How to unit-test a plugin's class with `neojac test`.** `writing-a-plugin` step 4 only describes building a program under each plugin.
+  - Done instead: I wrote a `ScratchHost(Host)` in each test annex, made the class directly and called `open(...)` on it. It worked.
+- **That `dict(os.environ)` is inferred as `dict[any, any]`.**
+  - Shown by: `neojac check check`, which reported `error[E1053]: Popen.__init__()'s parameter 'env' expects dict[str, str], found dict[any, any]`.
+  - Fixed by annotating `whole: dict[str, str]`.
+
+## 3. Examples each pattern was based on
+
+- **Data storage (plugins):**
+  - `files`: the shipped `local_files` plugin, `<store>/carried/<id>/abstractions/files/local_files/files.jac` and `impl/files.impl.jac`.
+  - `limits`: the shipped `memory_limits` plugin's `impl/limits.impl.jac`, for what `consume` returns.
+  - SQLite calls: the example on the `library/sqlite3` page.
+  - Plugin class and `jac.toml` shape: `writing-a-plugin`, steps 1–3 (`WindowLimits`).
+  - Context manager: the `Resource` example on `language/context-managers`.
+- **Data storage (graph):** `node Upload` hung off `root.shared ++>`.
+  - Based on the `Photo` example at the top of `apps/files`.
+  - `root.shared` for a `:pub` endpoint came from `building-an-app`'s mistakes table: "`:pub` endpoint reads `root` … Use `root.shared`".
+- **Links (edges):** none used.
+- **Endpoints:**
+  - `@limit`: the `@limit(5, per=900.0)` example under `apps/server`, "Limits: @limit".
+  - `@accepts`: `apps/files`, "What an endpoint accepts".
+  - Call paths: `building-an-app` step 4.
+  - Upload pieces: the `/__jac/files` table in `apps/files`, "The app's /__jac/files".
+  - Running in the background and stopping by process id: `building-an-app` step 3.
+- **Pages and state:** none.
+- **AI calls:** none.
+- **Archwire:**
+  - The plugins' `graph layers { limits; }`: `writing-a-plugin` step 1.
+  - The demo's `graph spaces` with `space …: native { entry twice; }` and two apps: `building-an-app` steps 1 and 5.
+- **Tests:** `NEOJAC_TEST_DIR` came from `testing-and-formatting` step 1.
+
+## 4. Unclear
+
+- **The interface version is stated two ways.**
+  - `writing-a-plugin` step 1 says `interface_ver` is "1 for every interface of this neojac".
+  - `apps/plugins`, "The abstractions", says "Every interface is at 1 … but `transport`'s and `files`', which are at 2, `llm`'s, which is at 3, and `auth`'s, which is at 4".
+  - I used 2 for `shared_files`, as `abstractions/files/jac.toml` says (`interface_ver = 2`), and the build accepted it.
+
+## 5. Hard to find
+
+- **The `Limits` signature.**
+  - First looked: `neojac docs limits.contract`, which opens `apps/stdjac-server` at its top ("The server's words", about decorators). The skill's `neojac docs auth.contract` lands on the same page.
+  - Then `neojac docs search "Limits.consume"` (no page) and `search "def consume"` (unrelated pages).
+  - Found: the "What a plugin conforms to" section near the end of `apps/stdjac-server`.
+- **The `Files` interface.**
+  - First looked: `neojac docs files.contract`, which prints `apps/files`. It has names only.
+  - Found: `abstractions/files/contract.jac` in the store's `carried/<id>/`.
+- **The abstractions' directory.**
+  - First looked: `neojac docs --path`, then `find ~`, which found other releases' caches.
+  - Then `reference/environment` (`NEOJAC_CARRIED`, `NEOJAC_STORE_DIR`).
+  - Found: `toolchain/store` line 97, `carried/<id>/`.
+
+## 6. Partial reads
+
+| Page or skill | What was seen | How |
+|---|---|---|
+| `apps/stdjac-server` | First 5 lines | via `auth.contract \| head -5` |
+| `apps/stdjac-server` | First 30 lines | via `limits.contract \| head -30` |
+| `apps/stdjac-server` | From "What a plugin conforms to" to the end | `sed` |
+| `toolchain/projects` | Lines matching `nested\|repository\|several projects\|subdirector\|kind` | `grep` |
+| `toolchain/check` | The "Checking a package" section only | `sed` |
+| `language/context-managers` | First 60 lines | `head -60` |
+| `reference/jac-toml` | Table rows for `test.*` and `check.*` keys | `grep` |
+| `reference/environment` | Lines matching `cache\|carried\|store` | `grep` |
+| `toolchain/store` | Lines matching `carried\|abstractions\|out of itself` | `grep` |
+| `testing-and-formatting` (skill) | First 150 lines, up to the heading "Where to look things up"; its table was cut | `head -150` |
+| `toolchain/packages` | Lines 1–140 | `sed` |
+| `apps/server` | The "Limits: @limit" section, about 30 lines | `grep -A30` |
+| `apps/data` | The "Where it is kept" section | `sed` |
+| `apps/building` | Lines matching `dist/`, `neojac run … --`, `arguments`, `-- ` | `grep` |
+| `library/urllib` | First 80 lines | `head -80` |
+| `library/subprocess` | Lines matching `popen\|not (there\|yet)\|terminate` | `grep` |
+
+Read in full: `writing-a-plugin`, `writing-jac`, `starting-a-project`, `building-an-app`, `apps/plugins` (from the saved output file), `apps/files` and `library/sqlite3`.
+
+[cost $5.50, 1 turns]

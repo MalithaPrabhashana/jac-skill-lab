@@ -1,0 +1,110 @@
+Answers come only from what happened in this session.
+
+## 1. Wrong (copied from a skill or doc, then failed or didn't work as written)
+
+None. Everything I copied worked as written:
+- the archwire, loop and `Pad` from `building-a-game`;
+- the `front.jac` page pattern from `apps/hosts`;
+- the `dom` settings from `apps/ui-bindings` and `apps/pages`;
+- `json.loads` into `dict[str, any]` from `library/json`.
+
+Every error I hit was my own mistake, not the docs':
+- **E0013:** I used `entry` as a name. Both `writing-jac` rule 8 and `building-a-game` say it is reserved.
+- **E2018:** one of my archwire edits never applied.
+
+## 2. Missing (needed, and not in anything I opened)
+
+- **Triangle vertex order.**
+  - What happened: the fish's tail and fin didn't draw in the first screenshot. `DrawTriangle` only draws points given counter-clockwise.
+  - Where: `library/raylib` doesn't say this.
+  - What I did: I flipped the sign test in my `triangle()` helper and checked it with a cropped screenshot.
+- **How long the dev server takes to rebuild, and when it's done.**
+  - What happened: after I edited `GOAL_RADIUS`, my screenshot still showed the old build. The log said `rebuilt page in 18.4s`, but I had waited 15 s.
+  - Where: `building-a-game` step 3 says only `# serves the page, rebuilding as you edit`.
+  - What I did: I polled the server log for `starting page again`, then reopened the page.
+- **Keeping a file the program writes after the page reloads.**
+  - What happened: I needed the high scores to survive a reload.
+  - Where:
+    - `library/raylib` says what the program writes "is gone when the page is loaded again".
+    - `apps/hosts` says a file written goes into `host.files`, a `Map` of `Uint8Array`.
+    - Neither says how a page learns that the program wrote a file, or how to keep it.
+  - What I did: I check `host.files` every 500 ms with `setInterval`, decode it with `new(TextDecoder)`, and copy it to `localStorage`. On start I put it back in with `files[...] = kept.encode()`.
+- **Typed letters in the page.**
+  - Where: neither `library/raylib` nor `apps/hosts` says whether `GetCharPressed` works in a page.
+  - What I did: I used it anyway, and a screenshot showed "SEA" typed in the browser.
+- **The standard-library pieces I used:** `random.Random(seed)`, `datetime.date.today`, `time.time` and `math`.
+  - Where: I never looked these up in the docs.
+  - What I did: I ran a scratch file, `probe.jac`, with `neojac run`.
+- **E2018 didn't name the wire to add.**
+  - Error: `screen/panels.jac:18:22: error[E2018]: unknown type 'Game'`.
+  - What happened: unlike E1144 and E2346, this error doesn't print the missing wire. `starting-a-project` step 4 ("Unsure of a wire? … E1144 … prints the exact wire") covers only E1144.
+  - What I did: I read `archwire.jac` and saw that my edit adding `screen.panels { Game, … }` hadn't matched the formatted text.
+
+## 3. Examples (what each main pattern was based on)
+
+- **Data storage and links:**
+  - No graph, nodes or edges; the game uses plain `obj`s.
+  - Saving scores to a file follows `library/json` ("`data: dict[str, any] = json.loads(text);`") and the `language/types-any` table on an `any` reaching a typed place.
+  - Keeping them in the browser follows the `front.jac` example in `apps/hosts`, under "A page of the project's own" (`program_files`, `canvas_host`, `run_program`).
+- **Endpoints:** none.
+- **Pages and state:**
+  - `front.jac` follows the same `apps/hosts` example.
+  - The `jac.toml` settings come from the `[spaces.demo_solid.ui] plugin = …` table in `apps/ui-bindings` ("Choosing a space's plugins") and the `[spaces.site.document]` example in `apps/pages` ("A space with no bundler").
+  - No `has` state is used.
+- **AI calls:** none.
+- **Archwire:**
+  - The layers, the `desktop`/`web` spaces, the two apps and the edge rule follow the archwire in `building-a-game` step 1.
+  - The list (`[...]`) and shared (`|`) wire forms come from `starting-a-project` step 4.
+  - The test-only `include` wire comes from `starting-a-project` step 3.
+  - `space front: browser` with `app page { serve front, web; }` comes from `apps/hosts`, "A page of the project's own".
+- **Other patterns:**
+  - The game loop and `Pad` follow `building-a-game` step 2.
+  - The module and impl-annex layout follows `starting-a-project` step 2.
+  - The test that writes a file follows `testing-and-formatting` step 1 (`os.environ["NEOJAC_TEST_DIR"]`).
+
+## 4. Unclear (could be read two ways, or I first read it wrong)
+
+- **Where a test annex goes for a module in a subdirectory.**
+  - Where: `building-a-game` rule 3 says "Tests go in `test/<module>.test.jac`". `starting-a-project` step 3 says "`store.test.jac` beside the module, or `test/store.test.jac`".
+  - The two readings: for `play/fish.jac`, either `play/test/fish.test.jac` or `test/play/fish.test.jac`. I guessed the first, and `neojac test` found it.
+- **E2346's suggested fix versus the skill.**
+  - Error, from `neojac test play/game.jac`: `add \`play.scores ++> play.game { TABLE_SIZE }\``.
+  - Conflict: that is a plain wire. `starting-a-project` step 3 says a name only the tests use goes in an `include` wire, and a plain one would be E1146. I followed the skill.
+- **"rebuilding as you edit"** (`building-a-game` step 3).
+  - I first took it to mean the open page updates soon after a save. A screenshot then showed the old build (score 10, no tide). The page has to be reopened after a rebuild that can take 5–18 s.
+
+## 5. Hard to find (not in the first place I looked)
+
+- **Browser file persistence.**
+  - First looked: `neojac docs search localStorage`. It found only `apps/pages` line 266 (`__getLocalStorage`) and `apps/browser-js` line 16.
+  - Next: `neojac docs search "kept between"`, which found nothing useful.
+  - Next: `neojac docs section "what a wasm space takes"`, which failed with `there is no section 'what a wasm space takes'`. `docs section` takes only top-level headings from the map, not sub-headings.
+  - Found: by slicing `apps/hosts` with `sed`, under "### What a wasm space takes from its page" (`host.files`) and "### A program in a page" (`program_files`, `canvas_host`).
+- **A page with no npm packages or bundler.**
+  - First looked: the `pages-and-components` skill. It says "`dom` needs no npm package and no bundler" and refers on.
+  - Found: the details in `apps/ui-bindings` ("### dom", "Choosing a space's plugins") and `apps/pages` ("A space with no bundler").
+- **A wire for a name only the tests use.**
+  - First looked: the E2346 message, which points to a plain wire.
+  - Found: the `include` form in `starting-a-project` step 3, which I had already read.
+
+## 6. Partial reads (only part of the page was seen)
+
+- **`apps/hosts`:** three slices:
+  - "## wasm" to "### A program in a page";
+  - "### What a wasm space takes from its page" to the next `## ` (first 120 lines);
+  - "### A program in a page" to the start of "## node" (first 200 lines).
+
+  Not seen: everything before "## wasm" and everything after the start of "## node".
+- **`toolchain/projects`:** lines 1–80, through "Making a project: neojac create".
+- **`language/modules-layers`:** lines 1–120, through the start of "Rules where an end is a layer".
+- **`language/types-any`:** the first 90 lines (the intro and "An `any` reaching a typed place").
+- **`library/json`:** the first 60 lines (the example, "What is there", "Decoded values are `any`", and the start of "Encoding objects").
+- **`apps/browser-js`:** lines 1–140, up to the start of "Numbers and `math`".
+- **`apps/ui-bindings`:** "### dom" up to the "What is checked" table (first 100 lines).
+- **`apps/pages`:** "### A space with no bundler", plus fragments of the sections after it, because the `sed` range matched again.
+- **The `pages-and-components` skill:** lines 1–120, up to the start of step 5.
+- **The `testing-and-formatting` skill:** lines 1–110, steps 1 to the start of step 4. I never saw its "Mistakes" or "Where to look things up" sections.
+
+Read in full: `building-a-game`, `writing-jac`, `starting-a-project`, `start/primer` and `library/raylib`.
+
+[cost $8.23, 1 turns]

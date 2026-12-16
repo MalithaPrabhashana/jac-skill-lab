@@ -1,0 +1,65 @@
+## (1) The two loops as I first wrote them
+
+In `needs` (impl line 119):
+
+```jac
+for e in [edge r ->:UsesIngredient:->] {
+    ing = [e -->][0];
+    key = jid(ing);
+    if key in into {
+        into[key].qty += e.qty * factor;
+    } else {
+        into[key] = Need(ingredient=ing, qty=e.qty * factor);
+    }
+}
+for e in [edge r ->:UsesRecipe:->] {
+    needs([e -->][0], e.qty * factor, into, depth + 1);
+}
+```
+
+In `get_recipe` (impl line 252):
+
+```jac
+for e in [edge r ->:UsesIngredient:->] {
+    ing = [e -->][0];
+    uses.append(UseView(..., qty=e.qty, unit=ing.unit, cost=e.qty * ing.price, ...));
+}
+for e in [edge r ->:UsesRecipe:->] {
+    sub = [e -->][0];
+    uses.append(UseView(..., qty=e.qty, cost=cost_of(sub, e.qty), allergens=allergens_of(sub)));
+}
+```
+
+I reused the name out of a Python habit. A one-letter loop variable feels like it belongs to its loop, and reusing `e` in the next loop is normal in Python. I never thought of `e` as a function-wide local that already had a type.
+
+## (2) Did I know the rule?
+
+Yes. I read it in the `writing-jac` skill (printed by the 0.6.14 binary). It's in "The rules", item 6: "A local has one type, its first binding's…", and E1452 is in its Mistakes table. I didn't read the primer or `coming-from-python`, so I can't say whether they cover it.
+
+It didn't stop me for two reasons:
+- **I filed the rule under assignments.** Rule 6's example is `best: Point | None = None;`, a value that might be `None`. I applied it to `x = …` and never to a `for` target.
+- **I wrote about 300 lines in one go before running check.** Nothing reminded me of the rule while I was typing the second loop.
+
+## (3) Which error I fixed first
+
+I fixed them all in one edit. I saw right away that the E1053s came from the E1452. "found Ingredient" only makes sense if `e` is still `UsesIngredient`: then `[e -->][0]` is an `Ingredient`, and so is `sub`, which is why `cost_of` and `allergens_of` complained too. So I renamed `e` in the two second loops and didn't touch the `needs`/`cost_of`/`allergens_of` calls. All the E1053s went away. The E1097 in the same output had a separate cause, and I fixed it in the same edit.
+
+## (4) Union or rename?
+
+I renamed it to `link`. A union would have been the wrong fix here:
+- With `e: UsesIngredient | UsesRecipe`, `[e -->][0]` would be `Ingredient | Recipe`, or `Node`. The `needs(...)` and `cost_of(...)` calls would still be E1053 and would need narrowing on top.
+- The two loops hold unrelated values. Two names give each one its exact type.
+
+The E1452 message suggests only the union, which fits a variable that really holds two kinds of value. For two separate loops, renaming is the right fix.
+
+## (5) The one change most likely to have stopped me
+
+An example in the `writing-jac` skill, under "The rules", item 6. A single line would have done it: "A `for` target is a local too: two loops over different types need two names", with a short example of two loops. My mistake was not knowing the rule applied to loop variables, and that line closes exactly that gap.
+
+The other two options would not have stopped me writing the loop:
+- **Different E1452 wording** would only have helped me fix it, and the current message already led me to the fix on the first try. Mentioning renaming as an option would make it slightly better.
+- **Not reporting the follow-on errors** would make the output easier to read, but I had already written the code by then.
+
+Honestly, even with that note I might have missed it, because I wrote large blocks without checking as I went.
+
+[cost $11.83, 1 turns]

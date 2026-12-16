@@ -1,0 +1,72 @@
+I've answered from this session's events only. A few items are partly my own mistakes; where that's so, I say what share the docs had.
+
+## 1. Wrong (copied from a skill or docs page, then failed)
+
+- **Waiting for "starting page again" before reloading.**
+  - What happened: I waited for that line in the `neojac dev` log, then ran `neojac browse reload` straight away. The browser landed on `chrome-error://chromewebdata/`. In the log, `starting page again` comes before `listening on http://127.0.0.1:9920/`, so the server wasn't serving yet. It worked once I waited 2 more seconds.
+  - Where it showed: `neojac browse reload`, which returned `chrome-error://chromewebdata/`.
+  - Skill: `building-a-game`, step 3: "prints `starting page again` once the new page is served … `neojac browse reload` after that line".
+- **Putting tests in `test/<module>.test.jac`.**
+  - What happened: I wrote `test/game.test.jac` at the project root for the module `play/game.jac`. The test run failed. Moving the file to `play/test/game.test.jac` fixed it.
+  - Where it showed: `neojac test`, which printed `neojac: cannot read game.jac … the test runner failed to build`. The message doesn't say where the annex should go.
+  - Skills: `building-a-game`, rule 3: "Tests go in `test/<module>.test.jac`". `starting-a-project`, step 3: "`store.test.jac` beside the module, or `test/store.test.jac`".
+- **Copying the layered archwire layout.**
+  - What happened: I copied the `graph layers { layer … }` pattern with 4 modules, and check failed with E2381. The example itself is correct for its 7 modules; the skill just doesn't say that small projects can't have layers.
+  - Where it showed: `neojac fmt --fix .` / `neojac check` reported `error[E2381]: layer 'play' is 2 levels down: a project of 4 boxes needs 1 level at most`.
+  - Skill: `building-a-game`, step 1, the `archwire.jac` example with `layer world`, `layer play`, `layer screen`.
+
+## 2. Missing (needed, and not in anything opened)
+
+- **Where a test annex goes for a module in a subdirectory.** Nothing I opened said it's `play/test/game.test.jac` for `play/game.jac`. I found it by moving the file and trying again.
+- **The page's clock runs on UTC.** `date.today()` in the browser version gave 2026-12-16 when the local date was 2026-12-17. I worked around it: the page passes `-Date.getTimezoneOffset()` to the game as `TIDEPOOL_UTC_OFFSET`, and the game shifts the date by it.
+- **How the page learns that the program wrote a file.** `apps/hosts` says files the program writes are in `host.files`, but gives no event or callback and no way to turn the bytes into text. I checked the file with `setInterval` every second and on `pagehide`, and decoded it with `new(window.TextDecoder)`.
+- **A complete example of keeping a save in `localStorage`.** `building-a-game` only says "a page of your own keeps it (in `localStorage`, say)". I combined that with the `front.jac` example in `apps/hosts`.
+- **The import for `JsNull`.** It wasn't in the part of `apps/browser-js` I read (see 5 and 6). `neojac check` gave `W2001 unknown name 'JsNull'`. I added `import from js { JsNull }`.
+
+## 3. Examples (what each main pattern was based on)
+
+- **Data storage and links:**
+  - No graph was used: no nodes, edges or walkers. The game state is plain `obj`s, written in the declaration-plus-`impl/` style from `starting-a-project` step 2 (`store.jac` / `impl/store.impl.jac`).
+  - The scores file uses `json.dumps`/`loads` from the first example in `library/json`. Reading and writing the file was not based on a docs example.
+  - The browser's `localStorage` copy follows `apps/hosts`, "A page of the project's own" (`front.jac`, using `program_files` and `canvas_host` with `files`/`env`).
+- **Endpoints:** none.
+- **Pages and state:** `front.jac` is based on the `front.jac` example in `apps/hosts` ("A program in a page", "A page of the project's own"). Using the `dom` plugin with `mount` came from `apps/ui-bindings`, "File routes: React and dom" (around line 84) and "dom". No `has` state was used.
+- **AI calls:** none.
+- **Archwire:**
+  - The layers and the two spaces sharing one `main` come from `building-a-game` step 1.
+  - `space front: browser` and `app page { serve front, web; }` come from the `apps/hosts` archwire under "A page of the project's own".
+  - The test-only wire `include play.fish ++> play.game {…}` comes from `starting-a-project` step 3.
+- **Game loop and `Pad`:** the `main.jac` in `building-a-game` step 2.
+- **Tests:** `testing-and-formatting` (`NEOJAC_TEST_DIR`, catching exceptions).
+
+## 4. Unclear (could be read two ways, or was first read wrong)
+
+- **"Tests go in `test/<module>.test.jac`"** (`building-a-game`, and `starting-a-project` step 3). I read `test/` as a folder at the project root; it is a folder beside the module.
+- **"once the new page is served … reload after that line"** (`building-a-game` step 3). I read it as "ready to load"; the server isn't listening yet at that point.
+- **The three-layer archwire example** (`building-a-game` step 1). It reads as the layout every game should use, but a project of 4 modules or fewer can't have layers.
+- **The `JsNull` row in "What is handed to the browser"** (`apps/browser-js`, line 33). It reads like a builtin name that needs no import.
+- **"Its clocks, `random` and `sched_yield` | The page's"** (`apps/hosts`, WASI table). I took it to include the page's time zone, but the date came out in UTC.
+
+## 5. Hard to find (not in the first place looked)
+
+- **`JsNull`'s import:** first looked in `apps/browser-js`. Found with `neojac docs search "JsNull"`, in `interop/npm` line 229: `import from js { JsNull }`.
+- **The 4-module layer limit:** first looked in `building-a-game` step 1. It is in the E2381 message and in `starting-a-project`'s "Layers" paragraph ("A project of four modules or fewer … has no layer").
+- **Test annex location for a module in a subdirectory:** first looked in `building-a-game` rule 3 and `starting-a-project` step 3. Not found in the docs; I found it by trial.
+- **Reading what the program wrote, from the page:** `neojac docs search localStorage` pointed to `building-a-game` line 149, which has no mechanism. I found `host.files` as a Map of `Uint8Array` in `apps/hosts`, "What a wasm space takes from its page" (WASI table), after searching for `wasm_host`.
+
+## 6. Partial reads
+
+- **`apps/hosts`:** I printed from "A program in a page" to the end, cut at 250 lines (the `run_program`/`canvas_host` section, the "What raylib's window is in a page" table, and the start of `node`). Separately I printed lines 150–330 (the wasm-space sum example and "What a wasm space takes from its page"). Lines 1–149 were never seen.
+- **`apps/browser-js`:** first 120 lines ("The browser's names", "What is handed to the browser", "What the browser gives", start of "Exporting to window").
+- **`apps/ui-bindings`:** only lines 58–127 (from a grep of the dom headings): "File routes: React and dom" and the first part of "dom".
+- **`pages-and-components` skill:** lines 1–140 (through the start of step 5).
+- **`apps/archwire`:** lines 1–60 (the opening, Syntax, and the first example).
+- **`toolchain/projects`:** lines 1–80 (the layout and `neojac create`).
+- **`library/json`:** first 70 lines (the first example, "What is there", "Decoded values are `any`", and the start of "Encoding objects").
+- **`library/random`:** first 60 lines (the first example and the "What is there" table).
+- **`library/datetime`:** only the two lines a grep for `today` and `isoformat` matched.
+- **Command help:** `neojac browse --help` (first 40 lines) and `neojac create --help` (first 30 lines, likely all of it).
+
+These were read in full: the `building-a-game`, `writing-jac`, `starting-a-project` and `testing-and-formatting` skills, and the `start/primer` and `library/raylib` docs pages.
+
+[cost $6.22, 1 turns]

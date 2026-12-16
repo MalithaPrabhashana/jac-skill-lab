@@ -1,0 +1,43 @@
+## 1. Turns spent keeping high scores across page reloads
+
+About 15 tool turns, roughly 10–15 minutes. Nearly all of step 5 was this. The `web` space and `page` app were already in place from step 1, so without persistence the page neojac generates would have been enough. The turns went to:
+- **Searching:** three `docs search` and `docs section` attempts, then two `sed` slices of `apps/hosts`.
+- **Reading about writing a page of my own:** `apps/browser-js`, the `pages-and-components` skill, `apps/ui-bindings` and `apps/pages`.
+- **Writing:** `front.jac`, its impl and `front.css`, then the `jac.toml` and archwire changes, and a check.
+- **Testing and committing:** a build, a screenshot, two round-trip runs (the first lost a typed letter because of my key timing), and the commit.
+
+## 2. The paragraph that would have saved it
+
+It belongs in `apps/hosts`, under "A program in a page", right after the bullet that says the page's files are the module's own `/`:
+
+> **Keeping what the program writes.** A page neojac makes keeps nothing: a file the program writes lives in `host.files` until the page is reloaded. To keep it, serve the program from a page of the project's own (below) and copy the file to and from `localStorage`. Before `run_program`, put the saved bytes in the files you give `canvas_host` (`files["scores.json"] = saved.encode()`). The host tells the page nothing when the program writes, so read `host.files.get("scores.json")` (a `Uint8Array`; `new(TextDecoder).decode(...)` gives a `str`) on a timer, or after `run_program` settles, and store it whenever it changes. The program needs no change: it opens and writes the same path as on a desktop.
+
+A one-line pointer to this paragraph in `building-a-game`, under "Draw in code unless the game has art" or in step 2, would have sent me straight there.
+
+## 3. Time lost to `neojac dev page` rebuilds
+
+About 3–4 minutes of waiting, and 2 extra turns. Each rebuild took 5–18 s, and I slept 12–25 s or polled the log before each screenshot. The 2 extra turns came after the `GOAL_RADIUS` change: I waited 15 s, but that rebuild took 18.4 s, so my screenshot showed the old build. One turn went to reading the log, another to running it again. I never restarted the server. Reopening the page was folded into every screenshot command, so it cost no turns. After the stale screenshot I polled for `starting page again` instead of sleeping a fixed time.
+
+## 4. `with entry` versus `with entry:__main__`
+
+I used a plain `with entry {` in `main.jac`, copied from `building-a-game`. `front.jac` also uses it, copied from `apps/hosts`. It cost nothing in this build, because `main.jac` has no tests and its module never ran under `neojac test`.
+
+The conflict between the two pages went unresolved, though. Under `writing-jac` rule 2, a test annex for `main` would run the loop and try to open a window. I also never checked whether `with entry:__main__` runs in a wasm space. The skill should say which to use and why.
+
+## The skill I started from: `building-a-game`
+
+**Parts I read and never used:**
+- **"Draw in code unless the game has art"** and `files = ["assets"]`: unused, since there were no files. **Keep.** It is short, it applies to most games with art, and missing it fails without any error.
+- **Mistakes row E1328 (`&mut`):** unused. **Keep.** It is specific to raylib, and nothing else points there.
+- **Mistakes row E1452 (one local, two types):** unused. **Cut.** `writing-jac` already covers it (rule 6 and its own table).
+- **Mistakes row "The page stays on its title screen":** unused. **Keep.** It is specific to games, and the fix isn't obvious.
+- **Mistakes row "Works in the window, page blank" (unlisted file):** unused. **Keep, merged into the "Draw in code" bullet,** which already says the same thing.
+- **Mistakes row "the session '...' is not this agent's":** unused. **Move to `toolchain/browse`.** It is about the browse tool, not games.
+- **"Where to look": `neojac query hover`, `neojac docs wasm`, and the raylib cheatsheet:** unused. **Keep.** They are one line each, and `query hover` would have been the right tool had a signature been in doubt.
+
+**What sent me the wrong way, even briefly:**
+- **"`neojac dev page` … rebuilding as you edit"** (step 3): I read it as the open page refreshing soon after a save. That led to the stale screenshot and the 2 extra turns. It should say the page must be reopened, that a rebuild takes seconds, and that the log prints `starting page again` when it is ready.
+- **"Tests go in `test/<module>.test.jac`"** (rule 3): for `play/fish.jac` it doesn't say whether that means `play/test/` or `test/play/`. I guessed `play/test/`, which worked, but it cost a moment's doubt.
+- **The plain `with entry` in step 2's `main.jac`:** it contradicts `writing-jac` rule 2 without saying why (see section 4). It didn't cost anything here, but I had to choose between the two pages on my own.
+
+[cost $8.41, 1 turns]

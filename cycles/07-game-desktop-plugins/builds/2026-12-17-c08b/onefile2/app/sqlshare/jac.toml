@@ -1,0 +1,7 @@
+# sqlshare: one SQLite file that plugins of several abstractions keep their
+# tables in, and that every program on one machine opens at once. A library:
+# the plugins that keep their data in it declare it in their own [packages].
+[project]
+name = "sqlshare"
+kind = "library"
+version = "0.1.0"

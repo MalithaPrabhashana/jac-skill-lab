@@ -1,0 +1,20 @@
+[project]
+name = "shelfnote"
+
+[test]
+directories = ["."]
+
+[spaces.ui.ui]
+plugin = "dom"
+
+[spaces.ui.document]
+title = "Shelfnote"
+lang = "en"
+noscript = "Shelfnote needs JavaScript."
+
+[apps.shelfnote]
+name = "Shelfnote"
+identifier = "app.shelfnote.desktop"
+version = "1.0.0"
+category = "productivity"
+description = "Short notes kept on shelves"

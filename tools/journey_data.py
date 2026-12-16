@@ -12,7 +12,7 @@ for r_, ds_, fs_ in os.walk(DOCROOT):
         if f_.endswith('.md'):
             rel = os.path.relpath(os.path.join(r_, f_), DOCROOT)[:-3]
             PAGES.setdefault(rel, rel); PAGES.setdefault(rel.split('/')[-1], rel)
-APP = {'StudyGraph': 'StudyGraph', 'Planboard': 'Planboard', 'Plotkeeper': 'Plotkeeper', 'Larder': 'Larder', 'Moodlog': 'Moodlog', 'Focusdesk': 'Focusdesk', 'Receiptbox': 'Receiptbox'}
+APP = {'StudyGraph': 'StudyGraph', 'Planboard': 'Planboard', 'Plotkeeper': 'Plotkeeper', 'Larder': 'Larder', 'Moodlog': 'Moodlog', 'Focusdesk': 'Focusdesk', 'Receiptbox': 'Receiptbox', 'Tidepool': 'Tidepool', 'Shelfnote': 'Shelfnote', 'plugins': 'plugins'}
 reads = collections.defaultdict(lambda: collections.defaultdict(int)); builds = collections.Counter(); seen = set()
 proof = collections.defaultdict(int)  # reads in the before-and-after rounds (#302: 12-15, #307: 12-16), both arms
 dreads = collections.defaultdict(lambda: collections.defaultdict(int)); dproof = collections.defaultdict(int)

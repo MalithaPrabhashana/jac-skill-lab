@@ -1,0 +1,61 @@
+## 1. Finding the contracts, signatures, `interface_ver` and the abstractions directory
+
+**How many calls:** three, plus one for the `sqlfile` library.
+- `ls` of `$(neojac docs --path)/../abstractions/{limits,files,common}` and of `libraries/`.
+- `cat` of the `limits` `jac.toml`, its `contract.jac`, and the whole `memory_limits` plugin.
+- `cat` of the `files` `jac.toml`, its `contract.jac`, the whole `local_files` plugin, and `common/contract.jac`.
+- `cat` of `libraries/sqlfile`, which the skill also points to.
+
+They came right after reading `neojac skills writing-a-plugin`, with no searching.
+
+**What sent me there:** three lines of the `writing-a-plugin` skill.
+- "Before you start": `ls "$(neojac docs --path)/../abstractions/limits"   # contract.jac, jac.toml, and the plugin neojac ships`.
+- "Each abstraction is a directory of neojac's `abstractions/`, beside the directory `neojac docs --path` prints ... **Read the contract and the shipped plugin before you write a line**."
+- The table, whose rows give `limits.contract.Limits` and `files.contract.Files` and name the shipped plugin directories.
+
+## 2. How each plugin class was tested, and what it got as its Host
+
+**What the tests gave the class:** each test annex defines `obj TestHost(Host)` with three methods:
+- `data_dir` returns `os.environ["NEOJAC_TEST_DIR"]`;
+- `upgraded` does nothing;
+- `secret` returns `""`.
+
+Tests make the class with settings as arguments, for example `SqliteLimits(path=..., sweep_every=...)` and `SqliteFiles(path=..., piece_size=4)`. They then call `.open(TestHost())` and call the interface methods directly. Several plugin objects on one file stood in for several instances. Forked children, each opening its own object, stood in for several processes. The `shared_sqlite` tests passed the same `TestHost` to `file_path`.
+
+**Where I learned it:** the `writing-a-plugin` skill, step 4. It says the tests "make the class and open it with a host of the test's own, as a program opens it", followed by the `TestHost` example. I copied the example but dropped its `Secret` import, which gave E2018. The `NEOJAC_TEST_DIR` behaviour I confirmed in `toolchain/test`, "A test's own directory".
+
+**In a real program:** the demo app's two-instance check gave each server its own data directory through `JAC_API_DATA`, so the program's real host was used there.
+
+## 3. `interface_ver` for each plugin
+
+| Plugin | `interface_ver` | Where the number came from |
+|---|---|---|
+| `sqlite_limits` | 1 | Skill step 1: "1 for `limits` and most others, 2 for `files`, 3 for `llm` and `transport`, 4 for `auth`". Confirmed in `abstractions/limits/jac.toml` (`interface_ver = 1`) and the shipped `memory_limits/jac.toml`. |
+| `sqlite_files` | 2 | The same skill line. Confirmed in `abstractions/files/jac.toml` (`interface_ver = 2`) and `local_files/jac.toml`. |
+
+`apps/plugins.md` says the same, and the build raised no E2230.
+
+## 4. The `writing-a-plugin` skill: what I read and didn't use
+
+| Part | Used? | Recommendation |
+|---|---|---|
+| "Neither": a project's own abstraction (`kind = "abstraction"`, `plugin("<name>")`) | No | **Keep as one line.** It is the third answer to "plugin or library?", which I did need. The details are already in `apps/plugins.md`. |
+| Table rows for the other nine abstractions | Only for their paths | **Keep.** A cheap way to find the right one. |
+| Abstraction settings (`AuthSettings`, deriving from it, E5158) | No | **Move to the docs page**, which already covers it. Keep one sentence: "if the abstraction's `jac.toml` names `settings`, derive from it." It applies only to `auth`. |
+| `Secret` and `host.secret` | No | **Keep, short.** It is a common need and one line. |
+| `accountbook` and `AccountsAuth` | No | **Move to the docs page.** It applies only to `auth`. |
+| The `sqlfile` pointer | Read, not used | **Keep.** It led me to a real pattern. |
+| "Compiled for every host ... a `cpython` space" | No | **Move it into the mistakes table only.** The table already has the E2018 row, so the step text repeats it. |
+| Step 3: providing the plugin through a place | Not in code, only copied into the README | **Keep as one line.** Point to the docs for the rest. |
+| Step 4: the `shop` program that runs under each plugin, picked by `JAC_LIMITS` | Partly. My demo built its own app and used `JAC_LIMITS` and `JAC_FILES` for the comparison run | **Keep.** It is the right test shape. |
+| Step 5: `ui` and `bundler` plugins (a table, no class, `bundle.mjs`) | No | **Move to its own skill, or to the `apps/ui-bindings` docs page.** It is a different kind of plugin with nothing in common with steps 2–4, and it is the largest unused block. |
+| "What a correct result looks like" and the mistakes table | No, because none of those errors came up | **Keep.** They are cheap and are what you scan once something fails. |
+
+## 5. What in the skill sent me the wrong way
+
+1. **Step 2, the bullet "Do nothing in `postinit` ... only then opened: `open(host)` is the first thing asked of it. Reach a file or a service there."** I read it as "every plugin is opened when the program starts." So my README first said a bad `path` stops the program with `DataError`. For `limits` that is false: the server started, and the first `/ping` answered 500. The skill should say when each abstraction's plugin is opened.
+2. **Step 4's `TestHost` example has its own `import from common.contract { Host, Secret }`.** This was minor. The annex already sees the module's imports, so I dropped the line and lost `Secret`, which gave E2018 in the `shared_sqlite` test annex. The example doesn't say which of its imports the annex really needs. That was a brief misstep, fixed with one edit.
+
+Nothing else in the skill turned out to be wrong.
+
+[cost $6.67, 1 turns]

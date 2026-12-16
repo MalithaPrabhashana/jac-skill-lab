@@ -1,0 +1,15 @@
+# shared_files: the `files` plugin that keeps each file's bytes, a piece at a
+# time as they arrive, in one SQLite file that every process of an app on one
+# machine opens, so instances that share no directory see the same files.
+[project]
+name = "shared_files"
+kind = "plugin"
+version = "0.1.0"
+
+[plugin]
+fills = "files"
+interface_ver = 2
+class = "shared_files.files.SharedFiles"
+
+[packages]
+sqlshare = { path = "../sqlshare" }

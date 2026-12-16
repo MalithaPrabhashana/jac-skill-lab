@@ -1,0 +1,68 @@
+Answers below. The six questions overlap, so a few items appear under more than one heading, with a pointer back.
+
+## 1. Wrong: copied from a skill or docs page, then failed
+
+- **Where the test annex goes.** `building-a-game`, rule 3 says: "Tests go in `test/<module>.test.jac`". I wrote `test/game.test.jac` at the project's root for the module `rules/game.jac`. `neojac test` failed with `neojac: cannot read game.jac … the test runner failed to build`. The rule only works for a module at the top of the project: the `test/` folder has to sit beside the module, so the file belonged at `rules/test/game.test.jac`. `starting-a-project`, step 3 has the same problem: "`store.test.jac` beside the module, or `test/store.test.jac`" uses only a top-level module. The error message names neither the path it expected nor the cause.
+
+Nothing else I copied failed. The archwire, the main loop, `canvas_host`, `program_files`, `run_program`, `new(ctor)`, `plugin = "dom"` and `include` wires all worked as written.
+
+## 2. Missing: facts needed that nothing I opened had
+
+- **What `neojac fmt --fix` rewrites beyond layout.** It merged my separate `glob` lines into one `glob a: …, b: …;` declaration. It also rewrote `self.today if self.today else date.today().isoformat()` as `self.today or …`. Later text edits then missed, showing up as `E1145 module 'rules.tune' has no 'SURFACE'` and `E1146 'today' is wired into 'rules.game', which never uses it`. `writing-jac`, step 3 says only that fmt "lays the code out" and "rewrites old spellings (W3004, W3005)". I read the file and edited it by hand.
+- **The page's clock is UTC.** `date.today()` in the wasm program returned 2026-12-16 when the local date was 2026-12-17; I saw it in the stored score `WEB|20|2026-12-16`. `apps/hosts`, "What a wasm space takes from its page" says only "Its clocks … are the page's", with nothing on time zones. I passed the page's `getTimezoneOffset()` to the program in an environment variable and worked out the local date there.
+- **How a page learns that the program wrote a file.** `building-a-game`, step 2 says "a page of your own keeps it (in `localStorage`, say)". `apps/hosts` says written files land "in `host.files`, where the page reads it". Neither says how the page finds out a file changed, or when to save it, since the program never ends in normal play. I copied the file from `host.files` with `setInterval` once a second.
+- **Turning `host.files` bytes into a `str` in a browser space.** This wasn't in what I opened. I used `text: str = new(TextDecoder).decode(held)`, which worked.
+- **A raylib window that cannot open.** The desktop program printed `WARNING: GLFW: Failed to determine Monitor to center Window` and `WARNING: SYSTEM: Failed to initialize platform`, then exited. That happened inside and outside the sandbox. The "What goes wrong" table in `raylib` has no such row, and `building-a-game`, step 3 does not say a process may have no display. I reported the desktop run as unverified.
+
+## 3. Examples each main pattern was based on
+
+- **Data storage:**
+  - Game state: plain `obj`s, following `writing-jac`'s sample program and `starting-a-project`, step 2 (`Shelf`).
+  - Scores file: a plain `open()`. For its tests I used `toolchain/test`, "A test's own directory" (`NEOJAC_TEST_DIR`).
+  - Browser saving: `building-a-game`, step 2 (localStorage given back through `run_program`'s `files`).
+- **Links (nodes and edges):** none.
+- **Endpoints:** none.
+- **Pages and state:**
+  - `front.jac`: based on the `front.jac` example under "A page of the project's own" in `apps/hosts` (`program_files`, `canvas_host` with `files` and `env`, `await run_program`).
+  - `plugin = "dom"`: from `pages-and-components`, line 26.
+  - `new(TextDecoder)` and `new(Date)`: from `apps/browser-js`, "The browser's names".
+  - Game state (`Pad`, `advance(pad, dt)`, a single loop): from `building-a-game`, steps 1–2.
+- **AI calls:** none.
+- **Archwire:**
+  - Layers, the two spaces on one `main`, and two apps: `building-a-game`, step 1.
+  - Edge rules such as `edge Rules: rules --> screen | main;`: `starting-a-project`, step 4, layered example.
+  - Browser space plus `serve front, web`: the archwire under "A page of the project's own" in `apps/hosts`.
+  - The `include rules.scores ++> rules.game { load_board }` wire for a name only tests use: `starting-a-project`, step 3.
+
+## 4. Unclear
+
+- **`test/<module>.test.jac`** (`building-a-game`, rule 3). I read it as a `test/` folder at the project's root; it means a folder beside the module (see item 1).
+- **`[test] directories`.** I first took it to name where test annexes are kept and set `directories = ["test"]`, then `["rules"]`, before ending on `["."]`. The `building-a-game` example shows `["."]` without saying the folders are searched for modules. `starting-a-project`, step 1 says "where `neojac test` looks when it is given no paths", which still allows both readings.
+
+## 5. Hard to find
+
+- **Where a subdirectory module's test annex goes.**
+  - First looked: `building-a-game`, rule 3 and `starting-a-project`, step 3.
+  - Found: `toolchain/test`, line 92: "`<name>.test.jac` beside it and `test/<name>.test.jac`". I found it with `grep "test/"`.
+- **How to set localStorage from the command line.**
+  - First looked: the `neojac browse` commands listed in `building-a-game`, step 3.
+  - Found: `neojac browse --help`, as `browse storage <local | session> set <key> <value>`.
+
+## 6. Partial reads
+
+- **`apps/hosts`**: too large to show, so it was saved to a file. Seen: the first ~2 KB, the list of headings (`grep '^#'`), and lines 123–462 (the wasm section through "A program in a page" and the table of what raylib's window is in a page). Not seen: native and "An app's program", bare, browser, node, cpython, hermes, desktop apps, "Where the language differs by host", and "What is rejected".
+- **`raylib`**: printed through `head -250`. The output reached "See also", so it is probably whole, but that isn't confirmed.
+- **`toolchain/projects`**: `sed -n '1,80p'`. Seen: the introduction, the layout, and "Making a project: neojac create".
+- **`language/impl`**: grep for annex lines only (line 5 and lines 434–529: where annexes are and `impls-in-annex`).
+- **`toolchain/test`**: grep for `test/` with context (around lines 90–110, 312–314 and 424–446), then the section "A test's own directory".
+- **`library/datetime`**: grep lines 17, 21 and 55–56 (the names `date` has).
+- **`library/os`**: grep lines 31, 53, 60, 131 and 134.
+- **`language/enums`**: grep lines about comparison and `match` (53, 73, 77, 91, 135, 160, 200, 203, 243, 333).
+- **`apps/browser-js`**: `head -150`. Seen: "The browser's names", what is handed to the browser, what the browser gives, "Exporting to `window`", and the start of "Numbers and `math`".
+- **Skill `pages-and-components`**: grep lines 23–31 (the dom plugin) and 195–201.
+- **`neojac browse --help`**: `head -40`.
+- **Not opened at all:** `apps/ui-bindings`, which `pages-and-components` points to for the dom plugin.
+
+These were read in full: the skills `building-a-game`, `writing-jac` and `starting-a-project`, and the page `start/primer`.
+
+[cost $5.35, 1 turns]

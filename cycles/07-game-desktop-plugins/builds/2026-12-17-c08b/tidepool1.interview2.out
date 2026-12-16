@@ -1,0 +1,40 @@
+## 1. Keeping high scores across page reloads in the browser
+
+About 13 tool calls went to it:
+
+- **Writing the page (2 calls):** `front.jac`, the `front` browser space, the `dom` plugin setting and the archwire change, then `check`.
+- **Restarting and opening the page (2 calls):** the archwire had changed, so I restarted `neojac dev page`, then opened the page.
+- **Loading saved scores (2 calls):** I seeded `localStorage`, reloaded, and the scores showed on the title screen.
+- **Saving a new score (3 calls):** I played to game over, typed a name, read `localStorage`, reloaded and saw the new score.
+- **Fixing the date (3 calls):** the stored date was UTC (`2026-12-16`). I passed the browser's offset into the program; this included one failed edit after `fmt` had rewritten the line, a recheck, and a second round of play to confirm `2026-12-17`.
+- **Build and commit (1 call).**
+
+The line that sent me there is in `building-a-game`, step 2: "What the program writes in the page (a save, a best score) is in the page's memory, and gone when the page loads again … To keep it, a page of your own keeps it (in `localStorage`, say) and gives it back in `run_program`'s `files`." How to write that page came from `apps/hosts`, "A page of the project's own" (its `front.jac` example).
+
+## 2. Waiting on or working around `neojac dev page` rebuilds
+
+About 1–1.5 minutes in all, and one turn of workaround. I never saw a stale page. Each time, I waited a few seconds and checked that the log said `starting page again` before running `browse reload`; rebuilds took 5.2s and 9.6s. The one workaround was restarting the server by its PID after the archwire changed what `page` serves. That cost about 25s and one turn. I never checked whether `dev` would have picked up the archwire change by itself; I restarted to be safe.
+
+## 3. The entry form in main.jac
+
+`main.jac` uses `with entry:__main__ { … }`, taken from the `main.jac` example in `building-a-game`, step 2. `writing-jac`, rule 2 explains why: that block does not run under `neojac test`. The examples in `apps/hosts` and `raylib` use a plain `with entry { … }`, which differs from the skill but did not mislead me. `front.jac` uses a plain `with entry { await start(); }`, taken from the `front.jac` example in `apps/hosts`.
+
+## The building-a-game skill: parts read and not used
+
+| Part | Used? | Verdict and why |
+|---|---|---|
+| "Draw in code unless the game has art": the files part (`[spaces.web] files = ["assets"]`) | No; this game opens no files | **Keep.** Short, and it heads off the blank-page failure for any game that does open files |
+| Rule 1, about `f32` | Only passively: I kept the game's numbers as `float` and never hit E1001 | **Keep.** It is why no error came up |
+| The `world` layer in the step 1 table (tiles, stages, what is solid) | No; this game has no tiles | **Keep, but shorten.** The three-layer idea helped, but the tile wording assumes a platformer |
+| "in fixed small steps if they are physics" | No; I used the frame's time, capped at 0.05s | **Keep.** It matters for games with physics |
+| Mistakes table rows for E1328 (`&mut`) and E1145 (not a raylib name) | No | **Cut them from the skill.** The "What goes wrong" table in `raylib` already has both. Keep the two game-only rows (the page stays on its title; the page is blank) |
+| Note that the browser session is per agent and that `close` ends it | No | **Move to `toolchain/browse`.** It is about the tool, not about games |
+| "Where to look things up": `neojac query hover`, the raylib cheatsheet | No; I ran hover once and threw away its output | **Keep.** Two lines, and useful when a raylib signature is in doubt |
+
+## What in the skill sent me the wrong way
+
+- **Rule 3, "Tests go in `test/<module>.test.jac`".** I put the tests in a `test/` folder at the project's root for the module `rules/game.jac`, and the test runner failed with `cannot read game.jac`. It cost two turns: I looked it up in `toolchain/test`, line 92, then moved the file to `rules/test/`.
+- **The example `jac.toml` with `[test] directories = ["."]`.** It did not set me wrong by itself. But it does not say the setting lists where tests are searched for, so I tried `["test"]` and then `["rules"]` before going back to `["."]`.
+- **Step 2's pointer to `localStorage`.** It points the right way but does not say how the page learns that the program wrote a file. I ended up copying the file from `host.files` once a second with `setInterval`. That works, but it is a workaround rather than something the docs describe.
+
+[cost $5.51, 1 turns]

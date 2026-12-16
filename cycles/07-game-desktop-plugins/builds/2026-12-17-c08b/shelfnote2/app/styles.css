@@ -1,0 +1,446 @@
+:root {
+    color-scheme: light dark;
+    --bg: #fbfaf7;
+    --side: #f1efe9;
+    --line: #dedad1;
+    --text: #23211d;
+    --muted: #6d685e;
+    --accent: #2f6f5e;
+    --accent-text: #ffffff;
+    --chosen: #e2ddd1;
+    --danger: #a33a2b;
+    --field: #ffffff;
+    --hover: #ece8df;
+    --focus: #2f6f5e;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Ubuntu, sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #1d1c1a;
+        --side: #252421;
+        --line: #3a3833;
+        --text: #ebe8e1;
+        --muted: #a39e93;
+        --accent: #5fae97;
+        --accent-text: #10201b;
+        --chosen: #3a3833;
+        --danger: #e08070;
+        --field: #2b2a27;
+        --hover: #302e2a;
+        --focus: #7cc6b0;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    border: 1px solid var(--line);
+    background: var(--field);
+    border-radius: 6px;
+    padding: 5px 12px;
+    cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+    background: var(--hover);
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+}
+
+button.primary:hover:not(:disabled) {
+    background: var(--accent);
+    filter: brightness(1.08);
+}
+
+button.quiet {
+    background: transparent;
+    border-color: transparent;
+    color: var(--muted);
+}
+
+button.quiet:hover:not(:disabled) {
+    color: var(--text);
+}
+
+button.danger:hover:not(:disabled) {
+    color: var(--danger);
+}
+
+input,
+select,
+textarea {
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 5px 8px;
+}
+
+:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+}
+
+input:focus,
+textarea:focus {
+    outline: 2px solid var(--focus);
+    outline-offset: -1px;
+}
+
+h1,
+h2 {
+    margin: 0;
+}
+
+.problem {
+    margin: 0;
+    color: var(--danger);
+    min-height: 0;
+}
+
+.problem:empty {
+    display: none;
+}
+
+/* The main window */
+
+.app {
+    display: grid;
+    grid-template-columns: minmax(170px, 220px) 1fr;
+    height: 100%;
+}
+
+.shelves {
+    background: var(--side);
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 14px 10px;
+    gap: 8px;
+}
+
+.side-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 8px;
+}
+
+.shelf-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    flex: 0 1 auto;
+}
+
+.shelf {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: transparent;
+    padding: 6px 8px;
+}
+
+.shelf.chosen,
+.shelf.chosen:hover:not(:disabled) {
+    background: var(--chosen);
+    font-weight: 600;
+}
+
+.shelf-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.count {
+    color: var(--muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.add-shelf {
+    align-self: flex-start;
+    background: transparent;
+    border-color: transparent;
+    color: var(--muted);
+    padding-left: 8px;
+}
+
+.new-shelf {
+    display: flex;
+    gap: 6px;
+}
+
+.new-shelf input {
+    min-width: 0;
+    flex: 1;
+}
+
+.notes {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    padding: 14px 18px 0;
+    gap: 10px;
+}
+
+.bar {
+    display: flex;
+    gap: 10px;
+}
+
+.bar input {
+    flex: 1;
+    min-width: 0;
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+}
+
+.head h1 {
+    font-size: 20px;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.head .rename {
+    flex: 1;
+    min-width: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.note-list {
+    list-style: none;
+    margin: 0 -18px;
+    padding: 0 18px 18px;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+}
+
+.note {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid var(--line);
+}
+
+.note .open {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    text-align: left;
+    border: none;
+    background: transparent;
+    padding: 10px 6px;
+    border-radius: 6px;
+}
+
+.note .title {
+    font-weight: 600;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.note .snippet {
+    color: var(--muted);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.note .snippet:empty {
+    display: none;
+}
+
+.note .meta {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.note .move {
+    width: 110px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.note .move,
+.note .danger {
+    opacity: 0;
+}
+
+.note:hover .move,
+.note:hover .danger,
+.note:focus-within .move,
+.note:focus-within .danger {
+    opacity: 1;
+}
+
+.empty {
+    color: var(--muted);
+    text-align: center;
+    margin: 40px 0;
+}
+
+.empty:empty {
+    display: none;
+}
+
+/* A note's window */
+
+.sheet {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 14px 18px;
+    gap: 10px;
+}
+
+.sheet-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.sheet-bar .status {
+    flex: 1;
+    min-width: 0;
+}
+
+.sheet-bar select {
+    max-width: 180px;
+}
+
+.sheet .title-field {
+    font-size: 20px;
+    font-weight: 600;
+    border-color: transparent;
+    background: transparent;
+    padding: 4px 6px;
+}
+
+.sheet .text-field {
+    flex: 1;
+    min-height: 120px;
+    resize: none;
+    line-height: 1.5;
+    padding: 8px 6px;
+    border-color: transparent;
+    background: transparent;
+}
+
+.files {
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+    max-height: 34%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 0;
+}
+
+.files h2 {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.files ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+}
+
+.file {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0;
+}
+
+.file .name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.file .size {
+    color: var(--muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.hint {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+.gone {
+    margin: auto;
+    color: var(--muted);
+}

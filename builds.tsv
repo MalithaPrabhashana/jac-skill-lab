@@ -68,9 +68,15 @@ round	build	app	docs	model	exit	min	errors	docs_kb	session	interviews
 2026-12-15-unified-new2	plotkeeper2	plotkeeper	new2	claude-opus-5-5	0	17	42	0	yes	
 2026-12-15-unified-new2	plotkeeper3	plotkeeper	new2	claude-opus-5-5	0	14	53	66	yes	
 2026-12-15-unified-probe	now	now		claude-opus-5-5					no	
-2026-12-16-kw-kw	larder1	larder	kw	claude-opus-5-5	0	44	41	116	yes	
+2026-12-16-c08a	onefile1	onefile	c07	claude-opus-5-5	0	13	8	24	yes	interview
+2026-12-16-c08a	onefile2	onefile	c07	claude-opus-5-5	0	24	6	31	yes	interview
+2026-12-16-c08a	shelfnote1	shelfnote	c07	claude-opus-5-5	0	14	9	2	yes	interview
+2026-12-16-c08a	shelfnote2	shelfnote	c07	claude-opus-5-5	0	20	16	62	yes	interview
+2026-12-16-c08a	tidepool1	tidepool	c07	claude-opus-5-5	0	16	13	74	yes	interview
+2026-12-16-c08a	tidepool2	tidepool	c07	claude-opus-5-5	0	24	21	89	yes	interview
+2026-12-16-kw-kw	larder1	larder	kw	claude-opus-5-5	0	44	41	116	yes	interview,interview-kw.txt
 2026-12-16-kw-kw	larder2	larder	kw	claude-opus-5-5	0	36	12	30	yes	
-2026-12-16-kw-kw	larder3	larder	kw	claude-opus-5-5	0	30	20	127	yes	
+2026-12-16-kw-kw	larder3	larder	kw	claude-opus-5-5	0	30	20	127	yes	interview,interview-kw.txt
 2026-12-16-kw-kw	planboard1	planboard	kw	claude-opus-5-5	0	24	18	60	yes	
 2026-12-16-kw-kw	planboard2	planboard	kw	claude-opus-5-5	0	22	5	90	yes	
 2026-12-16-kw-kw	planboard3	planboard	kw	claude-opus-5-5	0	24	33	27	yes	
@@ -122,3 +128,9 @@ round	build	app	docs	model	exit	min	errors	docs_kb	session	interviews
 2026-12-16-pages-pages	plotkeeper3	plotkeeper	pages	claude-opus-5-5	0	10	3	88	yes	
 2026-12-16-pages-pages	receiptbox1	receiptbox	pages	claude-opus-5-5	0	17	31	105	yes	interview,interview-pages-round.txt
 2026-12-16-pages-pages	receiptbox2	receiptbox	pages	claude-opus-5-5	0	19	20	97	yes	interview,interview-pages-round.txt
+2026-12-17-c08b	onefile1	onefile	c08	claude-opus-5-5	0	14	15	46	yes	interview
+2026-12-17-c08b	onefile2	onefile	c08	claude-opus-5-5	0	29	15	70	yes	interview
+2026-12-17-c08b	shelfnote1	shelfnote	c08	claude-opus-5-5	0	23	12	95	yes	interview
+2026-12-17-c08b	shelfnote2	shelfnote	c08	claude-opus-5-5	0	20	22	47	yes	interview
+2026-12-17-c08b	tidepool1	tidepool	c08	claude-opus-5-5	0	17	13	55	yes	interview
+2026-12-17-c08b	tidepool2	tidepool	c08	claude-opus-5-5	0	17	10	77	yes	interview

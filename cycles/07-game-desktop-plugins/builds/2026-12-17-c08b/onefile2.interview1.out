@@ -1,0 +1,76 @@
+Everything below comes from this session only.
+
+## 1. Wrong: copied from a skill or docs page, then failed
+
+- **A test's printed output was not shown when the test failed.**
+  - What happened: I added `print("argv", ...)` and `print("rc", ...)` to a test that ends in `assert False`, expecting to see them in the failure report. The report showed only the traceback, with no `output:` section. I put the values in the assertion message instead.
+  - Command: `neojac test r.jac -k spawner` (an experiment file in the scratchpad).
+  - Source: `testing-and-formatting` skill, step 1: "What a test printed shows only when it fails". Also step 2: "... and after `output:` what the test printed".
+- **SQLite's own busy timeout, copied from `local_files`, failed when two connections in one process use the file.**
+  - What happened: `sqlshare` set `pragma busy_timeout` plus WAL, as `local_files` does. Under the full test suite, threads that had their own connections raised `OperationalError: database is locked` (`SQLITE_BUSY`), and the count came out at 200 or 250 instead of 300. After I added a retry loop, the same test hung for the whole 60 s `busy_ms`. A thread waiting inside SQLite keeps the runtime lock, so the thread holding the file can never finish.
+  - Command: `neojac test` in `sqlshare/`, test "connections counting at once lose no count".
+  - Source: `abstractions/files/local_files/impl/files.impl.jac`, in `LocalFiles.open`: `self.db.execute("pragma busy_timeout = 30000"); self.db.execute("pragma journal_mode = wal");`. `local_files` itself uses one connection per process behind a `threading.Lock`, so it may never hit this. It broke once a second connection was in the same process (the limits plugin and the files plugin in one server).
+
+## 2. Missing: needed, and not in anything opened
+
+- **Whether `os.fork` is safe in a test runner.**
+  - What happened: forked children sometimes died with SIGSEGV (`status 11 code -11`) during the full parallel test run.
+  - What I did instead: started worker processes as new copies of the runner.
+- **How a test can start more copies of its own runner.**
+  - What happened: I needed to know that `sys.argv[0]` is the runner and that `--test <name>` runs one test.
+  - What I did instead: I found both by printing `sys.argv` inside a test (it showed `[..., '--test', 'spawner']`).
+- **That `sqlite3` calls, including SQLite's busy wait, keep the runtime lock.** The `library/sqlite3` page says nothing about threads beyond `check_same_thread`.
+  - What I did instead: I narrowed it down by instrumenting the retry loop and logging `SQLITE_BUSY`, then confirmed it in `library/threading` (see item 5).
+- **When the runtime opens a `limits` plugin, and what happens when `open` raises.**
+  - What happened: I started the app with `JAC_LIMITS_SWEEP_EVERY=0`. The server started anyway, and every limited call failed with the plugin's error. A bad `JAC_FILES_PIECE_BYTES=0` stopped the program at start.
+  - What I did instead: ran the app and watched, and wrote the observed behaviour into the README.
+
+## 3. Examples each pattern was based on
+
+- **Data storage:**
+  - Plugin class with setting fields and `postinit` state: the `WindowLimits` example in the `writing-a-plugin` skill, step 2, and `abstractions/limits/memory_limits/limits.jac` with its impl. The wait formula came from `memory_limits`.
+  - SQL tables as a `glob` list, `kept_of`/`known`, and the edge cases of `begin`/`append`/`finish`/`read`/`drop`: `abstractions/files/local_files/files.jac` and `impl/files.impl.jac`.
+  - Making tables once under `begin immediate`, and declaring a library in a plugin's `[packages]`: `libraries/sqlfile/impl/__init__.impl.jac`.
+  - Links (graph nodes and edges): none. The app keeps no graph data.
+- **Endpoints:**
+  - `@limit(3, per=60.0)`: `apps/server`, section "Limits: @limit".
+  - `@accepts` and a `File` parameter: `apps/files`, section "What an endpoint accepts".
+  - Call URLs and bodies: `building-an-app` skill, step 4.
+  - The upload protocol: `apps/files`, section "The app's /__jac/files".
+  - How a `File` crosses as JSON: `apps/crossings`, line 372.
+- **Pages and state:** none.
+- **AI calls:** none.
+- **Archwire:**
+  - The app's `graph layers` and `graph spaces` with an `entry` space: `building-an-app` skill, steps 1 and 5.
+  - Each plugin's and the library's one-line archwire: `abstractions/limits/memory_limits/archwire.jac` and `libraries/sqlfile/archwire.jac`.
+  - Picking plugins in `jac.toml`: `writing-a-plugin`, step 3, and `apps/files`, section "Where files are kept".
+- **Tests:** `TestHost` came from `writing-a-plugin`, step 4. Starting and stopping servers by process id came from `building-an-app`, step 3.
+
+## 4. Unclear, or first taken the wrong way
+
+- **`library/sqlite3`**: "the whole of it, with CPython's behavior and messages" and `connect(..., timeout, ...)`. I took this to mean waiting on a busy file lets other threads run, as it does in CPython. It doesn't in neojac.
+- **`library/threading`, "How threads take turns"**: "A foreign function called any other way is one step, with the lock kept". It doesn't say that the native standard library's `sqlite3` counts as such a call.
+- **`apps/plugins`**: "`open(host)` is the first thing asked of it, once, before anything else", together with the table column "Picked: As the program starts". I first read this as "opened at start" and wrote in the README that a bad setting stops the program as it starts. That held for `files` but not for `limits`.
+
+## 5. Hard to find
+
+- **`@limit`:** first place looked was `neojac docs @limit` ("nothing is named '@limit'"). Found with `neojac docs search "@limit"`, in `apps/server`, "Limits: @limit".
+- **Threads keep the runtime lock in a foreign call:** first places looked were `library/sqlite3` and `local_files`' code. Found in `library/threading`, "How threads take turns", after grepping that page for GIL, lock and release.
+- **The exact JSON form of a `File` argument:** first place looked was `apps/files` ("It crosses as its fields"). Found in `apps/crossings`, line 372.
+
+## 6. Partial reads
+
+- **`apps/plugins`** (`neojac docs plugins`): output was cut to a 2 KB preview. After that I saw only grep hits for files, limit, library, packages, kind, setting and `JAC_` (first 120), plus lines 440–535 (what a plugin imports, hosts, `sqlfile`, `accountbook`) and 590–605 (the example plugins table).
+- **`testing-and-formatting` skill:** `head -150`. Everything up to the "Where to look things up" heading; its table was not seen.
+- **`toolchain/packages`:** `head -150`. Up to the start of "Versions".
+- **`toolchain/test`:** lines 1–60. The intro, the shortest example and the start of the options table.
+- **`toolchain/check`:** "Checking a package" only (lines 205–219).
+- **`apps/data`:** `head -80` (whose root, the start of what is in memory). Also grep hits plus 12 lines for "Several instances on one store" and "Where it is kept", and lines 236–275 (the data directory, data that no longer fits).
+- **`apps/server`:** grep hits for limit, port and `JAC_`, plus lines 75–160 (listen address, endpoints, replies) and 630–700 (`@limit`, client address, `consume_limit`).
+- **`library/threading`:** grep hits plus lines 90–112.
+- **`library/urllib`:** lines 1–60.
+- **`library/subprocess`:** grep hits for `Popen`, `terminate` and `wait(` only.
+- **`apps/crossings`:** grep for "File" with context, first 60 lines.
+- **`reference/environment`:** the grep hits for `JAC_<ABSTRACTION>` only (lines 80 and 99).
+
+[cost $9.34, 1 turns]

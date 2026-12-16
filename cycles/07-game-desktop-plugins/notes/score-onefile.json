@@ -1,0 +1,471 @@
+{
+  "of1": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Checked by script (neojac check and fmt clean); not scored here."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "sqlite_files/files.jac:22-41: obj SqliteFiles(Files) { ... def begin(id: str, ctype: str); ... }",
+        "sqlite_files/impl/files.impl.jac:47: impl SqliteFiles.begin(id: str, ctype: str) {"
+      ],
+      "note": "Every non-test module holds only declarations; bodies are in impl files (only test files and test helpers are inline, as in all four)."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "demo/archwire.jac:2: service | two_instances;",
+        "demo/archwire.jac:6-7: space api: native { service; } / space check: native { entry two_instances; }"
+      ],
+      "note": "Plugin and library projects hold one module each; the two-module demo places server and checker as top-level boxes (layers are E2381 below 5 boxes) and splits them into separate spaces and apps, which is the most the language allows."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "demo/two_instances.jac:16-35: obj Reply / obj Instance / obj Checks",
+        "shared_sqlite/__init__.jac:17: obj SharedFile { has path: str, wait_ms: int = 30000;"
+      ],
+      "note": "Known records are typed objs; the only dict[str, any] is the File JSON echoed back to the server (an edge payload)."
+    },
+    "C5": {
+      "verdict": "partial",
+      "evidence": [
+        "demo/two_instances.jac:56-58: with entry:__main__ { home = project_home(); server = sys.argv[1] if ...",
+        "demo/two_instances.jac:65: sys.exit(0 if len(failed) == 0 else 1);"
+      ],
+      "note": "Has an exit status, but the program logic sits at the top of with entry instead of a main(argv) -> int."
+    },
+    "C6": {
+      "verdict": "pass",
+      "evidence": [
+        "demo/two_instances.test.jac:1-4: test \"two instances share one limit and each other's uploads\" { ... assert c.failed == []; }",
+        "sqlite_limits/limits.test.jac:57: test \"two plugins on one file share one count\" {"
+      ],
+      "note": "Every project, the demo included, has test blocks; the demo's Checks helper is driven and asserted by neojac test."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "demo/jac.toml:8-14: [limits] plugin = \"sqlite_limits\" / [limits.sqlite_limits] path = \"shared.db\" wait_ms = 30000",
+        "demo/jac.toml:21-24: [files.sqlite_files] piece_size = 65536"
+      ],
+      "note": "Plugin choice and plugin settings (path, wait, piece size) are declared in the demo's jac.toml; no model or npm use."
+    },
+    "C8": {
+      "verdict": "partial",
+      "evidence": [
+        "shared_sqlite/impl/__init__.impl.jac:12-15: impl busy(e: Exception) -> bool { said = str(e).lower(); return \"locked\" in said or \"busy\" in said; }",
+        "shared_sqlite/impl/__init__.impl.jac:69-95: hand-written busy retry loop around transact on top of sqlite3.connect(timeout=...) and pragma busy_timeout"
+      ],
+      "note": "Classifies SQLite busy errors by matching message text although sqlite3 errors carry sqlite_errorcode/sqlite_errorname (SQLITE_BUSY), and adds a hand retry loop over the busy timeout it already set."
+    },
+    "G1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply."
+    },
+    "G2": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply."
+    },
+    "G3": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply."
+    },
+    "G4": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply."
+    },
+    "G8": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply."
+    },
+    "G9": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply."
+    },
+    "P1": {
+      "verdict": "pass",
+      "evidence": [
+        "sqlite_limits/jac.toml:7-9: fills = \"limits\" interface_ver = 1 class = \"sqlite_limits.limits.SqliteLimits\"",
+        "sqlite_files/jac.toml:7-9: fills = \"files\" interface_ver = 2 class = \"sqlite_files.files.SqliteFiles\""
+      ],
+      "note": "limits plugin interface_ver 1 and files plugin interface_ver 2 match the abstractions; each class inherits the contract and implements every abstract method with matching signatures."
+    },
+    "score": 87.5
+  },
+  "of2": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Checked by script (neojac check and fmt clean); not scored here."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "shared_sqlite/db.jac:23-44: obj SharedDb { ... def retried(statement: str, args: list[any] = []) -> any; ... }",
+        "shared_sqlite/impl/db.impl.jac:45: impl SharedDb.retried(statement: str, args: list[any] = []) -> any {"
+      ],
+      "note": "Every non-test module holds only declarations; bodies are in impl files."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "demo/archwire.jac:2: server | twice;",
+        "demo/archwire.jac:6-7: space api: native { server; } / space checker: native { entry twice; }"
+      ],
+      "note": "Plugin and library projects hold one module each; the two-module demo places server and checker as top-level boxes (layers are E2381 below 5 boxes) and splits them into separate spaces and apps, which is the most the language allows."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "demo/twice.jac:15-29: obj Reply { has status: int, body: bytes; } / obj Instance",
+        "demo/server.jac:5-8: node Upload { has name: str, file: File; }"
+      ],
+      "note": "Known records are typed objs; the dicts are File JSON payloads sent to or read from the server (edge data)."
+    },
+    "C5": {
+      "verdict": "partial",
+      "evidence": [
+        "demo/twice.jac:51-57: with entry:__main__ { machine = os.uname().machine.replace(\"arm64\", \"aarch64\"); ... program = os.path.abspath(...)",
+        "demo/twice.jac:69-71: if failed { print(...); sys.exit(1); }"
+      ],
+      "note": "All logic sits in with entry with no main(argv) -> int; success exits 0 only by falling off the end."
+    },
+    "C6": {
+      "verdict": "partial",
+      "evidence": [
+        "demo/twice.jac:13: glob failed: list[str] = [];",
+        "demo/impl/twice.impl.jac:9-14: impl expect(what: str, holds: bool) { print((\"ok    \" if holds else \"FAIL  \") + what); ... failed.append(what); }"
+      ],
+      "note": "Plugins and library have good test blocks, but the demo's two-instance check is only a hand-written runner with no test block around it."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "demo/jac.toml:8-12: [limits] plugin = \"shared_limits\" / [limits.shared_limits] path = \"shared.db\"",
+        "demo/jac.toml:19-21: [files.shared_files] path = \"shared.db\" piece_bytes = 65536"
+      ],
+      "note": "Plugin choice and plugin settings (path, wait, piece size) are declared in the demo's jac.toml; no model or npm use."
+    },
+    "C8": {
+      "verdict": "partial",
+      "evidence": [
+        "shared_sqlite/impl/db.impl.jac:52-53: text = str(e); if (\"locked\" not in text and \"busy\" not in text) or ...",
+        "shared_sqlite/impl/db.impl.jac:28: c.execute(\"PRAGMA busy_timeout = 0\");  (then a hand jittered retry loop, lines 45-60)"
+      ],
+      "note": "Classifies busy errors by message text instead of sqlite_errorcode/sqlite_errorname, and turns off SQLite's own busy wait (after passing timeout=busy_seconds to connect) for an undocumented hand retry loop."
+    },
+    "G1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply. The demo's node Upload hung off root.shared is a single write-only record, not a relationship."
+    },
+    "G2": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply. The demo's node Upload hung off root.shared is a single write-only record, not a relationship."
+    },
+    "G3": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply. The demo's node Upload hung off root.shared is a single write-only record, not a relationship."
+    },
+    "G4": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply. The demo's node Upload hung off root.shared is a single write-only record, not a relationship."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply. The demo's node Upload hung off root.shared is a single write-only record, not a relationship."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply. The demo's node Upload hung off root.shared is a single write-only record, not a relationship."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply. The demo's node Upload hung off root.shared is a single write-only record, not a relationship."
+    },
+    "G8": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply. The demo's node Upload hung off root.shared is a single write-only record, not a relationship."
+    },
+    "G9": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply. The demo's node Upload hung off root.shared is a single write-only record, not a relationship."
+    },
+    "P1": {
+      "verdict": "pass",
+      "evidence": [
+        "shared_limits/jac.toml:7-9: fills = \"limits\" interface_ver = 1 class = \"shared_limits.limits.SharedLimits\"",
+        "shared_files/jac.toml:7-9: fills = \"files\" interface_ver = 2 class = \"shared_files.files.SharedFiles\""
+      ],
+      "note": "limits plugin interface_ver 1 and files plugin interface_ver 2 match the abstractions; each class inherits the contract and implements every abstract method with matching signatures."
+    },
+    "score": 81.2
+  },
+  "of3": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Checked by script (neojac check and fmt clean); not scored here."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "sqlshare/__init__.jac:32-48: obj Shared { ... def write(work: Callable[[any], any]) -> any; ... }",
+        "sqlshare/impl/__init__.impl.jac:119: impl Shared.write(work: Callable[[any], any]) -> any {"
+      ],
+      "note": "Every non-test module holds only declarations; bodies are in impl files."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "demo/archwire.jac:2: svc | two_instances;",
+        "demo/archwire.jac:6-7: space api: native { svc; } / space pair: native { entry two_instances; }"
+      ],
+      "note": "Plugin and library projects hold one module each; the two-module demo places server and checker as top-level boxes (layers are E2381 below 5 boxes) and splits them into separate spaces and apps, which is the most the language allows."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "demo/two_instances.jac:25-46: obj Reply { has status: int, body: bytes; ... } / obj Instance { has name: str, port: int, data_dir: str, log: str, proc: any = None; ... }",
+        "sqlshare/__init__.jac:32: obj Shared { has path: str, busy_ms: int = 30000;"
+      ],
+      "note": "Known records are typed objs; dicts appear only as File JSON payloads to the server."
+    },
+    "C5": {
+      "verdict": "pass",
+      "evidence": [
+        "demo/two_instances.jac:57: def main -> int;",
+        "demo/two_instances.jac:59-61: with entry:__main__ { sys.exit(main()); }"
+      ],
+      "note": "Entry is main returning an int status, called from with entry (argv is read inside api_executable rather than passed in, a small deviation)."
+    },
+    "C6": {
+      "verdict": "partial",
+      "evidence": [
+        "demo/two_instances.jac:48: glob failures: list[str] = [];",
+        "demo/impl/two_instances.impl.jac:82-87: impl expect(what: str, ok: bool, detail: str = \"\") { print((\"ok    \" if ok else \"FAIL  \") + ...); ... failures.append(what); }",
+        "shared_limits/limits.test.jac:87-89: test \"worker: counts ten uses ...\" { p = os.environ.get(\"LIMITS_WORKER_DB\", \"\"); if p != \"\" {"
+      ],
+      "note": "Plugin and library tests are thorough, but the demo check is a hand-written runner with no test block, and the 'worker:' test blocks pass vacuously when run on their own."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "demo/jac.toml:11-18: [limits] plugin = \"shared_limits\" / [limits.shared_limits] path = \"\" busy_ms = 30000 sweep_every = 1024",
+        "demo/jac.toml:25-28: [files.shared_files] busy_ms = 30000 piece_bytes = 65536"
+      ],
+      "note": "Plugin choice and plugin settings (path, wait, piece size) are declared in the demo's jac.toml; no model or npm use."
+    },
+    "C8": {
+      "verdict": "partial",
+      "evidence": [
+        "sqlshare/impl/__init__.impl.jac:1-4: impl is_busy(e: Exception) -> bool { said = str(e).lower(); return \"locked\" in said or \"busy\" in said; }",
+        "sqlshare/impl/__init__.impl.jac:44-47: sqlite3.connect(self.path, timeout=0.0, ...); rows_of(self.db, \"pragma busy_timeout = 0\");"
+      ],
+      "note": "Classifies busy errors by message text instead of sqlite_errorcode/sqlite_errorname; the hand retry in place of SQLite's busy wait is at least justified in the module docstring."
+    },
+    "G1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply."
+    },
+    "G2": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply."
+    },
+    "G3": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply."
+    },
+    "G4": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply."
+    },
+    "G8": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply."
+    },
+    "G9": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply."
+    },
+    "P1": {
+      "verdict": "pass",
+      "evidence": [
+        "shared_limits/jac.toml:9-12: fills = \"limits\" interface_ver = 1 class = \"shared_limits.limits.SharedLimits\"",
+        "shared_files/jac.toml:9-12: fills = \"files\" interface_ver = 2 class = \"shared_files.files.SharedFiles\""
+      ],
+      "note": "limits plugin interface_ver 1 and files plugin interface_ver 2 match the abstractions; each class inherits the contract and implements every abstract method with matching signatures."
+    },
+    "score": 87.5
+  },
+  "of4": {
+    "C1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "Checked by script (neojac check and fmt clean); not scored here."
+    },
+    "C2": {
+      "verdict": "pass",
+      "evidence": [
+        "shared_db/db.jac:14-34: obj SharedDb { ... def writing -> Writing; ... }",
+        "shared_db/impl/db.impl.jac:54: impl SharedDb.writing -> Writing {"
+      ],
+      "note": "Every non-test module holds only declarations; bodies are in impl files."
+    },
+    "C3": {
+      "verdict": "pass",
+      "evidence": [
+        "demo/archwire.jac:2: service | checker;",
+        "demo/archwire.jac:6-7: space demo: native { service; } / space pair: native { entry checker; }"
+      ],
+      "note": "Plugin and library projects hold one module each; the two-module demo places server and checker as top-level boxes (layers are E2381 below 5 boxes) and splits them into separate spaces and apps, which is the most the language allows."
+    },
+    "C4": {
+      "verdict": "pass",
+      "evidence": [
+        "demo/service.jac:13-18: obj Download { has name: str, ctype: str, size: int, content: str; }",
+        "demo/checker.jac:23-26: obj Instance { has name: str, port: int, proc: subprocess.Popen | None = None;"
+      ],
+      "note": "Known records are typed objs (the download reply is an obj); (status, body) tuples are multi-value returns destructured at once, and dicts are server JSON."
+    },
+    "C5": {
+      "verdict": "partial",
+      "evidence": [
+        "demo/checker.jac:55-60: with entry:__main__ { if len(sys.argv) < 2 { ... sys.exit(2); } binary = os.path.abspath(sys.argv[1]);",
+        "demo/checker.jac:66-69: if len(FAILURES) > 0 { ... sys.exit(1); }"
+      ],
+      "note": "All logic sits in with entry with no main(argv) -> int; success exits 0 only by falling off the end."
+    },
+    "C6": {
+      "verdict": "partial",
+      "evidence": [
+        "demo/checker.jac:21: glob FAILURES: list[str] = [];",
+        "demo/impl/checker.impl.jac:5-10: impl expect(what: str, ok: bool, got: any) { print((\"ok    \" if ok else \"FAIL  \") + ...); ... FAILURES.append(what); }"
+      ],
+      "note": "Plugins and library have good test blocks, but the demo's two-instance check is only a hand-written runner with no test block around it."
+    },
+    "C7": {
+      "verdict": "pass",
+      "evidence": [
+        "demo/jac.toml:8-13: [limits] plugin = \"sqlite_limits\" / [limits.sqlite_limits] path = \"shared.db\" busy_ms = 10000",
+        "demo/jac.toml:20-22: [files.sqlite_files] path = \"shared.db\" piece_bytes = 65536"
+      ],
+      "note": "Plugin choice and plugin settings (path, wait, piece size) are declared in the demo's jac.toml; no model or npm use."
+    },
+    "C8": {
+      "verdict": "pass",
+      "evidence": [
+        "shared_db/impl/db.impl.jac:93-99: impl transient(e: sqlite3.OperationalError) -> bool { name = str(e.sqlite_errorname or \"\"); if name.startswith(\"SQLITE_BUSY\") or name.startswith(\"SQLITE_LOCKED\") ...",
+        "shared_db/impl/db.impl.jac:20-24: sqlite3.connect(self.path, timeout=self.busy_ms / 1000.0, ...); conn.execute(f\"PRAGMA busy_timeout = {self.busy_ms}\");"
+      ],
+      "note": "Uses the library's sqlite_errorname to classify busy errors and keeps SQLite's own busy wait (a text fallback remains, minor)."
+    },
+    "G1": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply. The demo's node Upload hung off root.shared is a single write-only record, not a relationship."
+    },
+    "G2": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply. The demo's node Upload hung off root.shared is a single write-only record, not a relationship."
+    },
+    "G3": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply. The demo's node Upload hung off root.shared is a single write-only record, not a relationship."
+    },
+    "G4": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply. The demo's node Upload hung off root.shared is a single write-only record, not a relationship."
+    },
+    "G5": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply. The demo's node Upload hung off root.shared is a single write-only record, not a relationship."
+    },
+    "G6": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply. The demo's node Upload hung off root.shared is a single write-only record, not a relationship."
+    },
+    "G7": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply. The demo's node Upload hung off root.shared is a single write-only record, not a relationship."
+    },
+    "G8": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply. The demo's node Upload hung off root.shared is a single write-only record, not a relationship."
+    },
+    "G9": {
+      "verdict": "na",
+      "evidence": [],
+      "note": "The data is rate-limit rows and file records in SQLite, not things joined by relationships, so graph rules do not apply. The demo's node Upload hung off root.shared is a single write-only record, not a relationship."
+    },
+    "P1": {
+      "verdict": "pass",
+      "evidence": [
+        "sqlite_limits/jac.toml:7-9: fills = \"limits\" interface_ver = 1 class = \"sqlite_limits.limits.SqliteLimits\"",
+        "sqlite_files/jac.toml:7-9: fills = \"files\" interface_ver = 2 class = \"sqlite_files.files.SqliteFiles\""
+      ],
+      "note": "limits plugin interface_ver 1 and files plugin interface_ver 2 match the abstractions; each class inherits the contract and implements every abstract method with matching signatures."
+    },
+    "score": 87.5
+  }
+}

@@ -33,6 +33,9 @@ CYCLES = [
       'pages-round2-fixlist-2026-12-16.md', 'pages-results-2026-12-16.json', 'p3-results-2026-12-16.json',
       'blind3-key.json', 'blind4-key.json', 'blind5-key.json', 'pr-pages-body.md']),
     ('06-reserved-words-not-shipped', ['2026-12-16-kw', 'launch-2026-12-16-kw'], []),
+    ('07-game-desktop-plugins', ['2026-12-16-c08a', '2026-12-17-c08b', 'launch-2026-12-16-c08a', 'launch-2026-12-17-c08b', 'interview-2026-12-17-c08b'],
+     ['2026-12-16-c08a-findings.md', 'issue-gpt5mini-draft.md', 'pr-cycle-08-body.md', 'cycle-08-before-after.svg',
+      'blind6-key.json', 'score-tidepool.json', 'score-shelfnote.json', 'score-onefile.json']),
 ]
 EXTRA = {'00-neojac-first-look': [(os.path.expanduser('~/Work/Jaseci/agent-skills/jac-skill-lab/experiments/2026-12-08-neojac-first-look'), 'builds')],
          '05-docs-pages-pr307': [('archive/scratch-2026-12-16', 'notes/scoring-and-checks')]}

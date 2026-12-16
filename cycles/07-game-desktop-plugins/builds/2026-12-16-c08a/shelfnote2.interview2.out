@@ -1,0 +1,53 @@
+## 1. Turns spent on the windows-and-serving design
+
+About six reads and one confirming run. There was no trial and error.
+
+- **Reads:** `neojac docs library/webwindow` (cut short, then read in full from the saved file); apps/hosts lines 1–122 and 690–849; a grep of apps/server for origin/cors, then reads of server.md 93–392 and 994–1063.
+- **Overlap:** the server and data reads were also about other questions (who may call an endpoint, where data lives).
+- **Confirming run:** the first build ran under my scratchpad harness and showed `serve()` on a thread and the main `Window` working together.
+
+## 2. What I knew when I chose it
+
+Yes, I knew both things before writing any code for step 1. Both came from the same read of apps/hosts (lines 1–122, then 690–849), right after the webwindow page:
+
+- **No graph:** hosts.md lines 86–90: "A program with an `entry` keeps no graph and no files … An app whose graph is kept has no `entry`."
+- **Standard menus only:** hosts.md lines 741–746: a desktop app's window "has that module's standard menus (Edit, View and Window)".
+- **Second process:** hosts.md lines 91–99: `show()` starts the program a second time as its server. That steered me away from `show()`, because my entry would have opened the store in both processes.
+
+After that I read apps/data lines 225–264 and decided: "I'll use my own data directory (`SHELFNOTE_DATA`, defaulting to the platform's app-data folder) with SQLite." I never weighed a no-entry desktop app as an alternative, because the brief needs File/Edit menus, Open Recent and drops on a note's window. Those need `Window(menus=…, chosen=…, dropped=…)`, which only the webwindow page offered.
+
+## 3. Would that paragraph have changed the build?
+
+The design would be the same: it is the one I reached. It would have been faster in two ways:
+- **Fewer reads:** most of the hosts.md, server.md and data.md reads would not have been needed.
+- **Less guessing:** two things were inferences until the first run proved them. One was that `serve()` works from a thread that is not the main one. The other was that the address reported to `listening` is the one to open windows at.
+
+It would not have covered keeping other local processes away from the `:pub` endpoints (the window key). I would still have had to work that out.
+
+## 4. Did starting-a-project's `obj Shelf` example shape the data design?
+
+- **Layout, yes:** the example gave the module shape: declarations in `store.jac`, bodies in `impl/store.impl.jac`, tests in `store.test.jac`.
+- **Names, no:** the names Shelf and Note came from your brief.
+- **Shared types, elsewhere:** putting `Shelf`/`Note`/`Attachment` in a `model.jac` that no space holds came from building-an-app step 5 ("put the types both sides use in a module no space holds").
+- **Storage, no:** SQLite came from the no-graph rule (hosts line 86), not from the example's dict.
+- **Nodes and edges:** considered only briefly. I read building-an-app's guidance ("a node type per kind of thing", "a link … is an edge, not an id") and the primer's object-spatial section. I dropped the idea once I read that an entry program keeps no graph. I never opened `modelling-with-graphs`.
+
+## The skill I started from: starting-a-project
+
+I read it together with writing-jac in one command. These are the parts I read and never used:
+
+| Part | Used? | Recommendation |
+|---|---|---|
+| Step 1, `neojac create`, including the refusal when git has no name/email | Not used. The folder was already a git repository with no commits, and I wrote `jac.toml`, `archwire.jac` and `.gitignore` by hand. | **Keep** the create path: it is the normal start. **Move** the name/email refusal to toolchain/projects, where it is already explained in full; one line pointing there is enough. |
+| Step 4, "Unsure of a wire? Write the import … E1144 prints the exact wire" | Not used: every wire was right first time. | **Keep:** it is short and is the recovery path when a wire is wrong. |
+| Step 4 error table (E2346, E1146, E2098, E1144, E2201, E2204, E2205, E2375, E2381) | None of these errors came up. | **Move** to resolving-diagnostics or language/modules-wiring. Each error message already points to its docs entry. |
+| "Mistakes to expect" table | Nothing in it came up. The row about bodies moving to `impl/` describes what happened when `fmt --fix` moved them, but I had read that in step 2. | **Cut** the rows the error messages already explain (W2083, `git: command not found`, E2373, E2377, E2231). **Keep** the `create` refusal rows only if step 1 stays brief. |
+| "Where to look things up" table | Used one row (toolchain/projects). | **Keep:** it is short. |
+
+**Used:** steps 2–6, the layer example with edge rules, the `include` wire for a name only the tests use, and "What a correct result looks like".
+
+**Anything that sent me the wrong way:** none in starting-a-project. The one near miss: its "correct result" checks with `neojac check main.jac`. Once the project had a browser space, that check alone would not cover the pages. I used `neojac check shelfnote` from building-an-app instead, so this cost nothing.
+
+In writing-jac, rule 8 lists `root` as reserved, and I still named a field `root` (E0013). That was my mistake, not the skill's.
+
+[cost $9.85, 1 turns]

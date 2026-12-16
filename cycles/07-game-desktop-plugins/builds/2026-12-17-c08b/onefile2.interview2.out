@@ -1,0 +1,58 @@
+## 1. Finding the contracts, signatures, `interface_ver` and the abstractions directory
+
+**About four tool calls**, all right after I read the skill:
+1. `ls` of the docs path's parent, `abstractions/`, `abstractions/limits`, `abstractions/files` and `libraries/sqlfile`.
+2. `cat` of `limits/jac.toml`, its `archwire.jac`, `contract.jac`, and all of `memory_limits`.
+3. `cat` of `files/jac.toml`, `files/contract.jac`, all of `local_files`, and `common/contract.jac`.
+4. `cat` of `libraries/sqlfile` and `common/impl`.
+
+`neojac docs plugins` and two greps into it confirmed the same facts but weren't needed to find them.
+
+**What sent me there:** the `writing-a-plugin` skill, "Before you start":
+- the command line `ls "$(neojac docs --path)/../abstractions/limits"   # contract.jac, jac.toml, and the plugin neojac ships`
+- the paragraph "Each abstraction is a directory of neojac's `abstractions/`, beside the directory `neojac docs --path` prints … **Read the contract and the shipped plugin before you write a line**".
+
+## 2. How each plugin class was tested
+
+Each test file declares `obj TestHost(Host)`, built on `common.contract`'s `Host`:
+- `data_dir()` returns `os.environ["NEOJAC_TEST_DIR"]`
+- `upgraded()` does nothing
+- `secret()` returns `""`
+
+Each test makes the class with the settings it needs (`SharedLimits(path=..., sweep_every=...)`, `SharedFiles(piece_bytes=4)`), then calls `.open(TestHost())`, the way a program opens a plugin. The `sqlshare` tests use the same `TestHost`, but only for `kept_at`. The worker processes build their own `TestHost`.
+
+I learned this from the `writing-a-plugin` skill, step 4: the `TestHost` example and `w.open(TestHost())`. The `NEOJAC_TEST_DIR` convention is also in `testing-and-formatting`, step 1.
+
+The real program's host was exercised only in the demo: the `api` executable and the two-instance check.
+
+## 3. `interface_ver`
+
+| Plugin | Declared | Where the number came from |
+|---|---|---|
+| `shared_limits` | 1 | The skill, step 1: "1 for `limits` and most others, 2 for `files`". Confirmed by `abstractions/limits/jac.toml` (`interface_ver = 1`) and `memory_limits/jac.toml`. |
+| `shared_files` | 2 | The same skill line. Confirmed by `abstractions/files/jac.toml` (`interface_ver = 2`) and `local_files/jac.toml`. |
+
+## 4. The `writing-a-plugin` skill
+
+### Parts read and never used
+
+| Part | Recommendation | Why |
+|---|---|---|
+| The "Neither" bullet (a project's own abstraction) | Cut to one line pointing to the docs | It's a rare case, and the docs section already exists. |
+| The 11-row abstractions table (only the `limits` and `files` rows used) | Keep | It's the index that gets you to the contract quickly, and it costs little. |
+| Step 2, abstraction settings (`AuthSettings`, deriving from it) | Keep, cut to one line | It changes the class's signature, so missing it gives a confusing E1053. |
+| Step 2, `Secret` | Keep | It's about security and easy to get wrong. |
+| Step 2, `accountbook` / `AccountsAuth` | Move to the docs | It only matters for `auth` plugins. |
+| Step 2, the cpython-space annotation warning | Cut from step 2 | The mistakes table already covers it (E2018). |
+| Step 3, "let a place provide it" (`kind = "place"`, `--place`) | Move to the docs (`apps/plugins`) | It's for whoever deploys, not for whoever writes the plugin. |
+| Step 5, `ui` and `bundler` plugins | Move to a skill or docs page of their own (`apps/ui-bindings`) | It's a different kind of plugin, a table with no class, and none of the steps before it apply. |
+| The mistakes table | Keep | I hit none of its codes, but it's the right reference to have. |
+| "What a correct result looks like", the `JAC_LIMITS=nope` message | Keep | It's short and checkable. |
+
+### Things in the skill that sent me the wrong way
+
+- **"`open(host)` is the first thing asked of it"** (step 2), together with "Picked: As the program starts" in the table. I took this to mean every plugin is opened at startup, and wrote in the README that a bad setting stops the program as it starts. For `limits` that was wrong: the server started, and each limited call failed instead. I corrected the README after running it.
+- **"Read the contract and the shipped plugin … which a plugin of yours must do the same way."** Following this, I also copied `local_files`' `pragma busy_timeout = 30000` locking approach. That approach caused the `database is locked` failures and the 60-second stall when two connections were in one process. The skill only asks you to copy edge behaviour, but the shipped plugin's locking came along with it.
+- **"neojac's `sqlfile` … is one [library]"** (step 2) pointed me to `sqlfile`. I read it before writing anything and chose not to use it: its single `user_version` marks the whole file, which can't hold two plugins' tables in one file. That cost time, not a wrong build.
+
+[cost $9.55, 1 turns]

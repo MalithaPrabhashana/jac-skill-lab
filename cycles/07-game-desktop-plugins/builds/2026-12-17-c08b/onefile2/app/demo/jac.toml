@@ -1,0 +1,35 @@
+# demo: an app whose limits and files are kept in one SQLite file that every
+# instance of it on the machine opens. It names the two plugins here and
+# imports neither: svc.jac says @limit and File, as any app does.
+[project]
+name = "demo"
+
+[packages]
+shared_limits = { path = "../shared_limits" }
+shared_files = { path = "../shared_files" }
+
+[limits]
+plugin = "shared_limits"
+
+# path: the SQLite file; "" is sqlshare.db in the app's data directory.
+[limits.shared_limits]
+path = ""
+busy_ms = 30000
+sweep_every = 1024
+
+# The same file as limits' unless set apart. A piece is 64 KiB, so the
+# two-instance check sends a file of several pieces.
+[files]
+plugin = "shared_files"
+
+[files.shared_files]
+path = ""
+busy_ms = 30000
+piece_bytes = 65536
+
+# neojac's standard plugins, listed so that the same program can run with them
+# (JAC_LIMITS=memory_limits JAC_FILES=local_files): the two-instance check then
+# shows two instances that count apart and do not see each other's files.
+[limits.memory_limits]
+
+[files.local_files]

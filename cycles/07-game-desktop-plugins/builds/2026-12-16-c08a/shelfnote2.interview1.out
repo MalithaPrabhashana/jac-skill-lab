@@ -1,0 +1,90 @@
+Answers below come only from this session.
+
+## 1. Wrong (copied from a skill or doc, then failed)
+
+None. Every error during the build came from my own code: `root` used as a name (E0013), `e` reused in an `except` clause (E1453), and Playwright-style selectors in `neojac browse`. The one that came close is listed under 4.
+
+## 2. Missing (needed, and not in anything opened)
+
+- **A desktop app with its own menus and several windows.**
+  - hosts.md "Desktop apps" (lines 716–731) and `show()` (line 80) describe one window with the standard menus.
+  - Nothing said how to give an app with pages custom menus and several windows.
+  - **What I did:** I called `serve("127.0.0.1:0", listening)` on a background thread myself, and made `webwindow.Window`s pointing at the address it reported. I pieced this together from webwindow "The loop" (lines 132–134) and hosts line 78.
+- **Where an app with an `entry` keeps its own data.**
+  - hosts.md line 86 says such a program "keeps no graph and no files".
+  - apps/data lines 235–238 give the data directory only for a serving app's graph.
+  - **What I did:** I wrote `data_dir()` (platform app-data folder, or `SHELFNOTE_DATA`) and stored everything in SQLite.
+- **Keeping other local programs off `:pub` endpoints on loopback.**
+  - pages-and-components says a page may call only `:pub`/`:prot`. Nothing covers a desktop app whose port any local process could call.
+  - **What I did:** a random key in each window's URL (`?k=`), checked by `guard()` in every endpoint.
+- **Opening a file in the system's app.**
+  - `neojac docs library/os | grep startfile` returned nothing.
+  - **What I did:** `subprocess.run` with `open`, `xdg-open` or `explorer`.
+- **What `RemoteError` has in a browser space.**
+  - `isinstance(e, RemoteError)` then `e.detail` gave `ui/impl/common.impl.jac:35:20: error[E1030]: Exception has no field 'detail'`.
+  - No page says which fields it has in a page, or whether `isinstance` narrows to it.
+  - **What I did:** `getattr(e, "detail", None)`.
+- **Whether `tell()` before a page has loaded is kept or lost.** Not stated in webwindow. **What I did:** passed the request in the URL (`&do=find`) when the main window had to be opened first.
+- **What `webwindow.later()` does when no loop is running, and whether a `Window` that was never opened can be built and told things.** Both happen in tests (svc tests call `changed()`, and desk.test builds a `Window`). Neither is documented. **What I did:** tried it; it worked.
+- **A way to drive a `JAC_DEV_FRAMED` program from the command line.** The protocol is in webwindow "Shown by a tool" (lines 422–478), but the only tool named is `neojac code`. **What I did:** wrote my own Python listener (`framed.py`) and sender (`say.py`) in the scratchpad.
+
+## 3. Examples each main pattern was based on
+
+| Pattern | Based on | Where |
+|---|---|---|
+| Data storage and links | sqlite3 example (`connect`, `execute`, `with db`, `lastrowid`). Links are foreign keys of my own design. I did not use nodes and edges, because of hosts line 86. | `neojac docs library/sqlite3` |
+| Lock around the store | `threading.Lock` example under "Calls at once" | server.md lines 283–305 |
+| Endpoints | `def:pub greet` | building-an-app step 2 |
+| Turning a caller away | `RemoteRejected` in `remove_post` | server.md lines 248–264 |
+| Serving from a thread | `serve(at, listening)` | hosts.md line 78; webwindow lines 132–163 |
+| Windows, menus, closing, drops | `Item`/`Menu`/`Window`/`chosen`/`run` example; the `closing` example; the `dropped` example | webwindow lines 27–66, 291–308, 319–333 |
+| Pages and state | Counter and form page (`has`, `async can with entry`, `onInput`) | pages-and-components steps 4–5 |
+| Timer kept in a `Ref` | Clock example | components.md lines 301–315 |
+| Listener added and removed | effect plus exit | browser-js lines 203–230 |
+| dom attribute names | `class`, `onDblClick` | ui-bindings lines 116–119 |
+| `new(URLSearchParams, …)`, `new(Date, …)` | — | browser-js line 19; components.md line 381 |
+| AI calls | none | — |
+| archwire layers and edge rules | layer example | starting-a-project step 4 |
+| `include` wire for a test-only name | — | starting-a-project step 3; modules-wiring "include" bullet |
+| Space plugin settings (`jac.toml`) | dom document, headers and `ui.plugin` | pages.md lines 233–244 |
+| Test annexes | `store.test.jac` example | starting-a-project step 3 |
+
+## 4. Unclear (or first taken the wrong way)
+
+- **`neojac browse wait --text`** (pages-and-components step 7; toolchain/browse line 173: "The page's text contains `<text>`"). I took this to mean the source text. It matches the rendered text, so `wait --text "Shelves"` timed out because CSS upper-cases the heading to "SHELVES".
+- **Reading a `RemoteError`.** pages-and-components says "catch `RemoteError` ... and show it with state", and building-an-app step 5 reads `e.detail` inside `except RemoteError as e`. I read that as: `.detail` is available after `isinstance` narrowing in a page. It is not (the E1030 above).
+
+## 5. Hard to find
+
+- **`browse eval`:** first looked in pages-and-components step 7, which lists some browse commands but not `eval`. Found in toolchain/browse line 157, through grep.
+- **Serving pages for my own webwindow windows:** first looked at hosts.md "Desktop apps" and building-an-app. Found by combining webwindow "The loop" (line 132) with hosts.md line 78 (`serve(... listening)`).
+- **Data directory:** first looked with `neojac docs search "data directory"`, which led to apps/data line 235. That covers only serving apps. The rule for an entry program was at hosts.md line 86, and it says it keeps nothing, so there was no answer to find.
+- **Opening a file with the system app:** first looked for `startfile` in library/os (nothing). Settled on `subprocess` (library/subprocess, found by grep).
+
+## 6. Partial reads
+
+| Page | Part seen |
+|---|---|
+| apps/hosts | Lines 1–122 and 690–849. Not seen: 123–689 (browser, wasm, node, cpython, hermes). |
+| apps/ui-bindings | Lines 15–204. Not seen: the intro, a project's own ui plugin, bundlers, "What is rejected". |
+| apps/pages | Lines 12–311 and 537–619. Not seen: signing in, the app's arrangement. |
+| apps/server | Lines 93–392 and 994–1063, plus a grep for origin/csrf/cors. Not seen: 1–92 and 393–993. |
+| apps/crossings | Grep hits only (lines 331, 341–343). |
+| apps/data | Grep hits, then lines 225–264. |
+| apps/components | Lines 17–436. Not seen: 1–16 and 437–506 (Markup, differences from React). |
+| apps/components-forms | Headings only (grep `^#`); never read. |
+| toolchain/projects | `sed -n 1,120p`. |
+| language/modules-wiring | `sed -n 1,60p`. |
+| language/tests | `sed -n 1,80p`. |
+| library/threading | The grep line for `RLock` (and `Timer` in the module table). |
+| library/os | Grep for `startfile` (no hits). |
+| library/subprocess | Grep for Popen/DEVNULL lines. |
+| library/stdlib | `neojac docs secrets` printed this page; I saw its first 15 lines and grep hits for secrets, webbrowser and subprocess. |
+| toolchain/browse | Grep for `eval` and the command-table rows only. |
+| `neojac docs search "data directory"` | `head -20`. |
+| `neojac docs webwindow.Menu` | `head -5`, which printed the webwindow page's opening lines. |
+| library/sqlite3, designing-interfaces skill | Each through `head -150`. The output appeared to end before the cut, but I didn't confirm it was complete. |
+
+Read whole: library/webwindow (first cut to a 2 KB preview, then read in full from the saved file), apps/browser-js, start/primer, and the skills writing-jac, starting-a-project, building-an-app and pages-and-components.
+
+[cost $9.65, 1 turns]

@@ -1,0 +1,12 @@
+[project]
+name = "sqlite_files"
+kind = "plugin"
+version = "0.1.0"
+
+[plugin]
+fills = "files"
+interface_ver = 2
+class = "sqlite_files.files.SqliteFiles"
+
+[packages]
+shared_db = { path = "../shared_db" }

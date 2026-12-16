@@ -1,0 +1,68 @@
+Everything below comes from this session's transcript. Commands are written as I ran them; `NJ` was the downloaded 0.6.15 binary.
+
+## 1. Wrong: copied from a skill or docs page, then failed or did not work as written
+
+**`neojac dev page` did not pick up a change to the app's spaces.**
+- **What happened:** In step 5 I added `space front: browser { entry front; }` and changed `app page { serve web; }` to `serve front, web;` in `archwire.jac`. The dev server's log said `rebuilt page in 3.31s` and `starting page again`. But the browser still showed neojac's generated canvas page, not mine. `browse get html body` showed the generated layout (`<div id="root" style=...><canvas ...><p style="margin: 8px;">`), and `curl` showed a `<title>front</title>` shell. My page only appeared after I stopped the server by its PID and started it again.
+- **Command:** `neojac dev page --listen 127.0.0.1:9901`, then `neojac browse get html body` and `curl -s http://127.0.0.1:9901/`.
+- **Source line:** `building-a-game`, step 3: "`neojac dev page --listen 127.0.0.1:8123 &` # serves the page, rebuilding as you edit". apps/hosts says the same: "`neojac dev page` # a page, rebuilt as the source changes".
+
+Nothing else copied from a skill or page failed.
+
+## 2. Missing: needed, and not in anything opened
+
+1. **Keeping a wasm program's written files across page reloads.** apps/hosts only says they are "gone when the page is loaded again". **Instead:** I wrote my own browser space (`front.jac`). It puts the `localStorage` value into the `files` given to `canvas_host` before the program starts. Then it polls `host.files.get(...)` every 500 ms with `setInterval` and copies any change back to `localStorage`.
+2. **Turning `host.files` bytes (a `Uint8Array`) into a `str` in a browser space.** **Instead:** `new(TextDecoder).decode(held)`, built from the `new(ctor, ...)` line in apps/browser-js.
+3. **Whether a `dom` browser space can be just an entry with no pages and no JSX, building the page with `document.createElement`.** **Instead:** I tried `[spaces.front.ui] plugin = "dom"` (from pages-and-components) with an entry-only space. `neojac check` and the page both accepted it.
+4. **That the dev server must be restarted after `graph spaces` changes.** Not stated anywhere I read. **Instead:** found by looking at the served HTML (item 1 in section 1).
+5. **Jac has no `pass`.** **Instead:** found from the compiler: `error[E2225]: Jac has no pass statement` in `screen/impl/hud.impl.jac:128`. I replaced the `match` with `if`/`elif`.
+6. **raylib text input, and the names `GetCharPressed`, `KEY_BACKSPACE`, `KEY_KP_ENTER`, `KEY_P`.** The raylib page sends readers to raylib's cheatsheet. **Instead:** I used what I know of raylib, and `neojac check` accepted the names.
+7. **Matching enum members in `match` (`case Screen.TITLE:`) and `case _:`.** The primer shows only literal patterns. **Instead:** I guessed, and the check passed.
+8. **Several globals in one `glob` with commas** (`glob A: float = 1.0, B: float = 2.0;`). The primer shows only one per statement. **Instead:** I guessed, and it worked.
+9. **Whether a test annex may have its own `import`.** **Instead:** I added `import os;` to `play/test/arcade.test.jac` after `W2001 unknown name 'os'`, and it worked.
+10. **`datetime.date.today().isoformat()`, and reading `HOME` / `USERPROFILE` for where to save scores.** **Instead:** Python knowledge; the check passed.
+11. **How to measure the frame rate in the page or the desktop program.** **Instead:** nothing. I reported 60 fps as not verified.
+
+## 3. Examples each main pattern was based on
+
+- **Data storage and links:** none. There is no graph. The game state is plain `obj`s, written the way `start/primer` ("Objects: obj, has and methods") shows. The score file is my own `name|score|date` text format, written with `open()`. It follows no example.
+- **Endpoints:** none.
+- **Pages and state:**
+  - `front.jac` was based on apps/hosts, "A page of the project's own", the `front.jac` example (`program_files`, `canvas_host`, `run_program`; around lines 365–410). I dropped `mount` and JSX from it.
+  - The `dom` setting came from `pages-and-components`, "Before you start" (`[spaces.<space>.ui] plugin = "dom"`).
+  - `localStorage` and `new()` came from apps/browser-js, "The browser's names".
+  - The game loop in `main.jac` was based on `building-a-game`, step 2 (the `Pad` record and `advance(pad, dt)`).
+- **AI calls:** none.
+- **Archwire:**
+  - Two spaces on one `main`, plus the `game` and `page` apps: `building-a-game`, step 1, and the raylib page, "A desktop program and a page".
+  - Layers with `edge` rules: `starting-a-project`, step 4, the layered example, and `neojac docs layer`, "A project with layers".
+  - `include` wires for test-only names: `starting-a-project`, step 3.
+  - `space front: browser { entry front; }` and `serve front, web`: apps/hosts, "A page of the project's own".
+- **Impl and test annexes, and the tests:** `starting-a-project`, steps 2–3, and `testing-and-formatting`, step 1 (`NEOJAC_TEST_DIR` for test files).
+
+## 4. Unclear
+
+1. **Where a program's main code goes.** `building-a-game` step 2's `main.jac`, and both examples on the raylib page, use a plain `with entry {`. `writing-jac` rule 2 says a program's main code goes in `with entry:__main__`. I chose `:__main__`.
+2. **What a test annex sees.** `starting-a-project` step 2 says the impl annex "sees the module's imports and names". Step 3 says the test annex "sees the module's names". I first took it that the test annex also sees names the module uses from other modules. That gave `E2346: 'START_SIZE' is a name of 'play.fish', and no wire brings it into 'play.game'` and `W2001 unknown name 'os'` in `neojac test`. The sentence "Of the project's other modules it sees only what archwire.jac wires into its module" was there, so the first one was my misreading. Whether a module's imports count as its "names" for a test annex is still not stated.
+
+## 5. Hard to find
+
+1. **Keeping data in the browser.** First place looked: `neojac docs search "localStorage"`, which gave one line of a runtime-helper table in apps/pages and the list of globals in apps/browser-js. Next: `search "kept between"`, with nothing relevant. Found in part in apps/hosts (`host.files`, "A file the module writes … is written … in host.files"), joined with apps/browser-js. Never found as one statement.
+2. **Restarting the dev server.** First place looked: the dev log, which said "rebuilt". Found by inspecting the served HTML, not in any docs page.
+3. **No `pass`.** First place looked: the primer, which does not mention it. Found in the E2225 error.
+
+## 6. Partial reads
+
+- **`toolchain/projects`:** `grep -n -i -A5 "create" | head -60`. Only lines 35–74 seen: making a project with `neojac create`, and its git name/email message.
+- **`language/modules-layers` (`neojac docs layer`):** `head -120`. Seen from the start through the beginning of "Rules where an end is a layer". Nested layers and the rest not seen.
+- **`language/modules-wiring`:** `grep -n -i "glob" | head`. No lines came back, so nothing of it was seen.
+- **`library/random`:** `head -60`. Seen: the first example, the "What is there" table, and the start of the second example.
+- **`apps/hosts`:** read in slices. `grep "a program in a page" -B2 -A12` (lines 274–288), then `sed -n 288,420p`, `420,520p` and `200,275p`. Also single grep hits at lines 3, 38, 224, 228, 255–256, 331, 365, 446–447, 518, 586, 596 and 836. Lines 1–199 and 521 onward were not read, beyond those hits.
+- **`library/json`:** `head -90`. Seen: the intro, "What is there", "Decoded values are any", and the start of "Encoding objects".
+- **`pages-and-components` skill:** `sed -n 1,140p`. Seen up to the start of step 5 (pages). The rest not seen.
+- **`apps/browser-js`:** `head -120`. Seen up to the start of "Exporting to window".
+- **`neojac browse --help`:** `head -30`. This is command help, not a docs page.
+
+Read whole: the skills `building-a-game`, `writing-jac`, `starting-a-project` and `testing-and-formatting`, and the page `start/primer`. `library/raylib` was printed with `head -250`, but its output ended at the page's "See also" section, so it looks complete.
+
+[cost $5.32, 1 turns]

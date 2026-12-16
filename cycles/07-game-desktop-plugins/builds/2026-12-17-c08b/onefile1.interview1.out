@@ -1,0 +1,101 @@
+## 1. Wrong: copied from a skill or docs page, then failed or did not work as written
+
+1. **A failing test's printed output was not shown.**
+   - **What happened:** In the `sqlite_limits` fork test, I added `print("child", pid, status, ...)` in the parent, before the failing `assert`. The test failed, but none of that output appeared. Running the test runner by hand, as the docs describe, exited with status 1 and printed nothing. I had to write the child statuses to a scratch log file instead.
+   - **Where it showed up:** `neojac test -k processes 2>&1 | grep -i child` returned nothing. `NEOJAC_TEST_DIR=... .jac/test/macos-aarch64/limits --test "processes counting one actor at once share one count"` gave `rc=1` with no output.
+   - **Docs involved:** `toolchain/test`, line 111: "Everything a test prints is captured; it is shown only for a test that fails, under the failure." Also line 155: "A runner run by hand has no such directory unless it is given one: `NEOJAC_TEST_DIR=<directory> ./prices-tests`."
+   - **Caveat:** I did not find out why the output was missing.
+
+Nothing else I copied from a skill or docs page failed. The other errors (E1036 on `tuple`, E2018 on `Secret`, E2373, E0013 on `root`, E1053 on `env`) were my own mistakes against rules the docs do state.
+
+## 2. Missing: needed and not in anything I opened
+
+1. **A forked child crashes if the parent opened SQLite before forking.**
+   - **What happened:** The children exited with SIGSEGV (status 11) after the parent had opened and closed a connection before `os.fork()`.
+   - **Where it showed up:** The scratch log showed `child ... 11 -11`.
+   - **Docs opened:** `library/os` (only the fork lines) and `library/sqlite3`. Neither mentions this.
+   - **What I did instead:** A scratch experiment (`fk.jac`) showed that fork itself works. I then removed the parent's open before the fork. The cause is inferred from that, not proven.
+2. **SQLite can refuse at once with "database is locked" when several processes open a new file together.** This happened even with `timeout` and `busy_timeout` set.
+   - **Where it showed up:** `neojac test` at the repository root: `DataError: .../shared.db could not be opened: database is locked`. Under the same load, the `shared_sqlite` fork test also failed.
+   - **Docs opened:** `library/sqlite3`, `apps/plugins.md`, and the shipped `local_files` and `sqlfile` code. None mentions it.
+   - **What I did instead:** Added a retry with backoff, up to `wait_ms`, to opening and to every transaction.
+3. **A `@restspec` function that returns a `Response` may take only the `Request` and the parts of its path that vary.**
+   - **Where it showed up:** `neojac check api` gave `error[E0109]: comptime assertion failed: a function that takes the request or answers a whole reply takes, beside the request, each part of its path that varies...`. The traceback pointed to `rt/stdjac/impl/routes.impl.jac` line 37.
+   - **Docs involved:** `apps/server.md`, "The request, and a whole reply", does not state this rule.
+   - **What I did instead:** Made `/download` return the bytes as base64 inside the JSON envelope.
+4. **There is no documented way to send a `File`'s raw bytes from a route of your own, or to get a `File` from its id.**
+   - **What I did instead:** Grepped `apps/stdjac.md`, then the cached `rt/stdjac/files.jac` (which has `send_file` and `Response.pieces`, but they are internal). I used base64, and pointed to `GET /__jac/files/<id>` for raw bytes.
+5. **When the `limits` plugin is opened.** It turned out to be opened at the first counted call, not when the program starts.
+   - **Where it showed up:** With `JAC_LIMITS_PATH=$S/notadir/x.db`, the server printed `listening on ...`, and `/ping` then answered 500 with `request /ping failed: ... could not be opened`.
+   - **Docs involved:** No page says this. `apps/files.md` does say when the `files` plugin opens.
+   - **What I did instead:** Found it by that experiment and wrote it into the README.
+6. **The working directory of a test when `neojac test` runs from a parent directory that has no `jac.toml`.** It was that parent directory.
+   - **Where it showed up:** The demo's `built()` failed with `neojac: neojac build builds the apps of the project in this directory, and there is no archwire.jac here`.
+   - **What I did instead:** Added `project_home()`, which looks in both the current directory and `demo/`.
+
+## 3. Examples: what each main pattern was based on
+
+- **Data storage (no graph was used; SQLite inside the plugins):**
+  - The shipped `abstractions/files/local_files/files.jac` and its impl: the table layout, `kept_of`, the offset check in `append`, `whole`, the errors raised.
+  - `libraries/sqlfile/impl/__init__.impl.jac` (`open_db`): connect, then create the tables under `begin immediate`.
+  - `abstractions/limits/memory_limits/impl/limits.impl.jac`: the sliding-window answer `int(seconds - (now - oldest)) + 1`.
+  - Links between data: none.
+- **Plugin class, settings and test host:** the `writing-a-plugin` skill, step 2 (`WindowLimits`: settings as fields, state in `postinit`, `open(host)`) and step 4 (`TestHost`). Also `apps/plugins.md`, "Writing a plugin".
+- **Binding plugins in `jac.toml`:** the `writing-a-plugin` skill, step 3, and `apps/plugins.md`, "Binding a plugin".
+- **Endpoints:**
+  - `apps/server.md`: the `@restspec` examples (`status`, `add`) and the `@limit(5, per=900.0)` example.
+  - `apps/files.md`: `@accepts` on `add_photo` and `set_avatar`, and the `/__jac/files` request table, which the check's client follows.
+  - The `building-an-app` skill, step 4: the `/__jac/call` body `{"args": ...}`.
+  - The `building-an-app` skill, step 3: starting a server and stopping it by process id.
+- **Archwire:**
+  - App: the `building-an-app` skill, steps 1 and 5 (two spaces, one with `entry`, and two apps).
+  - Plugins: the skill's `graph layers { limits; }` and `memory_limits/archwire.jac`.
+  - Library: `sqlfile/archwire.jac` (`graph layers { __init__; }`).
+- **Forking in tests:** the `library/os` lines that grep showed (86–90: `os.fork`, `os._exit`, `os.waitpid`).
+- **Pages and state:** none.
+- **AI calls:** none.
+
+## 4. Unclear: could be read two ways, or was first read wrongly
+
+1. **`apps/server.md`, "The request, and a whole reply":** "A function at a path may take the request and answer a whole reply." I read it as allowing a `Response` return alongside ordinary parameters such as `doc: File`. That gave the E0109 above.
+2. **`toolchain/test`, line 108:** "Runs every test of each runner ... from the project's root." I took this to mean `demo/` even when `neojac test` runs from the directory above it. It was the directory `neojac test` ran in, so the build inside the test failed.
+3. **`writing-a-plugin`:** "open(host) is the first thing asked of it". Read beside `apps/files.md` ("A program opens its files as it starts"), I took it to mean every plugin is opened at startup. My first README said a bad `path` "stops the program with `DataError`". For `limits` that is wrong: it opens at the first call.
+
+## 5. Hard to find: not in the first place looked
+
+1. **Why `download(doc: File) -> Response` was refused.**
+   - First looked: `apps/server.md`, lines 713–900.
+   - Found: only in the E0109 message and `rt/stdjac/impl/routes.impl.jac` line 37, named in its traceback.
+2. **How to answer with a `File`'s bytes, or reach `File` internals.**
+   - First looked: `apps/stdjac.md` (grep for "file").
+   - Found: the cached `rt/stdjac/files.jac` declarations. They were internal, so in the end I did not use them.
+3. **Why the forked children failed in the `sqlite_files` test.**
+   - First looked: `neojac test` output, which showed only `child status 256`.
+   - Found: by having each child write its exception to a `.err` file, which showed `database is locked`.
+4. **When the `limits` plugin opens.**
+   - First looked: `apps/plugins.md` and the `writing-a-plugin` skill.
+   - Found: only by running the server with a bad path.
+
+## 6. Partial reads
+
+- **Skill `building-an-app`:** `head -220`. Seen up to the start of step 6. The rest of step 6, the correct-result section and the mistakes table were not seen.
+- **`apps/server.md`:** Seen:
+  - a grep for `consume_limit|@limit` with context (lines 1–65 and 648–731);
+  - `sed 713,900` (`@restspec`, variable paths, the request and a whole reply).
+
+  Not seen: lines 66–647 and everything after 900.
+- **`apps/files.md`:** `head -250`, then `sed 250,400`. The page ended inside that range, so effectively all of it was seen.
+- **`toolchain/packages`:** `sed 1,200`. Cut off in "Fetching and pinning".
+- **`toolchain/test`:** a grep for `NEOJAC_TEST_DIR|package|plugin` with context, first 80 lines of output. Seen: lines 59–62, 106–161 and 368–430. Not seen: the rest.
+- **`language/impl`:** `head -60`.
+- **`language/functions-values` (via `neojac docs Callable`):** `head -40`.
+- **`library/os`:** grep for `fork|waitpid|_exit` only. Seen: lines 47, 55 and 86–90.
+- **`library/urllib`:** `sed 1,80`.
+- **`library/sqlite3`:** `head -150`. That appeared to reach the end of the page ("Platforms").
+- **`apps/stdjac.md`:** a grep for "file", first 40 matches.
+- **`rt/stdjac/files.jac` (not a docs page):** a grep of its declarations, first 60.
+- **Grep across the docs** for `__jac/files` and `consume_limit`: file names and matching lines only.
+
+Read in full: the `writing-a-plugin`, `writing-jac` and `starting-a-project` skills; `apps/plugins.md` (all 702 lines, through the saved output); the `limits`, `files` and `common` contracts and `jac.toml` files; the shipped `memory_limits` and `local_files` plugins; and `sqlfile`.
+
+[cost $6.49, 1 turns]

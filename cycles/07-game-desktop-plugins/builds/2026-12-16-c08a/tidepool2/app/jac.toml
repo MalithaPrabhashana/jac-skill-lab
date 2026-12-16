@@ -1,0 +1,13 @@
+[project]
+name = "tidepool"
+
+[test]
+directories = ["."]
+
+[spaces.front.ui]
+plugin = "dom"
+
+[spaces.front.document]
+title = "Tidepool"
+lang = "en"
+noscript = "Tidepool needs JavaScript and WebAssembly."

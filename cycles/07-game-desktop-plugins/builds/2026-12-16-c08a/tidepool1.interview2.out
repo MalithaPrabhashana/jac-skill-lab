@@ -1,0 +1,55 @@
+## 1. Turns spent keeping high scores across page reloads
+
+About **16 tool calls**. That's roughly a third of the turns spent on the browser side. I can't give minutes reliably: the commands carry no timestamps apart from file times.
+
+- **Looking things up (8):**
+  - In step 4: `docs search "localStorage"` / `"kept between"` with the apps/hosts grep, then the apps/hosts slices at lines 288–420 and 420–520.
+  - In step 5: `docs search "files"` with the hosts grep for "persist|written|storage", the hosts slice at lines 200–275, `pages-and-components` lines 1–140, and `apps/browser-js` up to line 120.
+- **Building and checking (8):** writing `front.jac`, its impl and the `jac.toml`/archwire changes; one check; two page opens and screenshots; seeding `localStorage` and reloading; a 100-second idle run to reach the name prompt; typing a name and reading `localStorage` back; reloading to confirm.
+
+The extra browser space exists almost only for this. The styling came along with it.
+
+## 2. The paragraph that would have saved it
+
+It belongs in **`building-a-game`, "Before you start"**, right after the bullet about files the game opens. apps/hosts' "A program in a page" could link to it. This is the paragraph I would have wanted. It describes the setup that worked in this session:
+
+> **Files the game writes (saves, high scores, settings).** On a desktop they are files like any other. In the page, the program's files live in memory and are gone at the next reload. To keep them, serve a small browser space of your own beside the wasm space (`space front: browser { entry front; }`, `app page { serve front, web; }`, `[spaces.front.ui] plugin = "dom"`). Before starting the program, its entry puts the saved text into the files: `files = await program_files("web"); files["scores.txt"] = str(localStorage.getItem("scores")).encode();`. Then `host = canvas_host(canvas, {"files": files, "env": {"SCORES": "/scores.txt"}})` and `await run_program("web", host)`. While the program runs, copy the file back whenever it changes: `host.files.get("scores.txt")` is a `Uint8Array`, so `new(TextDecoder).decode(...)` turns it into text for `localStorage.setItem`. The program reads and writes the path it is given in an environment variable, so the same `main.jac` keeps its file on the desktop and in the browser.
+
+If neojac has a better hook than polling (a callback when the program writes a file), the paragraph should name that instead. I found none in what I read.
+
+## 3. Turns and time on `neojac dev page` rebuilds
+
+- **Waiting:** about 70 seconds of `sleep` across six waits for a rebuild: 15, 4, 3, 5, 12 and 8 seconds. The longest single rebuild the log showed was 13.3 seconds.
+- **Working around the stale page: 4 turns, plus a 25-second wait.** After the archwire change:
+  1. A screenshot of what turned out to be the stale page.
+  2. Reading that screenshot.
+  3. `browse get html` / `curl` to see what was being served.
+  4. Restarting the server by its PID (the 25-second wait).
+- **Caused by my own error, not neojac:** one extra wait turn, when a rebuild failed on my `pass` (E2225) and the page kept running the old build.
+- **Reopening the page:** I ran `browse open` before every check (about 7 times), because the log said `starting page again` after each rebuild. I never tested whether the open tab would have picked up the new build by itself.
+
+## 4. `with entry` versus `with entry:__main__`
+
+I used **`with entry:__main__`**, following `writing-jac` rule 2. The difference cost nothing I could see: no main code ran under `neojac test`, and the page and the desktop program both started their loops. The only cost was a moment deciding which of the two disagreeing sources to follow.
+
+## The skill I started from: `building-a-game`
+
+**Parts I read and never used:**
+
+| Part | Recommendation | Why |
+|---|---|---|
+| The bullet on files a game opens (`files = ["assets"]`) | Keep | One line, and it prevents a real failure for games with art. Add the "files the game writes" paragraph from question 2 beside it, since that was the case I actually met. |
+| Rule 2, reserved words | Cut here, or cut from `writing-jac` | It repeats `writing-jac` rule 8 nearly word for word, and I read both. The game-specific replacement names (`brink`, `hero`, `x1, y1, x2, y2`) could stay as one line. |
+| The `world` layer in the layers table and the archwire example | Keep | I had no level map, so I didn't use it. It's still the right shape for platformers, and it cost little to read. |
+| Mistakes rows E1001, E1328, E1145, E1452 | Keep E1001 and E1328; move E1145 to the raylib docs | None came up. E1001 and E1328 are raylib-specific traps that are cheap to list. E1145 is already on the raylib page. |
+| Mistakes row "page blank: a file not listed" | Keep | It goes with the files bullet. |
+| Mistakes row "the session '...' is not this agent's" | Move to `toolchain/browse` | It's about the browser tool, not about games. |
+| "Where to look things up": `neojac query hover` | Keep | I never needed it, but it's one line and the right tool for raylib signatures. |
+
+**What sent me the wrong way:**
+
+1. **Step 3:** "`neojac dev page` … # serves the page, rebuilding as you edit." I trusted it after changing `graph spaces`. The server kept showing the old generated page, which cost the 4 turns in question 3. It should say that a change to the archwire's spaces or apps needs the server restarted.
+2. **Step 2's `main.jac` with a plain `with entry {`.** It pointed briefly the opposite way to `writing-jac` rule 2. That cost no rework, only the choice.
+3. **What the skill does not say, rather than something wrong:** nothing in it told me that files a game writes vanish in the page. I only learned it from apps/hosts, after I had already built the score file for the desktop. That is where the 16 turns in question 1 came from.
+
+[cost $5.51, 1 turns]

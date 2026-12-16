@@ -1,0 +1,23 @@
+[project]
+name = "demo"
+
+[packages]
+shared_limits = { path = "../shared_limits" }
+shared_files = { path = "../shared_files" }
+
+[limits]
+plugin = "shared_limits"
+
+[limits.shared_limits]
+path = "shared.db"
+
+[limits.memory_limits]
+
+[files]
+plugin = "shared_files"
+
+[files.shared_files]
+path = "shared.db"
+piece_bytes = 65536
+
+[files.local_files]

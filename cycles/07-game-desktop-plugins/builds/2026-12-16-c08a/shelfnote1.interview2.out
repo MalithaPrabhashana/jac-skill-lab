@@ -1,0 +1,53 @@
+## 1. Turns spent on the several-windows design
+
+About four tool calls, all reading, and none spent fixing anything:
+- the webwindow page
+- the headings of apps/hosts, then its "Desktop apps" section (lines 690–830)
+- apps/hosts lines 1–125 ("An app's program": `serve`, `show`, `listening`)
+
+I then wrote `main.jac` with `serve()` on a thread plus `webwindow.Window`, and it worked on the first run. The first log line was `shelfnote: pages at http://127.0.0.1:9941/…`.
+
+The one window bug came later and wasn't about the design. My menus didn't show up because a Python replace stopped matching after `neojac fmt` added trailing commas. It took about three turns to find and fix.
+
+## 2. Did I know the trade-off when I chose it?
+
+**That my program would keep no graph:** I had read it before writing any store code. It's apps/hosts lines 90–94, from the lines 1–125 read, which came just before the pages-and-components skill and `neojac create`. The lines say: "A program with an entry keeps no graph and no files … An app whose graph is kept has no entry."
+
+**That a desktop app with no entry keeps its graph but has only the standard menus:** I had read both halves in the lines 690–830 read:
+- Lines 745–750: its window "has that module's standard menus (Edit, View and Window)".
+- Lines 792–795: the `local` arrangement "keeps its graph and accounts in the app's data directory".
+
+**But I never weighed the two options against each other in this session.** I went straight to a JSON store and to my own windows. In my last answer I said I chose the JSON store "because of hosts.md lines 90–94". That overstated it. I had read those lines, but I never reasoned from them to the choice.
+
+## 3. Would that one paragraph have changed the build?
+
+**Faster:** a little. It would have saved one or two of the reads above. More usefully, it would have confirmed that `serve()` on a thread is a supported pattern and not just something that happened to work.
+
+**Different:** probably only the storage. I would likely have used sqlite3 as the paragraph suggests, instead of one JSON file rewritten after every change. Nothing else about the windows would change, since I reached that design anyway.
+
+The paragraph would still leave open where "a directory of its own" should be. I would still have hard-coded the per-platform paths in `data_home`.
+
+## 4. Did starting-a-project's `Shelf` example shape the store?
+
+**Yes, directly.** The skill's step 2 shows `store.jac` declaring `obj Shelf`, with bodies in `impl/store.impl.jac` and tests in `store.test.jac`. My first files copied that layout exactly: `store.jac` with `obj Library`, `model.jac` with `obj Shelf`, `obj Note` and `obj Attachment`, `impl/store.impl.jac`, and `store.test.jac`. I even kept the name `Shelf`.
+
+**I didn't seriously consider nodes and edges.** I read building-an-app's advice ("A node type per kind of thing", "A link … is an edge, not an id") and never acted on it or argued against it. I also never opened the modelling-with-graphs skill. Shelves and notes are linked by an id string (`Note.shelf`).
+
+## The skill I started from: starting-a-project
+
+I read it in full. These parts didn't apply to this build:
+
+| Part | What I'd do with it | Why |
+|---|---|---|
+| `create` refusing when git has no name or email (step 1) | Keep | It's a real dead end for an agent, it costs three lines, and it says to ask the user rather than invent a name and email. |
+| "A directory that holds source already is refused" (step 1) | Keep | It's short and points elsewhere. (The bullet next to it, about a directory already in a repository, did apply and matched what happened.) |
+| Step 5, the `.gitignore` contents | Move to toolchain/projects | `create` wrote the file. The only line that matters is "never commit `.jac/` or `dist/`", and that could join step 6. |
+| The second layers example (`data.team`, `ui.show` and so on) | Keep | I used its shape: docstrings on layers, and edge rules like `edge Data: data --> desktop \| view;`. |
+| Mistakes rows for W3010, E2016/E2017, E2373, E2377, W2083, "git: command not found", E2231, "no tests found" | Move most to the diagnostics pages | None came up. Every error code already has a page through `neojac docs <code>`. Keep only W2083 and "git: command not found", which are about the setup the skill itself does. |
+| Wire-errors table rows for E2098, E2201, E2204, E2205, E2375, E2381 | Keep | None came up here, but they belong to the wiring step this skill teaches. E1146, from the same table, did come up three times and its fix was right. |
+
+**Anything that sent me the wrong way:** nothing in the skill misled me.
+
+One small gap came up. The skill says "The project is named for the directory." My directory was `app`, so `create` made a project named `app`. Because `app` is a keyword, it wrote `` `app `` with a backtick in `archwire.jac`. The skill doesn't say how to give the project another name, so I rewrote `jac.toml` and `archwire.jac` by hand.
+
+[cost $7.09, 1 turns]
