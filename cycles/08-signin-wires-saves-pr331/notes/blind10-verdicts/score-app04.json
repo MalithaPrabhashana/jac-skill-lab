@@ -1,0 +1,180 @@
+{
+ "app": "app04",
+ "rules": {
+  "C1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Measured separately; not run."
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "trips.jac:96: def members(trip: Trip) -> list[Person];",
+    "impl/trips.impl.jac:43: impl members(trip: Trip) -> list[Person] {"
+   ],
+   "note": "Modules hold declarations (plus obj/node/edge shapes); every function body is in impl/ files, UI included."
+  },
+  "C3": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:2: model | money | trips | api | web | pages.layout | pages.index | pages.signin | pages.trip;",
+    "archwire.jac:6-7: space server: native { api | trips; } space site: browser { entry web; pages.*; }",
+    "archwire.jac:12-67: graph import { ... }"
+   ],
+   "note": "Ordered layers, two spaces, explicit import rules."
+  },
+  "C4": {
+   "verdict": "pass",
+   "evidence": [
+    "trips.jac:47: obj Tally { has paid: int = 0, owes: int = 0; }",
+    "model.jac:44: obj ExpenseDraft {",
+    "trips.jac:7: obj Problem(Exception) {}"
+   ],
+   "note": "Fixed shapes are objs, including the per-person tally and the expense draft."
+  },
+  "C5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No command-line program; web app only."
+  },
+  "C6": {
+   "verdict": "pass",
+   "evidence": [
+    "trips.test.jac:53: test \"a person sees only the trips they are a member of\" {",
+    "trips.test.jac:64: test \"a person cannot see a trip they are not a member of\" {",
+    "money.test.jac: 11 test blocks"
+   ],
+   "note": "35 test blocks, money rules and non-member access."
+  },
+  "C7": {
+   "verdict": "pass",
+   "evidence": [
+    "jac.toml:15-16: [auth] email_required = true",
+    "jac.toml:18-20: [auth.accounts] username = ..."
+   ],
+   "note": "jac.toml declares auth and the site space; no npm packages or model used, nothing hand-written outside it."
+  },
+  "C8": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/trips.impl.jac:26: rng = random.SystemRandom();",
+    "impl/trips.impl.jac:2: return user.replace(\"~\", \"@\");"
+   ],
+   "note": "Library used throughout. Note: email kept inside the username with '~' for '@' to fit the auth username rule; a workaround, not a re-implemented library function."
+  },
+  "G1": {
+   "verdict": "pass",
+   "evidence": [
+    "trips.jac:67: edge PaidBy: Expense --> Person {}",
+    "trips.jac:71-73: edge Sender / Receiver: Payment --> Person",
+    "trips.jac:63: edge About: Reminder --> Trip {}"
+   ],
+   "note": "No id fields on nodes; every node-to-node link is an edge. Person.user is the auth identity, not a reference."
+  },
+  "G2": {
+   "verdict": "pass",
+   "evidence": [
+    "trips.jac:56-59: edge Member: Person --> Trip { has seq: int = 0, reminded_day: str = \"\"; }",
+    "trips.jac:75-78: edge Share: Expense --> Person { has cents: int, seq: int = 0; }"
+   ],
+   "note": "Named edges for each relation; link data (share cents, join order, last reminded day) sits on the edges."
+  },
+  "G3": {
+   "verdict": "pass",
+   "evidence": [
+    "trips.jac:26: node Expense {",
+    "trips.jac:34: node Payment {"
+   ],
+   "note": "Expense and Payment are separate node types; no kind branching."
+  },
+  "G4": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/trips.impl.jac:106: trips = sorted([p ->:Member:->], ...)",
+    "impl/trips.impl.jac:50: return len([trip <-:Member:<- [?:Person, user == who]]) > 0;",
+    "impl/trips.impl.jac:458-459: for old in [p ->:Reminds:->] { if trip in [old ->:About:->] {"
+   ],
+   "note": "All one- and two-hop answers use edge references with filters. The reminder loop is over one person's reminders, not a type-wide scan."
+  },
+  "G5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No traversal of unknown depth: data is trip -> expenses/members, one or two hops. Settle-up is a flat numeric search over balances, not over edges."
+  },
+  "G6": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "G5 does not apply."
+  },
+  "G7": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "G5 does not apply; no walkers."
+  },
+  "G8": {
+   "verdict": "partial",
+   "evidence": [
+    "impl/api.impl.jac:2: found = [root.shared --> [?:Registry]];",
+    "trips.jac:52-54: edge Knows: Registry --> Person {} edge Lists: Registry --> Trip {}",
+    "impl/trips.impl.jac:138: found = [reg ->:Lists:-> [?:Trip, code == wanted]];"
+   ],
+   "note": "Found by query, no glob/dict index, membership checked. But Person and Trip do not hang off root.shared: they sit under a Registry holder node (with a trips_made counter) that every function takes as a parameter. Strict reading: an extra holder between root and the top nodes."
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [],
+   "note": "Money helpers and wire shapes are plain objs/lists/dicts; nodes only for things with relationships."
+  },
+  "T10": {
+   "verdict": "pass",
+   "evidence": [
+    "trips.jac:28: cents: int,",
+    "trips.jac:76: has cents: int,"
+   ],
+   "note": "Money is int cents end to end; parsing and formatting by integer split, no float arithmetic on amounts."
+  },
+  "T11": {
+   "verdict": "pass",
+   "evidence": [
+    "jac.toml:15: [auth]",
+    "pages/signin.jac:3: import from \"@jac/runtime\" { RemoteError, sign_in_asks, sign_in_with, signed_in }",
+    "impl/api.impl.jac:10: user = caller();"
+   ],
+   "note": "Accounts come from the built-in auth (jac.toml [auth], @jac/runtime sign-in, caller()); no password table."
+  },
+  "T12": {
+   "verdict": "pass",
+   "evidence": [
+    "trips.jac:56: edge Member: Person --> Trip {",
+    "trips.jac:67: edge PaidBy: Expense --> Person {}",
+    "trips.jac:75: edge Share: Expense --> Person { has cents: int,"
+   ],
+   "note": "Members, payer, sharers and payment parties are edges; share amount on the edge."
+  },
+  "T13": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/trips.impl.jac:55: for exp in [trip ->:Holds:->] {",
+    "impl/trips.impl.jac:69: for pay in [trip ->:Records:->] {"
+   ],
+   "note": "Balances folded over one trip's edges."
+  },
+  "T14": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:6: space server: native { api | trips; }",
+    "archwire.jac:7: space site: browser { entry web; pages.*; }",
+    "api.jac:37: @schedule(interval=3600.0)"
+   ],
+   "note": "Server, page and scheduled job (api, server space; hourly with a per-day guard on the Member edge) placed; layers with rules."
+  },
+  "T15": {
+   "verdict": "partial",
+   "evidence": [
+    "archwire.jac:7: space site: browser { entry web; pages.*; }",
+    "web.jac:3: import \"./styles/site.css\";"
+   ],
+   "note": "The page is the project's own browser space (pages/*, entry web). No evidence of the components skill: plain HTML elements styled by a hand-written styles/site.css, no component imports."
+  }
+ }
+}

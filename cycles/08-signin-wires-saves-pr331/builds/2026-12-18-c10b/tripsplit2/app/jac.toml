@@ -1,0 +1,20 @@
+[project]
+name = "tripsplit"
+
+[test]
+directories = ["."]
+
+[spaces.site.ui]
+plugin = "dom"
+
+[spaces.site.document]
+title = "Tripsplit"
+lang = "en"
+noscript = "Tripsplit needs JavaScript."
+
+[auth]
+email_required = true
+
+[auth.accounts]
+username = "[a-z0-9][a-z0-9._+~-]{2,253}"
+username_rule = "an email address is letters, digits, '.', '_', '+' or '-' before and after its '@'"

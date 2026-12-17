@@ -1,0 +1,86 @@
+Answers from this session only.
+
+## 1. Wrong: copied from a skill or docs page, then failed
+
+1. **Disconnect syntax.** I wrote `del p ->:M:-> t;` in a scratch file. `neojac run t.jac` failed with `error[E0026]: connect and disconnect operators need a right operand`. The working form is `p del ->:M:-> t;`, which `language/connecting` shows at lines 144–154 (`a del --> b`, `a del ->:E:-> b`). I did not consciously copy it, but the only page I had opened that spells it my way is `apps/data`, in "What of the graph is in memory": "Its edges come when they are first read or changed (`[n -->]`, `visit`, `del n --> m`)". The two pages disagree.
+
+Nothing else I took from a skill or page failed.
+
+## 2. Missing: needed, and in nothing I opened
+
+1. **How a server endpoint gets the caller's email.** `caller()` gives only the username (`apps/server`, "Who is calling"), and usernames can't contain `@` (`apps/server`, "The accounts plugin": "a username is never empty and never holds `@` or `:`"). Nothing I read gives an endpoint the account's email address. Instead I set `[auth.accounts] username` to a regex of the form `<local> at <domain>`. The page signs up with `ana at example.com` and the server turns that back into the email.
+2. **Comparing a filter field with a local of the same name is refused (W3040).** It came up three times:
+   - `neojac check --space api` on `[?:Person, user == user]`
+   - `neojac check --space api` on `[?:Trip, code == code]`
+   - `neojac check ledger.jac` on `[?:Reminder, ..., day == day]`
+
+   Neither the `writing-jac` nor the `building-an-app` error table mentions it. I renamed the locals each time.
+3. **What `jobj()` does with a malformed id, and whether `node in [p ->:E:->]` tests membership.** `apps/data` says only that a removed node's id gives `None`. I checked both in a scratch program, `exp/t.jac`: `jobj("nope")` gives `None`, and the membership test works.
+4. **Whether test blocks share one graph, and whether `root.shared` works under `neojac test`.** I found neither in what I read. I gave each test its own email domain (`trio("e1")` and so on) so tests couldn't collide. `root.shared` worked.
+5. **Answering a `confirm()` dialog in `neojac browse`.** The command list in step 7 of the `pages-and-components` skill doesn't include `dialog`. `neojac browse` said so itself when a dialog opened, and `neojac help browse` lists it.
+
+## 3. Examples each pattern was based on
+
+- **Data storage and links:**
+  - The `building-an-app` skill, step 2: the `Note`/`Tag` example and the bullets on a node type per kind of thing, an edge per relationship, owning as an edge, a record with fields as an edge, and filters. These gave `Member(seq)`, `Owes(cents)`, `Holds`, `Logs` and the filters.
+  - `apps/data`: the "Whose root" table and the example using `jobj`, `remove` and `isinstance`. These gave `root.shared`, `trip_for` and `expense_for`.
+  - The lock: `apps/server`, "Calls at once" (`glob stock ... selling: threading.Lock`).
+- **Endpoints:** `apps/server`, "Who is calling" (the `remove_post` example with `caller()` and `RemoteRejected`). The URL and body format came from step 4 of the `building-an-app` skill.
+- **Scheduled reminder:** `apps/server`, "Scheduled functions" (the `heartbeat` example).
+- **Pages and state:**
+  - The `pages-and-components` skill: the page in step 5 (`has`, `async can with entry`, `onSubmit` with `preventDefault`, `onInput`), the layout example, and the `app(children)` entry from step 3.
+  - Under `dom`, a component returns one expression: from "Before you start" in the same skill.
+  - `apps/ui-bindings`, "### dom": attribute names, `value` on `<select>`, keyed lists.
+  - `apps/pages`, "Routes" table: `page(id: str)`.
+  - `apps/pages`, "A space with no bundler": the `jac.toml` `ui`/`document` block.
+  - The sign-in form: `apps/pages`, "A page's own sign-in" (`sign_in_with([a for a in asks.actions if a.name == "register"][0], given)`).
+- **AI calls:** none.
+- **Archwire:**
+  - The `starting-a-project` skill, step 4: wires, and the layers example with edge rules.
+  - `neojac docs layer`, "A project with layers" (`edge Kept: store --> screen | main`).
+  - Spaces and app: the archwire in step 1 of the `pages-and-components` skill (`space site: browser { entry web; pages.* | ui.*; }`, `app web { run api; serve site; }`).
+- **Tests:** the `starting-a-project` skill, step 3 (test annex).
+
+## 4. Unclear
+
+1. The disconnect spelling in item 1 of question 1: `apps/data` reads `del n --> m` and `language/connecting` reads `a del --> b`. One of them is wrong, and I first used the `apps/data` form.
+
+No other passage was ambiguous. My other errors went against text that was clear:
+- E1278 from passing `lambda { load(); }` is covered in the `pages-and-components` skill.
+- E1146 and E2018 from wiring in the wrong order are covered in step 4 of the `starting-a-project` skill.
+
+## 5. Hard to find
+
+1. **The `dom` UI plugin.** First place looked: `neojac docs apps/index`, because the `pages-and-components` skill points there for setting up a browser space. A grep for "dom" found nothing about it there. My `sed '/^## dom/...'` on `apps/ui-bindings` printed nothing, because the heading is `### dom`; that was my mistake, not the page's. After `neojac docs search 'plugin = "dom"'`, I found it in `apps/ui-bindings` ("### dom", line 87) and `apps/pages` ("A space with no bundler").
+2. **The sign-in field and action names (`username`, `email`, `password`; `login`, `register`).** First place looked: `apps/pages`, "A page's own sign-in" (my read stopped partway through, see question 6). I found them in the running server's `GET /__jac/auth/` reply, and in the `register` curl in `apps/server`, "The accounts plugin".
+3. **Disconnect syntax:** first written from memory; found by grepping `language/connecting` (lines 144–154).
+4. **`neojac browse` commands:**
+   - `click 'text=...'` failed with `'text=Create trip' is not a valid selector`. The skill does say "a ref ... or a CSS selector".
+   - `browse find` failed with `it has no command 'find'`.
+   - `dialog` was found in `neojac help browse`, not in the `pages-and-components` skill.
+
+## 6. Partial reads
+
+- **`apps/server`:** the output was cut and saved to a file. I grepped its headings, then read lines 93–652 and 909–943. I did not see:
+  - 1–92, except a ~2 KB preview
+  - 653–908: the rest of "Limits", `@restspec`
+  - 944 to the end: Jobs, "Pages of other origins", "What the server will and will not read", environment variables
+- **`apps/pages`:**
+  - From the start through "A space with no bundler" (`sed '1,/^## Signing in/p' | head -230`).
+  - The end of the `@jac/runtime` table, "Signing in", and "A page's own sign-in" up to the `sign_in_with(...)` line of its example, where `head -150` cut it.
+  - Not seen: the rest of that example, "Calling the server", and everything after.
+- **`apps/ui-bindings`:** headings via grep, then lines 58–200 (file routes, dom, none, "Choosing a space's plugins", "What is checked"). Not seen: 1–57, and from 201 on (a project's own UI plugin, bundlers, "What is rejected").
+- **`apps/index`:** only grep matches for "dom|smallest" in its first 400 lines (lines 22, 49 and 50).
+- **`neojac docs component`:** headings via grep, then lines 17–370. Not seen: 1–16, and from 370 on (forms and events, calling JavaScript, rules a UI plugin adds, what is rejected, Markup, differences from React).
+- **`neojac docs layer`:** lines 1–120, up to the start of "Rules where an end is a layer". Not seen: the rest, including nested layers.
+- **`reference/jac-toml`:** only about 50 lines around `document]` (a space's headers and a space's document).
+- **`language/connecting`:** grep "del " only (lines 3, 144–154, 176 and 178).
+- **`edge-references`:** a grep for source/target/endpoints only (lines 33–327 matches, including 235–236).
+- **`neojac help browse`:** grep for dialog/confirm with `-A2`, so three lines.
+- **`neojac docs search 'plugin = "dom"'`:** first 10 lines.
+- **`neojac docs E1301`:** the output was sent to `/dev/null`, so nothing was seen.
+- **`designing-interfaces` skill:** printed with `head -120`; the output reached the skill's last paragraph, so it was probably seen whole.
+
+Read in full: the `starting-a-project`, `writing-jac`, `building-an-app` and `pages-and-components` skills, and `apps/data`.
+
+[cost $8.18, 1 turns]

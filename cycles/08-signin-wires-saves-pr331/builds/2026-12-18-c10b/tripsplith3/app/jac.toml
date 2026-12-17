@@ -1,0 +1,12 @@
+[project]
+name = "tripsplit"
+
+[auth]
+email_required = true
+
+[spaces.site.ui]
+plugin = "dom"
+
+[spaces.site.document]
+title = "Tripsplit"
+lang = "en"

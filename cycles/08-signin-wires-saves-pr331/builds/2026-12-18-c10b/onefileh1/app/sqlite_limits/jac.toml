@@ -1,0 +1,11 @@
+[project]
+name = "sqlite_limits"
+kind = "plugin"
+
+[plugin]
+fills = "limits"
+interface_ver = 1
+class = "sqlite_limits.limits.SqliteLimits"
+
+[packages]
+shared_db = { path = "../shared_db" }

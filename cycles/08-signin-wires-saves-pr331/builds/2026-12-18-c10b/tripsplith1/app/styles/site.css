@@ -1,0 +1,167 @@
+:root {
+    --ink: #1d2433;
+    --muted: #5b6475;
+    --paper: #f5f6f8;
+    --card: #ffffff;
+    --line: #d9dde5;
+    --accent: #1f6feb;
+    --danger: #b42318;
+    --good: #137333;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --ink: #e8ebf1;
+        --muted: #a2aab9;
+        --paper: #14171d;
+        --card: #1d222b;
+        --line: #343b48;
+        --accent: #6aa7ff;
+        --danger: #ff8a80;
+        --good: #6fd08c;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--paper);
+}
+
+.shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+.bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    gap: 12px;
+}
+
+.brand {
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.page {
+    display: grid;
+    gap: 16px;
+    padding-bottom: 32px;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+}
+
+.card h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+label {
+    display: grid;
+    gap: 4px;
+    font-size: 0.95rem;
+    color: var(--muted);
+}
+
+input, select {
+    font: inherit;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--ink);
+    width: 100%;
+    min-width: 0;
+}
+
+button {
+    font: inherit;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+}
+
+button.ghost {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--line);
+}
+
+button.danger {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid var(--line);
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.error {
+    color: var(--danger);
+    margin: 0;
+    min-height: 1em;
+}
+
+.good {
+    color: var(--good);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    text-align: left;
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.95rem;
+}
+
+ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+li {
+    margin: 4px 0;
+}
+
+@media (min-width: 720px) {
+    .two {
+        grid-template-columns: 1fr 1fr;
+        display: grid;
+        gap: 16px;
+    }
+}

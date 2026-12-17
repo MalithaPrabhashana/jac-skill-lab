@@ -1,0 +1,71 @@
+## 1. The three places that cost the most tool calls
+
+1. **Downloading the v0.6.15 binary: about 10 calls.**
+   - *Trying to do:* get the release's macOS arm64 asset and verify it.
+   - *What happened:* `gh release download` ran in the background, timed out at about 45 MB, and failed its checksum. Then `gh api` could not reach api.github.com. I also spent calls on progress checks and a `ps` check.
+   - *What worked:* a `curl -C -` resume loop against the direct release URL, then `shasum -a 256 -c` against the asset's published digest.
+2. **Renaming the `wait` local in the limits plugin: 5 calls.**
+   - *Trying to do:* fix `error[E0013]: 'wait' is a keyword`.
+   - *What happened:* my first `sed` targeted `impl/limits.impl.jac`, which didn't exist because `fmt --fix` won't move bodies out of a file that doesn't parse. Then a `find`. Then `sed` with `\b`, which BSD sed ignores, so only the `return` line changed.
+   - *What worked:* `sed 's/^\( *\)wait = /\1delay = /'` on `limits.jac`.
+3. **Tidying the two-instance check script's comments: 4 extra calls.**
+   - *Trying to do:* fix two comments I had garbled when writing the script.
+   - *What happened:* a `sed` attempt left a dangling line, so I had to read the file back.
+   - *What worked:* two `Edit` calls.
+   - *Close behind:* the docstring that was too long (E2373) cost 3 extra calls.
+
+## 2. What would have saved those calls
+
+1. **Download:** nothing that I opened covers installing a particular release version. `start/install` exists, but I never opened it, so I can't say whether it covers this.
+2. **`wait`:** `writing-jac` rule 8 already says so ("`skip`, `wait`, `flow` … cannot name a variable"). I had read it and didn't apply it. Two more facts would have saved the extra `sed` attempts:
+   - `fmt --fix` leaves a file that does not parse as it was (`writing-jac` step 3 says this).
+   - The BSD `sed` problem has nothing to do with neojac.
+3. **Script comments:** my own mistake. No docs were involved. For the docstring, the 120-character rule is in `writing-jac` step 2; I broke it anyway.
+
+## 3. Error codes hit more than once
+
+- **E0013 (2 runs).** The first `sed` didn't change the two `wait =` lines, because BSD sed does not support `\b`, so the same error came back on the next check and test.
+- **E1021 (3 sites in one run).** I wrote `every` without `()` in three tests, all for the same reason as the `piece` comparison (E1110). One edit fixed all of them.
+- E2373, E0005 and E1110 each appeared in only one run. That run printed each one twice, once from `check` and once from `test`.
+
+## 4. Finding the contracts, signatures and interface versions
+
+- **The contracts and versions themselves:** 2 calls, made in parallel: `cat abstractions/limits/contract.jac` with its `jac.toml`, and the same for `files`.
+- **The shipped plugins and `sqlfile`:** 3 more calls.
+
+The interface versions were already in the skill: step 1 says "1 for `limits` …, 2 for `files`". Two lines of `writing-a-plugin` "Before you start" sent me to the contracts:
+- `ls "$(neojac docs --path)/../abstractions/limits"   # contract.jac, jac.toml, and the plugin neojac ships`
+- "Read the contract and the shipped plugin before you write a line".
+
+## 5. How each plugin class was tested
+
+- **Both plugins:** a test annex (`limits.test.jac`, `files.test.jac`), run with `neojac test` in the package's directory. Each test makes the class directly (`SqliteLimits(...)`, `SqliteFiles(...)`, sometimes with `path=`) and calls `open(TestHost())`.
+- **`TestHost`:** copied from `writing-a-plugin` step 4. It is `obj TestHost(Host)`:
+  - `data_dir()` returns `os.environ["NEOJAC_TEST_DIR"]`;
+  - `upgraded()` does nothing;
+  - `secret()` returns `""`.
+- **"Two instances" in these tests** means two objects in one process on the same file. Separate processes were only tested by the app's two-instance check.
+- **`sqlshare`** was tested by calling `open_shared` directly, with no Host.
+- **Not done:** step 4's second half, building one program with `consume_limit` and switching plugins with `JAC_LIMITS=...`. The app bound the plugin through `jac.toml` instead.
+
+## About the `writing-a-plugin` skill
+
+### Parts I read and never used
+
+| Part | Recommendation | Why |
+|---|---|---|
+| Step 2 bullet on `AuthSettings` and deriving from an abstraction's settings | Move to docs (`apps/plugins` already has it) | Only `auth` has settings of its own, so it is noise for every other plugin |
+| Step 2 bullet on `accountbook` / `AccountsAuth` | Move to docs | Specific to `auth` |
+| Step 2 bullet on `Secret` | Keep, as one line | Common to any plugin that talks to a service; it just didn't apply here |
+| Step 2 bullet on cpython spaces ("do not annotate with" a Python class) | Keep, as one line | Short, and a real trap |
+| Step 3, a place (`kind = "place"`, `--place`) | Move to docs | Deployment, not writing the plugin |
+| Step 4, second half (`consume_limit` program, `JAC_LIMITS=` switch) | Keep | It's the real check that a plugin behaves like the standard one. I should have used it |
+| Step 5, `ui`/`bundler` tables | Move to docs or a separate skill | Nothing in it applies to a runtime plugin, and it is a fifth of the steps |
+| "Mistakes to expect" table | Keep | I hit none of them, but it's a cheap lookup |
+| "Where to look things up" | Keep | Short |
+
+### Anything that sent me the wrong way
+
+None. Every pointer led where it said: the contract path, `interface_ver` values, the `class` format, archwire, and `TestHost`. I briefly considered using `sqlfile` because step 2 names it, and chose my own library so the plugins wouldn't depend on a path into neojac's own source tree. That was a choice, not a misdirection.
+
+[cost $2.18, 1 turns]

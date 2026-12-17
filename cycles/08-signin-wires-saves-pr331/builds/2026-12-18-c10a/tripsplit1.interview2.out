@@ -1,0 +1,85 @@
+## 1. The three places that cost the most tool calls
+
+**a) Downloading the v0.6.15 binary: about 7 calls.**
+- I wanted to download the release, check its checksum, and compare it with the installed `neojac`.
+- `gh release download` ran past its 5-minute limit and then failed with `read: operation timed out`. I spent about five calls listing the directory, checking the processes and reading the output.
+- What worked: `curl -C -` to resume the partial file. The checksum matched, and the binary was byte-identical to the installed one, which had already reported `neojac 0.6.15` in my second call.
+
+**b) Adding payments to the trip page: about 7 calls.**
+- My Python edit looked for the page's text as I had originally written it. `fmt --fix` had re-indented that JSX, so the edit stopped with `ValueError: substring not found`.
+- Around it, the checks failed twice more:
+  - E1146 for `add_payment` and `delete_payment`: I had wired them before the page used them.
+  - E2346 for `record_payment` and `drop_payment`: they were not wired into `api`.
+- What worked: finding the line numbers of the formatted file (`grep`, then `Read`), splicing the new block in by line, and adding the wire the E2346 message spelled out.
+
+**c) Sign-up in the browser: about 6 calls.**
+- I passed `"register"` to `sign_in_with`. The page said `no way of signing in is 'undefined'`, and the console showed a 400 for `/__jac/auth/undefined`.
+- What worked: `asks = await sign_in_asks()`, then passing the matching item from `asks.actions`.
+
+## 2. What would have saved those calls
+
+- **a)** No neojac page was involved. Running `neojac --version` first would have shown the installed binary was already 0.6.15.
+- **b)** One line in `starting-a-project` would have prevented the E1146: "Add a name to it in the change that first spells it." I wired names ahead of the code that used them. The anchor failure was my approach: editing a formatted file by matching text that `fmt` had already rewritten. No docs line covers that.
+- **c)** The `apps/pages` table row "`sign_in_with(action, given)` … by `action`, one of `sign_in_asks()`'s" should say that `action` is the action object, as the example lower on the same page shows.
+
+## 3. Error codes hit more than once
+
+E1146 is the only code that came back in separate runs. It came three times:
+- `whoami` wired into `pages.layout` (step 1)
+- `add_payment` and `delete_payment` wired into `pages.trip` (step 4)
+- `dismiss_reminder` wired into `pages.index` (step 5)
+
+Each time it had the same cause: I wrote the wire in `archwire.jac` before the code that used it.
+
+W3040 (`user == user`) appeared three times, but in a single run with one cause.
+
+## 4. Sign-in and keeping trips apart
+
+**Sign-in:**
+- It uses the standard `accounts` auth plugin, with every endpoint tagged `:prot` and `caller()` naming the account.
+- The email is stored as the username with `@` written `~`, because a username may not hold `@`.
+- The sign-in page is my own form, using `sign_in_asks` and `sign_in_with`.
+
+**Keeping trips apart:**
+- Each person does not get their own root. Trips are shared between people, so every trip lives under `root.shared`.
+- A `Member` edge joins each `Trip` to each `Person`, and each `Person` node holds its account name.
+- Every read or change goes through `find_trip`, `find_expense` or `find_payment`. These refuse a missing id and a trip you are not in with the same message.
+
+**Where I learned it:**
+- `apps/server`, "Who is calling": `caller()` and `RemoteRejected`.
+- `apps/data`, "Whose root": `root.shared`, and `jobj`/`jid` with the `isinstance` check.
+- `apps/pages`, "A page's own sign-in".
+- `apps/server`, "The accounts plugin": the username rule and the `[auth.accounts]` settings.
+
+## 5. The daily reminder
+
+- It is a scheduled function, `@schedule(interval=3600.0) def remind_daily`, which runs every hour and once as the server starts.
+- A `Clock` node under `root.shared` keeps the last date it reminded on, so the work happens once per local day and a restart does not repeat it.
+- **Where I learned it:** `apps/server`, "Scheduled functions: @schedule", which says it runs "every `interval` seconds, the first time as the server starts" and that it has `root.shared` but no `root`.
+- `@schedule` takes only an interval, with no time of day. The once-a-day `Clock` node was my own addition.
+
+## 6. How amounts are kept
+
+- Every amount is an `int` number of cents.
+- The page sends what the person typed as a string. The server's `parse_cents` reads the whole and fractional parts as digits, with no float involved, and refuses more than two decimals. `fmt_cents` writes cents back as text.
+- **Why:** splits, sums and settle-up must be exact to the cent, and balances must add up to exactly zero. A 64-bit `int` does both; floats cannot.
+- **Where the pattern came from:** the example in `testing-and-formatting`, step 1, with its `cents(text)` and `label(c)` functions.
+
+## The skill I started from: `building-an-app`
+
+**Parts I read and never used:**
+
+| Part | Recommendation | Why |
+|---|---|---|
+| Step 5, a command-line program that calls the server (`[apps.cli.remote]`, untagged `count_notes`, `RemoteError` in a client) | Move to a docs page, leave a pointer | The most common case, a server with pages, never needs it, and it is the longest part of the skill. I did use one idea from it: a module no space holds (`model.jac`) for the types both sides use. That idea should stay. |
+| Step 6, building and running both with `JAC_DEPLOY_KEY` | Move with step 5 | It only applies to the client program |
+| Step 7, streams, `Iterator[T]` and `commit()` | Move to a docs page | `apps/server` already covers them. The `threading.Lock` advice from the same step was used and should stay. |
+| Step 8, deploying with environment variables | Keep | It is short, and I cited `JAC_TRIPSPLIT_DATA` from it in the README |
+| The walker examples (`AddNote`, `MyNotes`) | Keep | I used `def:prot` functions instead, but the examples show `:pub` against `:prot` and `root`, and the node, edge and filter lines in them were what I followed |
+| Mistakes-table rows E1212, E1182, E1211, E1210, E0013 | Keep | They are one line each and cheap |
+
+**What sent me the wrong way:** nothing in `building-an-app`, even briefly. The wrong turns in this build came from:
+- the `sign_in_with` row in `apps/pages`
+- my own habit of wiring names before writing the code that uses them, which `starting-a-project` already warns against.
+
+[cost $9.15, 1 turns]

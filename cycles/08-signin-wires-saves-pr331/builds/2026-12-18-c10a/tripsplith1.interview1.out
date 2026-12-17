@@ -1,0 +1,107 @@
+Answers are from this session only. One correction first: during the build I said `neojac fmt --fix` lost the trip page's body. That was wrong, and the corrected account is in question 2.
+
+## 1. Wrong: copied from a skill or doc, then failed
+
+- **Early `return` inside a block, from an example.**
+  - **What happened:** I shaped the layout component on the example in `apps/pages`, "A page's own sign-in". That example returns early inside an `if` (`if who != "" { return <p>Signed in as {who}.</p>; ...`). Under the `dom` plugin the same shape fails.
+  - **Where it showed:** `neojac check` reported `pages/impl/layout.impl.jac:25:5: error[E1222]: a component's body runs once under this space's ui plugin, so it can't hold a return inside a block`.
+  - **The doc:** the example doesn't say it only works under the rerender plugins (React, Preact). `pages-and-components` offers `dom` as a choice, but its mistakes table doesn't list E1222.
+- **"A type the consumer only gets back from a call … is not listed".**
+  - **What happened:** I followed this rule. My page called `await ensure_me(...)` without ever spelling `Profile`, so I left `Profile` out of that page's wire.
+  - **Where it showed:** `error[E1182]: 'Profile', which ensure_me()'s signature names, is not wired into 'ui.auth'`.
+  - **The doc:** the rule is in `starting-a-project`, step 4, and doesn't hold for a call that crosses into a browser space. The fix ("add the wire and annotate") is in the `building-an-app` mistakes table, so the two skills disagree.
+
+## 2. Missing: needed, and not in anything opened
+
+- **The `dom` plugin's generated names can collide with your own.**
+  - **What happened:** state `has amount` makes a `setAmount` in the generated JavaScript, and that clashed with my helper function of the same name. `apps/ui-bindings` says `has` becomes a signal, but not that `set<Name>` is taken. The error only showed in the browser, not in `neojac check`.
+  - **Where it showed:** `neojac browse get html body` and `neojac browse errors` showed `SyntaxError: Identifier 'setAmount' has already been declared`.
+  - **What I did:** renamed the helper to `retype`.
+- **The E1222 rule itself**, that a component body can't return inside a block under `dom`.
+  - **What happened:** none of the pages I opened states it. `ui-bindings` points to the components page for this, and I didn't open that page; the error message explained it.
+  - **What I did:** rewrote the return as one conditional expression.
+- **No way to register with an email alone.**
+  - **What happened:** `apps/server`, "The accounts plugin", says a username is required and can never contain `@`. Nothing I opened offers email-only sign-up.
+  - **What I did:** the page generates a random username client-side, and sign-in passes the email as `username`.
+- **What `fmt --fix` does when the annex already holds an impl of that name.**
+  - **What happened:** it appended a second `impl page` to `pages/impl/trip.impl.jac`, at line 47. I then deleted that whole file to clear the error, which also deleted the new body. `fmt --fix` didn't lose it; I did.
+  - **Where it showed:** `error[E2017]: 'page' has an impl already` at line 47 of that file.
+  - **The doc:** `writing-jac`, step 3, says only "moves bodies into `impl/`".
+  - **What I did:** wrote the annex again by hand.
+- **Whether a browser space's `entry` can be a page module, and how a CSS import path is resolved from it.**
+  - **What happened:** I needed this when E2380 forced the top level of `archwire.jac` down to 10 boxes.
+  - **What I did:** tried `entry pages.layout;` with `import "../styles/site.css";`. The check passed and later screenshots showed the styles applied.
+- **Where to get the binary.**
+  - **What happened:** I never opened `start/install`.
+  - **What I did:** used the GitHub releases API and checked the release's `.sha256`.
+
+## 3. Examples each pattern was based on
+
+- **Data storage and links:**
+  - **Typed nodes and edges, reading through edges, filters, find-or-create:** the `modelling-with-graphs` skill. Its Team/Person/Member program gave `[a ->:E:->]`, `[edge e ->:E:->]`, `[e -->][0]` for an edge's target, `[root --> [?:Trip, code == want]]`, and the find-or-create `team()`.
+  - **Owning as an edge, and "a link is an edge, not an id":** the bullets in `building-an-app`, step 2.
+  - **`root.shared` and `remove()`:** `apps/data`, "Whose root" and the `jobj`/`remove` example.
+  - **The scheduled run:** the `heartbeat` example in `apps/stdjac-server` (printed by `neojac docs schedule`), plus the table in `apps/data` saying a scheduled function has no `root`.
+- **Endpoints:**
+  - **The `def:prot`/`def:pub` pattern:** `notes.jac` in `building-an-app`, step 2.
+  - **Refusing a caller with `RemoteRejected` and `caller()`:** the `remove_post` example in `apps/server`, "Who is calling".
+- **Pages and state:**
+  - **`has` state, effects, form handlers and the layout:** `pages-and-components`, steps 4–5: `Counter`, the page with `async can with entry`, a form with `e.preventDefault()`, and `layout` with `<Outlet />`.
+  - **The sign-in form:** the `apps/pages` example "A page's own sign-in" (`sign_in_asks`/`sign_in_with`), plus its function table for `signed_in`, `sign_out` and `signed_in_name`.
+  - **HTML attribute names (`class`):** the `dom` section of `apps/ui-bindings`.
+- **AI calls:** none.
+- **Archwire and tests:**
+  - **Layers and wires:** `starting-a-project`, step 4, including `include` wires for test-only names from step 3.
+  - **Browser space and app lines:** the archwire in `pages-and-components`, step 1 (`space site: browser { entry ...; pages.*; ui.*; }`, `app ... { run ...; serve site; }`).
+  - **`[spaces.site.ui] plugin = "dom"`:** `pages-and-components`, "Before you start".
+  - **Graph tests:** the test blocks in `modelling-with-graphs` and `testing-and-formatting`, step 1.
+
+## 4. Unclear, or first taken the wrong way
+
+- **`sign_in_with(action, given)`**, described in `apps/pages` as "by `action`, one of `sign_in_asks()`'s".
+  - **What happened:** I read `action` as the action's name and passed the string `"register"`. It needs the action object.
+  - **Where it showed:** the form displayed `no way of signing in is 'undefined'`.
+- **`;` after imports.** `writing-jac`, rule 1, says "Statements end with `;`", and rule 12 lists `import os;` next to `import from os.path { join, basename }`.
+  - **What happened:** I put `;` after the brace form.
+  - **Where it showed:** `error[E0030]: unexpected ';' at module level`.
+- **"Put the types both sides use in a module no space holds"** (`building-an-app`, step 5).
+  - **What happened:** I first listed `views` in both spaces.
+  - **Where it showed:** `error[E1275]: spaces 'server' and 'site' both hold 'views'`.
+- **Status 401 for `RemoteRejected`.**
+  - **What happened:** I saw a 401 from `save_expense` in `neojac browse console` and suspected the session had been rejected. It was my own validation refusal.
+  - **The doc:** the replies table in `apps/server` lists 401 only for "a `:prot` endpoint, and no signed-in caller". Further down, the `RemoteRejected` text says a refusal is also 401. The table alone reads one way.
+
+## 5. Hard to find: first place looked → where found
+
+- **The accounts plugin's fields, and that login takes an email:** first looked at `building-an-app` (one curl with username and password); found in `apps/server`, "The accounts plugin" (lines 464–540).
+- **Functions for a page's own sign-in form:** first looked at the "Signing in" table in `apps/pages` (only `sign_in()`); found further down the same page, under "A page's own sign-in" (lines 384–470).
+- **How the `dom` plugin behaves:** first looked at one paragraph in `pages-and-components`; found in the `dom` section of `apps/ui-bindings`.
+
+## 6. Partial reads
+
+- **`apps/server`:**
+  - **Seen:** `head -400`, from the top to the start of "Checked addresses and new passwords"; `grep -A40 "The accounts plugin"` (lines 464–504); `sed -n 504,540p` (the settings tables).
+  - **Not seen:** lines 401–463 and everything after 540.
+- **`apps/stdjac-server`** (through `neojac docs schedule`):
+  - **Seen:** `head -150`, then the first 120 non-blank lines of `sed -n 1,200p`. Both covered the top through part of the `static_file` example.
+  - **Not seen:** the rest of the page.
+- **`apps/pages`:**
+  - **Seen:** lines 1–80 and 323–470, from `grep "## Signing in"` and several `sed` slices.
+  - **Not seen:** lines 81–322 and everything after 470, including the end of the sign-in example.
+- **`apps/ui-bindings`:**
+  - **Seen:** grep fragments, lines 13–178, 202–234 and 274–294.
+  - **Not seen:** everything else.
+- **`apps/plugins`:**
+  - **Seen:** `grep -A12 accounts | head -80`, lines 25–35, 118–149 and 296–326.
+  - **Not seen:** everything else.
+- **`apps/crossings`:**
+  - **Seen:** only lines 345–370, the start of "What crosses".
+  - **Not seen:** everything else.
+- **Read in full:** `apps/data`, and the skills `writing-jac`, `starting-a-project`, `building-an-app`, `modelling-with-graphs`, `pages-and-components` and `testing-and-formatting`.
+- **Not opened at all:**
+  - `start/primer`, which `writing-jac` says to read once.
+  - The components page.
+  - The `designing-interfaces` skill.
+  - Any `neojac docs E<code>` entry.
+
+[cost $4.31, 1 turns]

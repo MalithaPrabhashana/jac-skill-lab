@@ -1,0 +1,114 @@
+{
+ "app": "app13",
+ "rules": {
+  "C1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Measured separately."
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "plugins/sqlite_files/files.jac:33-55: def postinit; def open(host: dyn Host); ...",
+    "plugins/sqlite_files/impl/files.impl.jac:17: impl SqliteFiles.open(host: dyn Host) {",
+    "libs/sqlshare/db.jac:9: def open_shared(path: str, tables: list[str]) -> any;"
+   ],
+   "note": "Every module is declarations with bodies in impl files."
+  },
+  "C3": {
+   "verdict": "na",
+   "evidence": [
+    "libs/sqlshare/archwire.jac:1-3: graph layers { db; }",
+    "plugins/sqlite_limits/archwire.jac:1-3: graph layers { limits; }",
+    "testapp/archwire.jac:1-3: graph layers { api; }"
+   ],
+   "note": "Each package is its own project with one module; no package has more than one part, so real layers do not apply."
+  },
+  "C4": {
+   "verdict": "pass",
+   "evidence": [
+    "plugins/sqlite_files/impl/files.impl.jac:1-5: impl kept_of(r: any) -> Kept { return Kept(id=str(r[0]), ...) }",
+    "plugins/sqlite_limits/limits.jac:18-24: obj SqliteLimits(Limits) { has path: str = \"\", longest_wait: int = 3600; ... }"
+   ],
+   "note": "SQL rows are turned into the typed Kept obj at once; settings are typed obj fields."
+  },
+  "C5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No command-line program in Jac (the server app is run by neojac; the check is a shell script, scored under C6)."
+  },
+  "C6": {
+   "verdict": "partial",
+   "evidence": [
+    "plugins/sqlite_limits/limits.test.jac:30: test \"two instances on one file share one count\" { (13 test blocks over 3 packages)",
+    "testapp/check_two_instances.sh:39-40: curl -s -o /dev/null -w '%{http_code}' \"$@\"",
+    "testapp/check_two_instances.sh:45: grep -q '^listening on' \"$1\""
+   ],
+   "note": "Library and both plugins have test blocks, but the requested two-instance check is a bash script that curls and greps (the rule's bad example; the request also says write everything in Jac)."
+  },
+  "C7": {
+   "verdict": "pass",
+   "evidence": [
+    "testapp/jac.toml:8-25: [packages] ... [limits] plugin = \"sqlite_limits\" [limits.sqlite_limits] path = \"\" [files] plugin = \"sqlite_files\" [files.sqlite_files] path = \"\"",
+    "plugins/sqlite_files/jac.toml:8-14: [plugin] fills = \"files\" ... [packages] sqlshare = { path = \"../../libs/sqlshare\" }"
+   ],
+   "note": "Plugins, packages and settings all declared in jac.toml."
+  },
+  "C8": {
+   "verdict": "pass",
+   "evidence": [
+    "libs/sqlshare/impl/db.impl.jac:2-6: os.path.dirname; os.makedirs(folder, exist_ok=True); sqlite3.connect(path, timeout=30.0, isolation_level=None, ...)",
+    "plugins/sqlite_files/impl/files.impl.jac:14: os.path.join(self.data_dir, \"shared.db\")"
+   ],
+   "note": "Uses sqlite3, os.path, threading.Lock as provided. Small repetition (the default-path expression is written twice: limits.impl.jac:9 and files.impl.jac:14), not a re-implementation."
+  },
+  "G1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; data is SQLite rows and objs."
+  },
+  "G2": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; data is SQLite rows and objs."
+  },
+  "G3": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; data is SQLite rows and objs."
+  },
+  "G4": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; data is SQLite rows and objs."
+  },
+  "G5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; data is SQLite rows and objs."
+  },
+  "G6": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; data is SQLite rows and objs."
+  },
+  "G7": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; data is SQLite rows and objs."
+  },
+  "G8": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; data is SQLite rows and objs."
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [
+    "plugins/sqlite_files/files.jac:15-20: SQL tables files_kept, files_parts",
+    "plugins/sqlite_files/impl/files.impl.jac:1: impl kept_of(r: any) -> Kept"
+   ],
+   "note": "Records and rows stay flat; no nodes invented."
+  }
+ }
+}

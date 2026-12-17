@@ -1,0 +1,25 @@
+# The test app: an HTTP server with a rate-limited ping and a file upload and
+# download. It names both plugins here and imports neither: they are the
+# project's `limits` and `files`, and the instances on one machine share them
+# through the one SQLite file each plugin's path names.
+[project]
+name = "testapp"
+
+[packages]
+sqlite_limits = { path = "../plugins/sqlite_limits" }
+sqlite_files = { path = "../plugins/sqlite_files" }
+
+[limits]
+plugin = "sqlite_limits"
+
+[limits.sqlite_limits]
+# Empty: shared.db in the app's data directory. Instances that must share a
+# count point this at one file on the machine (JAC_LIMITS_PATH does it per run).
+path = ""
+
+[files]
+plugin = "sqlite_files"
+
+[files.sqlite_files]
+# Empty: shared.db in the app's data directory, as the limits plugin's is.
+path = ""

@@ -1,0 +1,99 @@
+Everything below is from this session; the counts are rough, from the transcript.
+
+## 1–2. The three places that cost the most tool calls
+
+**A. Driving the trip page in the browser (about 20 calls across steps 3–5).**
+- **What I was trying to do:** add, edit and exact-split an expense, then use "Mark paid", at 375 px.
+- **What went wrong:**
+  - The page came up blank. `neojac browse get html body` showed `SyntaxError: Identifier 'setAmount' has already been declared`, because the `dom` plugin generates `setAmount` for `has amount`.
+  - Twice my clicks landed on the brand link instead of the trip.
+  - A fill silently did nothing: I passed `e21` instead of `@e21`, and I'd sent the error message to `/dev/null`. That took four more calls to find, including a curl check of Cat's token.
+- **What finally worked:** renaming the helper to `retype`, and taking refs from a fresh snapshot with the `@` prefix.
+- **What would have saved the calls:**
+  - The `setAmount` collision is documented nowhere I looked. One line in the `dom` section of `apps/ui-bindings` would cover it: `has x` takes the name `setX`.
+  - The `@` rule was already in `pages-and-components`, step 7 (`neojac browse click @e3`). That one was my mistake.
+
+**B. Sign-in in the browser (about 15 calls in step 1).**
+- **What went wrong, in order:**
+  1. The browser space defaulted to React and stopped with "no npm tree".
+  2. `dom` then refused my layout with E1222 (early `return` in a block).
+  3. E1182 asked for `Profile` to be wired in.
+  4. The form failed with "no way of signing in is 'undefined'", because I passed `"register"` where `sign_in_with` takes an action object.
+  5. The header showed the random username instead of the person's name.
+- **What finally worked:** look up the action with `sign_in_asks()` and pass the object; take the display name from the `Profile` that `ensure_me` returns.
+- **What would have saved the calls:**
+  - A clearer table line in `apps/pages` for `sign_in_with` saying "the action object, not its name". The example below that table already does this.
+  - An E1222 row in the `pages-and-components` mistakes table, with a note that the `apps/pages` sign-in example only works under React.
+
+**C. Archwire wires (about 14 `neojac check` rounds).**
+- **What I was trying to do:** wire each new module as I wrote it.
+- **What went wrong:** E1146, E2346, E2018, E1098 and E1182 in turn. Mostly I wrote shared wires (`views ++> a | b | c { all names }`) or wired names before the code used them.
+- **What finally worked:** one wire per consumer, listing exactly the names it spells, and copying the wire each error message suggested.
+- **What would have saved the calls:** `starting-a-project`, step 4, already says "Consumers that each spell all of the same names share a wire". It also suggests writing the import and letting E1144 print the wire. I didn't follow either. A command that prints every wire a project needs would have saved most of these calls.
+
+**Fourth: downloading the binary (about 12 calls).**
+- **What went wrong:** the transfer stalled twice. A second writer then corrupted the file, so its checksum didn't match.
+- **What finally worked:** one clean download in the foreground, checked against the release's `.sha256`.
+- This was a network problem, not a docs gap. I never opened `start/install`.
+
+## 3. Error codes hit more than once
+
+| Code | Times | Why it came back |
+|---|---|---|
+| E1146 | 5+ | I kept grouping consumers into one wire, or wiring names ahead of their use (step 1 `Profile`, step 2 twice, step 3, step 5 `NoticeLine`, `put_expense`, `Draft`) |
+| E2346 | 3 | I used a new name without its wire: `AuthForm` (after I dropped its wire), `settle_plan`/`Settlement` into `api`, `settle_plan` in the ledger test |
+| E2018 | 2 | I spelled a type without wiring it: `Person` in `api`, then `Transfer`/`Settlement` |
+| E2373 | 2 | Module docstrings over 120 characters: `money`, then `ledger`, `api` and `views`. I never counted the length before writing |
+
+Every other code (E0030, E1275, W3055, E1222, E1182, E2201, E0013, E2017, E1050, E1053, E2380, E1098, W3051) happened once.
+
+## 4. Sign-in, and keeping each person's trips apart
+
+- **Sign-in:** the standard `accounts` auth plugin. The server has no account table of its own. The page has its own form built with `sign_in_asks`/`sign_in_with`.
+- **Each person:** endpoints are `def:prot`, so each account has its own root. A `Person` node hangs off that root by an `Is` edge.
+- **Trips:** a trip is reached from the person through `Member` edges. Each trip is also listed on `root.shared`, so it can be found by invite code.
+- **How trips are kept apart:** by code, not by where the data sits. Every trip endpoint goes through `trip_for(me, id)`, which refuses anyone who isn't a member. Tests in `ledger.test.jac` cover this.
+- **Where I learned it:**
+  - `building-an-app`, steps 2 and 4: `:prot`, and each caller's own root.
+  - `apps/data`, "Whose root": `root.shared`.
+  - `apps/server`, "The accounts plugin" and "Who is calling": `caller()` and `RemoteRejected`.
+  - `apps/pages`, "A page's own sign-in".
+
+## 5. The daily reminder
+
+- **How it runs:** `@schedule(interval=86400.0) def daily_reminders`.
+- **What it does:** it walks the trips listed on `root.shared` and adds a `Reminder` node, linked to the member by a `Notice` edge, for each member whose balance is below −20.00.
+- **Duplicates:** prevented by a `notified` date stored on the `Member` edge.
+- **Where I learned it:**
+  - `neojac docs schedule`, which prints `apps/stdjac-server`. Its table says the function runs "every `interval` seconds, the first time as it starts".
+  - `apps/data`, "Whose root", for the fact that a scheduled function has no caller, so it reads `root.shared`.
+- **Limit:** it runs 24 hours after each start, not at a fixed time of day.
+
+## 6. How amounts are kept
+
+- **Form:** a whole number of cents (`int`).
+- **Why:** the spec says amounts are exact to the cent. Floats would round wrongly, and an equal split has to hand out the leftover cents (3.34, 3.33, 3.33) so the total adds up exactly.
+- **Input:** `parse_cents` turns typed text into cents and refuses more than two decimals.
+- **Why not decimal:** whole cents do everything needed, and an `int` crosses to the page as plain JSON. I didn't open `library/decimal`.
+
+## The skill I started from: `writing-jac`
+
+I read it in the same call as `starting-a-project`.
+
+**Read, but not used for this build:**
+
+| Part | Recommendation | Why |
+|---|---|---|
+| Step 6, building and running a loose file (`neojac run main.jac`, `build -o main`) | Keep, shorter | A project runs by app name, which is what I used. One line on loose files is enough. |
+| Rule 2, entry blocks | Keep | This project has no entry blocks, but it's a core rule for every program. |
+| Rule 13, 64-bit `int` and decorators being compile-time | Move to a docs page | Neither mattered here. It's a fact to look up, not a rule for every edit. |
+| Mistakes rows E5090, W1051, E1490, W3035, E1003, E1004 | Keep | I hit none of them, but the rows are cheap and stop common errors. |
+| "Where to look things up" table | Keep | I used other pages, but it's short and points the right way. |
+| The `human_mode` warning | Keep | Not relevant here, and it costs one line. |
+
+**What sent me the wrong way, even briefly:**
+- **Rule 12** puts `import os;` beside `import from os.path { join, basename }`. Together with rule 1 ("statements end with `;`"), I added `;` after the brace form and got E0030.
+- **Step 2** says to write bodies inline and let `fmt --fix` move them to the annex. I did that while rewriting `pages/trip.jac`, which already had an annex. `fmt --fix` added a second impl, which caused E2017, and I then deleted the whole annex, losing the new body.
+- **Rule 8 lists `case` as reserved**, and I still used it as a loop variable (E0013). That was my mistake: the rule was clear.
+
+[cost $4.58, 1 turns]

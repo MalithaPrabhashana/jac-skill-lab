@@ -1,0 +1,82 @@
+Every item below comes from what happened in this session.
+
+## 1. Wrong
+None. Everything I copied from a skill or docs page and that later failed was my own misreading or edit; those cases are under 4.
+
+## 2. Missing
+- **A component body under `dom` cannot `return` from inside an `if`.**
+  - Seen in: `neojac check`, as `pages/impl/trip.impl.jac:117:5: error[E1222]: a component's body runs once under this space's ui plugin, so it can't hold a return inside a block`.
+  - Not in: the pages-and-components skill or the parts of `apps/ui-bindings` I read. The "dom" section only points to Components and JSX, which I never opened.
+  - Instead: one `return` with conditional JSX (`{<section> if loaded and view.ok else <span></span>}`).
+- **`except ... as e` cannot reuse a name that is already a local**, here the handler's own `e: any` parameter.
+  - Seen in: `pages/impl/index.impl.jac:31:11: error[E1453]: 'e' is a local already`.
+  - Not in: the pages-and-components skill, whose example uses `e: any` for handlers, or the lines of `language/exceptions` I grepped.
+  - Instead: renamed it to `err`.
+- **What `neojac fmt --fix` does when the module already has an impl annex.** It appended the moved body to the existing `pages/impl/index.impl.jac` (at line 99), which left two impls.
+  - Seen in: `error[E2017]: 'page' has an impl already`.
+  - Not in: starting-a-project step 2 ("If you write the impls in the module first, `neojac fmt --fix .` moves them into impl/") or writing-jac step 3. Both describe only the first move.
+  - Instead: I deleted the annex files. That also deleted bodies that existed only there, so I rewrote the `api`, `money` and layout bodies twice. The data loss was my own mistake; the missing fact is what made it likely.
+- **Whether a `@schedule` function can be called directly from a test.** Nothing I read said. I called `daily_reminders()` in `reminders.test.jac`, and it worked.
+
+## 3. Examples
+- **Data storage and links:**
+  - Nodes and typed edges (`Trip`, `Member: Trip --> Account`, `+>:E:+>`, `[trip ->:Member:->]`, `del ->:E:->`): the modelling-with-graphs skill's Team/Person/Member program, and building-an-app step 2 (Note/Tag/Tagged).
+  - Shared data in `root.shared`: the building-an-app step 5 `count_notes` example, and the `apps/data` "Whose root" table.
+  - Look-up and removal by id (`jobj` with an `isinstance` check, `remove`): the `apps/data` `read(id)`/`drop(id)` example under "Every node and edge has an id".
+- **Endpoints:**
+  - `def:prot` functions: building-an-app step 2 and the "shortest server" in `apps/server`.
+  - `caller()`: the `apps/stdjac-server` table, line 44 (signature only, no example).
+  - `@schedule(interval=...)`: the `apps/server` "Scheduled functions" heartbeat example.
+  - The `threading.Lock` guard: building-an-app step 7 prose (no code).
+- **Pages and state:**
+  - `has` state, `async can with entry`, `onSubmit` with `e.preventDefault()`, `onInput`: the pages-and-components skill steps 4–5 (the Counter and the index page).
+  - The layout with `<Outlet />`: the skill's `pages/layout.jac` example.
+  - `sign_in`/`sign_out`/`signed_in_as`: the `apps/pages` "Signing in" table and example, around lines 333–372.
+  - `navigate`: the `apps/pages` table line 255 (no example).
+  - `RemoteError` handling: the skill's bullet on catching it.
+- **AI calls:** none in the code.
+- **Archwire:**
+  - `graph layers`, `graph spaces` and `graph import` wires: starting-a-project step 4.
+  - The browser space plus `app ... { run ...; serve site; }`: pages-and-components step 1.
+  - The `include` wire for test-only names: starting-a-project step 3, and the `language/modules-wiring` table line 27.
+  - `[spaces.site.ui] plugin = "dom"`: the pages-and-components skill's "Before you start".
+- **Tests:** the testing-and-formatting skill step 1 (`test` blocks, try/except for expected errors).
+
+## 4. Unclear
+- **`<space>` in the endpoint URL.** In building-an-app and `apps/server`, the examples name the app and the space both `api` (`/__jac/call/api/notes/greet`), so they don't show which one goes in the URL. I used the app name `tripsplit`, and every call answered `{"ok": false, "kind": "failed", "detail": "no such endpoint"}`. It worked with the space name `backend`.
+- **Where the `;` goes on an `include` wire.** The `language/modules-wiring` table puts `include core.shared ++> main;` and `include core.shared ++> main { pad, trim as strip }` side by side. I put a `;` after the braced form, which gave `archwire.jac:41:98: error[E0094]: expected a wire ... found ';'`.
+- **Whether `fmt --fix` "moves bodies into impl/" can be repeated** on a module whose annex already exists. I read starting-a-project step 2 that way, and it led to the E2017 case under 2.
+
+## 5. Hard to find
+- **How a server function learns who is calling.**
+  - First looked: `apps/data` "Whose root", then the first 9000 characters of `apps/server`, then `neojac docs search "signed-in caller"` and `neojac docs search "username"`. None of them had it.
+  - Found: the name `caller` in the `apps/stdjac` "What a program imports" table, and its signature at `apps/stdjac-server` line 44.
+
+## 6. Partial reads
+- **writing-jac:** the output was cut to a 2KB preview, then read as slices: `sed '1,400p' | tail -n +40` (line 40 on) and `sed '1,40p' | tail -25` (lines 16–40). Probably all of it, but in pieces.
+- **apps/server:**
+  - `head -c 9000`: the intro through the start of "Streams".
+  - A grep for schedule and auth lines.
+  - `sed '460,560p'`: the accounts plugin and its settings.
+  - `sed '905,945p'`: scheduled functions, up to the start of Jobs.
+  - Not seen: "Who is calling", "Calls at once", restspec, limits, jobs.
+- **apps/stdjac:** `head -c 5000`, through the start of the contracts table.
+- **apps/stdjac-server:** only `grep -B2 -A12 caller | head -120`.
+- **apps/pages:**
+  - `sed '1,120p'`: the shortest site and routes.
+  - `sed '325,372p'` and `sed '370,420p'`: signing in.
+  - Grep hits for sign_in and navigate.
+- **apps/ui-bindings:**
+  - `grep -A12` around "dom" (`head -80`).
+  - A grep for config lines (`head -40`).
+- **toolchain/projects:** `head -80`, through "Making a project".
+- **language/exceptions:** only the grep for "except" (`head -30`).
+- **language/modules-wiring:**
+  - `grep -B3 -A6 include | head -60`.
+  - An earlier `head -5 >/dev/null`, which printed nothing.
+- **library/random:** only the grep for "choice".
+- **toolchain/store:** `head -5 >/dev/null`, so nothing seen.
+- **`neojac docs search` results:** `head -40` each.
+- **Never read at all:** the resolving-diagnostics and language-models-and-agents skills, which were saved to files but not opened.
+
+[cost $4.34, 1 turns]

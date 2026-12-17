@@ -1,0 +1,63 @@
+These answers come only from what happened in this session. Skill names are `neojac skills <name>`; docs pages are `neojac docs <page>`.
+
+## 1. Wrong (copied as written, then failed)
+
+- **`neojac browse press Enter` did not start the game.** The command list in `building-a-game` step 3 has `neojac browse press Enter` as the way to start. I ran it and the next two screenshots (`play1.png`, `play2.png`) still showed the title screen. What worked was `neojac browse click "#game"`, then `keydown Enter`, a 0.3 s sleep, then `keyup Enter`.
+- **The page module copied from the docs fails `check`.** I copied `import from "@jac/runtime" { mount }` from the `front.jac` example in `apps/hosts`, "A program in a page". I also set `[spaces.front.ui] plugin = "dom"` as that page says. `neojac check front.jac` still gave `error[E1145]: module '@jac/runtime' has no 'mount'`. `neojac build` passed and the page ran, so only checking the file by its path fails. The page says only "without it, `mount` is E1145".
+- **A fix suggested by an error message failed.** This came from a diagnostic, not a page. The session tests used `Jelly`, and `neojac test` gave `E2346 ... add jelly ++> session { Jelly } to archwire.jac`. I added that wire, and the next run gave `E1146: 'Jelly' is wired into 'session', which never uses it`, so five test runners failed to build. The correct form was `include jelly ++> session { Jelly }`, which is in `starting-a-project` step 3.
+- **`fmt --fix` did not fix W3005.** `writing-jac` step 3 says `fmt --fix` "rewrites old spellings (W3004, W3005) ... even in a file that still has type errors". In the step 4 rewrite, `neojac fmt --fix .` printed `3 errors ... E0013` for other files. The `check` after it still reported `fish.jac:44:20: error[W3005]` for `def keep_inside() {`, and `fish.jac` itself was fine. I did not find out whether errors in other files stop the whole run.
+
+## 2. Missing (needed, not in anything opened)
+
+- **The date in the browser build.** `date.today()` gave `2026-12-17` while the local date was 2026-12-18 (UTC+5:30). Neither the raylib page's desktop/page table nor the "What raylib's window is in a page" table in `apps/hosts` mentions the date or time zone. I tried passing `"env": {"TZ": ...}` to `canvas_host`, which changed nothing. I removed it and reported the browser date as UTC.
+- **`DrawTriangle` winding order.** The raylib page sends readers to the cheatsheet and says nothing about it. My tail triangle never drew. I reversed the points, but in that test the fish faced left, which flips the winding again, so both tests had the same effective order and my test proved nothing. I replaced the tail with `DrawEllipse` instead of finding the cause.
+- **Renaming the project.** `neojac create .` named it `app` after the directory, and none of the pages I opened says how to rename one. I edited `jac.toml` and `archwire.jac` by hand, and it worked.
+- **Conditional expressions (`a if c else b`).** I used them without finding them in any page I opened; `check` accepted them.
+
+## 3. Examples
+
+- **Data storage:** plain `obj` with `has` fields and bodies in `impl/`. This was based on the `Point` program in `writing-jac` and the `Shelf` example in `starting-a-project` step 2. The desktop scores file (`disk.jac`) used `with open(...)` from `language/context-managers`. The browser's `localStorage` save and load (`keep`/`start`) came from the `front.jac` in `apps/hosts`, "A program in a page".
+- **Links (nodes, edges):** none.
+- **Endpoints:** none.
+- **Pages and state:** `front.jac` was copied from that same `front.jac` in `apps/hosts`. The screen state (`Session`) has no example behind it.
+- **AI calls:** none.
+- **Archwire:**
+  - The two spaces and the `site` app serving `front, web` came from `apps/hosts` "A program in a page". The native and wasm spaces both naming `entry main` came from `building-a-game` step 1.
+  - The wires and the `include` wire came from `starting-a-project` steps 3 and 4.
+  - I did not use the world/play/screen layers that `building-a-game` step 1 recommends. I kept ten modules flat at the top level and merged modules to stay within E2380.
+- **Game loop:** `building-a-game` step 2 `main.jac`.
+- **Tests:** test annexes from `starting-a-project` step 3 and `testing-and-formatting` step 1.
+
+## 4. Unclear
+
+- **Test file location.** `building-a-game` rule 3 says tests go in `test/`, and "one at the project's top is `cannot read game.jac`". `starting-a-project` step 3 says "beside the module, or `test/`". My `fish.test.jac` and the others sit at the project's top and run fine, so the two pages disagree.
+- **Whether a click is needed for keys.** `apps/hosts` says "No click on the canvas is needed for the program to hear a key". `building-a-game` says focus comes "when the page opens and at a click", and its mistakes table says "click it, then hold the key". I first took the `press Enter` sample at its word. When it failed I clicked and held the key at the same time, so I don't know which of the two was needed.
+- **"No timer is needed".** `apps/hosts` says "No timer is needed: `host.files` holds what the program last wrote". I read that as saying scores reach `localStorage` only when the program ends or on `pagehide`, and my game never ends by itself. So I added a one-second `setInterval`. I never checked that the interval saves anything: the `TDY` record only appeared after a reload, which `pagehide` alone would cover.
+- **The `check front.jac` result in item 1.** It is unclear whether checking a browser-space module by its path is meant to work. I treated the E1145 as harmless because the build and the page worked.
+
+## 5. Hard to find
+
+- **The page's title.**
+  - First place: `grep "document\|title\|ui\.\|plugin"` over `reference/jac-toml`, which found nothing about the title.
+  - Where it was: `apps/hosts` "A program in a page" says the title comes from "`[spaces.<name>.document]` ... until the program names its window". I had read that and missed it.
+  - What I did: set `document.title` in code, which the program's `InitWindow(..., "Tidepool")` already made unnecessary.
+- **Starting the game in the browser.** First place: the `building-a-game` step 3 command list, which failed (item 1). Found in the same skill's "Mistakes to expect" table: "click it, then hold the key".
+- **The test-only wire.** First place: the E2346 message, which was wrong. Found in `starting-a-project` step 3 (the `include` wire).
+
+## 6. Partial reads
+
+- **`apps/hosts`.**
+  - The first call's output was too large, so only a 2 KB preview of the start of the page was shown.
+  - I then saved it to a file and printed the list of headings, and read lines 123–200 (the wasm section) and 276–484 ("A program in a page" and the window table).
+  - Not read: lines 200–275 (the body of "What a wasm space takes from its page"), and the native, bare, browser, node, cpython, hermes, "Desktop apps", "Where the language differs by host" and "What is rejected" sections.
+- **`neojac docs wasm | head -150`:** it ran in the same command as hosts and fell inside the cut-off output, so I saw none of it.
+- **`toolchain/projects | head -120`:** from the start through the beginning of the "archwire.jac" section.
+- **`start/primer | head -260`:** through "Objects: obj, has and methods". The rest of the page was not seen.
+- **`reference/jac-toml`:** only the lines matching that `grep`.
+- **`library/datetime`:** only the lines matching `today|isoformat|import`.
+- **`language/context-managers | head -40`:** up to the opening of the first example.
+- **`neojac browse --help | head -40`:** the usage list plus the first option, which may be the whole help.
+
+Read in full: the skills `building-a-game`, `writing-jac`, `starting-a-project` and `testing-and-formatting`, the docs page `raylib`, and `neojac create --help`.
+
+[cost $2.60, 1 turns]

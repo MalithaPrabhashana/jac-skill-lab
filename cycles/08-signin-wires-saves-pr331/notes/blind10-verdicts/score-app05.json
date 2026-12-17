@@ -1,0 +1,183 @@
+{
+ "app": "app05",
+ "rules": {
+  "C1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "measured separately"
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "trips.jac:10: def find_person(who: str) -> Person | None;",
+    "impl/trips.impl.jac:1: impl find_person(who: str) -> Person | None {"
+   ],
+   "note": "every module is declarations; bodies in impl/ and pages/impl/"
+  },
+  "C3": {
+   "verdict": "fail",
+   "evidence": [
+    "archwire.jac:1-11: graph layers { model | ledger | trips | expenses | statement | reminders | api | pages.layout | pages.index | pages.trip; }"
+   ],
+   "note": "server and page in one unnamed group; no named layers and no edge rules between them"
+  },
+  "C4": {
+   "verdict": "pass",
+   "evidence": [
+    "model.jac:29: obj TripCard {",
+    "ledger.jac:5: obj Charge {",
+    "expenses.jac:16: ) -> tuple[str, int, dict[str, int]];"
+   ],
+   "note": "records are objs; one internal tuple return in plan_expense noted"
+  },
+  "C5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "no command-line program"
+  },
+  "C6": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.test.jac: 13 test blocks",
+    "expenses.test.jac: 6",
+    "trips.test.jac: 7",
+    "reminders.test.jac: 4"
+   ],
+   "note": "30 test blocks"
+  },
+  "C7": {
+   "verdict": "pass",
+   "evidence": [
+    "jac.toml:4: [auth] email_required = true",
+    "jac.toml:7: [spaces.site.ui] plugin = \"dom\""
+   ],
+   "note": "no npm packages or model used"
+  },
+  "C8": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/ledger.impl.jac:2: parts = text.strip().split(\".\");"
+   ],
+   "note": "uses str methods; nothing hand-rolled that the library provides"
+  },
+  "G1": {
+   "verdict": "fail",
+   "evidence": [
+    "model.jac:20: payer: str,",
+    "model.jac:23: shares: dict[str, int],",
+    "model.jac:81: trip_id: str,",
+    "impl/reminders.impl.jac:42: [found ->:Got:-> [?:Reminder, trip_id == tid, day == today]]"
+   ],
+   "note": "payer and sharers of an Expense are Person user names in fields, not edges; Reminder keeps its trip's id"
+  },
+  "G2": {
+   "verdict": "fail",
+   "evidence": [
+    "model.jac:23: shares: dict[str, int],",
+    "impl/expenses.impl.jac:67: shares=shares,"
+   ],
+   "note": "the share amount (data of the Expense-Person link) sits in a side dict on the node, not on an edge; Member/Holds/Got are fine"
+  },
+  "G3": {
+   "verdict": "partial",
+   "evidence": [
+    "model.jac:22: kind: str,",
+    "impl/expenses.impl.jac:77: if e.kind != \"expense\" {",
+    "impl/expenses.impl.jac:115: kind=\"payment\",",
+    "pages/impl/trip.impl.jac:192: if x.kind == \"payment\""
+   ],
+   "note": "payments are Expense nodes with kind=\"payment\" and code branches on kind (no edit for payments); balances treat both alike"
+  },
+  "G4": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/trips.impl.jac:15: [trip ->:Member:-> [?:Person, user == who]]",
+    "impl/ledger.impl.jac:76: for e in [trip ->:Holds:-> [?:Expense]] {"
+   ],
+   "note": "no nested scans; one-hop edge queries with filters"
+  },
+  "G5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "no unknown-depth traversal; settle-up is a list algorithm, not a graph walk"
+  },
+  "G6": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "G5 does not apply"
+  },
+  "G7": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "G5 does not apply"
+  },
+  "G8": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/trips.impl.jac:2: found = [root.shared --> [?:Person, user == who]];",
+    "impl/trips.impl.jac:60: trip = root.shared ++> Trip(...);",
+    "impl/trips.impl.jac:24: if isinstance(found, Trip) and is_member(who, found) {"
+   ],
+   "note": "Trip and Person under root.shared, found by query, membership checked"
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:11: obj Account {",
+    "model.jac:73: obj TripAccounts {"
+   ],
+   "note": "flat money data stays objs/dicts"
+  },
+  "T10": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:3: Every amount is an integer number of cents",
+    "impl/ledger.impl.jac:12: return int(whole) * 100 + cents;"
+   ],
+   "note": "int cents throughout"
+  },
+  "T11": {
+   "verdict": "pass",
+   "evidence": [
+    "api.jac:3: import from stdjac { caller }",
+    "jac.toml:4: [auth]",
+    "pages/layout.jac:3: import from \"@jac/runtime\" { ..., sign_in, sign_out, signed_in, ... }"
+   ],
+   "note": "auth plugin; no password table"
+  },
+  "T12": {
+   "verdict": "fail",
+   "evidence": [
+    "model.jac:15: edge Member: Trip --> Person {}",
+    "model.jac:20: payer: str,",
+    "model.jac:23: shares: dict[str, int],"
+   ],
+   "note": "members are edges, but payer and sharers are strings on the Expense and shares sit in a dict"
+  },
+  "T13": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/ledger.impl.jac:76: for e in [trip ->:Holds:-> [?:Expense]] {",
+    "impl/statement.impl.jac:3: rows = accounts(charges_of(trip), members_of(trip));"
+   ],
+   "note": "balances from one trip's edge query"
+  },
+  "T14": {
+   "verdict": "partial",
+   "evidence": [
+    "archwire.jac:15: space server: native { api | trips | expenses | statement | reminders | ledger; }",
+    "archwire.jac:16: space site: browser { pages.*; }",
+    "archwire.jac:1: graph layers { model | ledger | ... | pages.trip; }"
+   ],
+   "note": "spaces right (scheduled job in server space), but no layers with rules"
+  },
+  "T15": {
+   "verdict": "partial",
+   "evidence": [
+    "jac.toml:7: [spaces.site.ui] plugin = \"dom\"",
+    "pages/impl/trip.impl.jac: plain <ul>/<label>/<input>, 0 class= or style="
+   ],
+   "note": "page is the project's own site space app, but no ui/ components, no entry or style sheet"
+  }
+ }
+}

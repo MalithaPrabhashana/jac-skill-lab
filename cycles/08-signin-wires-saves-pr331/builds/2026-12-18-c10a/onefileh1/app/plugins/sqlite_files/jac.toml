@@ -1,0 +1,14 @@
+# sqlite_files: the `files` abstraction, with each file's bytes kept in the
+# shared SQLite file (the sqlshare library) as pieces arrive, and its record
+# beside them, so every instance on the machine reads what any one wrote.
+[project]
+name = "sqlite_files"
+kind = "plugin"
+
+[plugin]
+fills = "files"
+interface_ver = 2
+class = "sqlite_files.files.SqliteFiles"
+
+[packages]
+sqlshare = { path = "../../libs/sqlshare" }

@@ -1,0 +1,182 @@
+{
+ "app": "app07",
+ "rules": {
+  "C1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "measured separately"
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:95: def person_of(account: str) -> Person;",
+    "impl/ledger.impl.jac:37: impl person_of(account: str) -> Person {"
+   ],
+   "note": "declarations only in modules"
+  },
+  "C3": {
+   "verdict": "fail",
+   "evidence": [
+    "archwire.jac:1-10: graph layers { money | views | ledger | web | pages.index | pages.trip | pages.signin | pages.layout | ui.expense_form; }"
+   ],
+   "note": "server and page in one unnamed group; no named layers or edge rules"
+  },
+  "C4": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:82: obj Tally {",
+    "money.jac:3: obj Move {",
+    "views.jac:43: obj EntryView {"
+   ],
+   "note": "records are objs; tuples only for a local sort"
+  },
+  "C5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "no command-line program"
+  },
+  "C6": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.test.jac: 28 test blocks",
+    "money.test.jac: 10 test blocks"
+   ],
+   "note": ""
+  },
+  "C7": {
+   "verdict": "pass",
+   "evidence": [
+    "jac.toml:4: [auth] email_required = true",
+    "jac.toml:11: [spaces.site.ui] plugin = \"dom\""
+   ],
+   "note": "no npm packages or model"
+  },
+  "C8": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/ledger.impl.jac:1: impl account_for(email: str) -> str {"
+   ],
+   "note": "custom account-name encoding fits the username rule; nothing the library provides re-implemented"
+  },
+  "G1": {
+   "verdict": "partial",
+   "evidence": [
+    "ledger.jac:62: has trip_id: str,",
+    "impl/ledger.impl.jac:400: mine = [p ->:Told:-> [?:Reminder, trip_id == jid(t)]];",
+    "impl/ledger.impl.jac:454: if r.trip_id in joined"
+   ],
+   "note": "all links are edges except Reminder.trip_id, the trip's id kept on a node"
+  },
+  "G2": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:68: edge Member: Trip --> Person { has joined: int; }",
+    "ledger.jac:76: edge Owes: Expense | Payment --> Person { has cents: int; }"
+   ],
+   "note": "named edges, share amount on the edge"
+  },
+  "G3": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:47: node Expense {",
+    "ledger.jac:55: node Payment {",
+    "impl/ledger.impl.jac:140: payment = isinstance(item, Payment);"
+   ],
+   "note": "separate node types; branching is by type, not a kind string (EntryView.kind is wire-only)"
+  },
+  "G4": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/ledger.impl.jac:58: [trip ->:Member:-> person]",
+    "impl/ledger.impl.jac:199: for item in [trip ->:Logged:->] { if jid(item) == entry_id {",
+    "impl/ledger.impl.jac:190: member_by_id loop"
+   ],
+   "note": "find-by-id loops (entry_of, member_by_id, dismiss) listed, not counted"
+  },
+  "G5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "no unknown-depth traversal; settle-up is a list algorithm, not a graph walk"
+  },
+  "G6": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "G5 does not apply"
+  },
+  "G7": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "G5 does not apply"
+  },
+  "G8": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/ledger.impl.jac:42: found = [root.shared --> [?:Person, account == wanted]];",
+    "impl/ledger.impl.jac:105: found = [root.shared --> [?:Trip, code == wanted]];",
+    "impl/ledger.impl.jac:64: membership check in trip_of"
+   ],
+   "note": "top nodes under root.shared, found by query; globs are constants and a lock"
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:82: obj Tally {",
+    "money.jac:3: obj Move {"
+   ],
+   "note": "flat data stays objs"
+  },
+  "T10": {
+   "verdict": "pass",
+   "evidence": [
+    "money.jac:1: Money to the cent",
+    "ledger.jac:49: cents: int,"
+   ],
+   "note": "int cents"
+  },
+  "T11": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:6: import from stdjac { RemoteRejected, caller, jobj, remove }",
+    "jac.toml:7: [auth.accounts]",
+    "pages/signin.jac:3: import from \"@jac/runtime\" { RemoteError, sign_in_asks, sign_in_with }"
+   ],
+   "note": "auth plugin"
+  },
+  "T12": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:68: edge Member: Trip --> Person",
+    "ledger.jac:74: edge PaidBy: Expense | Payment --> Person {}",
+    "ledger.jac:76: edge Owes: Expense | Payment --> Person { has cents: int; }"
+   ],
+   "note": "members, payer, sharers are edges; share on the edge"
+  },
+  "T13": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/ledger.impl.jac:138: for item in [trip ->:Logged:->] {",
+    "impl/ledger.impl.jac:154: for owed in [edge item ->:Owes:->] {"
+   ],
+   "note": "edge queries over one trip"
+  },
+  "T14": {
+   "verdict": "partial",
+   "evidence": [
+    "archwire.jac:14: space api: native { ledger; }",
+    "archwire.jac:15: space site: browser { entry web; pages.* | ui.*; }",
+    "ledger.jac:148: @schedule(interval=3600.0) def daily_reminders;",
+    "archwire.jac:1: graph layers { money | views | ... | ui.expense_form; }"
+   ],
+   "note": "spaces right (job in api space), but no layers with rules"
+  },
+  "T15": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:15: space site: browser { entry web; pages.* | ui.*; }",
+    "ui/expense_form.jac:13: def:pub ExpenseForm(...) -> JsxElement;",
+    "web.jac:3: import \"./styles/site.css\";"
+   ],
+   "note": "own site space app with entry, ui component and style sheet"
+  }
+ }
+}

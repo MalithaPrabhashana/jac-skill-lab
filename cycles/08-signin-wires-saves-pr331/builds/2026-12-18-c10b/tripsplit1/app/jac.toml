@@ -1,0 +1,17 @@
+[project]
+name = "tripsplit"
+
+[auth]
+email_required = true
+
+[auth.accounts]
+username = "[a-z0-9][a-z0-9._-]{2,200}"
+username_rule = "that email address can't be used for an account"
+
+[spaces.site.ui]
+plugin = "dom"
+
+[spaces.site.document]
+title = "Tripsplit"
+lang = "en"
+noscript = "Tripsplit needs JavaScript."

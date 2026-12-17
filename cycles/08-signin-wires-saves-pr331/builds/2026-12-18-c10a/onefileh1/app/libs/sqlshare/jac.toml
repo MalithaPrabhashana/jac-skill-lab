@@ -1,0 +1,7 @@
+# sqlshare: one SQLite file that every process on a machine opens at once.
+# A library, not a plugin: the plugins that keep data in the file declare it
+# in their own [packages], and no module imports it by a plugin's name.
+[project]
+name = "sqlshare"
+kind = "library"
+version = "0.1.0"

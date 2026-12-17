@@ -1,0 +1,203 @@
+{
+ "app": "app08",
+ "rules": {
+  "C1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Measured separately; not run."
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "money.jac:16: def parse_cents(text: str) -> int | None;",
+    "impl/money.impl.jac:1: impl parse_cents(text: str) -> int | None {",
+    "ledger.jac:57: def add_expense(...) -> Expense;",
+    "ui/expense_form.jac:5: def:pub ExpenseForm(...) -> JsxElement;"
+   ],
+   "note": "Every module (server and UI) holds declarations only; bodies in impl/ files. Test helpers inline in *.test.jac only."
+  },
+  "C3": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:3: layer shared { views | money; }",
+    "archwire.jac:5: layer server { people | trips | ledger | home | reminders; }",
+    "archwire.jac:7: layer site { web | ui.* | pages.*; }",
+    "archwire.jac:18: edge Shared: shared --> server | site;",
+    "archwire.jac:19: edge Serves: server --> site;"
+   ],
+   "note": "Three named layers with edge rules between them."
+  },
+  "C4": {
+   "verdict": "pass",
+   "evidence": [
+    "money.jac:10: obj Debt { has debtor: int, creditor: int, cents: int; }",
+    "ledger.jac:32: obj Tally {...}",
+    "ledger.jac:43: obj Split {...}",
+    "views.jac:40: obj ExpenseDraft {...}"
+   ],
+   "note": "Known records are objs. Minor: Split.shares and shares_of use list[tuple[Person, int]] pairs; dict[str,int] in split_of is a local lookup."
+  },
+  "C5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No command-line program; web app only."
+  },
+  "C6": {
+   "verdict": "pass",
+   "evidence": [
+    "money.test.jac:46: test \"three people sharing 10.00 owe 3.34, 3.33 and 3.33\"",
+    "money.test.jac:109: test \"settling up uses the fewest payments\"",
+    "trips.test.jac:41: test \"a person who is not a member cannot reach a trip by its id\"",
+    "reminders.test.jac:89: test \"the daily run reminds once a day...\""
+   ],
+   "note": "4 test files of test blocks covering money, membership guard, ledger and reminders."
+  },
+  "C7": {
+   "verdict": "pass",
+   "evidence": [
+    "jac.toml:4: [auth] email_required = true",
+    "jac.toml:7: [spaces.site.ui] plugin = \"dom\""
+   ],
+   "note": "No npm or model; auth and space settings declared in jac.toml."
+  },
+  "C8": {
+   "verdict": "partial",
+   "evidence": [
+    "money.jac:6: glob DIGITS: str = \"0123456789\"",
+    "impl/money.impl.jac:15: if [c for c in whole + frac if c not in DIGITS] {",
+    "impl/money.impl.jac:26: ... + (\"0\" if rest < 10 else \"\") + str(rest);"
+   ],
+   "note": "Hand-rolled digit test (str.isdigit exists) and hand-rolled zero padding (zfill / f\"{x:02d}\"). Otherwise uses secrets, datetime, sorted, zip."
+  },
+  "G1": {
+   "verdict": "pass",
+   "evidence": [
+    "trips.jac:36: edge Member: Person --> Trip { has joined: float = 0.0; }",
+    "ledger.jac:15: edge PaidBy: Expense --> Person {}",
+    "ledger.jac:17: edge Share: Expense --> Person { has cents: int; }",
+    "ledger.jac:28: edge PaidFrom / ledger.jac:30: edge PaidTo",
+    "reminders.jac:15: edge About: Reminder --> Trip {}"
+   ],
+   "note": "Every node-to-node link is an edge; no id fields on nodes (Person.user is the auth name, not a link)."
+  },
+  "G2": {
+   "verdict": "pass",
+   "evidence": [
+    "trips.jac:36: edge Member: Person --> Trip { has joined: float = 0.0; }",
+    "ledger.jac:17: edge Share: Expense --> Person { has cents: int; }",
+    "impl/ledger.impl.jac:77: e +>:Share(cents=cents):+> m;"
+   ],
+   "note": "Named edges for each relation; join time and share amount sit on the edge. Several Payment->Person relations are distinct named edges."
+  },
+  "G3": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:6: node Expense {...}",
+    "ledger.jac:21: node Payment {...}"
+   ],
+   "note": "Expense and Payment are separate node types; no kind field branched on. Expense.exact only selects how shares were entered/shown."
+  },
+  "G4": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/ledger.impl.jac:2: for m in members_of(t) { if jid(m) == id {  (id lookup, listed not counted)",
+    "impl/reminders.impl.jac:19: for r in reminders_of(p) { if trip_of(r) == t {",
+    "impl/trips.impl.jac:86: return t in [p ->:Member:->];",
+    "impl/ledger.impl.jac:111: [edge e ->:Share:->]"
+   ],
+   "note": "Hops are edge refs. One small loop+if over a person's own reminders (reminders.impl:19) where a 2-hop query fits; not a scan of every node of a type. member_by_id is an id lookup (listed, not counted)."
+  },
+  "G5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No unknown-depth traversal: every walk is a fixed 1-2 hop edge query; settle-up search runs on a list of ints, not the graph."
+  },
+  "G6": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "G5 does not apply."
+  },
+  "G7": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "G5 does not apply; no walkers."
+  },
+  "G8": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/people.impl.jac:2: found = [root --> [?:Person, user == who]];",
+    "impl/people.impl.jac:6: return root ++> Person(user=who, name=who);",
+    "impl/trips.impl.jac:30: t = root.shared ++> Trip(...);",
+    "impl/trips.impl.jac:37: found = [root.shared --> [?:Trip, code == wanted]]",
+    "impl/trips.impl.jac:66: if not isinstance(t, Trip) or not is_member(p, t) {",
+    "impl/reminders.impl.jac:54: found = [root.shared --> [?:Daily]];"
+   ],
+   "note": "Person under the caller's root, Trip and the Daily marker under root.shared, found by query; trip access checked by membership. No program-side index."
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [
+    "money.jac:10: obj Debt",
+    "ledger.jac:32: obj Tally",
+    "impl/money.impl.jac:51: zero_groups over list[int]"
+   ],
+   "note": "Settle-up math and tallies stay as lists/objs."
+  },
+  "T10": {
+   "verdict": "pass",
+   "evidence": [
+    "money.jac:3: Every amount is an int of cents",
+    "ledger.jac:8: cents: int",
+    "impl/money.impl.jac:16: cents = int(whole ...) * 100 + int((frac + \"00\")[:2]);"
+   ],
+   "note": "Integer cents throughout; floats only for timestamps."
+  },
+  "T11": {
+   "verdict": "pass",
+   "evidence": [
+    "people.jac:3: import from stdjac { RemoteRejected, caller }",
+    "impl/people.impl.jac:10: who = caller();",
+    "jac.toml:4: [auth]",
+    "pages/signin.jac:3: sign_in_with"
+   ],
+   "note": "Auth plugin + caller(); no password table."
+  },
+  "T12": {
+   "verdict": "pass",
+   "evidence": [
+    "trips.jac:36: edge Member",
+    "ledger.jac:15: edge PaidBy",
+    "ledger.jac:17: edge Share: Expense --> Person { has cents: int; }"
+   ],
+   "note": "Members, payer and sharers are edges; share amount on the Share edge."
+  },
+  "T13": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/ledger.impl.jac:181: for e in [t ->:Spent:->] {",
+    "impl/ledger.impl.jac:185: for pay in [t ->:Settled:->] {"
+   ],
+   "note": "Balances from edge queries on one trip. Minor: balance_of rebuilds all tallies per call (home cards)."
+  },
+  "T14": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:11: space api: native { people | trips | ledger | home | reminders; }",
+    "archwire.jac:12: space site: browser { entry web; pages.* | ui.*; }",
+    "reminders.jac:35: @schedule(interval=3600.0)",
+    "archwire.jac:18-19: edge Shared / edge Serves"
+   ],
+   "note": "Server and scheduled job in the native space, page in the browser space, named layers with rules."
+  },
+  "T15": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:12: space site: browser { entry web; pages.* | ui.*; }",
+    "jac.toml:7: [spaces.site.ui] plugin = \"dom\"",
+    "ui/shell.jac:5: def:pub Shell(children: any) -> JsxElement;",
+    "ui/expense_form.jac:5: def:pub ExpenseForm(...)"
+   ],
+   "note": "Own browser space with pages and reusable ui components. Use of the components skill itself cannot be confirmed from code (no component library import in any app)."
+  }
+ }
+}

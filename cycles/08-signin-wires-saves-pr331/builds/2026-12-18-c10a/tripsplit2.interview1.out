@@ -1,0 +1,74 @@
+These answers come only from what happened in this session.
+
+## 1. Wrong (copied from a skill or docs page, then failed)
+
+- **Rebuilds stopped working.** Following the skills, I rebuilt with `neojac run tripsplit` and `neojac build tripsplit`. Rebuilds sometimes stopped with `RuntimeError: what is known of people.__jac_endpoint_save_profile is read where it is not held`. This happened in `compiler/base/impl/model.reads.impl.jac:353 glob_sum`. The same source built from an empty store, and an old commit that had built earlier failed later.
+  - Pages involved: `building-an-app` step 3 says "`neojac run api` builds what changed and starts it." `toolchain/store` says in its first paragraph "A rebuild makes again only the units an edit changed…"
+  - It happened in both the shared store and a private store (`NEOJAC_STORE_DIR`).
+- **A dropdown showed the wrong choice.** I bound `<select value={sender}>` and drew its `<option>`s from a list comprehension, as the page describes. When the page drew itself again, both payment selects showed their first option ("Ana → Ana") while the state was a different member. It was fixed by adding `selected={m.id == sender}` to each option.
+  - Page involved: `apps/ui-bindings`, section "dom" (about line 123): "`value`, `checked` and `selected` are set as properties… a `<select>`'s `value` is set after its options."
+
+## 2. Missing (needed, and in nothing I opened)
+
+- **How a test can act as a signed-in caller** (that is, set `caller()` or `root` for a test). I searched with `neojac docs search "caller"` and read the top of `apps/stdjac-server`, and found nothing. Instead, each domain function takes the acting `Person` as an argument, the `:prot` endpoints are thin wrappers that pass in `caller()`'s person, and tests call the domain functions directly.
+- **What the `glob_sum` RuntimeError means, and how to get past it.** I found nothing on it. I narrowed it down by hand: setting aside `.jac/build` and `.jac/roots`, building in a clean clone, and comparing a fresh store with a warm one. The workaround was a fresh `NEOJAC_STORE_DIR`, which a restart script falls back to.
+- **Whether a `dom` space's generated document has a viewport `<meta>`,** which the 375 px requirement depends on. `apps/pages` ("A space with no bundler") and `reference/jac-toml` ("A space's document") list only title, lang and noscript. I checked by fetching `/` with `curl`: the tag is there.
+- **Whether `root.shared` and `root` work inside a `neojac test` test.** `testing-and-formatting` says only that each test runs in its own process. I assumed they did, and the tests passed.
+
+## 3. Examples (what each main pattern was based on)
+
+- **Data storage and links:**
+  - `modelling-with-graphs`, the complete program (Team/Person, `edge Member … { has since }`). The `[e <--][0]` and `[e -->][0]` endpoint idiom is in its step 4.
+  - `building-an-app` step 2 bullets: an edge with fields such as `edge Line: Order --> Product { has qty }`, which became `edge Share … { has cents }`.
+  - `apps/data`: the "Whose root" table, behind trips under `root.shared` and people under their own root; and the `note_ids`/`read`/`drop` example, behind `jobj` with an `isinstance` check and `remove`.
+- **Endpoints:**
+  - `building-an-app` step 2 `notes.jac`: `def:pub` and `:prot` tags.
+  - `apps/server`, "Who is calling": the `remove_post` example, behind `RemoteRejected` and `caller()`.
+  - `apps/server`, "Scheduled functions": the `heartbeat` example, behind `@schedule`.
+- **Pages and state:**
+  - `pages-and-components` step 5 page, and the step 4 component (Shell).
+  - `apps/components-forms`, "Handlers that await": `try`/`except RemoteError` and `onClick={lambda { f(x) }}`.
+  - `apps/pages`, "A page's own sign-in": `sign_in_asks` and `sign_in_with`.
+  - `apps/pages`, "A space with no bundler": the `jac.toml` block for `dom`, document and headers.
+- **AI calls:** none.
+- **Archwire:**
+  - `starting-a-project` step 4: wires, and `include` wires for names only tests use (step 3).
+  - `language/modules-layers`, "A project with layers": `layer` and `edge` rules.
+  - `pages-and-components` step 1: `space …: browser`, and an `app` with `serve`.
+
+## 4. Unclear
+
+- The `apps/ui-bindings` "dom" line about a `<select>`'s `value` being set after its options. I took it to mean the chosen value survives when the options are drawn again. It did not (see item 1).
+- Nothing else.
+
+## 5. Hard to find
+
+- **Answering a `confirm()` dialog in `neojac browse`.**
+  - First looked: the browse commands in `pages-and-components` step 7, which have no dialog command.
+  - Found: `toolchain/browse`, "Tabs, frames and dialogs" (`dialog accept`), through `neojac docs browse | grep dialog`.
+- **A secure random source for invite codes.**
+  - First looked: `neojac docs secrets`, which printed the top of `library/stdlib` with nothing on `secrets`.
+  - Found: `library/random`, line 80: "For secrets… use `secrets`".
+- **Where build state is kept, and how to change it.**
+  - First looked: `ls .jac`, then `neojac docs toolchain/build | grep cache|clean|incremental`, which found nothing.
+  - Found: `toolchain/store`, "Where it is" (`NEOJAC_STORE_DIR`).
+- **A git export for a clean copy.**
+  - First tried: `neojac git archive`, which failed with "'archive' is not a command neojac git has".
+  - Used instead: `neojac git clone`. I never opened `toolchain/git`.
+
+## 6. Partial reads
+
+| Page | What was seen |
+|---|---|
+| `apps/ui-bindings` | Lines 15–204 of 522: the plugins table, file routes, dom, none, and choosing and checking plugins. Not the project's own plugin, bundlers or the rejected list. |
+| `reference/jac-toml` | A `grep` for viewport, document, headers and test keys, then lines 570–599 ("A space's document", the start of `[apps.<app>]`). |
+| `language/modules-layers` | `head -160`: up to the start of "What a box says it is for". |
+| `apps/stdjac-server` | `head -150`: up to the middle of "static_file". |
+| `toolchain/store` | `head -40`: the opening, and "Where it is" up to the `neojac store` example. |
+| `toolchain/build` | Only a `grep` for cache, clean and incremental, which matched nothing. |
+| `library/random` | Only a `grep` for SystemRandom, secrets and choice (lines 17–80). |
+| `library/stdlib` (via `neojac docs secrets`) | `head -20`. |
+| `toolchain/browse` | Only `grep dialog` (lines 183–200). |
+| `designing-interfaces` | Piped through `head -120`; whether it was cut is unknown. Seen up to "Inspect and refine". |
+
+[cost $12.41, 1 turns]

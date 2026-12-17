@@ -1,0 +1,184 @@
+{
+ "app": "app06",
+ "rules": {
+  "C1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "measured separately"
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:72: def person_for(user: str) -> Person;",
+    "impl/ledger.impl.jac:1: impl person_for(user: str) -> Person {"
+   ],
+   "note": "declarations only in modules"
+  },
+  "C3": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:3: layer core { ident | money | model | ledger; }",
+    "archwire.jac:8: layer site { web | pages.* | ui.*; }",
+    "archwire.jac:19: edge Core: core --> api | site;",
+    "archwire.jac:20: edge Served: api --> site;"
+   ],
+   "note": "named layers with edge rules"
+  },
+  "C4": {
+   "verdict": "partial",
+   "evidence": [
+    "money.jac:17: def settle(balances: list[int]) -> list[tuple[int, int, int]];",
+    "ledger.jac:78: def sums_of(trip: Trip) -> dict[str, tuple[int, int]];",
+    "impl/ledger.impl.jac:404: paid=sums.get(p.account, (0, 0))[0],"
+   ],
+   "note": "view records are objs, but settle transfers and paid/owes pairs are positional tuples passed across modules"
+  },
+  "C5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "no command-line program"
+  },
+  "C6": {
+   "verdict": "pass",
+   "evidence": [
+    "test/ledger.test.jac: 27 test blocks",
+    "test/money.test.jac: 13 test blocks"
+   ],
+   "note": ""
+  },
+  "C7": {
+   "verdict": "pass",
+   "evidence": [
+    "jac.toml:12: [auth.accounts]",
+    "jac.toml:4: [spaces.site.ui] plugin = \"dom\""
+   ],
+   "note": "no npm packages or model"
+  },
+  "C8": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/ident.impl.jac:3: at = e.rfind(\"@\");"
+   ],
+   "note": "email-to-account mapping is app-specific; nothing hand-rolled that the library provides"
+  },
+  "G1": {
+   "verdict": "partial",
+   "evidence": [
+    "ledger.jac:44: trip: str,",
+    "impl/ledger.impl.jac:429: earlier = [p ->:Reminds:-> [?:Reminder, trip == tid]];"
+   ],
+   "note": "all links are edges except Reminder.trip, the trip's id kept on a node"
+  },
+  "G2": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:52: edge Member: Trip --> Person { has seq: int = 0; }",
+    "ledger.jac:60: edge ShareOf: Expense --> Person { has cents: int; }",
+    "ledger.jac:58: edge PaidBy: Expense --> Person {}"
+   ],
+   "note": "named edges, share amount on the edge"
+  },
+  "G3": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:28: node Expense {",
+    "ledger.jac:36: node Payment {"
+   ],
+   "note": "expenses and payments are separate node types"
+  },
+  "G4": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/ledger.impl.jac:15: [trip ->:Member:-> [?:Person, account == user]]",
+    "impl/ledger.impl.jac:165: for p in members_of(trip) { if jid(p) == person_id {",
+    "impl/ledger.impl.jac:462: for r in [me ->:Reminds:->] { if jid(r) == reminder_id {"
+   ],
+   "note": "find-by-id loops (member_by_id, dismiss) listed, not counted"
+  },
+  "G5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "no unknown-depth traversal; settle-up is a list algorithm, not a graph walk"
+  },
+  "G6": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "G5 does not apply"
+  },
+  "G7": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "G5 does not apply"
+  },
+  "G8": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/ledger.impl.jac:2: found = [root.shared --> [?:Person, account == user]];",
+    "impl/ledger.impl.jac:348: found = [root.shared --> [?:Trip, code == wanted]];",
+    "impl/ledger.impl.jac:15: membership check in find_trip"
+   ],
+   "note": "top nodes under root.shared, found by query; glob guard is a lock, not an index"
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [
+    "model.jac:3: obj TripSummary {",
+    "ledger.jac:48: node Clock { has last_day: str = \"\"; }"
+   ],
+   "note": "flat data stays objs; Clock is a single persisted marker node, noted"
+  },
+  "T10": {
+   "verdict": "pass",
+   "evidence": [
+    "money.jac:1: Money in whole cents",
+    "impl/money.impl.jac:37: base = total // ways;"
+   ],
+   "note": "int cents"
+  },
+  "T11": {
+   "verdict": "pass",
+   "evidence": [
+    "api.jac:4: import from stdjac { caller }",
+    "jac.toml:12: [auth.accounts]",
+    "pages/signin.jac:3: import from \"@jac/runtime\" { ..., sign_in_asks, sign_in_with }"
+   ],
+   "note": "auth plugin"
+  },
+  "T12": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:52: edge Member: Trip --> Person",
+    "ledger.jac:58: edge PaidBy: Expense --> Person {}",
+    "ledger.jac:60: edge ShareOf: Expense --> Person { has cents: int; }"
+   ],
+   "note": "members, payer, sharers are edges; share on the edge"
+  },
+  "T13": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/ledger.impl.jac:29: for x in [trip ->:Spent:->] {",
+    "impl/ledger.impl.jac:33: for e in [edge x ->:ShareOf:->] {"
+   ],
+   "note": "edge queries over one trip"
+  },
+  "T14": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:12: space api: native { api; }",
+    "archwire.jac:13: space site: browser { entry web; pages.* | ui.*; }",
+    "api.jac:34: @schedule(interval=3600.0) def remind_daily;",
+    "archwire.jac:19: edge Core: core --> api | site;"
+   ],
+   "note": "server, page and job in their spaces; layers with rules"
+  },
+  "T15": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:13: space site: browser { entry web; pages.* | ui.*; }",
+    "ui/expense_form.jac: def:pub ExpenseForm(...) -> JsxElement;",
+    "web.jac:3: import \"./styles/site.css\";"
+   ],
+   "note": "own site space app with entry, ui component and style sheet"
+  }
+ }
+}

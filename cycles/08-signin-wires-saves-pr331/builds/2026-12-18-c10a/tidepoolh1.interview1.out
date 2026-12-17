@@ -1,0 +1,72 @@
+Answers come only from what happened in this session.
+
+## 1. Wrong (copied from a skill or docs page, then failed)
+
+- **Docstring error code.** The `writing-jac` skill, step 2, says a module's docstring summary is *"120 characters at most (E2377)"*. `neojac check` reported a different code, `error[E2373]: the docstring of module 'world.tide' opens with a paragraph of 121 characters`. The same code came up again for `play.game`, `main`, `screen.draw` and `screen.saves`. The limit is right; the code number is wrong.
+- **`browse press Enter`.** The `building-a-game` skill, step 3, lists `neojac browse press Enter` as the way to start the game. I ran `neojac browse press Enter` and then `press p`, and the screenshot was still the title screen. The game started only after `browse keydown Enter`, a 0.3-second wait, then `browse keyup Enter`. The skill warns about holding keys, but its own example command did not work for a key the game reads with `IsKeyPressed`.
+- **`neojac test -o runner`.** The `testing-and-formatting` skill, step 2, gives `neojac test prices.jac -o runner`, then `./runner -k label`. I ran `neojac test play/game.jac -k debug -o <path>` and got the usage text `neojac test <file.jac> -o <runner> [<option>...]`. No runner was built. My argument order was different from the skill's (I put `-k` before `-o`), so this may be my mistake rather than the skill's.
+
+## 2. Missing (needed and not in anything I opened)
+
+- **A layer needs at least two modules.** The archwire example in the `building-a-game` skill always shows two or more modules per layer, but never states the rule. I found it from `error[E2378]: layer 'world' holds module 'world.pool' and nothing else`. I added the module `world.tide` to fix it.
+- **Every pair of layers crossed needs its own edge rule.** The skill's example has `edge Terrain: world --> play;` and `edge State: play --> screen;`, but doesn't say a `world --> screen` crossing needs a third rule. I found it from `error[E2099] ... add edge World: world --> screen;` and wrote the edges the errors asked for.
+- **What `fmt --fix` does when a body is in both places.** If a module gets an inline body again after `fmt --fix` has already moved that body into `impl/`, the next `fmt --fix` adds a second copy. Check then fails with `error[E2017]: 'Game.advance' has an impl already` (and the same for five other methods). No page covers this. I deleted `play/impl/game.impl.jac` and rewrote the module.
+- **A test annex with no matching module is silently ignored.** I wrote `play/test/debug.test.jac`, but there is no `play/debug.jac`. `neojac test play/game.jac -k debug` printed `no test's name contains 'debug'`, with no warning about the orphan file. I moved the test into `game.test.jac`.
+- **Turning a `Uint8Array` into a `str` in a browser space.** The hosts page says `host.files` holds `Uint8Array`s. The `browser-js` page lists the browser's global names, and `TextDecoder` is not among them. I guessed `new(TextDecoder).decode(data)`, and it worked.
+- **Where a desktop program should keep its save files.** Nothing I opened says. I used `$HOME/.tidepool-scores.txt`.
+- **What happens when the window can't open.** The built program printed `WARNING: SYSTEM: Failed to initialize platform` and exited with status 139. The raylib page doesn't say that `InitWindow` failing leads to a crash, or how to tell a sandboxed session from a broken program. I built a tiny raylib program to test this, and it failed the same way.
+- **`DrawCircleV`.** `neojac docs DrawCircleV` printed `nothing is named 'DrawCircleV'`. I relied on the raylib page's line *"The names are raylib's own"* and used it without checking.
+
+## 3. Examples each main pattern was based on
+
+- **Data storage and links:** there was no graph. The rules use plain `obj`s, and scores go to a text file through `open`.
+  - In the browser, the file handling came from the hosts page. The "A program in a page" section (*"The page's files are the module's own `/`"*) and the WASI table (around line 224: *"A file the module writes … is written … in `host.files`"*).
+  - The `localStorage` idea came from a sentence in `building-a-game` step 2: *"a page of your own keeps it (in `localStorage`, say) and gives it back in `run_program`'s `files`"*.
+- **Endpoints:** none.
+- **Pages and state:** `front.jac` came from the hosts page, "A page of the project's own" (the `front.jac` example around lines 376–400, using `program_files`, `canvas_host` with `files` and `env`, and `run_program`). The `dom` plugin setting came from the `pages-and-components` skill (*"`[spaces.<space>.ui]` `plugin = "dom"`"*). It has no `has` state.
+- **AI calls:** none.
+- **Archwire:**
+  - The layers, the `desktop: native` and `web: wasm` spaces on one `main`, the `game`/`page` apps and the edges came from the `building-a-game` skill's step 1 example.
+  - The `front` browser space and `serve front, web;` came from the hosts page example (`space front: browser { entry front; }`, `app site { serve front, web; }`).
+  - The test-only `include` wire came from the `starting-a-project` skill, step 3.
+- **Main loop, `Pad`, tests:** the loop and the `Pad` record came from `building-a-game` step 2. The test layout came from `testing-and-formatting` step 1 and `building-a-game` rule 3.
+
+## 4. Unclear
+
+- **Where to edit after `fmt --fix` moves bodies.** The `writing-jac` skill, step 3, says *"`neojac fmt --fix` moves bodies into `impl/`"*. I took that as a one-time tidy-up and went on editing the module files with text replacements. Some of those edits silently matched nothing, because the bodies now lived in `impl/`. One example: the environment-variable read I added to `load_board` in `screen/saves.jac` never took effect, which is why saved scores didn't load in the browser until I edited `screen/impl/saves.impl.jac` instead. Nothing says the impl file is where to edit from then on.
+- **Key presses in the browser.** The `building-a-game` skill, step 3, says *"one pressed and released inside a single frame is never seen held"*. I read that as applying only to held keys (`IsKeyDown`). But `press Enter` was missed by `IsKeyPressed` too (see item 1).
+- **A test-only wire: two different instructions.** `error[E2346]` suggested a plain wire, `add play.scores ++> play.game { BOARD_SIZE }`. The `starting-a-project` skill, step 3, says a name only the tests use goes in an `include` wire. I used `include`, and it worked. I did not try the plain wire.
+- **What `HOME` is in a wasm space.** The hosts page says `os.environ` is `host.env`. My first browser save (score 180) never reached `localStorage`. It worked after the page passed the file name explicitly through `TIDEPOOL_SCORES_FILE`. I never found out the actual cause.
+
+## 5. Hard to find
+
+- **The page's files and `run_program`.** `building-a-game` pointed to the hosts page, "A program in a page". `neojac docs hosts | head -120` didn't reach that section. I found it with `grep -A40 "A program in a page"` (line 276), then read lines 330–420 with `sed`.
+- **`host.files` as a live `Map`.** I looked first in the hosts page's `canvas_host` options table (lines 420–470), which only says *"a dict in Jac"*. I found the live `Map` in the WASI table at hosts line 224, through a grep for `files`.
+- **How to run script, type text or read storage in the browser.** I looked first in the `building-a-game` step 3 command list, which has none of these. I found them in `neojac docs browse` by grep: `eval` at line 160, `type` at line 113, `storage local set` at line 221.
+- **`DrawCircleV`.** I looked first with `neojac docs DrawCircleV`, which found nothing. I never found it in the docs.
+
+## 6. Partial reads
+
+- **`neojac skills starting-a-project | head -150`:** read up to the end of step 4, "Wire the modules" (`neojac build shelf -o shelf --release`). Everything after that was unseen.
+- **`neojac docs raylib | head -150`:** read up to the start of "Without a window", cut off in the middle of its example.
+- **`neojac docs hosts`:**
+  - `head -120`: the host table, "native" and "An app's program".
+  - `neojac docs wasm | head -80`: this printed the hosts page again, so the same opening part.
+  - `grep -A40 "A program in a page"`: lines 276–316.
+  - `sed`: lines 200–250, 330–420 and 420–470.
+  - A grep for `files`.
+- **`neojac docs apps/files | head -60`:** the opening section and "In a space".
+- **`neojac docs library/datetime | head -30`:** the first example only.
+- **`neojac docs toolchain/projects | head -60`:** the layout and "Making a project", up to the naming rule.
+- **`neojac docs language/operators`, grep for conditional:** lines 12–20, 305–316 and 469–477.
+- **`neojac docs language/variables`, grep for `glob`:** lines 4–5 and 195–217.
+- **`neojac docs apps/ui-bindings`, grep for `dom` with `-A12 | head -90`:** lines 23–104 and 276–291.
+- **`neojac docs apps/browser-js | head -120`:** up to the start of "Exporting to `window`".
+- **`neojac docs apps/pages`, grep for `localstorage|files`:** single matching lines only (around 266, 537–580).
+- **`neojac docs browse`, two greps:** single lines only (6–34, 82–225).
+- **`neojac docs data | head -5` and `neojac docs language/tests | head -5`:** the opening paragraph of each.
+- **`neojac skills designing-interfaces | head -80`:** the output ended at its natural last line, so it was probably the whole skill. I can't confirm that.
+
+Read in full: the `building-a-game`, `writing-jac`, `pages-and-components` and `testing-and-formatting` skills.
+
+[cost $3.18, 1 turns]

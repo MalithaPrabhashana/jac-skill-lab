@@ -1,0 +1,87 @@
+## 1–2. The three places that cost the most tool calls
+
+**1. Lost impl bodies and the wiring churn around them (steps 2–3, about 12 calls).**
+- *What I was trying to do:* get `neojac check` quiet after adding trips, and later the trip page.
+- *What went wrong:*
+  - I wrote bodies inline, ran `fmt --fix`, then ran `rm -rf impl pages/impl` before rewriting. That deleted bodies that existed only in the annexes.
+  - Writing inline bodies next to an existing annex gave E2017. I deleted those annexes too, so I lost the `api`, `money`, layout and trip-page bodies, some more than once.
+  - Each loss then showed up as a batch of E1146 "wired but never used" errors.
+- *What finally worked:* writing page bodies straight into `pages/impl/*.impl.jac`, appending later impls there instead of rewriting modules, never deleting the impl directories again, and keeping copies in the scratchpad.
+- *What would have saved it:*
+  - writing-jac step 2 already says "Every body goes in an impl in `impl/<module>.impl.jac`". I chose to write inline and run `fmt --fix` instead; following it from the start avoids the loop.
+  - What's missing: neither writing-jac step 3 nor starting-a-project step 2 ("If you write the impls in the module first, `neojac fmt --fix .` moves them into impl/") says that once an annex exists, a second `fmt --fix` appends to it and produces a duplicate impl (E2017).
+
+**2. Browser checks (about 25 browse calls, roughly 7 of them wasted).**
+- *What I was trying to do:* verify each step in a real page.
+- *The wasted calls:*
+  - `click "button:has-text('Sign in')"`: not valid CSS.
+  - Two clicks on refs from an old snapshot.
+  - Two `wait --text` timeouts, where the page was in a different state than I assumed.
+  - `click "button.quiet"`: hit Sign out, which cost three calls to sign back in.
+- *What worked:* a fresh `snapshot -i` before every click, clicking by `@ref`, and `browse open <url>` to go to a page directly.
+- *Would a line have saved it?* No. pages-and-components step 7 already says "Refs belong to the last snapshot… take a new snapshot". The waste was mine.
+
+**3. Downloading the release binary (about 8 calls).**
+- *What happened:*
+  - `gh release view` worked.
+  - `gh release download` timed out, and a background retry loop failed ("error connecting to api.github.com"), so I stopped it.
+  - Direct `curl` to the asset URL hit its 600 s foreground limit, kept going in the background, and finished.
+  - Then I checked progress, verified the checksum and extracted the binary.
+- *What worked:* curl on `https://github.com/jaseci-labs/neojac/releases/download/v0.6.15/...`, then `shasum -a 256` against the published `.sha256`.
+- *Would a line have saved it?* No skill or docs line would have; it was the network. I never opened `start/install`.
+
+## 3. Error codes hit more than once
+- **E1146** (a wired name the consumer never uses), in about 6 check runs:
+  - I updated `archwire.jac` before the consumer used the names (`record_payment`, `my_reminders`, `ReminderRow`).
+  - The page bodies that used the names had been deleted (case 1 above).
+  - I wired names that weren't needed (`whoami`, `Expense` early on).
+- **E2373** (module docstring summary over 120 characters), in 2 runs: `api`, `model` and `money` in step 2 (125, 131 and 123 characters), then `model` again in step 5 (124). I wrote long one-line summaries without counting.
+
+Every other code came up in one run only.
+
+## 4. Sign-in and keeping trips apart
+- **Sign-in:** the standard `accounts` auth plugin, with only `[auth] email_required = true` in `jac.toml`.
+  - The layout calls `sign_in()`, `sign_out()` and `signed_in_as()` from `@jac/runtime`.
+  - Every server function is `def:prot`.
+  - Learned from building-an-app steps 2 and 4, the `apps/pages` "Signing in" section, and the `apps/server` accounts plugin section.
+- **Keeping trips apart:** not a root per person.
+  - All trips live under `root.shared`, with one `Account` node per username and `Member` edges from each trip to its members.
+  - Each endpoint reads `caller()` and calls `require_member()` before it reads or changes anything. `my_trips` filters on membership.
+- **Why not a root per person:** `apps/data` "Whose root" says `root` is the caller's own and `root.shared` is the common one. A trip has to be shared by several people, so it can't live in one person's root.
+- **Where `caller()` came from:** the `apps/stdjac-server` table, line 44, found after several searches.
+
+## 5. The daily reminder
+- **How it runs:** `@schedule(interval=86400.0) def daily_reminders` in `reminders.jac`.
+  - It runs when the server starts and every 24 hours after that.
+  - It works on `root.shared` under the shared `guard` lock.
+  - It keeps one `Reminder` per member and trip, linked by a `Notice` edge from the account, and updates it in place.
+  - Dismissing deletes the reminder.
+- **Where I learned it:** `apps/server` "Scheduled functions: @schedule" (lines 905–945): runs first as the server starts; no `root`, only `root.shared` and `allroots()`. Also the `apps/stdjac-server` table.
+- **How I verified it:** I used the startup run, restarting the server, instead of waiting a day.
+
+## 6. How amounts are kept
+- **Representation:** integer cents (`int`) everywhere: `Expense.cents`, `share_cents`, `Payment.cents`, and every balance.
+- **Why:**
+  - The brief requires amounts exact to the cent, with balances adding to zero. Integer sums are exact; floats are not.
+  - An equal split is `total // n`, and the leftover cents go one each to the first people in name order.
+  - Amounts are parsed from text (`parse_cents`), never through `float`.
+- **Where the pattern came from:** the testing-and-formatting skill's example module ("Prices in cents": `cents(text)` and `label(c)`), which `parse_cents` and `format_cents` follow.
+
+## The skill I started from
+The app was built on **building-an-app**, so that's the one judged here (writing-jac was read first but is general).
+
+**Read and never used**
+- **Walkers as endpoints** (`walker:pub AddNote`, `walker:prot MyNotes`, `/__jac/spawn/...`): I used functions only. **Keep.** It's a core pattern, but one walker example is enough.
+- **Step 5, a CLI space that calls the server** (`model.jac` shared types, `[apps.cli.remote]`, `RemoteError` in a native client): **move** to `apps/crossings`. It's a different task from serving pages.
+- **Step 6, building both and running with `JAC_DEPLOY_KEY`, untagged endpoints:** **move** to `apps/building`. It's needed only when a second program calls the server.
+- **Streams in step 7** (`Iterator[Step]`, `commit()` for long calls): **move** to `apps/server`. Keep the one sentence on the lock, which I used.
+- **Step 8, deploying:** **keep** the one line on `JAC_<APP>_LISTEN` and `_DATA`, which I used for the port. **Move** the desktop app, `webwindow` and installer text to `apps/hosts`.
+- **Mistakes table rows E1212, E1182 and `RemoteUnavailable`:** **keep.** They're short, and that's where someone hitting them would look.
+- **"Mind the data" (field defaults, `--fresh`):** I didn't hit it, but **keep.** Adding a node field mid-build is likely.
+
+**What sent me the wrong way**
+- **The steps 3–4 examples name both the app and the space `api`** (`JAC_API_LISTEN`, `/__jac/call/api/notes/greet`). I put the app name `tripsplit` in the URL and every call answered "no such endpoint". Giving them different names would fix this.
+- **The note that the examples "write bodies inline to be short… run `neojac fmt --fix .`"** encouraged the write-inline-then-fix loop that led to E2017 and the lost bodies. It would help to say that fix moves bodies once, and that later edits go in `impl/`.
+- **The rule "a link between two of the app's own nodes is an edge, not an id."** I didn't follow it fully: expenses store payer and share users as username strings rather than edges to `Account`. That was my choice, not the skill's fault, but it's where the code departs from the skill.
+
+[cost $4.57, 1 turns]

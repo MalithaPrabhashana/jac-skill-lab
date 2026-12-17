@@ -1,0 +1,12 @@
+[project]
+name = "demo"
+
+[packages]
+sqlite_limits = { path = "../sqlite_limits" }
+sqlite_files = { path = "../sqlite_files" }
+
+[limits]
+plugin = "sqlite_limits"
+
+[files]
+plugin = "sqlite_files"

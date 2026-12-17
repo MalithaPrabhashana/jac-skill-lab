@@ -1,0 +1,117 @@
+{
+ "app": "app11",
+ "rules": {
+  "C1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Measured separately."
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "play/game.jac:28-44: def postinit; def advance(pad: Pad, dt: float); ...",
+    "play/impl/game.impl.jac:5: impl Game.advance(pad: Pad, dt: float) {",
+    "world/tide.jac:16: def tide_for(level: int) -> Tide;"
+   ],
+   "note": "Every def has its body in an impl file. The game loop sits in main.jac's with entry block, which is scored under C5."
+  },
+  "C3": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:5: layer world { world.pool | world.tide; }",
+    "archwire.jac:8: layer play { ... }",
+    "archwire.jac:13: layer screen { screen.draw | screen.saves | main; }",
+    "archwire.jac:26-28: edge World: world --> play; edge Play: play --> screen; edge Shows: world --> screen;"
+   ],
+   "note": "Three named layers with edges between them, plus spaces for native, wasm and browser."
+  },
+  "C4": {
+   "verdict": "pass",
+   "evidence": [
+    "world/tide.jac:5: obj Tide { has level: int = 1, ...",
+    "play/scores.jac:5: obj Score { has name: str = \"\", points: int = 0, day: str = \"\"; }",
+    "play/pad.jac:3: obj Pad { ... }",
+    "impl/front.impl.jac:20: {\"files\": files, \"env\": {...}} (options to canvas_host, an edge)"
+   ],
+   "note": "All records are typed objs; the only dict is the host options at the JS edge."
+  },
+  "C5": {
+   "verdict": "fail",
+   "evidence": [
+    "main.jac:29: with entry:__main__ {",
+    "main.jac:33-58: game = Game(...); while not WindowShouldClose() { ... } CloseWindow();"
+   ],
+   "note": "The whole window loop is written at the top of with entry; no main(argv) -> int and no exit status."
+  },
+  "C6": {
+   "verdict": "pass",
+   "evidence": [
+    "play/test/game.test.jac, play/test/scores.test.jac, world/test/tide.test.jac ...: 34 test blocks",
+    "jac.toml:4-5: [test] directories = [\".\"]"
+   ],
+   "note": "34 test blocks over the rules, scores, rng, fish, jelly and tides."
+  },
+  "C7": {
+   "verdict": "pass",
+   "evidence": [
+    "jac.toml:7-8: [spaces.front.ui] plugin = \"dom\""
+   ],
+   "note": "No npm packages or model; the page's plugin is declared. Score paths come from env vars set by the host, not settings."
+  },
+  "C8": {
+   "verdict": "partial",
+   "evidence": [
+    "play/rng.jac:3-9: obj Rng { has seed: int = 20261218; def unit -> float; def between(...) }",
+    "play/impl/rng.impl.jac:2: self.seed = (self.seed * 1103515245 + 12345) % 2147483648;"
+   ],
+   "note": "A hand-rolled LCG where random.Random(seed) gives a seeded generator (app15 shows random is available). Otherwise library use is good: os.path.join, os.path.exists, sorted with key, str.splitlines, min/max clamp."
+  },
+  "G1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; the data is objs and lists."
+  },
+  "G2": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; the data is objs and lists."
+  },
+  "G3": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; the data is objs and lists."
+  },
+  "G4": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; the data is objs and lists."
+  },
+  "G5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; the data is objs and lists."
+  },
+  "G6": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; the data is objs and lists."
+  },
+  "G7": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; the data is objs and lists."
+  },
+  "G8": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; the data is objs and lists."
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [
+    "play/game.jac:11-27: obj Game { has fish: Fish, food: list[Food], jellies: list[Jelly], ... }"
+   ],
+   "note": "Per-frame game state is objs and lists; no nodes."
+  }
+ }
+}

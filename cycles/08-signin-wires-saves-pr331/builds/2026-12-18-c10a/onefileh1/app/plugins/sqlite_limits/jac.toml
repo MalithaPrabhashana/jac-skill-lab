@@ -1,0 +1,14 @@
+# sqlite_limits: the `limits` abstraction, with each window's count kept in a
+# SQLite file that every process on the machine opens (the sqlshare library),
+# so instances of one app share one count per scope and caller.
+[project]
+name = "sqlite_limits"
+kind = "plugin"
+
+[plugin]
+fills = "limits"
+interface_ver = 1
+class = "sqlite_limits.limits.SqliteLimits"
+
+[packages]
+sqlshare = { path = "../../libs/sqlshare" }

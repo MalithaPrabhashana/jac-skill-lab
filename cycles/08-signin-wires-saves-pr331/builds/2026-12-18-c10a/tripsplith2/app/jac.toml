@@ -1,0 +1,11 @@
+[project]
+name = "tripsplit"
+
+[auth]
+email_required = true
+
+[test]
+directories = ["."]
+
+[spaces.site.ui]
+plugin = "dom"

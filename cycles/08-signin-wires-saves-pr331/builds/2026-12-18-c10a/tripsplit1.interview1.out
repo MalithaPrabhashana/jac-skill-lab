@@ -1,0 +1,86 @@
+Only events from this session are listed below.
+
+## 1. Wrong (copied from a skill or docs page, then failed as written)
+
+None. Every failure in this build came from code I wrote, not from a pattern I copied. The `sign_in_with` failure was a misreading, so it is under item 4.
+
+## 2. Missing (needed, and in nothing I opened)
+
+- **An account identified by email alone.** The accounts plugin's `register` needs a username, and a username may not hold `@`.
+  - Where: `apps/server`, "The accounts plugin": "a username is never empty and never holds `@` or `:`, so it is never an email address, which `login` also takes".
+  - Nothing says how to make an account whose only identifier is the email, or how the server can read the caller's email: `caller()` gives the username, and `/__jac/auth/me` gives `user`, `checked` and `mails`.
+  - What I did instead: stored the email as the username with `@` written as `~` (`username = "[a-z0-9._%+'-]{1,64}~[a-z0-9.-]{1,190}"` in `[auth.accounts]`), and decoded it back to the email in `ident.jac`.
+- **What `fmt --fix` does when the annex already has an impl.** I rewrote `pages/index.jac` with its body inline, while `pages/impl/index.impl.jac` already held an impl from the first `fmt --fix`.
+  - Error: `fmt --fix` added a second impl instead of replacing the first, and the check then failed with `pages/impl/index.impl.jac:26:1: error[E2017]: 'page' has an impl already`.
+  - Where: `starting-a-project`, step 2: "If you write the impls in the module first, `neojac fmt --fix .` moves them into `impl/`."
+  - What I did instead: deleted the old impl by hand (`sed -i '' '1,25d'`).
+- **Whether `root.shared`, `jid` and `jobj` work under `neojac test`, outside a served app.**
+  - Where: `apps/data` says only that "a program that keeps no graph … has one root" and that `commit()` does nothing there. Nothing covers tests.
+  - What I did instead: wrote the ledger tests against `root.shared` anyway. They worked.
+- **The typed form of deleting an edge (`trip del ->:Member:-> me`).**
+  - Where: the primer shows only `a del --> b`.
+  - What I did instead: guessed the typed form by analogy. It worked.
+- **Whether the document a `dom` space gets has a viewport meta tag.**
+  - Where: `apps/pages`, "A space with no bundler", lists `#root`, the style sheet links and the script, and no viewport meta.
+  - What I did instead: checked with `curl http://127.0.0.1:9901/`. The tag is there.
+- **Whether a module that no space holds (`ledger`) may import `RemoteRejected` and `jobj` from `stdjac`.** Nothing opened says so. I tried it and it compiled.
+
+## 3. Examples (what each pattern was based on)
+
+- **Data storage and links:**
+  - `building-an-app`, step 2: the `Note` and `Tag` nodes, `edge Tagged`, the filter `[here --> [?:Tag, name == self.tag]]`, and the rule "a link between two of the app's own nodes is an edge, not an id".
+  - `apps/data`: the `note_ids`/`read`/`drop` example, for `jid`, `jobj` and the `isinstance` check; and "Whose root", for `root.shared`.
+  - The primer: the `Person`/`Knows` example, for edge fields and `[edge a ->:E:->]`.
+  - `apps/server`, "Calls at once": the `sell` example, for the `threading.Lock` guard.
+- **Endpoints:**
+  - `apps/server`, "Who is calling": the `remove_post` example, for `def:prot` with `caller()` and `raise RemoteRejected(detail=...)`.
+  - `building-an-app`, step 4: the call URL form `/__jac/call/<space>/<module>/<name>`.
+- **The daily reminder:** `apps/server`: the `@schedule(interval=60.0) def heartbeat` example.
+- **Pages and state:**
+  - `pages-and-components`: step 3, for the entry `web.jac`; step 5, for `has` state, `async can with entry` and `onSubmit` with `e.preventDefault()`.
+  - `apps/pages`: the layout example, for `Link` and `Outlet`; and the "A page's own sign-in" example, for `sign_in_asks` and `sign_in_with`.
+  - `apps/ui-bindings`, the `### dom` section: `class` and `for` as attribute names.
+  - `component`: "Rules a ui plugin adds", for writing each view as one conditional expression; and the Props table, for an async callback as a prop.
+- **AI calls:** none.
+- **Archwire:**
+  - `starting-a-project`, "Layers": the layer with a docstring, and `edge Data: data --> ui | main;`.
+  - `apps/pages`, "The shortest site": `space site: browser { entry web; pages.*; }` with `app web { run api; serve site; }`.
+  - `pages-and-components`, step 1: `pages.* | ui.*`.
+- **Tests:** `testing-and-formatting`, step 1: the pattern `try { ...; assert False, ...; } except E {}`.
+- **The settle-up algorithm:** no example; I wrote it myself.
+
+## 4. Unclear (could be read two ways, or was first read wrongly)
+
+- **`sign_in_with(action, given)`.**
+  - Where: `apps/pages`, "A page's own sign-in", table row: "Signs the caller in by `action`, one of `sign_in_asks()`'s".
+  - How I first read it: as the action's name, so I called `sign_in_with("register", {...})`.
+  - What showed it was wrong: the page showed `no way of signing in is 'undefined'`, and the browser console showed a 400 for `/__jac/auth/undefined`.
+  - The argument is the action object. The example further down the same page shows this, but the table row does not.
+- **The `fmt --fix` line from item 2** ("moves them into `impl/`"). I read it as replacing the annex's body for that function; it added a second impl (E2017).
+
+## 5. Hard to find (not in the first place looked)
+
+- **How to get the node at the end of an edge.**
+  - First place looked: the primer, "Nodes, edges and connecting". It shows `[edge a ->:E:->]` but not how to get an edge's ends. I guessed `m.target`.
+  - Error: `impl/ledger.impl.jac:23:13: error[E1030]: Member has no field 'target'`.
+  - Found in: `neojac docs language/edges`, line 78: "An edge has no `source` or `target` field (E1030)", and line 83: "`[e <--][0]` | The source".
+- **`sign_in_with` takes the action object** (the case in item 4). The first place looked was the function table in `apps/pages`; the answer was in the example further down the same page.
+
+## 6. Partial reads
+
+| Page or skill | Command | Part seen |
+|---|---|---|
+| `testing-and-formatting` skill | `head -150` | Lines 1–150: cut just after the "Where to look things up" heading, so that table was not seen |
+| `apps/ui-bindings` | `sed -n '/## dom/,/^## [A-Z]/p' \| head -150` | The `### dom` and `### none` sections only |
+| `crossings` | `sed -n '/## What crosses/,/^## [A-Z]/p' \| head -120` | "What crosses, and in what form" only |
+| `component` | `sed -n '1,200p'` and `sed -n '200,420p'` | Lines 1–420, ending at the start of "What is rejected" |
+| `toolchain/projects` | `sed -n '1,80p'` | The layout and "Making a project: neojac create" |
+| `reference/jac-toml` | two `grep -A` calls | Lines 489–511 (the end of the plugin errors and the `[spaces.<space>]` table) and 574–602 (the space's document and `[apps.<app>]`) |
+| `layer` | `sed -n '1,120p'` | Through the start of "Rules where an end is a layer" |
+| `language/edges` | `grep` for source/target/endpoint | Lines 3, 17, 18, 78, 79, 83, 85, 87, 88 and 92 only |
+| `browse` | `grep` for screenshot/viewport, then dialog/confirm | Lines 15, 127, 142, 146, 161 and 183–200 only |
+| `schedule` (the server's words) | `head -60` | The introduction, "What a program imports" and its table |
+
+Read in full: the skills `building-an-app`, `writing-jac`, `starting-a-project` and `pages-and-components`, and the pages `apps/index`, `apps/server`, `apps/data`, `apps/pages` and `start/primer`.
+
+[cost $8.94, 1 turns]

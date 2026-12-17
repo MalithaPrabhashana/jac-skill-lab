@@ -1,0 +1,193 @@
+{
+ "app": "app09",
+ "rules": {
+  "C1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Measured separately; not run."
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:41: def put_expense(trip: Trip, e: Expense | None, d: Draft) -> Expense;",
+    "impl/ledger.impl.jac:69: impl put_expense(...)",
+    "pages/trip.jac:5: def:pub page(id: str) -> JsxPage;"
+   ],
+   "note": "Declarations in modules, bodies in impl files, server and UI."
+  },
+  "C3": {
+   "verdict": "partial",
+   "evidence": [
+    "archwire.jac:1: graph layers {",
+    "archwire.jac:2-11: views | model | money | ledger | api | daily | ui.auth | pages.layout | pages.index | pages.trip;"
+   ],
+   "note": "One flat ordered list of every module: no named layers grouping server vs page, no edge rules between layers. Spaces do separate server and site."
+  },
+  "C4": {
+   "verdict": "pass",
+   "evidence": [
+    "money.jac:3: obj Transfer {...}",
+    "ledger.jac:7: obj Draft {...}",
+    "views.jac:58: obj TripView {...}",
+    "api.jac:40: shares: dict[str, str]  (endpoint edge)"
+   ],
+   "note": "Records are objs; the only dict is a wire parameter at the endpoint."
+  },
+  "C5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No command-line program; web app only."
+  },
+  "C6": {
+   "verdict": "pass",
+   "evidence": [
+    "money.test.jac:60: test \"the fewest payments: two debts that cancel in pairs take two, not three\"",
+    "ledger.test.jac:15: test \"someone who is not a member cannot open a trip, by its id\"",
+    "daily.test.jac:1: test \"only members who owe more than 20.00 are told, and only once a day\""
+   ],
+   "note": "Test blocks cover money, guard, ledger and reminders."
+  },
+  "C7": {
+   "verdict": "pass",
+   "evidence": [
+    "jac.toml:4: [auth] email_required = true",
+    "jac.toml:7: [spaces.site.ui] plugin = \"dom\""
+   ],
+   "note": "No npm or model; settings in jac.toml."
+  },
+  "C8": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/money.impl.jac:25: str(size % 100).zfill(2)",
+    "impl/money.impl.jac:39: not whole.isdigit()",
+    "impl/money.impl.jac:63: bit = low.bit_length() - 1;"
+   ],
+   "note": "Uses library string helpers. Minor: split_exact_ok sums by hand (also checks negatives); fresh_code uses random.choices without a uniqueness check (correctness, not idiom)."
+  },
+  "G1": {
+   "verdict": "partial",
+   "evidence": [
+    "model.jac:29: node Reminder { has text: str, trip_id: str, day: str; }",
+    "impl/daily.impl.jac:10: trip_id=jid(trip)",
+    "model.jac:39: edge PaidBy / model.jac:41: edge Share"
+   ],
+   "note": "All other links are edges, but Reminder keeps the trip as an id string instead of an edge to Trip."
+  },
+  "G2": {
+   "verdict": "pass",
+   "evidence": [
+    "model.jac:25: edge Member: Person --> Trip { has notified: str = \"\"; }",
+    "model.jac:41: edge Share: Expense --> Person { has cents: int = 0; }",
+    "model.jac:21: edge Is: Root --> Person {}"
+   ],
+   "note": "Named edges carry their data (share cents, last-notified day on Member)."
+  },
+  "G3": {
+   "verdict": "partial",
+   "evidence": [
+    "model.jac:16: payment: bool = False,",
+    "impl/api.impl.jac:211: if found.payment { raise RemoteRejected(detail=\"A payment is recorded, not changed...\")",
+    "impl/api.impl.jac:242: put_expense(..., Draft(what=\"Payment\", ..., payment=True))"
+   ],
+   "note": "A payment is an Expense with a payment flag, and server code branches on it (payments cannot be edited). A separate Payment node type is the idiom. UI branches on e.payment are display only."
+  },
+  "G4": {
+   "verdict": "partial",
+   "evidence": [
+    "impl/ledger.impl.jac:32: for p in members_of(trip) { if jid(p) == jid(who) { return True;",
+    "impl/ledger.impl.jac:102: for e in expenses_of(trip) { for payer in [e ->:PaidBy:->] { if jid(payer) == jid(me) {",
+    "impl/ledger.impl.jac:114: for e in expenses_of(trip) { for s in shares_of(e) { if jid(share_of(s)) == jid(me) {",
+    "impl/ledger.impl.jac:16: [t for t in [me ->:Member:->] if jid(t) == trip_id]  (id lookup, not counted)",
+    "impl/ledger.impl.jac:49 / impl/api.impl.jac:21 / impl/api.impl.jac:269: id lookups (not counted)"
+   ],
+   "note": "is_member, paid_in and owed_in answer 1-2 hop questions with loops and if-compares (run once per member) instead of edge refs such as trip in [who ->:Member:->] or [me <-:PaidBy:<-]."
+  },
+  "G5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No unknown-depth traversal: every walk is a fixed 1-2 hop edge query; settle-up search runs on a list of ints, not the graph."
+  },
+  "G6": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "G5 does not apply."
+  },
+  "G7": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "G5 does not apply; no walkers."
+  },
+  "G8": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/ledger.impl.jac:2: found = [root ->:Is:->];",
+    "impl/api.impl.jac:92: root.shared +>:Listed:+> made;",
+    "impl/api.impl.jac:99: found = [root.shared --> [?:Trip, code == want]];",
+    "impl/ledger.impl.jac:16: membership check via [me ->:Member:->]"
+   ],
+   "note": "Person under the caller's root, Trip under root.shared, both found by query; access through membership."
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [
+    "money.jac:3: obj Transfer",
+    "impl/money.impl.jac:55: exact_blocks over list[int]"
+   ],
+   "note": "Money math stays flat."
+  },
+  "T10": {
+   "verdict": "pass",
+   "evidence": [
+    "model.jac:15: cents: int",
+    "impl/money.impl.jac:48: cents = int(whole ...) * 100 + int((frac + \"00\")[:2]);"
+   ],
+   "note": "Integer cents throughout."
+  },
+  "T11": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:3: import from stdjac { RemoteRejected, caller, remove }",
+    "impl/ledger.impl.jac:12: return my_person(caller());",
+    "ui/auth.jac:3: sign_in_with"
+   ],
+   "note": "Auth plugin, root per person."
+  },
+  "T12": {
+   "verdict": "pass",
+   "evidence": [
+    "model.jac:25: edge Member",
+    "model.jac:39: edge PaidBy",
+    "model.jac:41: edge Share: Expense --> Person { has cents: int = 0; }"
+   ],
+   "note": "Members, payer and sharers are edges, share on the edge."
+  },
+  "T13": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/ledger.impl.jac:102: for e in expenses_of(trip) {",
+    "impl/ledger.impl.jac:41: return [trip ->:Holds:->];"
+   ],
+   "note": "Balances are edge queries within one trip, not a scan of every trip. Recomputed per member (see G4)."
+  },
+  "T14": {
+   "verdict": "partial",
+   "evidence": [
+    "archwire.jac:15: space server: native { model | money | ledger | api | daily; }",
+    "archwire.jac:16: space site: browser { entry pages.layout; pages.* | ui.*; }",
+    "daily.jac:7: @schedule(interval=86400.0)",
+    "archwire.jac:2-11: flat layer list"
+   ],
+   "note": "Spaces right and the job lives in the server space, but layers are a flat list with no rules (see C3)."
+  },
+  "T15": {
+   "verdict": "partial",
+   "evidence": [
+    "archwire.jac:16: space site: browser { ... }",
+    "jac.toml:7: [spaces.site.ui] plugin = \"dom\"",
+    "ui/auth.jac:5: def:pub AuthForm(onDone: any) -> JsxElement;",
+    "pages/impl/trip.impl.jac: 295-line page, forms and lists inline"
+   ],
+   "note": "Own browser space, but one shared component only; the trip page is a single large component. Components skill use cannot be confirmed from code."
+  }
+ }
+}

@@ -1,0 +1,128 @@
+{
+ "app": "app14",
+ "rules": {
+  "C1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Measured separately."
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "sqlite_files/files.jac:24-35: def postinit; def kept_as -> str; ...",
+    "shared_db/__init__.jac:20-21: def shared_path(...); def open_shared(path: str) -> any;",
+    "two_instance_check/two_instances.jac:20-32 declarations; impl/two_instances.impl.jac bodies"
+   ],
+   "note": "Def bodies in impl files; the checker's with entry body is scored under C5."
+  },
+  "C3": {
+   "verdict": "na",
+   "evidence": [
+    "shared_db/archwire.jac:1-3: graph layers { __init__; }",
+    "sqlite_files/archwire.jac:1-3: graph layers { files; }",
+    "two_instance_check/archwire.jac:1-3: graph layers { two_instances; }",
+    "demo/archwire.jac:1-3: graph layers { api; }"
+   ],
+   "note": "Each package is its own project with one module."
+  },
+  "C4": {
+   "verdict": "pass",
+   "evidence": [
+    "sqlite_files/impl/files.impl.jac:1-5: impl kept_of(r: any) -> Kept { return Kept(...) }",
+    "two_instance_check/impl/two_instances.impl.jac:61: fid: str = begun[1][\"data\"][\"id\"]; (JSON from HTTP, an edge)"
+   ],
+   "note": "Typed objs inside; dicts only for JSON at the HTTP edge. tuple[int, any] returns are a mild smell."
+  },
+  "C5": {
+   "verdict": "partial",
+   "evidence": [
+    "two_instance_check/two_instances.jac:34: with entry:__main__ {",
+    "two_instance_check/two_instances.jac:35-113: demo_dir = ...; built = subprocess.run(...); ... if len(failures) > 0 { sys.exit(1); }"
+   ],
+   "note": "The checker has an exit status, but its whole logic (80 lines) is at the top of with entry with no main(argv) -> int."
+  },
+  "C6": {
+   "verdict": "pass",
+   "evidence": [
+    "sqlite_limits/limits.test.jac:34: test \"two instances on one file share one count\" {",
+    "shared_db/__init__.test.jac:53: test \"many opens of a new file at once all succeed\" {",
+    "sqlite_files/files.test.jac:82: test \"two instances on one file see each other's files\" {"
+   ],
+   "note": "18 test blocks over the library and both plugins; the two-instance check is a Jac program, not a shell script."
+  },
+  "C7": {
+   "verdict": "pass",
+   "evidence": [
+    "demo/jac.toml:4-12: [packages] ... [limits] plugin = \"sqlite_limits\" [files] plugin = \"sqlite_files\"",
+    "sqlite_limits/jac.toml:5-11: [plugin] fills = \"limits\" ... [packages] shared_db = { path = \"../shared_db\" }"
+   ],
+   "note": "Plugins and packages declared; the path setting has a default and is a typed obj field."
+  },
+  "C8": {
+   "verdict": "pass",
+   "evidence": [
+    "shared_db/impl/__init__.impl.jac:2: return path if path != \"\" else os.path.join(data_dir, \"shared.db\");",
+    "two_instance_check/impl/two_instances.impl.jac:10: urllib.request.urlopen(req, timeout=20.0)",
+    "shared_db/impl/__init__.impl.jac:10-27: for attempt in range(600) { ... except sqlite3.OperationalError ... time.sleep(0.05); }"
+   ],
+   "note": "Library used throughout (sqlite3, urllib, subprocess, tempfile, os.path). The retry loop around journal_mode/begin immediate is on top of sqlite3's timeout, not a replacement for a library feature."
+  },
+  "G1": {
+   "verdict": "na",
+   "evidence": [
+    "demo/api.jac:3-6: node Upload { has name: str, doc: File; }"
+   ],
+   "note": "One node type; nothing links two node types."
+  },
+  "G2": {
+   "verdict": "pass",
+   "evidence": [
+    "demo/impl/api.impl.jac:6: root.shared ++> Upload(name=name, doc=doc);"
+   ],
+   "note": "Plain ++> from the (shared) root to a top node: simple ownership, fine."
+  },
+  "G3": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "One node type; no branching on kind."
+  },
+  "G4": {
+   "verdict": "pass",
+   "evidence": [
+    "demo/impl/api.impl.jac:15-19: for u in [root.shared --> [?:Upload]] { if u.name == name { return u.doc; } }"
+   ],
+   "note": "Listed, not counted: a loop that finds a node by its key (name). [root.shared --> [?:Upload, name == name]] would be the filter form."
+  },
+  "G5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No traversal of unknown depth."
+  },
+  "G6": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "G5 does not apply."
+  },
+  "G7": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "G5 does not apply."
+  },
+  "G8": {
+   "verdict": "pass",
+   "evidence": [
+    "demo/impl/api.impl.jac:6: root.shared ++> Upload(...)",
+    "demo/impl/api.impl.jac:11: [u.name for u in [root.shared --> [?:Upload]]]"
+   ],
+   "note": "Upload nodes hang off the shared root and are found again by query; no glob index."
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [
+    "shared_db/__init__.jac:10-18: SQL tables for counts and pieces",
+    "sqlite_files/impl/files.impl.jac:1: impl kept_of(r: any) -> Kept"
+   ],
+   "note": "Plugin data stays flat (rows, objs); the only node is the app's persisted upload."
+  }
+ }
+}

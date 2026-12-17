@@ -1,0 +1,8 @@
+[project]
+name = "tidepool"
+
+[test]
+directories = ["."]
+
+[spaces.front.ui]
+plugin = "dom"

@@ -1,0 +1,73 @@
+Everything below comes from this session only.
+
+## 1. Wrong (copied from a skill or docs page, then failed)
+
+None. Everything I copied worked as written:
+- the `TestHost` and the `consume` test from `writing-a-plugin` step 4;
+- the `graph layers` / `graph spaces` blocks;
+- the background-run loop from `building-an-app` step 3;
+- the `/__jac/files` upload sequence.
+
+One fact in a skill did not match the tool:
+- **What happened:** my module docstring's first paragraph was too long. The skill gives the right rule (120 characters) but a different code from the one the tool printed.
+- **Where it showed:** `neojac check db.jac` printed `error[E2373]: the docstring of module 'db' opens with a paragraph of 145 characters`.
+- **Skill line:** `writing-jac` step 2 says "its first paragraph 120 characters at most (E2377)". I did not look up what E2377 itself is.
+
+## 2. Missing (needed, and in nothing I opened)
+
+- **How `sqlite3` transactions behave under neojac.** I needed to know whether `isolation_level=None` gives autocommit, so that an explicit `begin immediate` / `commit` / `rollback` would work. `library/sqlite3` says only "Transactions are CPython's", with `isolation_level` and `autocommit` listed but not explained. I relied on CPython's behaviour, and the helper's tests confirmed it.
+- **What `neojac test` does with no paths when `jac.toml` has no `[test]` table.** `testing-and-formatting` step 2 says "`neojac test` — the directories jac.toml's [test] lists". None of my package `jac.toml` files had a `[test]` table. I ran it anyway, and it found and ran each package's module.
+
+## 3. Examples the code was based on
+
+| Pattern | Based on | Where |
+|---|---|---|
+| Data storage (SQLite in a plugin) | `LocalFiles`: postinit / open / known / begin / append / finish / read / drop / every, the lock, the `kept_of` row mapping, the WAL and busy-timeout pragmas | `abstractions/files/local_files/files.jac` and `impl/files.impl.jac` |
+| | `open_db`: making directories, `begin immediate` around table creation | `libraries/sqlfile/impl/*.impl.jac` |
+| | `WindowLimits`, the fixed-window `consume` | `writing-a-plugin` step 2 |
+| Links (graph nodes and edges) | None used | — |
+| Plugin manifest and binding | `[plugin] fills / interface_ver / class`, and `[packages]` with a path | `writing-a-plugin` steps 1 and 3; `apps/plugins` "Binding a plugin"; `abstractions/files/local_files/jac.toml` (library declared in `[packages]`) |
+| Plugin tests | `TestHost(Host)` and `NEOJAC_TEST_DIR` | `writing-a-plugin` step 4 |
+| Endpoints | `@accepts(...) def:pub add_photo(image: File ...)` and `set_avatar` | `apps/files` |
+| | `@limit(5, per=900.0) def:pub post` | `apps/server` "Limits: @limit" |
+| Archwire | `graph spaces { space api: native { notes; } app api { run api; } }` | `building-an-app` step 1 |
+| | `graph layers { limits; }` | `writing-a-plugin` step 1 |
+| Two-instance check | Background run with `$!`, waiting for "listening on", `kill` by PID | `building-an-app` step 3 |
+| | Begin / piece / done requests | `apps/files` "The app's /__jac/files" table |
+| | `JAC_<APP>_LISTEN`, `JAC_<APP>_DATA`, `JAC_<ABSTRACTION>_<FIELD>` | `building-an-app` step 8; `apps/plugins` "Settings" |
+| Pages and state | None | — |
+| AI calls | None | — |
+
+## 4. Unclear (could be taken two ways, or was first taken wrongly)
+
+- **`piece` and `every` look like properties.**
+  - *Passages:* `apps/files` says "A plugin says how many bytes a piece of a file is (`piece`)" and lists "`piece`, `begin`, …, `every`". The contract declares `def piece -> int abst;` and `def every -> Iterator[Kept] abst;`.
+  - *How I took it:* I first wrote `f.piece == 4194304` and `for x in f.every`.
+  - *Error:* `files.test.jac:52: error[E1110]: '==' is not supported between Callable[[], int] and int`, and `error[E1021]: cannot iterate Callable[[], Iterator[Kept]]`.
+  - `writing-jac` rule 3 ("No empty parentheses in a declaration … A call keeps them") does cover this. But the docs' prose names them without `()`, which invites reading them as properties.
+- **The docstring code.** `writing-jac` step 2 says E2377 for a docstring paragraph over 120 characters, but the tool printed E2373 (same case as section 1).
+
+## 5. Hard to find (not in the first place I looked)
+
+- **The JSON form of a `File` argument in a call body.** First looked in `apps/files`, which says it "crosses as its fields" but shows no request body. Found in `apps/crossings` line 372 ("An object of its `id`, `size` and `ctype`") through `grep`.
+- **`@limit` syntax.** First looked at `apps/server | head -150`, which has only the abstraction table row. Found at line 637, "## Limits: @limit", through `grep`.
+- **How several processes share one SQLite file safely.**
+  - *First looked:* `apps/files` ("Several programs on one machine may share it") and `apps/plugins` (`local_files` "which the programs of one machine may keep together"). Neither says how.
+  - *Found:* the pragmas (`busy_timeout`, `journal_mode = wal`) in `abstractions/files/local_files/impl/files.impl.jac`, and `begin immediate` in `libraries/sqlfile/impl`.
+- **`wait` is reserved.** I learned it from `limits.jac:57:17: error[E0013]: 'wait' is a keyword`. It was already in `writing-jac` rule 8 ("`skip`, `wait`, `flow`"), which I had read and missed.
+
+## 6. Partial reads
+
+| Page | Command | Part seen |
+|---|---|---|
+| `apps/server` | `head -150` | From the top through the Replies status table, up to the 404 row |
+| `apps/server` | `grep -n -i -A12 "## limits\|@limit\|### Limits" \| head -120` | Line 21, lines 637–671 (`@limit` and the start of "The address a caller calls from"), lines 894–907 |
+| `toolchain/projects` | `head -120` | Through "The project's root" and the start of "archwire.jac" |
+| `toolchain/packages` | `head -120` | The ecosystem table and "Jac packages", cut mid-bullet on what a plugin's modules may import |
+| `apps/data` | `head -80` | "Whose root" and the first two bullets of "What of the graph is in memory" |
+| `apps/building` | `head -90` | "Commands" and the options table, up to `--lib`/`--c-archive` |
+| `apps/crossings` | `grep -n -i "file" \| head -30` | Only lines 10, 93 and 372 |
+
+These were read in full: `writing-a-plugin`, `apps/plugins`, `apps/files`, `building-an-app`, `testing-and-formatting`, `writing-jac`, `library/sqlite3`, the limits and files contracts and manifests, the `memory_limits` and `local_files` sources, `sqlfile`, and `common/contract.jac`.
+
+[cost $2.00, 1 turns]

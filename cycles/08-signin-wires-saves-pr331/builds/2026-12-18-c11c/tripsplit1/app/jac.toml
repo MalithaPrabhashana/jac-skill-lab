@@ -1,0 +1,14 @@
+[project]
+name = "tripsplit"
+
+[auth.accounts]
+username = "[a-z0-9._%+'-]{1,64} at [a-z0-9.-]{1,190}"
+username_rule = "sign up with an email address"
+
+[spaces.web.ui]
+plugin = "dom"
+
+[spaces.web.document]
+title = "Tripsplit"
+lang = "en"
+noscript = "Tripsplit needs JavaScript."

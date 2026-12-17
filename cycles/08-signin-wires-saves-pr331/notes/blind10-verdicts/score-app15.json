@@ -1,0 +1,118 @@
+{
+ "app": "app15",
+ "rules": {
+  "C1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Measured separately."
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "main.jac:31-33: def read_scores -> str; def write_scores(text: str);",
+    "impl/main.impl.jac:1: impl read_scores -> str {",
+    "play/game.jac:34-54 declarations; play/impl/game.impl.jac bodies"
+   ],
+   "note": "All def bodies in impl files; the with entry loop is scored under C5."
+  },
+  "C3": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:3: layer world { world.pool | world.tide; }",
+    "archwire.jac:6: layer play { ... }",
+    "archwire.jac:9: layer screen { ... }",
+    "archwire.jac:24-26: edge Terrain: world --> play | screen; edge State: play --> screen | main; edge Ui: screen --> main;"
+   ],
+   "note": "Named layers with edges; main and front sit outside the layers."
+  },
+  "C4": {
+   "verdict": "pass",
+   "evidence": [
+    "world/tide.jac:3: obj Level { has goal: float, ... water: list[int]; }",
+    "play/scores.jac:5: obj Score { has name: str, score: int, date: str; }",
+    "play/game.jac:5: obj Pad { ... }"
+   ],
+   "note": "Records are typed objs; water colour as list[int] is a small wart, not a fixed-key dict."
+  },
+  "C5": {
+   "verdict": "fail",
+   "evidence": [
+    "main.jac:35: with entry:__main__ {",
+    "main.jac:36-72: InitWindow(...); game = Game(); while ... { ... if game.phase == \"title\" { draw_title(game); } elif ... } CloseWindow();"
+   ],
+   "note": "Loop and screen dispatch at the top of with entry; no main(argv) -> int, no exit status."
+  },
+  "C6": {
+   "verdict": "pass",
+   "evidence": [
+    "play/test/game.test.jac, play/test/scores.test.jac, play/test/fish.test.jac, play/test/jelly.test.jac, world/test/tide.test.jac: 32 test blocks"
+   ],
+   "note": "32 test blocks."
+  },
+  "C7": {
+   "verdict": "pass",
+   "evidence": [
+    "jac.toml:7-8: [spaces.front.ui] plugin = \"dom\"",
+    "jac.toml:10-12: [spaces.front.document] title = \"Tidepool\" lang = \"en\""
+   ],
+   "note": "Plugin and page settings declared in jac.toml."
+  },
+  "C8": {
+   "verdict": "partial",
+   "evidence": [
+    "play/impl/scores.impl.jac:36-49: impl add_score ... for old in best { if not placed and item.score > old.score { out.append(item); placed = True; } ... }",
+    "play/impl/game.impl.jac:88-91: if code >= 97 and code <= 122 { code -= 32; }",
+    "impl/front.impl.jac:1-11: impl two_digits(n: int) ... f\"{now.getFullYear()}-{two_digits(...)}...\""
+   ],
+   "note": "Uses random.uniform (play/game.jac:3), but hand-rolls a sorted insert (sorted with key), ASCII upper-casing (chr(code).upper()) and zero-padding/ISO date (toISOString or padStart)."
+  },
+  "G1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; the data is objs and lists."
+  },
+  "G2": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; the data is objs and lists."
+  },
+  "G3": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; the data is objs and lists."
+  },
+  "G4": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; the data is objs and lists."
+  },
+  "G5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; the data is objs and lists."
+  },
+  "G6": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; the data is objs and lists."
+  },
+  "G7": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; the data is objs and lists."
+  },
+  "G8": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No node, edge or walker types; the data is objs and lists."
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [
+    "play/game.jac:16-32: obj Game { has fish: Fish, foods: list[Food], jellies: list[Jelly], ... }",
+    "world/tide.jac:12: glob LEVELS: list[Level] = [...]"
+   ],
+   "note": "Flat data in objs and lists; no nodes."
+  }
+ }
+}

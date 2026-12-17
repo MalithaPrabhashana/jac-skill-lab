@@ -1,0 +1,197 @@
+{
+ "app": "app10",
+ "rules": {
+  "C1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Measured separately; not run."
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:82: def new_trip(p: Person, name: str, currency: str) -> Trip;",
+    "impl/ledger.impl.jac:29: impl new_trip(...)",
+    "site.jac:5: def:pub app(children: any) -> JsxElement;"
+   ],
+   "note": "Declarations in modules, bodies in impl files, server and UI."
+  },
+  "C3": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:3: layer server { money | ledger | trips; }",
+    "archwire.jac:6: layer web { site | pages.* | ui.*; }",
+    "archwire.jac:8: model;",
+    "archwire.jac:19: edge Shapes: model --> server | web;",
+    "archwire.jac:20: edge Served: server --> web;"
+   ],
+   "note": "Named layers with edge rules."
+  },
+  "C4": {
+   "verdict": "partial",
+   "evidence": [
+    "money.jac:12: def settle_up(balances: dict[str, int]) -> list[tuple[str, str, int]];",
+    "ledger.jac:134: def settle_plan(t: Trip) -> list[tuple[str, str, int]];",
+    "impl/trips.impl.jac:78: TransferView(sender=a, receiver=b, cents=c) for (a, b, c) in settle_plan(t)",
+    "ledger.jac:65: obj Tally {...}"
+   ],
+   "note": "A known record (debtor, creditor, cents) is passed through three functions as an anonymous tuple instead of an obj; other records are objs."
+  },
+  "C5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No command-line program; web app only."
+  },
+  "C6": {
+   "verdict": "pass",
+   "evidence": [
+    "money.test.jac:71: test \"the number of payments is the fewest...\"",
+    "ledger.test.jac:19: test \"someone who is not a member can neither see nor find a trip\"",
+    "ledger.test.jac:254: test \"a member who owes more than 20.00 is reminded once a day, in words\""
+   ],
+   "note": "Test blocks cover all requested rules."
+  },
+  "C7": {
+   "verdict": "pass",
+   "evidence": [
+    "jac.toml:4: [auth.accounts] username = ...",
+    "jac.toml:8: [spaces.web.ui] plugin = \"dom\""
+   ],
+   "note": "Settings in jac.toml; no npm or model."
+  },
+  "C8": {
+   "verdict": "partial",
+   "evidence": [
+    "impl/model.impl.jac:23: for ch in whole + frac { if ch not in \"0123456789\" { return -1;",
+    "trips.jac:8: glob writing: threading.Lock = threading.Lock();",
+    "impl/trips.impl.jac:83: with writing {  (every endpoint)"
+   ],
+   "note": "Hand-rolled digit test (str.isdigit exists), and a hand-made global lock wrapped around every endpoint and the job instead of relying on the runtime's own handling of writes. Formatting uses f\"{x:02d}\" correctly."
+  },
+  "G1": {
+   "verdict": "partial",
+   "evidence": [
+    "ledger.jac:37: node Reminder { has text: str, trip: str, day: str, ...",
+    "impl/ledger.impl.jac:285: tid = jid(t);",
+    "impl/ledger.impl.jac:288: [q ->:Reminds:-> [?:Reminder, trip == tid, day == today]]"
+   ],
+   "note": "Other links are edges, but Reminder stores its trip as an id string and is queried by it, instead of an edge to Trip."
+  },
+  "G2": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:45: edge Member: Person --> Trip { has seq: int = 0; }",
+    "ledger.jac:53: edge Owes: Expense --> Person { has cents: int = 0; }",
+    "ledger.jac:59: edge Sends / ledger.jac:61: edge Gets"
+   ],
+   "note": "Named edges with their data on them."
+  },
+  "G3": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:23: node Expense",
+    "ledger.jac:31: node Payment"
+   ],
+   "note": "Expense and Payment are separate node types; no kind branch."
+  },
+  "G4": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/ledger.impl.jac:48: if t in [p ->:Member:->] {",
+    "impl/ledger.impl.jac:288: [q ->:Reminds:-> [?:Reminder, trip == tid, day == today]]",
+    "impl/ledger.impl.jac:91: for q in members_of(t) { if q.user == uid {  (id lookup, not counted)"
+   ],
+   "note": "Hops are edge refs with filters; current_member is an id lookup (listed, not counted)."
+  },
+  "G5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No unknown-depth traversal: every walk is a fixed 1-2 hop edge query; settle-up search runs on a list of ints, not the graph."
+  },
+  "G6": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "G5 does not apply."
+  },
+  "G7": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "G5 does not apply; no walkers."
+  },
+  "G8": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/ledger.impl.jac:6: found = [root.shared --> [?:Person, user == uid]];",
+    "impl/ledger.impl.jac:12: root.shared ++> p;",
+    "impl/ledger.impl.jac:42: root.shared ++> t;",
+    "impl/ledger.impl.jac:57: found = [root.shared --> [?:Trip, code == wanted]];",
+    "impl/ledger.impl.jac:67: if not isinstance(t, Trip) or t not in [p ->:Member:->] {"
+   ],
+   "note": "Person and Trip under root.shared, found by query; trips checked by membership. Person sits in root.shared rather than the caller's root, but is still found by query, not indexed by the program."
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:65: obj Tally",
+    "impl/money.impl.jac:18: zero_sum_groups over list[int]"
+   ],
+   "note": "Money math stays flat."
+  },
+  "T10": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:25: amount: int",
+    "impl/model.impl.jac:28: return int(whole or \"0\") * 100 + int(frac + \"0\" * (2 - len(frac)));",
+    "money.test.jac:20: test \"an amount is read exactly, never through a float\""
+   ],
+   "note": "Integer cents throughout."
+  },
+  "T11": {
+   "verdict": "pass",
+   "evidence": [
+    "trips.jac:6: import from stdjac { caller }",
+    "impl/trips.impl.jac:84: person_for(caller())",
+    "jac.toml:4: [auth.accounts]",
+    "ui/auth.jac:3: sign_in_with"
+   ],
+   "note": "Accounts plugin and caller(); no password table."
+  },
+  "T12": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:45: edge Member",
+    "ledger.jac:51: edge PaidBy",
+    "ledger.jac:53: edge Owes: Expense --> Person { has cents: int = 0; }"
+   ],
+   "note": "Share amount on the Owes edge. Tally dict keyed by user is computed per call, not stored."
+  },
+  "T13": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/ledger.impl.jac:208: for x in expenses_of(t) {",
+    "impl/ledger.impl.jac:215: for y in payments_of(t) {"
+   ],
+   "note": "Balances from edge queries on one trip."
+  },
+  "T14": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:12: space api: native { trips | ledger | money; }",
+    "archwire.jac:13: space web: browser { entry site; pages.* | ui.*; }",
+    "trips.jac:48: @schedule(interval=3600.0)",
+    "archwire.jac:19-20: edge Shapes / edge Served"
+   ],
+   "note": "Server and job in the native space, page in the browser space, layers with rules."
+  },
+  "T15": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:13: space web: browser { entry site; pages.* | ui.*; }",
+    "jac.toml:8: [spaces.web.ui] plugin = \"dom\"",
+    "ui/balances.jac:7: def:pub Balances(...)",
+    "ui/expense.jac:5: def:pub ExpenseForm(...)",
+    "ui/home.jac:27: def:pub Home(...)"
+   ],
+   "note": "Own browser space named web, split into reusable ui components. Components skill use cannot be confirmed from code."
+  }
+ }
+}

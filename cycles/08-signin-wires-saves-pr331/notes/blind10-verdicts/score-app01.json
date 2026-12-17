@@ -1,0 +1,187 @@
+{
+ "app": "app01",
+ "rules": {
+  "C1": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "Measured separately; not run."
+  },
+  "C2": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:36: def person_of(who: str) -> Person;",
+    "impl/ledger.impl.jac:1: impl person_of(who: str) -> Person {"
+   ],
+   "note": "Modules hold declarations (plus obj/node/edge shapes); every function body is in impl/ files, UI included."
+  },
+  "C3": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:1-3: graph layers { money | ledger | api | web | ui.signin | pages.index | pages.trip; }",
+    "archwire.jac:6-7: space server: native { ledger | api; } space site: browser { entry web; ui.* | pages.*; }",
+    "archwire.jac:12-64: graph import { ... per-name import rules ... }"
+   ],
+   "note": "Ordered layers, server and browser spaces, explicit per-name import rules."
+  },
+  "C4": {
+   "verdict": "partial",
+   "evidence": [
+    "impl/ledger.impl.jac:169: out[p.user] = [0, 0, 0];",
+    "impl/ledger.impl.jac:176: out[e.payer][2] += e.cents;",
+    "ledger.jac:17: notes: list[str] = [],",
+    "impl/ledger.impl.jac:231: notes.append(p.user + \"|You owe \" + ...)",
+    "ledger.jac:83: def notes_of(who: str) -> list[tuple[str, str]];"
+   ],
+   "note": "Wire shapes are typed objs, but breakdown_of passes a fixed-shape record as a positional list [paid, owed, payments], and reminders are 'user|text' strings parsed back with split, both of which should be objs (or nodes)."
+  },
+  "C5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No command-line program; web app only."
+  },
+  "C6": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.test.jac:10: test \"a person sees only the trips they are a member of\" {",
+    "ledger.test.jac:19: test \"a trip that is not yours cannot be opened\" {",
+    "money.test.jac: 16 test blocks"
+   ],
+   "note": "43 test blocks covering shares, zero-sum, fewest payments and non-member access."
+  },
+  "C7": {
+   "verdict": "pass",
+   "evidence": [
+    "jac.toml:4-5: [auth] email_required = true",
+    "jac.toml:7-8: [spaces.site.ui] plugin = \"dom\""
+   ],
+   "note": "jac.toml declares auth and the site space; no npm packages or model used, nothing hand-written outside it."
+  },
+  "C8": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/money.impl.jac:2: parts = text.strip().split(\".\");",
+    "impl/ledger.impl.jac:53: return \"\".join([secrets.choice(alphabet) for _ in range(8)]);"
+   ],
+   "note": "Uses str methods, secrets, time, stdjac jobj/remove. Amount parsing is hand-written but every app does the same; no clear library duplicate."
+  },
+  "G1": {
+   "verdict": "fail",
+   "evidence": [
+    "ledger.jac:24: payer: str,",
+    "ledger.jac:25: shares: dict[str, int],",
+    "ledger.jac:17: notes: list[str] = [],",
+    "impl/ledger.impl.jac:231: notes.append(p.user + \"|You owe \" ...)"
+   ],
+   "note": "Person-Trip membership is an edge, but Expense refers to its payer and sharers by user string, and reminders are user-keyed strings stored on Trip; none of these links to Person is an edge."
+  },
+  "G2": {
+   "verdict": "partial",
+   "evidence": [
+    "ledger.jac:30: edge Member: Person --> Trip {}",
+    "ledger.jac:32: edge Holds: Trip --> Expense {}",
+    "ledger.jac:25: shares: dict[str, int],"
+   ],
+   "note": "Named edges for membership and holding, but the share amount (data of the Expense-Person link) sits in a side dict on the Expense node, and the payer link is a string."
+  },
+  "G3": {
+   "verdict": "fail",
+   "evidence": [
+    "ledger.jac:27: kind: str = \"expense\";",
+    "impl/ledger.impl.jac:175: if e.kind == \"payment\" {",
+    "impl/api.impl.jac:100: if e.kind != \"expense\" {"
+   ],
+   "note": "Payments and expenses are one node type with a kind string, and the server branches on it: different accounting in breakdown_of and a refusal to edit payments. Should be separate node types."
+  },
+  "G4": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/ledger.impl.jac:16: return [person_of(who) ->:Member:->];",
+    "impl/ledger.impl.jac:24: return [trip <-:Member:<-];",
+    "impl/ledger.impl.jac:109: return [trip ->:Holds:->];",
+    "listed, not counted: impl/ledger.impl.jac:20: any([jid(t) == jid(trip) for t in trips_of(who)])",
+    "listed, not counted: impl/ledger.impl.jac:114: any([jid(e) == jid(found) for e in expenses_of(trip)])"
+   ],
+   "note": "One-hop answers use edge references. The two id-matching loops are find-by-id (not counted). remind_everyone scanning all trips is the daily job's real scope."
+  },
+  "G5": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "No traversal of unknown depth: data is trip -> expenses/members, one or two hops. Settle-up is a flat numeric search over balances, not over edges."
+  },
+  "G6": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "G5 does not apply."
+  },
+  "G7": {
+   "verdict": "na",
+   "evidence": [],
+   "note": "G5 does not apply; no walkers."
+  },
+  "G8": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/ledger.impl.jac:2: found = [root.shared --> [?:Person, user == who]];",
+    "impl/ledger.impl.jac:63: trip = root.shared ++> Trip(name=name, currency=currency, code=invite);",
+    "impl/ledger.impl.jac:45: if isinstance(found, Trip) and is_member(who, found) {"
+   ],
+   "note": "Person and Trip hang off root.shared, found by query; trip access checks membership. The glob is only a lock."
+  },
+  "G9": {
+   "verdict": "pass",
+   "evidence": [],
+   "note": "Money helpers and wire shapes are plain objs/lists/dicts; nodes only for things with relationships."
+  },
+  "T10": {
+   "verdict": "pass",
+   "evidence": [
+    "ledger.jac:23: cents: int,",
+    "impl/money.impl.jac:11: cents = int(whole) * 100 + int((frac + \"00\")[:2]);"
+   ],
+   "note": "Money is int cents end to end; parsing and formatting by integer split, no float arithmetic on amounts."
+  },
+  "T11": {
+   "verdict": "pass",
+   "evidence": [
+    "jac.toml:4: [auth]",
+    "ui/signin.jac:3: import from \"@jac/runtime\" { RemoteError, sign_in_asks, sign_in_with }",
+    "impl/api.impl.jac:2: return display_name(person_of(caller()));"
+   ],
+   "note": "Accounts come from the built-in auth (jac.toml [auth], @jac/runtime sign-in, caller()); no password table."
+  },
+  "T12": {
+   "verdict": "partial",
+   "evidence": [
+    "ledger.jac:30: edge Member: Person --> Trip {}",
+    "ledger.jac:24: payer: str,",
+    "ledger.jac:25: shares: dict[str, int],"
+   ],
+   "note": "Members are edges; payer and sharers are user strings and share amounts are a dict on the Expense node."
+  },
+  "T13": {
+   "verdict": "pass",
+   "evidence": [
+    "impl/ledger.impl.jac:153: for e in expenses_of(trip) {",
+    "impl/ledger.impl.jac:109: return [trip ->:Holds:->];"
+   ],
+   "note": "Balances fold over one trip's Holds edges, not every expense of every trip."
+  },
+  "T14": {
+   "verdict": "pass",
+   "evidence": [
+    "archwire.jac:6: space server: native { ledger | api; }",
+    "archwire.jac:7: space site: browser { entry web; ui.* | pages.*; }",
+    "ledger.jac:80: @schedule(interval=86400.0)"
+   ],
+   "note": "Server, page and the scheduled job (in ledger, server space) are placed in spaces; layers with import rules."
+  },
+  "T15": {
+   "verdict": "partial",
+   "evidence": [
+    "archwire.jac:7: space site: browser { entry web; ui.* | pages.*; }",
+    "web.jac:3: import \"./styles/site.css\";"
+   ],
+   "note": "The page is the project's own browser space (pages/*, entry web). No evidence of the components skill: plain HTML elements styled by a hand-written styles/site.css, no component imports."
+  }
+ }
+}

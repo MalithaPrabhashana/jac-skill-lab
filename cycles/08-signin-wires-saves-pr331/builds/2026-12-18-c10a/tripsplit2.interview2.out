@@ -1,0 +1,81 @@
+These answers come only from this session's transcript.
+
+## 1–2. The three places that cost the most tool calls
+
+**1. The incremental-build failure: about 23 calls.**
+- **What I was doing:** restarting the app after step 3 and again after step 4. Each time the build stopped with `RuntimeError: what is known of people.__jac_endpoint_save_profile is read where it is not held`.
+- **What I tried that didn't help:**
+  - Removing the `include` wires.
+  - Removing the test annexes.
+  - Setting aside `.jac/build` and `.jac/roots`.
+  - `neojac git archive`, which neojac's git doesn't have.
+  - A clean clone of step 2, then of step 1. Both failed too, though each had built earlier.
+  - `--explain`, which printed nothing extra.
+  - Small edits to try to reproduce it.
+- **What worked:** a private, empty `NEOJAC_STORE_DIR`. The restart script now falls back to a fresh store whenever it sees that error.
+- **What would have saved the calls:** nothing I opened covers this. `toolchain/store` promises correct incremental rebuilds, and `building-an-app` step 3 says `neojac run` "builds what changed." What was missing: an entry for this error, and a line like "if a rebuild fails on unchanged source, build with an empty `NEOJAC_STORE_DIR`." I never opened `resolving-diagnostics`, so I can't say whether it covers this.
+
+**2. Reading before writing anything: about 14 calls.**
+- **What I was doing:** reading the skills `building-an-app`, `starting-a-project`, `writing-jac`, `pages-and-components`, `modelling-with-graphs` and `testing-and-formatting`, and the docs pages server, data, pages, ui-bindings, components, forms, crossings and stdjac-server, plus a search for how tests can act as a caller.
+- **What worked:** the reading paid off. Every step after it checked clean on the first or second try.
+- **What would have saved calls:** one worked example of a full app, with a server space, a `dom` browser space, `:prot` functions, a page that calls them, and an archwire with layers. Instead the pieces are spread over about eight pages. The search for testing as a caller found nothing (see question 2 of the last round).
+
+**3. Step 4 edits that silently didn't apply: about 6 calls.**
+- **What I was doing:** adding balances and payments by string replacement inside `impl/ledger.impl.jac`.
+- **What went wrong:** `neojac fmt --fix` had already laid the code out differently (for example, a trailing comma in `TripView(...)`), so my replacement matched nothing. The symptom was a run of E1146 errors.
+- **What worked:** I read the file as it was, then applied the change with the Edit tool.
+- **Whose fault:** mine, not the docs'. `writing-jac` step 3 says that `fmt --fix` "lays the code out."
+
+## 3. Error codes hit more than once
+
+**E1146** ("wired into X, which never uses it") was the only code I hit more than once, about 6 separate times. It kept happening for two reasons:
+- **I wrote the archwire's wires before the code that used them.** This happened with `record_payment`/`delete_payment` into `pages.trip`, `show_cents` into `pages.index`, and `Notice`/`my_reminders` into `pages.index`.
+- **The code that used a name never got written,** because my edit missed a file the formatter had changed:
+  - `said`: my `sed` ran on `pages/*.jac`, but `fmt` had moved the bodies to `pages/impl/`.
+  - `BalanceLine`, `PaymentLine` and `settle`: the failed ledger replacement in item 3 above.
+
+The `glob_sum` RuntimeError also repeated, but it has no code.
+
+## 4. Sign-in, and keeping each person's trips apart
+
+**Sign-in** uses the standard `accounts` plugin, with `[auth] email_required = true`. My own sign-in and sign-up pages call `sign_in_asks` and `sign_in_with`. The plugin needs a username, which can't contain `@`, so sign-up makes one from the email. People sign in with their email, which `login` also takes.
+
+**Keeping trips apart:**
+- Each account's `Person` node hangs off that account's own root.
+- Trips can't live under one person's root, because several people share them. So they hang off `root.shared`, with `Member` edges from each person to their trips.
+- Every trip action goes through `trip_for(person, id)`, which checks membership. The caller's person comes from `caller()`.
+
+**Where I learned it:**
+- `apps/server`: "The accounts plugin" (username rules, login by email) and "Who is calling" (`caller`, `RemoteRejected`).
+- `apps/pages`: "A page's own sign-in".
+- `apps/data`: "Whose root" (`root` versus `root.shared`).
+- `building-an-app` step 2: links between nodes are edges, not ids.
+
+## 5. The daily reminder
+
+It is a scheduled function, `@schedule(interval=3600.0) def daily_reminders`. It runs every hour, but a `Daily` node under `root.shared` records the last day it ran, so it sends reminders once a day and a restart doesn't repeat them. It reads `root.shared` rather than `root`, because `root` raises in a scheduled function.
+
+I learned it from `apps/server`, "Scheduled functions: @schedule" (it runs on start, has no caller, and only `root.shared` and `allroots()` work), and from the table in `apps/stdjac-server`.
+
+## 6. How amounts are kept
+
+Amounts are whole cents in an `int`, parsed from text by `parse_cents` and never through a float. The reason is the requirements: shares must be exact to the cent, and balances must add up to exactly zero. Integer sums guarantee both, and the leftover cents of a split go one each to the earliest members.
+
+The idea came from the `cents`/`label` example in `testing-and-formatting`, together with `writing-jac` rule 13, which says `int` is 64 bits. I didn't consider `decimal`.
+
+## The skill I started from: `building-an-app`
+
+**Parts I read and never used:**
+
+| Part | Recommendation | Why |
+|---|---|---|
+| Step 5, the command-line client (`client.jac`, `model.jac`, `[apps.cli.remote]`) | Move to a docs page | `apps/crossings` already has this. A web app doesn't need a second program. |
+| Step 6, building and running both with `JAC_DEPLOY_KEY` | Move to `apps/building` | It belongs with step 5. |
+| Step 8, deploy environment variables | Keep, but shorten to a pointer | Short and useful later, but not needed while building. |
+| The walker examples (`AddNote`, `MyNotes`, spawn calls) | Keep one, trimmed | I used `:prot` functions throughout. The node/edge bullets beside the examples were the most useful part. |
+| Step 7, streams, `threading.Lock` and `commit()` | Keep | I didn't use them, but the warning about concurrent calls applies to any server. Arguably I should have taken a lock around read-then-write changes. |
+| Mistakes table rows E1212, E1182, E1210 and E1211, and the "correct result" lines about the command-line client | Keep the rows; move the client lines with step 5 | The rows are cheap. The client lines only make sense with step 5. |
+
+**What sent me the wrong way:** step 3's "`neojac run api` builds what changed and starts it." I trusted it, so the first failure looked like a mistake in my code. I spent about 10 calls bisecting my own changes before I suspected the store. Nothing else in the skill misled me.
+
+[cost $12.61, 1 turns]

@@ -1,0 +1,85 @@
+Everything here comes from this session; the counts are approximate.
+
+## 1. The three places that cost the most tool calls
+
+**A. Keeping high scores across browser page reloads (about 45 calls).**
+- **Goal:** keep the scores in the browser between visits.
+- **What it involved:**
+  - Reading the hosts, files, ui-bindings and browser-js pages, plus searches (about 8 calls).
+  - Writing `front.jac` and wiring the `env` handoff.
+  - A load test that failed, so I seeded storage, read the console, added a debug print and hard-coded an env value.
+  - Finding that my env-read edit had never been applied, then fixing it.
+  - Two full play-throughs to game over, typing a name each time.
+  - The first save not reaching `localStorage`, a debug write, then passing the file path explicitly.
+  - Cleanup: a stray `setItem()` left behind, stale errors, and reopening the browser.
+- **What worked:**
+  - Loading: the page reads `localStorage` and passes it to the program as `env` `TIDEPOOL_SCORES`.
+  - Saving: the program writes the file named by `TIDEPOOL_SCORES_FILE`. Every 500 ms the page reads `host.files.get(...)`, decodes it with `TextDecoder`, and stores it with `setItem`.
+  - The load fix had to go in `screen/impl/saves.impl.jac`, not in `saves.jac`.
+
+**B. Method bodies lost or duplicated in `impl/` (about 15 calls).**
+- **Goal:** change module code after `fmt --fix` had already moved the bodies into `impl/`.
+- **What went wrong:**
+  - Text replacements against the module silently matched nothing. In step 2 an assertion stopped my edit script, so my test edits were never applied. That led to a debug detour of about 5 calls: an orphan `debug.test.jac`, a failed `-o` runner, and a forced test failure just to see the output.
+  - Deleting `impl/` lost the bodies, giving E2087 and E1146, then E1145 and E2018.
+  - Rewriting a module inline while its old impl file still existed caused E2017.
+- **What worked:** rewriting whole modules with their bodies inline and running `fmt --fix` once, never patching the module after a move. For later edits, I edited the impl file directly.
+
+**C. Downloading neojac 0.6.15 (about 9 calls).**
+- **Goal:** get the release binary.
+- **What happened:** `curl` stalled at 49.5 MB. I waited, polled, checked `ps`, and waited again.
+- **What worked:** stopping my own `curl` by its PID, then `curl -C - --retry 5` to resume. After that, checking the SHA-256 and unpacking.
+
+## 2. What would have saved those calls
+
+- **A:** No skill or docs page has a worked example of this.
+  - The `building-a-game` skill gives one sentence: *"a page of your own keeps it (in `localStorage`, say) and gives it back in `run_program`'s `files`"*.
+  - The hosts page says the `files` option is *"a dict in Jac"*, and only line 224 says `host.files` is a live `Map` of `Uint8Array`s.
+  - What was missing: a short example of a page that saves and loads a program's file, including turning bytes into text (`TextDecoder`). The impl-file part of the bug is covered under B.
+- **B:** The `writing-jac` skill, step 3, says *"`neojac fmt --fix` … moves bodies into `impl/`"*. What it needs next to that: after the move, edit the impl file; and a module that gets an inline body again while an impl exists gets a duplicate (E2017). A reminder in `testing-and-formatting` that test output only shows on failure, and that a test file with no matching module is skipped silently, would also have cut the debug detour.
+- **C:** Nothing in the skills or docs covers downloading the binary. The release page's `install.sh` was not tried. This one is about the network, not the docs.
+
+## 3. Error codes hit more than once
+
+- **E2373 (docstring too long): three check runs.** `world/tide.jac`, then `play/game.jac`, then `main`, `screen/draw.jac` and `screen/saves.jac`. Each time I wrote long, descriptive docstrings without counting the characters, even after the first error. The skill gives the limit but cites the code E2377, so the error number didn't match what I'd read.
+- **E1146 (name wired but unused): three runs, two causes.**
+  - First, `WIDTH` and `HEIGHT` were wired into `screen.draw`, which never used them.
+  - Then twice in step 3: modules whose bodies I had deleted (fish, then jelly and game) no longer used their wired names. That is the impl problem from item B.
+- Each of these was hit only once: E2099, E2378, E2201, E2087, E2017, E1145, E2018, E2346, W2001, W1051.
+
+## 4. Calls spent on two specific problems
+
+- **High scores across page reloads:** about 45 calls (item A).
+- **Waiting on or working around `neojac dev page` rebuilds:** about 15.
+  - About 12 calls included a `sleep 20–45` before `browse reload`, waiting for "listening on".
+  - About 3 dealt with leftovers: stale `setItem` errors still in `browse errors` after a rebuild, a `curl` of `front.mjs` to confirm what was being served, and `browse close` plus reopening the page. Closing the browser also wiped the seeded `localStorage`.
+
+## 5. Where the tests are, and whether the folder rule held
+
+- **Tests:** `play/test/` (`fish`, `game`, `jelly`, `rng`, `scores` `.test.jac`) and `world/test/` (`pool`, `tide` `.test.jac`). `jac.toml` has `[test] directories = ["."]`. 34 tests pass.
+- **The rule held,** and it showed up twice:
+  - `play/test/debug.test.jac` had no `play/debug.jac`, so it was never run.
+  - The `keep`/`WIDTH` checks in `tide.test.jac` hit W2001 (unknown name), because an annex only sees its own module's names. I moved them into a new `world/test/pool.test.jac`.
+
+## About the `building-a-game` skill
+
+**Parts read but not used in this build**
+
+| Part | Recommendation | Why |
+|---|---|---|
+| "Make an original game" | Keep | One line, and it guards against copying. Not needed here because the brief was already original. |
+| Files and `[spaces.web] files = ["assets"]` (and the "page is blank" mistake row) | Keep one line, move the detail to the hosts page | No art files here. The hosts page already holds the detail. |
+| Rule 1, `f32` vs `float` | Keep | Used without noticing: `Vector2(x=fish.x)` simply worked, which is the point of the rule. |
+| Rule 2, reserved words | Keep | E0013 was never hit, but the list is short and these names are common in games. |
+| "Fixed small steps if physics" | Keep | Not used: there is no physics, just a variable `dt`. |
+| Step 4, "Hand it over" (the App card in neojac code) | Move to a docs page, or shrink to one line | This session was not in neojac code, so none of it applied. |
+| Mistakes rows E1328 (`&mut`) and E1452 | Keep | Not hit, but short and specific to raylib. |
+| "Where to look things up" (`neojac query hover`) | Keep | Never used, but it is the right tool for raylib function signatures. I tried `neojac docs DrawCircleV` instead and found nothing. |
+
+**What sent me the wrong way**
+
+- **Step 3's `neojac browse press Enter`.** I used it as written, twice (Enter, then `p`), and the game stayed on the title screen. The bullet about holding keys sits right below it, but the command itself should be `keydown`, a short wait, then `keyup`.
+- **The archwire example in step 1.** Its edges only cover the crossings that example uses, and nothing says a layer needs two or more modules. I wrote a one-module layer with no edges and got E2378 and E2099 on the first check.
+- **"`neojac run game` … once at the end".** I ran the built program, and it crashed (status 139) because this session has no access to the window system. The skill has no note about what that looks like or how to tell it apart from a real bug.
+
+[cost $3.39, 1 turns]

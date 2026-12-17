@@ -19,8 +19,10 @@ including the ones that did not ship.
 | [02](cycles/02-typed-edges-pr281) | Do graph rules and an example get typed edges? | named edges 2 to 6-9 per build | #281 merged |
 | [03](cycles/03-new-app-types) | Which apps cover web, CLI and AI agents? | Larder, Planboard, Plotkeeper | none |
 | [04](cycles/04-unified-skills-pr302) | Can the skills be shorter and better at once? | scores up or level, errors down, skills 11% shorter | #302 merged |
-| [05](cycles/05-docs-pages-pr307) | Do the most-read docs pages hold agents back? | E1482 6/6 to 0/4, AI tested without a model | #307 in review |
+| [05](cycles/05-docs-pages-pr307) | Do the most-read docs pages hold agents back? | E1482 6/6 to 0/4, AI tested without a model | #307 merged |
 | [06](cycles/06-reserved-words-not-shipped) | Does rewording the reserved-word rule help? | no: agents rely on `check` | not shipped |
+| [07](cycles/07-game-desktop-plugins) | Where do a game, a desktop app and plugins lose time? | contracts found in 3-4 calls, not 11-14 | #318 merged |
+| [08](cycles/08-signin-wires-saves-pr331) | Do the skills hold for Haiku on a harder app? | E1146 4-7 to 1, sign-in mistake gone, E2373 not | #331 open |
 
 ## Layout
 
