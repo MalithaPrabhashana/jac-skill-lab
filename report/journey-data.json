@@ -30,7 +30,8 @@
   "Receiptbox",
   "Tidepool",
   "Shelfnote",
-  "plugins"
+  "plugins",
+  "Tripsplit"
  ],
  "builds": {
   "Planboard": 31,
@@ -39,19 +40,18 @@
   "Plotkeeper": 22,
   "Focusdesk": 2,
   "Moodlog": 2,
-  "plugins": 4,
+  "plugins": 6,
   "Shelfnote": 4,
-  "Tidepool": 4,
-  "Receiptbox": 12
+  "Tidepool": 7,
+  "Receiptbox": 12,
+  "Tripsplit": 10
  },
  "reads": {
-  "modelling-with-graphs": {
-   "Planboard": 31,
-   "StudyGraph": 12,
-   "Larder": 26,
-   "Plotkeeper": 19,
-   "Moodlog": 1,
-   "Receiptbox": 10
+  "resolving-diagnostics": {
+   "Planboard": 1,
+   "StudyGraph": 3,
+   "Larder": 3,
+   "Tripsplit": 1
   },
   "starting-a-project": {
    "Planboard": 31,
@@ -60,10 +60,31 @@
    "Plotkeeper": 22,
    "Focusdesk": 2,
    "Moodlog": 2,
-   "plugins": 4,
+   "plugins": 5,
    "Shelfnote": 4,
-   "Tidepool": 4,
-   "Receiptbox": 12
+   "Tidepool": 7,
+   "Receiptbox": 12,
+   "Tripsplit": 10
+  },
+  "modelling-with-graphs": {
+   "Planboard": 31,
+   "StudyGraph": 12,
+   "Larder": 26,
+   "Plotkeeper": 19,
+   "Moodlog": 1,
+   "Receiptbox": 10,
+   "Tripsplit": 6
+  },
+  "testing-and-formatting": {
+   "Planboard": 30,
+   "StudyGraph": 6,
+   "Plotkeeper": 22,
+   "Larder": 4,
+   "plugins": 5,
+   "Shelfnote": 3,
+   "Tidepool": 6,
+   "Receiptbox": 8,
+   "Tripsplit": 9
   },
   "writing-jac": {
    "Planboard": 31,
@@ -72,41 +93,23 @@
    "Plotkeeper": 22,
    "Focusdesk": 2,
    "Moodlog": 2,
-   "plugins": 4,
+   "plugins": 6,
    "Shelfnote": 4,
-   "Tidepool": 4,
-   "Receiptbox": 12
-  },
-  "resolving-diagnostics": {
-   "Planboard": 1,
-   "StudyGraph": 3,
-   "Larder": 3
-  },
-  "testing-and-formatting": {
-   "Planboard": 30,
-   "StudyGraph": 6,
-   "Plotkeeper": 22,
-   "Larder": 4,
-   "plugins": 3,
-   "Shelfnote": 3,
-   "Tidepool": 3,
-   "Receiptbox": 8
-  },
-  "using-python-packages": {
-   "StudyGraph": 5
-  },
-  "pages-and-components": {
-   "StudyGraph": 20,
-   "Larder": 27,
-   "Focusdesk": 2,
-   "Moodlog": 2,
-   "Shelfnote": 4,
-   "Tidepool": 4
+   "Tidepool": 7,
+   "Receiptbox": 12,
+   "Tripsplit": 10
   },
   "writing-a-plugin": {
    "StudyGraph": 1,
    "Focusdesk": 1,
-   "plugins": 4
+   "plugins": 6
+  },
+  "using-npm-packages": {
+   "StudyGraph": 4,
+   "Moodlog": 2
+  },
+  "using-python-packages": {
+   "StudyGraph": 5
   },
   "building-an-app": {
    "StudyGraph": 20,
@@ -114,56 +117,85 @@
    "Plotkeeper": 17,
    "Focusdesk": 2,
    "Moodlog": 2,
-   "plugins": 4,
+   "plugins": 6,
    "Shelfnote": 4,
    "Receiptbox": 12,
-   "Planboard": 3
+   "Planboard": 3,
+   "Tripsplit": 10
   },
   "language-models-and-agents": {
    "StudyGraph": 20,
    "Larder": 27,
    "Plotkeeper": 22,
-   "Receiptbox": 12
+   "Receiptbox": 12,
+   "Tripsplit": 1
   },
-  "using-npm-packages": {
-   "StudyGraph": 4,
-   "Moodlog": 2
+  "pages-and-components": {
+   "StudyGraph": 20,
+   "Larder": 27,
+   "Focusdesk": 2,
+   "Moodlog": 2,
+   "Shelfnote": 4,
+   "Tidepool": 6,
+   "Tripsplit": 10
   },
   "designing-interfaces": {
    "Shelfnote": 3,
-   "Larder": 13
+   "Larder": 13,
+   "Tidepool": 1,
+   "Tripsplit": 5
   },
   "building-a-game": {
-   "Tidepool": 4
+   "Tidepool": 7
   }
  },
  "proof": {
-  "building-an-app": 63,
-  "writing-jac": 91,
-  "pages-and-components": 33,
-  "starting-a-project": 91,
+  "writing-jac": 112,
+  "pages-and-components": 49,
+  "starting-a-project": 111,
+  "building-an-app": 79,
   "using-npm-packages": 2,
-  "writing-a-plugin": 3,
-  "modelling-with-graphs": 76,
-  "language-models-and-agents": 56,
-  "testing-and-formatting": 60,
-  "resolving-diagnostics": 3,
-  "designing-interfaces": 14,
-  "building-a-game": 2
+  "writing-a-plugin": 7,
+  "modelling-with-graphs": 82,
+  "language-models-and-agents": 57,
+  "testing-and-formatting": 78,
+  "resolving-diagnostics": 4,
+  "designing-interfaces": 22,
+  "building-a-game": 7
  },
  "docs": {
+  "language/graph-queries": {
+   "Planboard": 17,
+   "StudyGraph": 2,
+   "Larder": 5,
+   "Plotkeeper": 2
+  },
   "language/edge-references": {
    "Planboard": 11,
    "StudyGraph": 6,
    "Larder": 9,
    "Plotkeeper": 2,
-   "Receiptbox": 2
-  },
-  "language/inheritance": {
-   "Planboard": 6
+   "Receiptbox": 2,
+   "Tripsplit": 2
   },
   "language/types-any": {
    "Planboard": 10,
+   "Tidepool": 1
+  },
+  "toolchain/projects": {
+   "Planboard": 18,
+   "Plotkeeper": 10,
+   "StudyGraph": 2,
+   "Larder": 8,
+   "Shelfnote": 3,
+   "Tidepool": 7,
+   "Receiptbox": 12,
+   "plugins": 1,
+   "Tripsplit": 6
+  },
+  "language/variables": {
+   "Planboard": 1,
+   "Larder": 1,
    "Tidepool": 1
   },
   "start/primer": {
@@ -172,68 +204,29 @@
    "Plotkeeper": 16,
    "Larder": 5,
    "Shelfnote": 1,
-   "Tidepool": 4,
-   "Receiptbox": 3
+   "Tidepool": 5,
+   "Receiptbox": 3,
+   "Tripsplit": 2
   },
-  "language/edges": {
-   "Planboard": 10,
-   "StudyGraph": 14,
-   "Larder": 9
-  },
-  "language/variables": {
-   "Planboard": 1,
-   "Larder": 1
+  "language/inheritance": {
+   "Planboard": 6
   },
   "start/coming-from-python": {
    "Planboard": 10,
    "Plotkeeper": 1
   },
+  "language/edges": {
+   "Planboard": 10,
+   "StudyGraph": 14,
+   "Larder": 9,
+   "Tripsplit": 3
+  },
   "apps/building": {
    "Planboard": 1,
    "StudyGraph": 1,
    "Focusdesk": 1,
-   "Shelfnote": 1
-  },
-  "language/graph-queries": {
-   "Planboard": 17,
-   "StudyGraph": 2,
-   "Larder": 5,
-   "Plotkeeper": 2
-  },
-  "toolchain/projects": {
-   "Planboard": 18,
-   "Plotkeeper": 10,
-   "StudyGraph": 2,
-   "Larder": 8,
-   "Shelfnote": 3,
-   "Tidepool": 4,
-   "Receiptbox": 12
-  },
-  "library/argparse": {
-   "Planboard": 23,
-   "Plotkeeper": 20,
-   "Receiptbox": 12
-  },
-  "language/visit": {
-   "Planboard": 12,
-   "Larder": 4,
-   "Plotkeeper": 5
-  },
-  "toolchain/test": {
-   "Planboard": 5,
-   "Plotkeeper": 5,
-   "Receiptbox": 2,
-   "plugins": 2,
-   "Tidepool": 1
-  },
-  "toolchain/lint": {
-   "Planboard": 1,
-   "StudyGraph": 1
-  },
-  "language/walker-control": {
-   "Planboard": 2,
-   "Larder": 1,
-   "Plotkeeper": 1
+   "Shelfnote": 1,
+   "plugins": 1
   },
   "language/modules-wiring": {
    "Planboard": 18,
@@ -243,13 +236,15 @@
    "Larder": 1,
    "Shelfnote": 1,
    "Tidepool": 1,
-   "Receiptbox": 3
+   "Receiptbox": 3,
+   "Tripsplit": 2
   },
-  "library/json": {
-   "Planboard": 22,
-   "Plotkeeper": 3,
-   "Tidepool": 3,
-   "Receiptbox": 1
+  "library/datetime": {
+   "Planboard": 24,
+   "StudyGraph": 4,
+   "Plotkeeper": 18,
+   "Moodlog": 1,
+   "Tidepool": 5
   },
   "language/impl": {
    "Planboard": 7,
@@ -259,19 +254,45 @@
    "plugins": 1,
    "Tidepool": 1
   },
+  "language/walker-control": {
+   "Planboard": 2,
+   "Larder": 1,
+   "Plotkeeper": 1
+  },
+  "toolchain/lint": {
+   "Planboard": 1,
+   "StudyGraph": 1
+  },
+  "language/abilities": {
+   "Planboard": 1
+  },
+  "library/argparse": {
+   "Planboard": 23,
+   "Plotkeeper": 20,
+   "Receiptbox": 12
+  },
   "library/sys": {
    "Planboard": 13,
    "Plotkeeper": 1
   },
-  "library/datetime": {
-   "Planboard": 24,
-   "StudyGraph": 4,
-   "Plotkeeper": 18,
-   "Moodlog": 1,
-   "Tidepool": 2
+  "toolchain/test": {
+   "Planboard": 5,
+   "Plotkeeper": 5,
+   "Receiptbox": 2,
+   "plugins": 2,
+   "Tidepool": 1
   },
-  "language/abilities": {
-   "Planboard": 1
+  "language/visit": {
+   "Planboard": 12,
+   "Larder": 4,
+   "Plotkeeper": 5
+  },
+  "library/json": {
+   "Planboard": 22,
+   "Plotkeeper": 3,
+   "Tidepool": 3,
+   "Receiptbox": 1,
+   "plugins": 1
   },
   "language/modules-layers": {
    "Planboard": 8,
@@ -280,15 +301,34 @@
    "Focusdesk": 2,
    "Moodlog": 1,
    "Tidepool": 1,
-   "Plotkeeper": 1
+   "Plotkeeper": 1,
+   "Tripsplit": 1
   },
-  "apps/browser-js": {
+  "toolchain/update": {
+   "StudyGraph": 1
+  },
+  "apps/index": {
    "StudyGraph": 10,
-   "Larder": 11,
+   "Larder": 22,
    "Moodlog": 1,
    "Focusdesk": 1,
+   "Planboard": 1,
+   "Tripsplit": 3
+  },
+  "apps/components-forms": {
+   "StudyGraph": 2,
+   "Focusdesk": 1,
+   "Shelfnote": 2,
+   "Larder": 4,
+   "Tripsplit": 3
+  },
+  "apps/components": {
+   "StudyGraph": 3,
+   "Focusdesk": 1,
    "Shelfnote": 3,
-   "Tidepool": 4
+   "Larder": 8,
+   "Tripsplit": 3,
+   "Tidepool": 1
   },
   "language/by-and-sem": {
    "StudyGraph": 14,
@@ -296,50 +336,13 @@
    "Plotkeeper": 21,
    "Receiptbox": 11
   },
-  "apps/components": {
-   "StudyGraph": 3,
-   "Focusdesk": 1,
-   "Shelfnote": 3,
-   "Larder": 8
-  },
-  "apps/index": {
-   "StudyGraph": 10,
-   "Larder": 22,
-   "Moodlog": 1,
-   "Focusdesk": 1,
-   "Planboard": 1
-  },
-  "apps/crossings": {
-   "StudyGraph": 12,
-   "Larder": 23,
-   "Moodlog": 2,
-   "Focusdesk": 1,
-   "Shelfnote": 3,
-   "plugins": 1
-  },
-  "toolchain/update": {
-   "StudyGraph": 1
-  },
-  "toolchain/browse": {
-   "StudyGraph": 11,
-   "Moodlog": 2,
-   "Larder": 3,
-   "Shelfnote": 3
-  },
   "apps/server": {
    "StudyGraph": 8,
    "Larder": 19,
    "Moodlog": 1,
-   "plugins": 2,
-   "Shelfnote": 2
-  },
-  "apps/stdjac-server": {
-   "StudyGraph": 1
-  },
-  "apps/files": {
-   "StudyGraph": 11,
-   "plugins": 3,
-   "Receiptbox": 6
+   "plugins": 4,
+   "Shelfnote": 2,
+   "Tripsplit": 10
   },
   "reference/jac-toml": {
    "StudyGraph": 15,
@@ -348,7 +351,33 @@
    "Moodlog": 1,
    "Focusdesk": 1,
    "Planboard": 2,
-   "Receiptbox": 2
+   "Receiptbox": 2,
+   "Tripsplit": 8,
+   "plugins": 1,
+   "Tidepool": 2
+  },
+  "apps/stdjac-server": {
+   "StudyGraph": 1,
+   "Tripsplit": 3,
+   "plugins": 1
+  },
+  "apps/crossings": {
+   "StudyGraph": 12,
+   "Larder": 23,
+   "Moodlog": 2,
+   "Focusdesk": 1,
+   "Shelfnote": 3,
+   "plugins": 2,
+   "Tripsplit": 6
+  },
+  "apps/files": {
+   "StudyGraph": 11,
+   "plugins": 5,
+   "Receiptbox": 6,
+   "Tidepool": 1
+  },
+  "language/async": {
+   "StudyGraph": 1
   },
   "apps/data": {
    "StudyGraph": 9,
@@ -358,13 +387,17 @@
    "Plotkeeper": 12,
    "Shelfnote": 3,
    "Receiptbox": 11,
-   "plugins": 1
+   "plugins": 3,
+   "Tidepool": 1,
+   "Tripsplit": 10
   },
-  "apps/components-forms": {
-   "StudyGraph": 2,
-   "Focusdesk": 1,
-   "Shelfnote": 2,
-   "Larder": 4
+  "toolchain/browse": {
+   "StudyGraph": 11,
+   "Moodlog": 2,
+   "Larder": 3,
+   "Shelfnote": 3,
+   "Tidepool": 1,
+   "Tripsplit": 6
   },
   "apps/pages": {
    "StudyGraph": 8,
@@ -372,10 +405,17 @@
    "Moodlog": 1,
    "Focusdesk": 1,
    "Shelfnote": 3,
-   "Tidepool": 1
+   "Tidepool": 3,
+   "Tripsplit": 10
   },
-  "language/async": {
-   "StudyGraph": 1
+  "apps/browser-js": {
+   "StudyGraph": 10,
+   "Larder": 11,
+   "Moodlog": 1,
+   "Focusdesk": 1,
+   "Shelfnote": 3,
+   "Tidepool": 5,
+   "Tripsplit": 2
   },
   "language/connecting": {
    "StudyGraph": 7,
@@ -384,13 +424,8 @@
    "Plotkeeper": 3,
    "Moodlog": 1,
    "Focusdesk": 1,
-   "Receiptbox": 5
-  },
-  "interop/index": {
-   "Larder": 1,
-   "Plotkeeper": 3,
-   "StudyGraph": 2,
-   "Planboard": 2
+   "Receiptbox": 5,
+   "Tripsplit": 2
   },
   "language/enums": {
    "Larder": 1,
@@ -399,11 +434,23 @@
    "Receiptbox": 5,
    "Tidepool": 1
   },
+  "interop/index": {
+   "Larder": 1,
+   "Plotkeeper": 3,
+   "StudyGraph": 2,
+   "Planboard": 2
+  },
   "language/tests": {
    "Planboard": 7,
    "Plotkeeper": 5,
    "Shelfnote": 1,
-   "Receiptbox": 1
+   "Receiptbox": 1,
+   "Tidepool": 1
+  },
+  "language/modules": {
+   "Planboard": 3,
+   "Plotkeeper": 6,
+   "Moodlog": 2
   },
   "library/stdlib": {
    "Planboard": 4,
@@ -411,19 +458,17 @@
    "StudyGraph": 4,
    "Shelfnote": 1
   },
-  "language/modules": {
-   "Planboard": 3,
+  "language/exceptions": {
    "Plotkeeper": 6,
-   "Moodlog": 2
+   "Receiptbox": 8,
+   "Tripsplit": 1,
+   "Tidepool": 1
   },
   "language/root": {
    "Plotkeeper": 8,
    "Receiptbox": 4,
-   "Planboard": 1
-  },
-  "language/exceptions": {
-   "Plotkeeper": 6,
-   "Receiptbox": 8
+   "Planboard": 1,
+   "Tripsplit": 1
   },
   "language/interfaces": {
    "Planboard": 1
@@ -435,14 +480,16 @@
    "StudyGraph": 3,
    "Moodlog": 1,
    "Planboard": 1,
-   "Tidepool": 1
+   "Tidepool": 1,
+   "Tripsplit": 1
   },
   "apps/stdjac": {
    "StudyGraph": 3,
    "Moodlog": 1,
    "Larder": 7,
    "plugins": 1,
-   "Shelfnote": 2
+   "Shelfnote": 2,
+   "Tripsplit": 2
   },
   "apps/ui-bindings": {
    "StudyGraph": 4,
@@ -450,7 +497,8 @@
    "Moodlog": 1,
    "Larder": 8,
    "Shelfnote": 3,
-   "Tidepool": 2
+   "Tidepool": 4,
+   "Tripsplit": 10
   },
   "language/llm": {
    "StudyGraph": 1,
@@ -461,13 +509,19 @@
   "apps/plugins": {
    "StudyGraph": 1,
    "Focusdesk": 1,
-   "plugins": 4
+   "plugins": 6,
+   "Tripsplit": 2
   },
   "reference/environment": {
    "StudyGraph": 1,
    "Focusdesk": 1,
    "plugins": 2,
-   "Receiptbox": 1
+   "Receiptbox": 1,
+   "Tripsplit": 1
+  },
+  "library/webwindow": {
+   "Focusdesk": 2,
+   "Shelfnote": 4
   },
   "apps/installing": {
    "Focusdesk": 2,
@@ -476,16 +530,13 @@
   "apps/hosts": {
    "Focusdesk": 2,
    "Shelfnote": 4,
-   "Tidepool": 4,
+   "Tidepool": 7,
    "Receiptbox": 8,
    "Plotkeeper": 3
   },
-  "library/webwindow": {
-   "Focusdesk": 2,
-   "Shelfnote": 4
-  },
   "interop/npm": {
-   "Moodlog": 2
+   "Moodlog": 2,
+   "Tidepool": 1
   },
   "language/functions-values": {
    "Planboard": 2
@@ -498,12 +549,8 @@
    "Larder": 1,
    "Plotkeeper": 1
   },
-  "library/subprocess": {
-   "plugins": 2,
-   "Shelfnote": 2
-  },
   "library/sqlite3": {
-   "plugins": 3,
+   "plugins": 5,
    "Shelfnote": 3,
    "Receiptbox": 3
   },
@@ -512,27 +559,34 @@
    "Shelfnote": 2,
    "Tidepool": 1
   },
-  "library/urllib": {
-   "plugins": 3
-  },
-  "toolchain/packages": {
-   "plugins": 3
+  "library/subprocess": {
+   "plugins": 3,
+   "Shelfnote": 2
   },
   "language/context-managers": {
-   "plugins": 1
+   "plugins": 1,
+   "Tidepool": 2
+  },
+  "library/urllib": {
+   "plugins": 4
+  },
+  "toolchain/packages": {
+   "plugins": 5
   },
   "library/threading": {
    "Shelfnote": 1,
    "plugins": 1
   },
   "library/raylib": {
-   "Tidepool": 4
+   "Tidepool": 7
   },
   "library/random": {
-   "Tidepool": 2
+   "Tidepool": 2,
+   "Tripsplit": 2
   },
   "toolchain/store": {
-   "Larder": 2
+   "Larder": 2,
+   "Tripsplit": 2
   },
   "toolchain/inspect": {
    "Larder": 1
@@ -552,7 +606,8 @@
    "Plotkeeper": 2
   },
   "library/files": {
-   "Planboard": 1
+   "Planboard": 1,
+   "plugins": 1
   },
   "language/object-spatial": {
    "Plotkeeper": 1
@@ -561,77 +616,81 @@
    "Receiptbox": 1
   },
   "toolchain/build": {
-   "Receiptbox": 1
+   "Receiptbox": 1,
+   "Tripsplit": 1
   },
   "toolchain/check": {
    "plugins": 1
   },
   "reference/commands": {
    "Shelfnote": 1
+  },
+  "language/operators": {
+   "Tidepool": 1
   }
  },
  "docs_proof": {
-  "apps/installing": 2,
-  "apps/hosts": 17,
-  "apps/data": 44,
-  "library/webwindow": 4,
-  "language/modules-layers": 22,
-  "interop/npm": 2,
-  "apps/crossings": 24,
-  "apps/browser-js": 15,
-  "language/modules-wiring": 30,
-  "reference/jac-toml": 17,
-  "language/connecting": 14,
-  "toolchain/browse": 6,
-  "apps/archwire": 2,
+  "library/webwindow": 6,
+  "apps/installing": 4,
+  "apps/hosts": 24,
+  "apps/data": 60,
+  "language/modules-layers": 23,
+  "language/modules-wiring": 32,
+  "toolchain/browse": 15,
+  "apps/server": 34,
+  "library/datetime": 43,
+  "language/connecting": 16,
+  "interop/npm": 3,
+  "apps/archwire": 4,
+  "apps/index": 26,
+  "reference/jac-toml": 28,
   "language/modules": 8,
-  "library/datetime": 38,
-  "apps/pages": 25,
-  "apps/index": 23,
-  "apps/server": 20,
-  "apps/plugins": 3,
-  "apps/ui-bindings": 12,
-  "reference/environment": 3,
-  "apps/components": 10,
-  "apps/components-forms": 6,
-  "apps/building": 1,
-  "apps/stdjac": 9,
-  "language/by-and-sem": 48,
-  "language/edges": 11,
-  "toolchain/projects": 49,
+  "apps/pages": 39,
+  "apps/crossings": 34,
+  "apps/browser-js": 22,
+  "apps/components-forms": 10,
+  "apps/plugins": 9,
+  "apps/ui-bindings": 27,
+  "apps/components": 16,
+  "reference/environment": 5,
+  "apps/building": 3,
+  "apps/stdjac": 13,
   "language/graph-queries": 20,
-  "language/edge-references": 21,
+  "language/edges": 14,
+  "toolchain/projects": 63,
+  "language/by-and-sem": 48,
+  "language/edge-references": 23,
   "language/visit": 16,
   "interop/index": 4,
-  "library/json": 25,
-  "language/impl": 6,
   "language/types-any": 9,
-  "start/primer": 49,
+  "language/impl": 8,
   "language/functions-values": 2,
+  "start/primer": 54,
+  "library/json": 27,
   "library/argparse": 50,
-  "library/stdlib": 6,
   "library/sys": 12,
-  "language/tests": 10,
-  "toolchain/test": 8,
-  "language/root": 11,
-  "language/exceptions": 12,
-  "language/enums": 7,
+  "library/stdlib": 6,
+  "language/tests": 11,
+  "toolchain/test": 11,
+  "language/root": 12,
+  "language/exceptions": 14,
+  "language/enums": 8,
   "language/types": 1,
   "language/walkers": 5,
-  "language/inheritance": 5,
   "start/coming-from-python": 8,
-  "apps/files": 7,
-  "library/subprocess": 2,
-  "library/sqlite3": 5,
-  "library/os": 2,
-  "library/urllib": 1,
-  "toolchain/packages": 1,
-  "language/context-managers": 1,
-  "library/threading": 1,
-  "library/raylib": 2,
-  "library/random": 1,
-  "language/variables": 1,
-  "toolchain/store": 2,
+  "language/inheritance": 5,
+  "apps/files": 12,
+  "library/sqlite3": 11,
+  "library/os": 5,
+  "library/subprocess": 5,
+  "language/context-managers": 3,
+  "library/urllib": 4,
+  "toolchain/packages": 5,
+  "library/threading": 2,
+  "library/raylib": 7,
+  "library/random": 4,
+  "toolchain/store": 4,
+  "language/variables": 2,
   "toolchain/inspect": 1,
   "language/nodes": 1,
   "language/walker-control": 3,
@@ -639,9 +698,13 @@
   "language/by-answerers": 8,
   "language/archetypes": 1,
   "apps/bare": 6,
-  "library/files": 1,
+  "library/files": 2,
   "language/object-spatial": 1,
   "language/decorators": 1,
-  "toolchain/build": 1
+  "toolchain/build": 2,
+  "toolchain/check": 1,
+  "reference/commands": 1,
+  "language/operators": 1,
+  "apps/stdjac-server": 4
  }
 }

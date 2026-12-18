@@ -5,7 +5,7 @@ import json
 D = json.load(open('../scores/journey-data.json'))
 
 # Test apps, in the order they joined the journey: (name in the request, kind)
-APPS = [('StudyGraph', 'web + AI'), ('Larder', 'web + AI'), ('Planboard', 'command line'), ('Plotkeeper', 'AI agent'), ('Moodlog', 'npm pages'), ('Focusdesk', 'desktop'), ('Receiptbox', 'AI + files'), ('Tidepool', 'game'), ('Shelfnote', 'desktop windows'), ('plugins', 'two plugins')]
+APPS = [('StudyGraph', 'web + AI'), ('Larder', 'web + AI'), ('Planboard', 'command line'), ('Plotkeeper', 'AI agent'), ('Moodlog', 'npm pages'), ('Focusdesk', 'desktop'), ('Receiptbox', 'AI + files'), ('Tidepool', 'game'), ('Shelfnote', 'desktop windows'), ('plugins', 'two plugins'), ('Tripsplit', 'web, shared data')]
 
 # Pull requests: (number, state, {skill or docs page: 'changed' | 'pointed'})
 P302 = ['writing-jac', 'starting-a-project', 'testing-and-formatting', 'building-an-app', 'pages-and-components', 'language-models-and-agents',
@@ -16,10 +16,11 @@ P307 = ['language/by-and-sem', 'language/llm', 'language/by-answerers', 'languag
 PRS = [('#281', 'merged', {'building-an-app': 'changed', 'pages-and-components': 'changed'}),
        ('#302', 'merged', {**{k: 'changed' for k in P302}, 'start/primer': 'changed',
                               'interop/npm': 'pointed', 'apps/installing': 'pointed', 'apps/building': 'pointed', 'apps/ui-bindings': 'pointed', 'toolchain/lint': 'pointed'}),
-       ('#307', 'in review', {**{k: 'changed' for k in P307}, 'language-models-and-agents': 'changed'}),
-       ('next', 'drafted', {'writing-a-plugin': 'changed', 'building-a-game': 'changed', 'pages-and-components': 'changed', 'building-an-app': 'changed', 'apps/hosts': 'changed', 'apps/plugins': 'changed', 'toolchain/browse': 'changed'})]
+       ('#307', 'merged', {**{k: 'changed' for k in P307}, 'language-models-and-agents': 'changed'}),
+       ('#318', 'merged', {'writing-a-plugin': 'changed', 'building-a-game': 'changed', 'pages-and-components': 'changed', 'building-an-app': 'changed', 'apps/hosts': 'changed', 'apps/plugins': 'changed', 'toolchain/browse': 'changed'}),
+       ('#331', 'in review', {k: 'changed' for k in ['building-a-game', 'pages-and-components', 'starting-a-project', 'writing-jac', 'apps/files', 'apps/hosts', 'apps/index', 'apps/pages', 'language/llm', 'language/modules-wiring', 'start/coming-from-python']})]
 
-TIMELINE = [('12-12', 'StudyGraph builds'), ('12-14', '#281 merged: typed edges'), ('12-14', '3 new app types scouted'), ('12-15', '#302 merged: unified skills'), ('12-16', '#307 in review: docs pages'), ('12-16', 'reserved words: not shipped'), ('12-17', 'game, desktop, plugins: PR drafted'), ('next', 'new apps for the gaps')]
+TIMELINE = [('12-12', 'StudyGraph builds'), ('12-14', '#281 merged: typed edges'), ('12-14', '3 new app types scouted'), ('12-15', '#302 merged: unified skills'), ('12-16', '#307 merged: docs pages'), ('12-16', 'reserved words: not shipped'), ('12-17', '#318 merged: game, desktop, plugins'), ('12-18', '#331 in review: Tripsplit, Haiku'), ('next', 'new apps for the gaps')]
 
 SKILL_GROUPS = [('Read in almost every build', ['writing-jac', 'starting-a-project', 'testing-and-formatting', 'resolving-diagnostics']),
                 ('Apps, data and AI', ['building-an-app', 'pages-and-components', 'modelling-with-graphs', 'language-models-and-agents', 'designing-interfaces']),
@@ -27,9 +28,9 @@ SKILL_GROUPS = [('Read in almost every build', ['writing-jac', 'starting-a-proje
                 ('Other kinds of program', ['building-a-game', 'writing-a-plugin', 'memory-and-ownership', 'kernels-and-tensors'])]
 DOC_GROUPS = [('Changed by a PR', ['start/primer', 'language/by-and-sem', 'language/llm', 'language/by-answerers', 'language/decorators',
                                    'language/modules-layers', 'language/modules-wiring', 'language/edges', 'language/edge-references', 'apps/files',
-                                   'apps/hosts', 'apps/plugins', 'toolchain/browse']),
+                                   'apps/hosts', 'apps/plugins', 'toolchain/browse', 'apps/pages', 'apps/index', 'start/coming-from-python']),
               ('The skills now point here (#302)', ['interop/npm', 'apps/installing', 'apps/building', 'apps/ui-bindings', 'toolchain/lint']),
-              ('Read most, not changed yet', ['reference/jac-toml', 'apps/crossings', 'apps/index', 'apps/data', 'library/datetime', 'language/exceptions', 'toolchain/projects'])]
+              ('Read most, not changed yet', ['reference/jac-toml', 'apps/crossings', 'apps/data', 'library/datetime', 'language/exceptions', 'toolchain/projects'])]
 
 NEXT = {'using-npm-packages': 'more npm-heavy pages', 'writing-a-plugin': 'a UI binding plugin',
         'using-python-packages': 'an app using a PyPI package', 'porting-from-python': 'port a small Python CLI', 'porting-from-the-reference-design': 'port a jaclang app',
